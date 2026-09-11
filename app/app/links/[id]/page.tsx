@@ -381,6 +381,99 @@ export default function LinkDetailPage() {
           </div>
         </div>
       </div>
+
+      {/* Detailed Clicks Log Table */}
+      <div className="rounded-3xl bg-[#0D1320] border border-[#263247] overflow-hidden space-y-3 p-6">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+          <div>
+            <h4 className="font-heading font-bold text-sm sm:text-base text-[#F5F7FA] flex items-center gap-2">
+              <MousePointerClick className="w-4 h-4 text-neon-lime" />
+              Journal détaillé des clics
+            </h4>
+            <p className="text-xs text-[#94A3B8] mt-0.5">
+              Historique individuel des visites enregistrées avec horodatage, appareil et source.
+            </p>
+          </div>
+          <span className="text-xs font-mono px-2.5 py-1 rounded-lg bg-[#111827] border border-[#263247] text-[#94A3B8] self-start sm:self-auto">
+            {stats.recentActivity.length} dernier(s) clic(s)
+          </span>
+        </div>
+
+        {stats.recentActivity.length === 0 ? (
+          <div className="py-10 text-center border border-dashed border-[#1B2535] rounded-2xl">
+            <p className="text-xs text-[#64748B]">Aucun clic enregistré pour le moment.</p>
+            <p className="text-[11px] text-[#94A3B8] mt-1">Partagez votre lien pour voir les visites apparaître en direct.</p>
+          </div>
+        ) : (
+          <div className="overflow-x-auto -mx-6 sm:mx-0">
+            <table className="w-full text-left text-xs">
+              <thead>
+                <tr className="border-b border-[#1B2535] bg-[#111827]/40 text-[#64748B] font-mono text-[11px] uppercase tracking-wider">
+                  <th className="py-3 px-4 font-semibold">Date &amp; Heure</th>
+                  <th className="py-3 px-4 font-semibold">Source (Référent)</th>
+                  <th className="py-3 px-4 font-semibold">Appareil &amp; OS</th>
+                  <th className="py-3 px-4 font-semibold">Navigateur</th>
+                  <th className="py-3 px-4 font-semibold">Pays</th>
+                  <th className="py-3 px-4 font-semibold font-mono text-right">Adresse IP</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[#1B2535]">
+                {stats.recentActivity.map((click) => {
+                  const dateObj = new Date(click.createdAt);
+                  const formattedDate = dateObj.toLocaleDateString("fr-FR", {
+                    day: "2-digit",
+                    month: "short",
+                    year: "numeric",
+                  });
+                  const formattedTime = dateObj.toLocaleTimeString("fr-FR", {
+                    hour: "2-digit",
+                    minute: "2-digit",
+                    second: "2-digit",
+                  });
+
+                  return (
+                    <tr
+                      key={click.id}
+                      className="hover:bg-[#111827]/60 transition-colors"
+                    >
+                      <td className="py-3.5 px-4 font-mono text-[#F5F7FA]">
+                        <span>{formattedDate}</span>
+                        <span className="text-[10px] text-[#64748B] ml-1.5">{formattedTime}</span>
+                      </td>
+
+                      <td className="py-3.5 px-4">
+                        <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-[#111827] border border-[#263247] font-medium text-[#F5F7FA]">
+                          <Compass className="w-3 h-3 text-neon-lime" />
+                          {click.referrer || "Direct / Aucun"}
+                        </span>
+                      </td>
+
+                      <td className="py-3.5 px-4 text-[#94A3B8]">
+                        <span className="font-medium text-[#F5F7FA]">{click.device || "Mobile"}</span>
+                        <span className="text-[10px] text-[#64748B] ml-1.5">({click.os || "Autre"})</span>
+                      </td>
+
+                      <td className="py-3.5 px-4 text-[#94A3B8]">
+                        {click.browser || "Chrome"}
+                      </td>
+
+                      <td className="py-3.5 px-4">
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+                          {click.country || "Bénin"}
+                        </span>
+                      </td>
+
+                      <td className="py-3.5 px-4 text-right font-mono text-[#64748B]">
+                        {click.ipAddress ? click.ipAddress.replace(/:\d+$/, "") : "Anonymisé"}
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </div>
     </div>
   );
 }
