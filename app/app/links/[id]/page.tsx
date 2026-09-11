@@ -1,0 +1,386 @@
+"use client";
+
+import React, { useState, useEffect } from "react";
+import Link from "next/link";
+import { useParams, useRouter } from "next/navigation";
+import {
+  ArrowLeft,
+  Link2,
+  ExternalLink,
+  Copy,
+  CheckCircle2,
+  BarChart3,
+  Calendar,
+  MousePointerClick,
+  Smartphone,
+  Globe2,
+  Compass,
+  Trash2,
+  Loader2,
+  ShieldCheck,
+  TrendingUp,
+  AlertCircle,
+} from "lucide-react";
+import { linksApi, LinkDetailResponse } from "@/lib/linksApi";
+import { useDashboard } from "@/lib/DashboardContext";
+
+export default function LinkDetailPage() {
+  const params = useParams();
+  const router = useRouter();
+  const linkId = params.id as string;
+  const { showToast } = useDashboard();
+
+  const [data, setData] = useState<LinkDetailResponse | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [copied, setCopied] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    async function loadLink() {
+      try {
+        setLoading(true);
+        const res = await linksApi.getOne(linkId);
+        setData(res);
+      } catch (err: any) {
+        setError(err?.message || "Impossible de charger les statistiques du lien.");
+      } finally {
+        setLoading(false);
+      }
+    }
+    if (linkId) {
+      loadLink();
+    }
+  }, [linkId]);
+
+  const handleCopy = () => {
+    if (!data) return;
+    navigator.clipboard.writeText(data.link.shortUrl);
+    setCopied(true);
+    showToast("Lien copié dans le presse-papiers !", "success");
+    setTimeout(() => setCopied(false), 2000);
+  };
+
+  const handleDelete = async () => {
+    if (!confirm("Voulez-vous vraiment supprimer ce lien ?")) return;
+    try {
+      await linksApi.delete(linkId);
+      showToast("Lien supprimé avec succès.", "success");
+      router.push("/app/links");
+    } catch {
+      showToast("Erreur lors de la suppression.", "error");
+    }
+  };
+
+  if (loading) {
+    return (
+      <div className="p-16 text-center">
+        <Loader2 className="w-8 h-8 animate-spin mx-auto text-neon-lime mb-3" />
+        <p className="text-xs text-[#94A3B8]">Chargement des statistiques en direct...</p>
+      </div>
+    );
+  }
+
+  if (error || !data) {
+    return (
+      <div className="max-w-2xl mx-auto p-8 rounded-3xl bg-[#0D1320] border border-[#263247] text-center space-y-4">
+        <AlertCircle className="w-10 h-10 text-red-400 mx-auto" />
+        <h2 className="text-lg font-heading font-bold text-[#F5F7FA]">Lien introuvable</h2>
+        <p className="text-xs text-[#94A3B8]">{error || "Ce lien n'existe pas ou a été supprimé."}</p>
+        <Link
+          href="/app/links"
+          className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#111827] border border-[#263247] text-xs font-semibold text-[#F5F7FA] hover:bg-[#151C2B] transition-colors"
+        >
+          <ArrowLeft className="w-3.5 h-3.5" /> Retour aux liens
+        </Link>
+      </div>
+    );
+  }
+
+  const { link, stats } = data;
+  const maxClickDay = Math.max(...stats.clicksOverTime.map((d) => d.clicks), 1);
+
+  return (
+    <div className="space-y-6">
+      {/* Top Breadcrumb & Actions */}
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-6 border-b border-[#1B2535]">
+        <div className="flex items-center gap-3">
+          <Link
+            href="/app/links"
+            className="p-2 rounded-xl bg-[#111827] border border-[#263247] text-[#94A3B8] hover:text-[#F5F7FA] transition-colors"
+          >
+            <ArrowLeft className="w-4 h-4" />
+          </Link>
+          <div>
+            <h1 className="text-xl sm:text-2xl font-heading font-bold text-[#F5F7FA]">
+              {link.title || "Lien sans titre"}
+            </h1>
+            <p className="text-xs text-[#94A3B8] mt-0.5">
+              Créé le {new Date(link.createdAt).toLocaleDateString("fr-FR")}
+            </p>
+          </div>
+        </div>
+
+        <div className="flex items-center gap-2">
+          <button
+            onClick={handleCopy}
+            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[#111827] border border-[#263247] text-xs font-semibold text-[#F5F7FA] hover:border-neon-lime/40 transition-colors cursor-pointer"
+          >
+            {copied ? <CheckCircle2 className="w-3.5 h-3.5 text-neon-lime" /> : <Copy className="w-3.5 h-3.5" />}
+            <span>Copier l&apos;URL</span>
+          </button>
+          <button
+            onClick={handleDelete}
+            className="p-2 rounded-xl bg-[#111827] border border-[#263247] text-[#64748B] hover:text-red-400 hover:border-red-500/30 transition-colors cursor-pointer"
+            title="Supprimer"
+          >
+            <Trash2 className="w-4 h-4" />
+          </button>
+        </div>
+      </div>
+
+      {/* Hero Link Details Card */}
+      <div className="p-6 rounded-3xl bg-[#0D1320] border border-[#263247] space-y-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div>
+            <span className="text-[10px] font-mono uppercase tracking-wider text-[#64748B]">
+              Lien Court Actif
+            </span>
+            <div className="flex items-center gap-2 mt-1">
+              <span className="font-mono text-base font-bold text-neon-lime">
+                {link.shortUrl}
+              </span>
+              <a
+                href={link.shortUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="p-1 rounded-lg text-[#94A3B8] hover:text-[#F5F7FA] hover:bg-[#111827]"
+              >
+                <ExternalLink className="w-3.5 h-3.5" />
+              </a>
+            </div>
+          </div>
+
+          <div>
+            <span className="text-[10px] font-mono uppercase tracking-wider text-[#64748B]">
+              Destination Originale
+            </span>
+            <a
+              href={link.originalUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="text-xs text-[#94A3B8] hover:text-[#F5F7FA] hover:underline flex items-center gap-1.5 mt-1.5 truncate"
+            >
+              <span className="truncate">{link.originalUrl}</span>
+              <ExternalLink className="w-3 h-3 shrink-0" />
+            </a>
+          </div>
+        </div>
+
+        <div className="pt-4 border-t border-[#1B2535] flex flex-wrap items-center gap-4 text-xs">
+          <div className="flex items-center gap-2">
+            <span className="w-2 h-2 rounded-full bg-emerald-400" />
+            <span className="text-[#94A3B8]">Statut :</span>
+            <span className="font-semibold text-[#F5F7FA]">
+              {link.isActive ? "Actif & Redirection < 200ms" : "En pause"}
+            </span>
+          </div>
+
+          {link.expiresAt && (
+            <div className="flex items-center gap-1.5 text-[#64748B]">
+              <Calendar className="w-3.5 h-3.5" />
+              <span>Expire le : {new Date(link.expiresAt).toLocaleDateString("fr-FR")}</span>
+            </div>
+          )}
+
+          {link.maxClicks && (
+            <div className="flex items-center gap-1.5 text-[#64748B]">
+              <MousePointerClick className="w-3.5 h-3.5" />
+              <span>Limite : {link.clicks} / {link.maxClicks} clics</span>
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* KPI Cards Row */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="p-5 rounded-2xl bg-[#0D1320] border border-[#263247]">
+          <div className="flex items-center justify-between">
+            <span className="text-xs text-[#94A3B8] font-medium">Total Clics</span>
+            <div className="w-8 h-8 rounded-lg bg-neon-lime/10 border border-neon-lime/20 flex items-center justify-center text-neon-lime">
+              <MousePointerClick className="w-4 h-4" />
+            </div>
+          </div>
+          <p className="mt-3 text-3xl font-heading font-extrabold text-[#F5F7FA]">
+            {stats.totalClicks.toLocaleString()}
+          </p>
+          <span className="inline-flex items-center gap-1 mt-1 text-[11px] text-emerald-400">
+            <TrendingUp className="w-3 h-3" /> Suivi en direct
+          </span>
+        </div>
+
+        <div className="p-5 rounded-2xl bg-[#0D1320] border border-[#263247]">
+          <div className="flex items-center justify-between">
+            <span className="text-xs text-[#94A3B8] font-medium">Top Source</span>
+            <div className="w-8 h-8 rounded-lg bg-signal-cyan/10 border border-signal-cyan/20 flex items-center justify-center text-signal-cyan">
+              <Compass className="w-4 h-4" />
+            </div>
+          </div>
+          <p className="mt-3 text-xl font-heading font-bold text-[#F5F7FA] truncate">
+            {stats.topReferrers[0]?.name || "Direct / Aucun"}
+          </p>
+          <span className="text-[11px] text-[#64748B] mt-1 block">
+            {stats.topReferrers[0]?.percentage || 0}% du trafic total
+          </span>
+        </div>
+
+        <div className="p-5 rounded-2xl bg-[#0D1320] border border-[#263247]">
+          <div className="flex items-center justify-between">
+            <span className="text-xs text-[#94A3B8] font-medium">Appareil Majeur</span>
+            <div className="w-8 h-8 rounded-lg bg-purple-500/10 border border-purple-500/20 flex items-center justify-center text-purple-400">
+              <Smartphone className="w-4 h-4" />
+            </div>
+          </div>
+          <p className="mt-3 text-xl font-heading font-bold text-[#F5F7FA]">
+            {stats.devices[0]?.name || "Mobile"}
+          </p>
+          <span className="text-[11px] text-[#64748B] mt-1 block">
+            {stats.devices[0]?.percentage || 0}% des utilisateurs
+          </span>
+        </div>
+
+        <div className="p-5 rounded-2xl bg-[#0D1320] border border-[#263247]">
+          <div className="flex items-center justify-between">
+            <span className="text-xs text-[#94A3B8] font-medium">Zone Principale</span>
+            <div className="w-8 h-8 rounded-lg bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-400">
+              <Globe2 className="w-4 h-4" />
+            </div>
+          </div>
+          <p className="mt-3 text-xl font-heading font-bold text-[#F5F7FA]">
+            {stats.countries[0]?.name || "Bénin"}
+          </p>
+          <span className="text-[11px] text-[#64748B] mt-1 block">Trafic majoritaire</span>
+        </div>
+      </div>
+
+      {/* Interactive Activity Chart (7 Days) */}
+      <div className="p-6 rounded-3xl bg-[#0D1320] border border-[#263247] space-y-4">
+        <div className="flex items-center justify-between">
+          <div>
+            <h3 className="font-heading font-bold text-base text-[#F5F7FA]">
+              Évolution des clics (7 derniers jours)
+            </h3>
+            <p className="text-xs text-[#94A3B8] mt-0.5">Activité quotidienne enregistrée</p>
+          </div>
+          <span className="text-xs font-semibold px-2.5 py-1 rounded-lg bg-[#111827] text-neon-lime border border-[#263247]">
+            {stats.totalClicks} clics au total
+          </span>
+        </div>
+
+        {/* Bar Chart Visualization */}
+        <div className="h-44 pt-6 flex items-end justify-between gap-2 sm:gap-4 border-b border-[#1B2535] pb-2">
+          {stats.clicksOverTime.map((d, index) => {
+            const heightPercent = Math.max(Math.round((d.clicks / maxClickDay) * 100), 8);
+            return (
+              <div key={index} className="flex-1 flex flex-col items-center gap-2 group h-full justify-end">
+                <div className="text-[10px] text-neon-lime opacity-0 group-hover:opacity-100 transition-opacity font-mono">
+                  {d.clicks}
+                </div>
+                <div
+                  style={{ height: `${heightPercent}%` }}
+                  className="w-full max-w-[42px] rounded-t-lg bg-gradient-to-t from-[#2F6FFF] to-signal-cyan group-hover:brightness-125 transition-all shadow-[0_0_12px_rgba(47,111,255,0.3)]"
+                />
+                <span className="text-[10px] font-mono text-[#64748B] truncate max-w-full">
+                  {d.date.slice(5)}
+                </span>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Distribution Breakdown Grid */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        {/* Top Referrers */}
+        <div className="p-5 rounded-3xl bg-[#0D1320] border border-[#263247] space-y-3">
+          <h4 className="font-heading font-semibold text-xs text-[#F5F7FA] uppercase tracking-wider flex items-center gap-2">
+            <Compass className="w-4 h-4 text-neon-lime" /> Sources &amp; Référents
+          </h4>
+          <div className="space-y-2.5 pt-1">
+            {stats.topReferrers.length === 0 ? (
+              <p className="text-xs text-[#64748B]">Aucune source enregistrée pour le moment.</p>
+            ) : (
+              stats.topReferrers.slice(0, 5).map((item, idx) => (
+                <div key={idx} className="space-y-1">
+                  <div className="flex items-center justify-between text-xs">
+                    <span className="text-[#F5F7FA] truncate font-medium">{item.name}</span>
+                    <span className="text-[#94A3B8] font-mono">{item.count} clics ({item.percentage}%)</span>
+                  </div>
+                  <div className="w-full h-1.5 rounded-full bg-[#111827] overflow-hidden">
+                    <div
+                      style={{ width: `${item.percentage}%` }}
+                      className="h-full bg-neon-lime rounded-full"
+                    />
+                  </div>
+                </div>
+              ))
+            )}
+          </div>
+        </div>
+
+        {/* Devices Breakdown */}
+        <div className="p-5 rounded-3xl bg-[#0D1320] border border-[#263247] space-y-3">
+          <h4 className="font-heading font-semibold text-xs text-[#F5F7FA] uppercase tracking-wider flex items-center gap-2">
+            <Smartphone className="w-4 h-4 text-signal-cyan" /> Appareils
+          </h4>
+          <div className="space-y-2.5 pt-1">
+            {stats.devices.length === 0 ? (
+              <p className="text-xs text-[#64748B]">En attente de visites...</p>
+            ) : (
+              stats.devices.map((item, idx) => (
+                <div key={idx} className="space-y-1">
+                  <div className="flex items-center justify-between text-xs">
+                    <span className="text-[#F5F7FA] font-medium">{item.name}</span>
+                    <span className="text-[#94A3B8] font-mono">{item.percentage}%</span>
+                  </div>
+                  <div className="w-full h-1.5 rounded-full bg-[#111827] overflow-hidden">
+                    <div
+                      style={{ width: `${item.percentage}%` }}
+                      className="h-full bg-signal-cyan rounded-full"
+                    />
+                  </div>
+                </div>
+              ))
+            )}
+          </div>
+        </div>
+
+        {/* Browsers Breakdown */}
+        <div className="p-5 rounded-3xl bg-[#0D1320] border border-[#263247] space-y-3">
+          <h4 className="font-heading font-semibold text-xs text-[#F5F7FA] uppercase tracking-wider flex items-center gap-2">
+            <Globe2 className="w-4 h-4 text-[#8B5CF6]" /> Navigateurs
+          </h4>
+          <div className="space-y-2.5 pt-1">
+            {stats.browsers.length === 0 ? (
+              <p className="text-xs text-[#64748B]">En attente de visites...</p>
+            ) : (
+              stats.browsers.map((item, idx) => (
+                <div key={idx} className="space-y-1">
+                  <div className="flex items-center justify-between text-xs">
+                    <span className="text-[#F5F7FA] font-medium">{item.name}</span>
+                    <span className="text-[#94A3B8] font-mono">{item.percentage}%</span>
+                  </div>
+                  <div className="w-full h-1.5 rounded-full bg-[#111827] overflow-hidden">
+                    <div
+                      style={{ width: `${item.percentage}%` }}
+                      className="h-full bg-[#8B5CF6] rounded-full"
+                    />
+                  </div>
+                </div>
+              ))
+            )}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
