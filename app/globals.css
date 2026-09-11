@@ -1,26 +1,146 @@
 @import "tailwindcss";
 
+@theme {
+  --font-heading: var(--font-heading), "Sora", sans-serif;
+  --font-sans: var(--font-sans), "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+
+  /* Color System */
+  --color-obsidian: #080B12;
+  --color-deep-graphite: #0D1320;
+  --color-graphite: #111827;
+  --color-elevated-navy: #172033;
+
+  /* Identité de marque : bleu électrique, avec un dégradé vers un bleu ciel
+     plus clair pour les halos et effets de fond (voir --gradient-signal
+     plus bas). Reste dans la même famille de teintes que le fond (navy),
+     donc le bleu ressort par la luminosité et la saturation plutôt que par
+     un contraste de couleur — plus sobre et cohérent qu'un accent opposé.
+     Noms de variables inchangés pour ne rien casser dans le code existant
+     (bg-neon-lime, text-neon-lime, etc.) — seule la valeur change. */
+  --color-neon-lime: #2F6FFF;
+  --color-lime-hover: #5C8FFF;
+  --color-signal-cyan: #38BDF8;
+  --gradient-signal: linear-gradient(135deg, var(--color-neon-lime), var(--color-signal-cyan));
+
+  --color-soft-white: #F5F7FA;
+  --color-slate-subtle: #94A3B8;
+  --color-muted-slate: #64748B;
+
+  --color-border-default: #263247;
+  --color-border-subtle: #1B2535;
+  --color-border-strong: #344158;
+
+  /* Couleurs sémantiques : volontairement éloignées du duo de marque pour
+     rester lisibles comme des statuts, pas comme de la décoration. */
+  --color-emerald-accent: #22C55E;
+  --color-amber-accent: #F5A623;
+  --color-red-accent: #EF4444;
+  --color-violet-accent: #8B5CF6;
+}
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --background: #080B12;
+  --foreground: #F5F7FA;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background-color: #080B12;
+  color: #F5F7FA;
+  font-family: var(--font-sans);
+  overflow-x: hidden;
+}
+
+h1,
+h2,
+h3,
+h4,
+.font-heading {
+  font-family: var(--font-heading);
+}
+
+/* Custom technical scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #080B12;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #263247;
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #344158;
+}
+
+/* CSS Keyframes for Guaranteed Fluid Animations */
+@keyframes floatPhone {
+
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+
+  50% {
+    transform: translateY(-12px);
+  }
+}
+
+@keyframes pulseGlow {
+
+  0%,
+  100% {
+    transform: translate(-50%, -50%) scale(1);
+    opacity: 0.25;
+  }
+
+  50% {
+    transform: translate(-50%, -50%) scale(1.25);
+    opacity: 0.55;
+  }
+}
+
+@keyframes shimmerBar {
+  0% {
+    width: 0%;
+  }
+
+  100% {
+    width: var(--target-width, 100%);
+  }
+}
+
+@keyframes badgePing {
+
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+
+  50% {
+    transform: scale(1.6);
+    opacity: 0.4;
+  }
+}
+
+.animate-float {
+  animation: floatPhone 5s ease-in-out infinite;
+}
+
+.animate-glow {
+  animation: pulseGlow 6s ease-in-out infinite;
+}
+
+.animate-badge-ping {
+  animation: badgePing 2s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+
+/* Utilitaire pour appliquer le dégradé de signature (halos, fonds de section,
+   texte en dégradé via background-clip). */
+.bg-gradient-signal {
+  background-image: var(--gradient-signal);
 }
