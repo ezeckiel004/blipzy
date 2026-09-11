@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import React from "react";
 import Link from "next/link";
@@ -20,8 +20,10 @@ import {
   ChevronRight,
   Sparkles,
   Layers,
+  Lock,
 } from "lucide-react";
 import { useDashboard } from "@/lib/DashboardContext";
+import { useAuth } from "@/lib/AuthContext";
 
 export function Sidebar() {
   const pathname = usePathname();
@@ -31,7 +33,14 @@ export function Sidebar() {
     sidebarCollapsed,
     setSidebarCollapsed,
     activeWorkspace,
+    showToast,
   } = useDashboard();
+  const { user, logout } = useAuth();
+
+  const userPlan = (user?.plan || "FREE").toUpperCase(); // FREE, STARTER, PRO
+  const isFreePlan = userPlan === "FREE";
+  const isStarterPlan = userPlan === "STARTER";
+  const isProPlan = userPlan === "PRO";
 
   const mainNav = [
     { label: "Overview", href: "/app/dashboard", icon: LayoutDashboard },
@@ -39,16 +48,28 @@ export function Sidebar() {
     { label: "QR Codes", href: "/app/qr-codes", icon: QrCode },
     { label: "Files", href: "/app/files", icon: Files },
     { label: "Forms", href: "/app/forms", icon: FileSpreadsheet },
-    { label: "Analytics", href: "/app/analytics", icon: BarChart3 },
+    {
+      label: "Analytics",
+      href: "/app/analytics",
+      icon: BarChart3,
+      planBadge: isFreePlan ? "Starter" : undefined,
+    },
   ];
 
+  // La gestion des membres d'équipe est réservée aux plans Starter et Pro
   const workspaceNav = [
-    { label: "Team members", href: "/app/team", icon: Users },
+    {
+      label: "Team members",
+      href: "/app/team",
+      icon: Users,
+      minPlan: "PRO",
+      planBadge: !isProPlan ? "Pro" : undefined,
+    },
     { label: "Workspace settings", href: "/app/settings/workspace", icon: Settings },
   ];
 
   const accountNav = [
-    { label: "Billing", href: "/app/billing", icon: CreditCard },
+    { label: "Billing & Plans", href: "/app/billing", icon: CreditCard },
     { label: "Help center", href: "/app/help", icon: LifeBuoy },
   ];
 
@@ -111,26 +132,36 @@ export function Sidebar() {
           <div className="px-3 py-3 border-b border-[#1B2535]">
             <div className="flex items-center justify-between px-3 py-2 rounded-xl bg-[#111827] border border-[#263247] hover:border-[#2A364A] transition-colors cursor-pointer group">
               <div className="flex items-center gap-2.5 min-w-0">
-                <div className="w-6 h-6 rounded-md bg-[#151C2B] border border-[#263247] flex items-center justify-center text-neon-lime font-heading font-bold text-xs">
-                  {activeWorkspace[0]}
+                <div className="w-6 h-6 rounded-md bg-[#151C2B] border border-[#263247] flex items-center justify-center text-neon-lime font-heading font-bold text-xs shrink-0">
+                  {user?.name ? user.name[0].toUpperCase() : activeWorkspace[0]}
                 </div>
                 <div className="min-w-0">
                   <p className="text-xs font-semibold text-[#F5F7FA] truncate">
-                    {activeWorkspace}
+                    {user?.name ? `Espace ${user.name.split(" ")[0]}` : activeWorkspace}
                   </p>
-                  <p className="text-[10px] text-[#64748B] truncate">Plan Pro • 4 membres</p>
+                  <p className="text-[10px] text-[#64748B] truncate">
+                    Plan {userPlan} • {isProPlan ? "Multi-membres" : isStarterPlan ? "Starter" : "Solo"}
+                  </p>
                 </div>
               </div>
-              <Layers className="w-3.5 h-3.5 text-[#94A3B8] group-hover:text-neon-lime transition-colors shrink-0" />
+              <span className={`px-1.5 py-0.5 rounded text-[9px] font-bold uppercase tracking-wider ${
+                isProPlan
+                  ? "bg-neon-lime/10 text-neon-lime border border-neon-lime/30"
+                  : isStarterPlan
+                  ? "bg-signal-cyan/10 text-signal-cyan border border-signal-cyan/30"
+                  : "bg-[#1B2535] text-[#94A3B8] border border-[#263247]"
+              }`}>
+                {userPlan}
+              </span>
             </div>
           </div>
         ) : (
           <div className="py-3 flex justify-center border-b border-[#1B2535]">
             <div
               className="w-9 h-9 rounded-xl bg-[#111827] border border-[#263247] flex items-center justify-center text-neon-lime font-heading font-bold text-xs cursor-pointer hover:border-neon-lime/40"
-              title={activeWorkspace}
+              title={`${activeWorkspace} (Plan ${userPlan})`}
             >
-              {activeWorkspace[0]}
+              {user?.name ? user.name[0].toUpperCase() : activeWorkspace[0]}
             </div>
           </div>
         )}
@@ -156,25 +187,32 @@ export function Sidebar() {
                   key={item.href}
                   href={item.href}
                   onClick={() => setSidebarOpen(false)}
-                  className={`group relative flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-medium transition-all duration-150 ${
+                  className={`group relative flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium transition-all duration-150 ${
                     isActive
                       ? "bg-[#111827] text-[#F5F7FA] border border-[#263247] shadow-sm"
                       : "text-[#94A3B8] hover:text-[#F5F7FA] hover:bg-[#111827]/60"
                   } ${sidebarCollapsed ? "justify-center px-0" : ""}`}
                   title={sidebarCollapsed ? item.label : undefined}
                 >
-                  {/* Subtle Acid Lime active indicator bar */}
-                  {isActive && (
-                    <span className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-5 rounded-r-full bg-neon-lime shadow-[0_0_8px_#2F6FFF]" />
+                  <div className="flex items-center gap-3 min-w-0">
+                    {isActive && (
+                      <span className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-5 rounded-r-full bg-neon-lime shadow-[0_0_8px_#2F6FFF]" />
+                    )}
+                    <Icon
+                      className={`w-4 h-4 shrink-0 transition-colors ${
+                        isActive
+                          ? "text-neon-lime"
+                          : "text-[#94A3B8] group-hover:text-[#F5F7FA]"
+                      }`}
+                    />
+                    {!sidebarCollapsed && <span className="truncate">{item.label}</span>}
+                  </div>
+
+                  {!sidebarCollapsed && item.planBadge && (
+                    <span className="text-[9px] font-semibold px-1.5 py-0.5 rounded bg-[#151C2B] text-[#94A3B8] border border-[#263247] group-hover:border-neon-lime/30 group-hover:text-neon-lime transition-colors">
+                      {item.planBadge}
+                    </span>
                   )}
-                  <Icon
-                    className={`w-4 h-4 shrink-0 transition-colors ${
-                      isActive
-                        ? "text-neon-lime"
-                        : "text-[#94A3B8] group-hover:text-[#F5F7FA]"
-                    }`}
-                  />
-                  {!sidebarCollapsed && <span className="truncate">{item.label}</span>}
                 </Link>
               );
             })}
@@ -190,29 +228,40 @@ export function Sidebar() {
             {workspaceNav.map((item) => {
               const Icon = item.icon;
               const isActive = pathname.startsWith(item.href);
+              const isLocked = item.minPlan === "PRO" && !isProPlan;
+
               return (
                 <Link
                   key={item.href}
                   href={item.href}
                   onClick={() => setSidebarOpen(false)}
-                  className={`group relative flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-medium transition-all duration-150 ${
+                  className={`group relative flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium transition-all duration-150 ${
                     isActive
                       ? "bg-[#111827] text-[#F5F7FA] border border-[#263247]"
                       : "text-[#94A3B8] hover:text-[#F5F7FA] hover:bg-[#111827]/60"
                   } ${sidebarCollapsed ? "justify-center px-0" : ""}`}
                   title={sidebarCollapsed ? item.label : undefined}
                 >
-                  {isActive && (
-                    <span className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-5 rounded-r-full bg-neon-lime" />
+                  <div className="flex items-center gap-3 min-w-0">
+                    {isActive && (
+                      <span className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-5 rounded-r-full bg-neon-lime" />
+                    )}
+                    <Icon
+                      className={`w-4 h-4 shrink-0 transition-colors ${
+                        isActive
+                          ? "text-neon-lime"
+                          : "text-[#94A3B8] group-hover:text-[#F5F7FA]"
+                      }`}
+                    />
+                    {!sidebarCollapsed && <span className="truncate">{item.label}</span>}
+                  </div>
+
+                  {!sidebarCollapsed && item.planBadge && (
+                    <span className="flex items-center gap-1 text-[9px] font-semibold px-1.5 py-0.5 rounded bg-neon-lime/10 text-neon-lime border border-neon-lime/20">
+                      <Lock className="w-2.5 h-2.5" />
+                      {item.planBadge}
+                    </span>
                   )}
-                  <Icon
-                    className={`w-4 h-4 shrink-0 transition-colors ${
-                      isActive
-                        ? "text-neon-lime"
-                        : "text-[#94A3B8] group-hover:text-[#F5F7FA]"
-                    }`}
-                  />
-                  {!sidebarCollapsed && <span className="truncate">{item.label}</span>}
                 </Link>
               );
             })}
@@ -258,38 +307,42 @@ export function Sidebar() {
         </div>
 
         {/* Upgrade Card (inspiration style) */}
-        {!sidebarCollapsed ? (
-          <div className="p-3">
-            <div className="p-3.5 rounded-2xl bg-[#111827] border border-[#263247] relative overflow-hidden">
-              <div className="flex items-center gap-2 mb-1.5">
-                <span className="w-5 h-5 rounded-lg bg-neon-lime/10 border border-neon-lime/20 flex items-center justify-center text-neon-lime">
-                  <Sparkles className="w-3 h-3" />
-                </span>
-                <span className="text-xs font-heading font-bold text-[#F5F7FA]">
-                  Passez à Pro
-                </span>
+        {!isProPlan && (
+          !sidebarCollapsed ? (
+            <div className="p-3">
+              <div className="p-3.5 rounded-2xl bg-[#111827] border border-[#263247] relative overflow-hidden">
+                <div className="flex items-center gap-2 mb-1.5">
+                  <span className="w-5 h-5 rounded-lg bg-neon-lime/10 border border-neon-lime/20 flex items-center justify-center text-neon-lime">
+                    <Sparkles className="w-3 h-3" />
+                  </span>
+                  <span className="text-xs font-heading font-bold text-[#F5F7FA]">
+                    {isStarterPlan ? "Passez à Pro" : "Passez à Starter ou Pro"}
+                  </span>
+                </div>
+                <p className="text-[11px] text-[#94A3B8] mb-3 leading-relaxed">
+                  {isStarterPlan
+                    ? "Accédez aux membres d'équipe, analytics illimités et QR sans branding."
+                    : "Débloquez plus de liens, QR dynamiques et la collaboration d'équipe."}
+                </p>
+                <Link
+                  href="/app/billing"
+                  className="block text-center w-full py-1.5 px-3 rounded-xl bg-neon-lime text-obsidian text-xs font-heading font-semibold hover:bg-lime-hover transition-colors shadow-sm"
+                >
+                  Mettre à niveau
+                </Link>
               </div>
-              <p className="text-[11px] text-[#94A3B8] mb-3 leading-relaxed">
-                Domaines personnalisés, analytics illimités et QR dynamiques sans restriction.
-              </p>
+            </div>
+          ) : (
+            <div className="py-2 flex justify-center">
               <Link
                 href="/app/billing"
-                className="block text-center w-full py-1.5 px-3 rounded-xl bg-neon-lime text-obsidian text-xs font-heading font-semibold hover:bg-lime-hover transition-colors shadow-sm"
+                className="w-9 h-9 rounded-xl bg-neon-lime/10 border border-neon-lime/30 text-neon-lime flex items-center justify-center hover:bg-neon-lime hover:text-obsidian transition-colors"
+                title="Mettre à niveau"
               >
-                Mettre à niveau
+                <Sparkles className="w-4 h-4" />
               </Link>
             </div>
-          </div>
-        ) : (
-          <div className="py-2 flex justify-center">
-            <Link
-              href="/app/billing"
-              className="w-9 h-9 rounded-xl bg-neon-lime/10 border border-neon-lime/30 text-neon-lime flex items-center justify-center hover:bg-neon-lime hover:text-obsidian transition-colors"
-              title="Passez à Pro"
-            >
-              <Sparkles className="w-4 h-4" />
-            </Link>
-          </div>
+          )
         )}
 
         {/* Bottom User Profile */}
@@ -300,29 +353,33 @@ export function Sidebar() {
               className="flex items-center gap-2.5 min-w-0"
               onClick={() => setSidebarOpen(false)}
             >
-              <div className="w-8 h-8 rounded-full bg-[#151C2B] border border-[#263247] flex items-center justify-center text-xs font-bold text-neon-lime shrink-0">
-                EK
+              <div className="w-8 h-8 rounded-full bg-[#151C2B] border border-[#263247] flex items-center justify-center text-xs font-bold text-neon-lime shrink-0 uppercase">
+                {user?.name ? user.name.substring(0, 2) : user?.email ? user.email.substring(0, 2) : "BZ"}
               </div>
               {!sidebarCollapsed && (
                 <div className="min-w-0">
                   <p className="text-xs font-semibold text-[#F5F7FA] truncate">
-                    Ezeckiel K.
+                    {user?.name || "Membre Blipzy"}
                   </p>
                   <p className="text-[10px] text-[#64748B] truncate">
-                    ezeckiel@blipzy.co
+                    {user?.email || "Connecté"}
                   </p>
                 </div>
               )}
             </Link>
 
             {!sidebarCollapsed && (
-              <Link
-                href="/login"
-                className="w-7 h-7 rounded-lg text-[#94A3B8] hover:text-[#EF4444] hover:bg-[#151C2B] flex items-center justify-center transition-colors"
+              <button
+                type="button"
+                onClick={async () => {
+                  showToast("Déconnexion...", "info");
+                  await logout();
+                }}
+                className="w-7 h-7 rounded-lg text-[#94A3B8] hover:text-[#EF4444] hover:bg-[#151C2B] flex items-center justify-center transition-colors cursor-pointer"
                 title="Déconnexion"
               >
                 <LogOut className="w-3.5 h-3.5" />
-              </Link>
+              </button>
             )}
           </div>
         </div>

@@ -81,7 +81,16 @@ export function TopBar() {
 
         <div className="flex items-center gap-2 text-xs text-[#64748B] truncate">
           <span className="hidden sm:inline-block font-medium text-[#94A3B8]">
-            {activeWorkspace}
+            {user?.name ? `Espace ${user.name.split(" ")[0]}` : activeWorkspace}
+          </span>
+          <span className={`hidden sm:inline-block px-1.5 py-0.2 rounded text-[9px] font-bold uppercase tracking-wider ${
+            (user?.plan || "FREE").toUpperCase() === "PRO"
+              ? "bg-neon-lime/10 text-neon-lime border border-neon-lime/30"
+              : (user?.plan || "FREE").toUpperCase() === "STARTER"
+              ? "bg-signal-cyan/10 text-signal-cyan border border-signal-cyan/30"
+              : "bg-[#1B2535] text-[#94A3B8] border border-[#263247]"
+          }`}>
+            {(user?.plan || "FREE").toUpperCase()}
           </span>
           <span className="hidden sm:inline-block">/</span>
           <span className="font-heading font-semibold text-sm text-[#F5F7FA]">
@@ -221,10 +230,21 @@ export function TopBar() {
           {userMenuOpen && (
             <div className="absolute right-0 mt-2 w-56 rounded-2xl bg-[#111827] border border-[#263247] shadow-2xl p-1.5 z-50 animate-in fade-in zoom-in-95">
               <div className="px-3 py-2 border-b border-[#1B2535] mb-1">
-                <p className="text-xs font-semibold text-[#F5F7FA] truncate">
-                  {user?.name || "Membre Blipzy"}
-                </p>
-                <p className="text-[10px] text-[#64748B] truncate">
+                <div className="flex items-center justify-between gap-2">
+                  <p className="text-xs font-semibold text-[#F5F7FA] truncate">
+                    {user?.name || "Membre Blipzy"}
+                  </p>
+                  <span className={`px-1.5 py-0.2 rounded text-[9px] font-bold uppercase tracking-wider ${
+                    (user?.plan || "FREE").toUpperCase() === "PRO"
+                      ? "bg-neon-lime/10 text-neon-lime border border-neon-lime/30"
+                      : (user?.plan || "FREE").toUpperCase() === "STARTER"
+                      ? "bg-signal-cyan/10 text-signal-cyan border border-signal-cyan/30"
+                      : "bg-[#1B2535] text-[#94A3B8] border border-[#263247]"
+                  }`}>
+                    {(user?.plan || "FREE").toUpperCase()}
+                  </span>
+                </div>
+                <p className="text-[10px] text-[#64748B] truncate mt-0.5">
                   {user?.email || "Connecté"}
                 </p>
               </div>
