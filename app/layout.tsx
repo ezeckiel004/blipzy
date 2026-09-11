@@ -19,11 +19,72 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: "Blipzy — One link. More possibilities.",
+  title: {
+    default: "Blipzy — One link. More possibilities.",
+    template: "%s | Blipzy",
+  },
   description:
-    "Create short links, dynamic QR codes, shareable files, and powerful forms — all from one simple, high-performance workspace.",
+    "Plateforme tout-en-un pour créateurs et entreprises : réduisez vos liens, générez des QR codes dynamiques personnalisés, partagez des fichiers et collectez des leads avec des formulaires performants.",
+  keywords: [
+    "raccourcisseur de lien",
+    "short links",
+    "QR code dynamique",
+    "partage de fichiers",
+    "formulaires interactifs",
+    "analytics liens",
+    "link management",
+    "blipzy",
+  ],
+  authors: [{ name: "Blipzy Team" }],
+  creator: "Blipzy",
+  metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL || "https://blipzy-ecru.vercel.app"),
+  alternates: {
+    canonical: "/",
+  },
   icons: {
-    icon: "/blipzy.png",
+    icon: [
+      { url: "/blipzy-icon.png", type: "image/png" },
+      { url: "/blipzy.png", type: "image/png" },
+    ],
+    shortcut: "/blipzy-icon.png",
+    apple: [
+      { url: "/blipzy-icon.png", sizes: "180x180", type: "image/png" },
+    ],
+  },
+  openGraph: {
+    title: "Blipzy — One link. More possibilities.",
+    description:
+      "Réduisez vos liens, générez des QR codes dynamiques, partagez des fichiers et créez des formulaires sur une plateforme ultra-rapide.",
+    url: "https://blipzy-ecru.vercel.app",
+    siteName: "Blipzy",
+    images: [
+      {
+        url: "/blipzy-logo.png",
+        width: 1200,
+        height: 630,
+        alt: "Blipzy — One link. More possibilities.",
+      },
+    ],
+    locale: "fr_FR",
+    type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Blipzy — One link. More possibilities.",
+    description:
+      "La suite moderne pour vos liens courts, QR codes et formulaires avec statistiques détaillées.",
+    images: ["/blipzy-logo.png"],
+  },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-video-preview": -1,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+    },
   },
 };
 
