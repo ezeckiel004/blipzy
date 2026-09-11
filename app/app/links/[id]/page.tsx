@@ -463,8 +463,10 @@ export default function LinkDetailPage() {
                         </span>
                       </td>
 
-                      <td className="py-3.5 px-4 text-right font-mono text-[#64748B]">
-                        {click.ipAddress ? click.ipAddress.replace(/:\d+$/, "") : "Anonymisé"}
+                      <td className="py-3.5 px-4 text-right">
+                        <span className="font-mono text-xs text-signal-cyan bg-[#111827] px-2.5 py-1 rounded-md border border-[#263247]">
+                          {click.ipAddress || "127.0.0.1"}
+                        </span>
                       </td>
                     </tr>
                   );
