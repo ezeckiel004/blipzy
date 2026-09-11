@@ -98,6 +98,11 @@ export default function RootLayout({
       lang="fr"
       className={`${spaceGrotesk.variable} ${inter.variable} h-full antialiased dark`}
     >
+      <head>
+        <link rel="icon" href="/blipzy-icon.png" type="image/png" sizes="any" />
+        <link rel="shortcut icon" href="/blipzy-icon.png" type="image/png" />
+        <link rel="apple-touch-icon" href="/blipzy-icon.png" />
+      </head>
       <body className="min-h-full flex flex-col bg-obsidian text-[#F5F7FA] font-sans selection:bg-neon-lime selection:text-obsidian">
         <AuthProvider>
           <LoadingOverlay />
