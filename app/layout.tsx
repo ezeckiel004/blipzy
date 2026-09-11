@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Space_Grotesk, Inter } from "next/font/google";
 import { LoadingOverlay } from "@/components/ui/LoadingOverlay";
+import { AuthProvider } from "@/lib/AuthContext";
 import "./globals.css";
 
 const spaceGrotesk = Space_Grotesk({
@@ -37,8 +38,10 @@ export default function RootLayout({
       className={`${spaceGrotesk.variable} ${inter.variable} h-full antialiased dark`}
     >
       <body className="min-h-full flex flex-col bg-obsidian text-[#F5F7FA] font-sans selection:bg-neon-lime selection:text-obsidian">
-        <LoadingOverlay />
-        {children}
+        <AuthProvider>
+          <LoadingOverlay />
+          {children}
+        </AuthProvider>
       </body>
     </html>
   );

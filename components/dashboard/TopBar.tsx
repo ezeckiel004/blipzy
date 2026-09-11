@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import React, { useState, useRef, useEffect } from "react";
 import Link from "next/link";
@@ -20,10 +20,12 @@ import {
   ChevronDown,
 } from "lucide-react";
 import { useDashboard } from "@/lib/DashboardContext";
+import { useAuth } from "@/lib/AuthContext";
 
 export function TopBar() {
   const pathname = usePathname();
   const { sidebarOpen, setSidebarOpen, activeWorkspace, showToast } = useDashboard();
+  const { user, logout } = useAuth();
 
   const [createMenuOpen, setCreateMenuOpen] = useState(false);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
@@ -210,17 +212,21 @@ export function TopBar() {
         <div className="relative" ref={userRef}>
           <button
             onClick={() => setUserMenuOpen(!userMenuOpen)}
-            className="w-8 h-8 rounded-full bg-[#151C2B] border border-[#263247] flex items-center justify-center text-xs font-bold text-neon-lime hover:border-neon-lime/40 transition-colors"
+            className="w-8 h-8 rounded-full bg-[#151C2B] border border-[#263247] flex items-center justify-center text-xs font-bold text-neon-lime hover:border-neon-lime/40 transition-colors uppercase"
             aria-label="Menu utilisateur"
           >
-            EK
+            {user?.name ? user.name.substring(0, 2) : user?.email ? user.email.substring(0, 2) : "BZ"}
           </button>
 
           {userMenuOpen && (
             <div className="absolute right-0 mt-2 w-56 rounded-2xl bg-[#111827] border border-[#263247] shadow-2xl p-1.5 z-50 animate-in fade-in zoom-in-95">
               <div className="px-3 py-2 border-b border-[#1B2535] mb-1">
-                <p className="text-xs font-semibold text-[#F5F7FA]">Ezeckiel K.</p>
-                <p className="text-[10px] text-[#64748B]">ezeckiel@blipzy.co</p>
+                <p className="text-xs font-semibold text-[#F5F7FA] truncate">
+                  {user?.name || "Membre Blipzy"}
+                </p>
+                <p className="text-[10px] text-[#64748B] truncate">
+                  {user?.email || "Connecté"}
+                </p>
               </div>
 
               <Link
@@ -250,17 +256,18 @@ export function TopBar() {
 
               <div className="my-1 border-t border-[#1B2535]" />
 
-              <Link
-                href="/login"
-                onClick={() => {
+              <button
+                type="button"
+                onClick={async () => {
                   setUserMenuOpen(false);
-                  showToast("Déconnexion réussie", "info");
+                  showToast("Déconnexion en cours...", "info");
+                  await logout();
                 }}
-                className="flex items-center gap-2.5 px-3 py-1.5 rounded-xl text-xs text-[#EF4444] hover:bg-[#EF4444]/10 transition-colors"
+                className="w-full flex items-center gap-2.5 px-3 py-1.5 rounded-xl text-xs text-[#EF4444] hover:bg-[#EF4444]/10 transition-colors text-left cursor-pointer"
               >
                 <LogOut className="w-3.5 h-3.5" />
                 Déconnexion
-              </Link>
+              </button>
             </div>
           )}
         </div>
