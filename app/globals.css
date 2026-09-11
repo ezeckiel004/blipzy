@@ -6,7 +6,7 @@
 
   /* Blipzy Strict Color System */
   --color-obsidian: #080B12;        /* Void Black */
-  --color-deep-graphite: #0D1321;   /* Midnight */
+  --color-deep-graphite: #0D1320;   /* Midnight */
   --color-graphite: #111827;        /* Surface */
   --color-elevated-navy: #151C2B;   /* Surface Elevated */
 
@@ -17,13 +17,13 @@
   --gradient-signal: linear-gradient(135deg, #C7FF00, #38BDF8);
 
   /* Typography Colors */
-  --color-soft-white: #F5F7F2;      /* Main text */
-  --color-slate-subtle: #98A2B3;    /* Secondary text */
-  --color-muted-slate: #667085;     /* Muted text */
+  --color-soft-white: #F5F7FA;      /* Main text */
+  --color-slate-subtle: #94A3B8;    /* Secondary text */
+  --color-muted-slate: #64748B;     /* Muted text */
 
   /* Borders */
-  --color-border-default: #202938;  /* Border main */
-  --color-border-subtle: #18202E;   /* Border subtle */
+  --color-border-default: #263247;  /* Border main */
+  --color-border-subtle: #1B2535;   /* Border subtle */
   --color-border-strong: #2A364A;
 
   /* Semantics */

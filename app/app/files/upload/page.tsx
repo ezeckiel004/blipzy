@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React, { useState } from "react";
 import Link from "next/link";
@@ -50,35 +50,35 @@ export default function UploadFilePage() {
     <div className="max-w-3xl mx-auto space-y-6">
       <Link
         href="/app/files"
-        className="inline-flex items-center gap-2 text-xs font-medium text-[#98A2B3] hover:text-[#F5F7F2] transition-colors"
+        className="inline-flex items-center gap-2 text-xs font-medium text-[#94A3B8] hover:text-[#F5F7FA] transition-colors"
       >
         <ArrowLeft className="w-3.5 h-3.5" /> Retour aux fichiers
       </Link>
 
       <div>
-        <h1 className="text-2xl font-heading font-bold text-[#F5F7F2]">
+        <h1 className="text-2xl font-heading font-bold text-[#F5F7FA]">
           Partager un nouveau fichier
         </h1>
-        <p className="text-xs sm:text-sm text-[#98A2B3] mt-1">
+        <p className="text-xs sm:text-sm text-[#94A3B8] mt-1">
           Hébergez et diffusez vos documents avec contrôle d'accès et limitation de téléchargements.
         </p>
       </div>
 
       <form onSubmit={handleUpload} className="space-y-5">
-        <div className="p-6 rounded-3xl bg-[#0D1321] border border-[#202938] space-y-5">
+        <div className="p-6 rounded-3xl bg-[#0D1320] border border-[#263247] space-y-5">
           {/* Drag & Drop Simulation Dropzone */}
-          <div className="border-2 border-dashed border-[#202938] hover:border-neon-lime/50 rounded-2xl p-8 text-center cursor-pointer transition-colors bg-[#111827]/50">
+          <div className="border-2 border-dashed border-[#263247] hover:border-neon-lime/50 rounded-2xl p-8 text-center cursor-pointer transition-colors bg-[#111827]/50">
             <UploadCloud className="w-10 h-10 text-neon-lime mx-auto mb-3 stroke-[1.5]" />
-            <p className="font-heading font-semibold text-sm text-[#F5F7F2]">
+            <p className="font-heading font-semibold text-sm text-[#F5F7FA]">
               Glissez-déposez votre fichier ici
             </p>
-            <p className="text-xs text-[#667085] mt-1">
+            <p className="text-xs text-[#64748B] mt-1">
               Tous formats acceptés jusqu'à 500 Mo (PDF, ZIP, MP4, FIG)
             </p>
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-[#F5F7F2] mb-1.5">
+            <label className="block text-xs font-semibold text-[#F5F7FA] mb-1.5">
               Nom public du fichier <span className="text-neon-lime">*</span>
             </label>
             <input
@@ -87,13 +87,13 @@ export default function UploadFilePage() {
               placeholder="ex: Presentation_Client_Final.pdf"
               value={fileName}
               onChange={(e) => setFileName(e.target.value)}
-              className="w-full px-3.5 py-2.5 rounded-xl bg-[#111827] border border-[#202938] text-xs text-[#F5F7F2] placeholder-[#667085] focus:outline-none focus:border-neon-lime"
+              className="w-full px-3.5 py-2.5 rounded-xl bg-[#111827] border border-[#263247] text-xs text-[#F5F7FA] placeholder-[#64748B] focus:outline-none focus:border-neon-lime"
             />
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-semibold text-[#F5F7F2] mb-1.5">
+              <label className="block text-xs font-semibold text-[#F5F7FA] mb-1.5">
                 Limite de téléchargements
               </label>
               <input
@@ -101,12 +101,12 @@ export default function UploadFilePage() {
                 placeholder="100"
                 value={downloadLimit}
                 onChange={(e) => setDownloadLimit(e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-xl bg-[#111827] border border-[#202938] text-xs text-[#F5F7F2] focus:outline-none focus:border-neon-lime"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-[#111827] border border-[#263247] text-xs text-[#F5F7FA] focus:outline-none focus:border-neon-lime"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-[#F5F7F2] mb-1.5">
+              <label className="block text-xs font-semibold text-[#F5F7FA] mb-1.5">
                 Protection par mot de passe
               </label>
               <div className="flex items-center h-10">
@@ -115,9 +115,9 @@ export default function UploadFilePage() {
                     type="checkbox"
                     checked={isPasswordProtected}
                     onChange={(e) => setIsPasswordProtected(e.target.checked)}
-                    className="rounded border-[#202938] bg-[#111827] text-neon-lime focus:ring-0"
+                    className="rounded border-[#263247] bg-[#111827] text-neon-lime focus:ring-0"
                   />
-                  <span className="text-xs text-[#98A2B3]">
+                  <span className="text-xs text-[#94A3B8]">
                     Exiger un code secret
                   </span>
                 </label>
@@ -128,7 +128,7 @@ export default function UploadFilePage() {
           {/* Upload Progress Bar if active */}
           {isSubmitting && (
             <div className="space-y-1.5 pt-2">
-              <div className="flex justify-between text-xs text-[#98A2B3]">
+              <div className="flex justify-between text-xs text-[#94A3B8]">
                 <span>Téléversement en cours...</span>
                 <span className="font-mono text-neon-lime">{uploadProgress}%</span>
               </div>
@@ -145,7 +145,7 @@ export default function UploadFilePage() {
         <div className="flex items-center justify-end gap-3">
           <Link
             href="/app/files"
-            className="px-4 py-2.5 rounded-xl border border-[#202938] text-xs font-medium text-[#98A2B3] hover:text-[#F5F7F2] hover:bg-[#111827] transition-colors"
+            className="px-4 py-2.5 rounded-xl border border-[#263247] text-xs font-medium text-[#94A3B8] hover:text-[#F5F7FA] hover:bg-[#111827] transition-colors"
           >
             Annuler
           </Link>

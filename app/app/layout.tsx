@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React from "react";
 import { DashboardProvider, useDashboard } from "@/lib/DashboardContext";
@@ -10,7 +10,7 @@ function ShellContent({ children }: { children: React.ReactNode }) {
   const { sidebarCollapsed } = useDashboard();
 
   return (
-    <div className="min-h-screen bg-[#080B12] text-[#F5F7F2] flex">
+    <div className="min-h-screen bg-[#080B12] text-[#F5F7FA] flex">
       {/* Dynamic Sidebar */}
       <Sidebar />
 

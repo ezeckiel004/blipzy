@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React, { useState } from "react";
 import Link from "next/link";
@@ -39,12 +39,12 @@ export default function FilesPage() {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-6 border-b border-[#18202E]">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-6 border-b border-[#1B2535]">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-heading font-bold text-[#F5F7F2]">
+          <h1 className="text-2xl sm:text-3xl font-heading font-bold text-[#F5F7FA]">
             Partage de fichiers
           </h1>
-          <p className="text-xs sm:text-sm text-[#98A2B3] mt-1">
+          <p className="text-xs sm:text-sm text-[#94A3B8] mt-1">
             Partagez vos documents, archives et médias protégés par lien sécurisé avec expiration.
           </p>
         </div>
@@ -61,23 +61,23 @@ export default function FilesPage() {
       {/* Search */}
       <div className="flex items-center justify-between gap-3">
         <div className="relative w-full sm:w-80">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#667085]" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#64748B]" />
           <input
             type="text"
             placeholder="Rechercher un fichier..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="w-full pl-9 pr-4 py-2 rounded-xl bg-[#0D1321] border border-[#202938] text-xs text-[#F5F7F2] placeholder-[#667085] focus:outline-none focus:border-neon-lime/40"
+            className="w-full pl-9 pr-4 py-2 rounded-xl bg-[#0D1320] border border-[#263247] text-xs text-[#F5F7FA] placeholder-[#64748B] focus:outline-none focus:border-neon-lime/40"
           />
         </div>
       </div>
 
       {/* Files Table */}
-      <div className="rounded-3xl bg-[#0D1321] border border-[#202938] overflow-hidden">
+      <div className="rounded-3xl bg-[#0D1320] border border-[#263247] overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
             <thead>
-              <tr className="border-b border-[#18202E] text-[#667085] font-semibold uppercase tracking-wider text-[10px] bg-[#111827]/40">
+              <tr className="border-b border-[#1B2535] text-[#64748B] font-semibold uppercase tracking-wider text-[10px] bg-[#111827]/40">
                 <th className="py-3 px-4">Nom du fichier</th>
                 <th className="py-3 px-4">Taille</th>
                 <th className="py-3 px-4 text-center">Téléchargements</th>
@@ -86,19 +86,19 @@ export default function FilesPage() {
                 <th className="py-3 px-4 text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#18202E]">
+            <tbody className="divide-y divide-[#1B2535]">
               {filteredFiles.map((file) => (
                 <tr key={file.id} className="hover:bg-[#111827]/60 transition-colors group">
                   <td className="py-4 px-4">
                     <div className="flex items-center gap-3">
-                      <div className="w-9 h-9 rounded-xl bg-[#111827] border border-[#202938] flex items-center justify-center shrink-0">
+                      <div className="w-9 h-9 rounded-xl bg-[#111827] border border-[#263247] flex items-center justify-center shrink-0">
                         {getFileIcon(file.type)}
                       </div>
                       <div>
-                        <p className="font-heading font-semibold text-sm text-[#F5F7F2]">
+                        <p className="font-heading font-semibold text-sm text-[#F5F7FA]">
                           {file.name}
                         </p>
-                        <div className="flex items-center gap-2 text-[11px] text-[#667085] font-mono mt-0.5">
+                        <div className="flex items-center gap-2 text-[11px] text-[#64748B] font-mono mt-0.5">
                           <span>{file.shareUrl}</span>
                           {file.isPasswordProtected && (
                             <span title="Mot de passe requis">
@@ -110,15 +110,15 @@ export default function FilesPage() {
                     </div>
                   </td>
 
-                  <td className="py-4 px-4 font-mono text-[#98A2B3]">
+                  <td className="py-4 px-4 font-mono text-[#94A3B8]">
                     {file.size}
                   </td>
 
-                  <td className="py-4 px-4 text-center font-heading font-bold text-sm text-[#F5F7F2]">
+                  <td className="py-4 px-4 text-center font-heading font-bold text-sm text-[#F5F7FA]">
                     {file.downloads.toLocaleString()}
                   </td>
 
-                  <td className="py-4 px-4 text-center text-[#667085] font-mono">
+                  <td className="py-4 px-4 text-center text-[#64748B] font-mono">
                     {file.createdAt}
                   </td>
 
@@ -133,14 +133,14 @@ export default function FilesPage() {
                     <div className="flex items-center justify-end gap-1.5">
                       <button
                         onClick={() => copyShareLink(file.shareUrl)}
-                        className="p-1.5 rounded-lg text-[#98A2B3] hover:text-[#F5F7F2] hover:bg-[#151C2B] transition-colors"
+                        className="p-1.5 rounded-lg text-[#94A3B8] hover:text-[#F5F7FA] hover:bg-[#151C2B] transition-colors"
                         title="Copier le lien public"
                       >
                         <Copy className="w-4 h-4" />
                       </button>
                       <button
                         onClick={() => deleteFile(file.id)}
-                        className="p-1.5 rounded-lg text-[#667085] hover:text-[#EF4444] hover:bg-[#EF4444]/10 transition-colors"
+                        className="p-1.5 rounded-lg text-[#64748B] hover:text-[#EF4444] hover:bg-[#EF4444]/10 transition-colors"
                         title="Supprimer le fichier"
                       >
                         <Trash2 className="w-4 h-4" />

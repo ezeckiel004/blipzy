@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React, { useState, useRef, useEffect } from "react";
 import Link from "next/link";
@@ -66,23 +66,23 @@ export function TopBar() {
   };
 
   return (
-    <header className="sticky top-0 z-30 h-16 bg-[#080B12]/95 backdrop-blur-md border-b border-[#202938] px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4">
+    <header className="sticky top-0 z-30 h-16 bg-[#080B12]/95 backdrop-blur-md border-b border-[#263247] px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4">
       {/* Left: Mobile Hamburger & Breadcrumb */}
       <div className="flex items-center gap-3 min-w-0">
         <button
           onClick={() => setSidebarOpen(!sidebarOpen)}
-          className="lg:hidden p-2 rounded-xl bg-[#111827] border border-[#202938] text-[#98A2B3] hover:text-[#F5F7F2]"
+          className="lg:hidden p-2 rounded-xl bg-[#111827] border border-[#263247] text-[#94A3B8] hover:text-[#F5F7FA]"
           aria-label="Toggle menu"
         >
           <Menu className="w-4 h-4" />
         </button>
 
-        <div className="flex items-center gap-2 text-xs text-[#667085] truncate">
-          <span className="hidden sm:inline-block font-medium text-[#98A2B3]">
+        <div className="flex items-center gap-2 text-xs text-[#64748B] truncate">
+          <span className="hidden sm:inline-block font-medium text-[#94A3B8]">
             {activeWorkspace}
           </span>
           <span className="hidden sm:inline-block">/</span>
-          <span className="font-heading font-semibold text-sm text-[#F5F7F2]">
+          <span className="font-heading font-semibold text-sm text-[#F5F7FA]">
             {getPageTitle()}
           </span>
         </div>
@@ -91,15 +91,15 @@ export function TopBar() {
       {/* Center: Global Search Bar */}
       <div className="hidden md:flex flex-1 max-w-md mx-4">
         <div className="relative w-full">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#667085]" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#64748B]" />
           <input
             type="text"
             placeholder="Search links, files, forms..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-9 pr-8 py-1.5 rounded-xl bg-[#0D1321] border border-[#202938] text-xs text-[#F5F7F2] placeholder-[#667085] focus:outline-none focus:border-[#C7FF00]/50 transition-colors"
+            className="w-full pl-9 pr-8 py-1.5 rounded-xl bg-[#0D1320] border border-[#263247] text-xs text-[#F5F7FA] placeholder-[#64748B] focus:outline-none focus:border-[#C7FF00]/50 transition-colors"
           />
-          <kbd className="absolute right-2.5 top-1/2 -translate-y-1/2 px-1.5 py-0.5 text-[10px] font-mono text-[#667085] bg-[#111827] rounded border border-[#202938]">
+          <kbd className="absolute right-2.5 top-1/2 -translate-y-1/2 px-1.5 py-0.5 text-[10px] font-mono text-[#64748B] bg-[#111827] rounded border border-[#263247]">
             ⌘K
           </kbd>
         </div>
@@ -110,7 +110,7 @@ export function TopBar() {
         {/* Help Center Link */}
         <Link
           href="/app/help"
-          className="w-8 h-8 rounded-xl bg-[#111827] border border-[#202938] text-[#98A2B3] hover:text-[#F5F7F2] flex items-center justify-center transition-colors hidden sm:flex"
+          className="w-8 h-8 rounded-xl bg-[#111827] border border-[#263247] text-[#94A3B8] hover:text-[#F5F7FA] flex items-center justify-center transition-colors hidden sm:flex"
           title="Centre d'aide"
         >
           <HelpCircle className="w-4 h-4" />
@@ -120,7 +120,7 @@ export function TopBar() {
         <div className="relative" ref={notifRef}>
           <button
             onClick={() => setNotifMenuOpen(!notifMenuOpen)}
-            className="relative w-8 h-8 rounded-xl bg-[#111827] border border-[#202938] text-[#98A2B3] hover:text-[#F5F7F2] flex items-center justify-center transition-colors"
+            className="relative w-8 h-8 rounded-xl bg-[#111827] border border-[#263247] text-[#94A3B8] hover:text-[#F5F7FA] flex items-center justify-center transition-colors"
             title="Notifications"
           >
             <Bell className="w-4 h-4" />
@@ -128,9 +128,9 @@ export function TopBar() {
           </button>
 
           {notifMenuOpen && (
-            <div className="absolute right-0 mt-2 w-80 rounded-2xl bg-[#111827] border border-[#202938] shadow-2xl p-3 z-50 text-xs animate-in fade-in zoom-in-95">
-              <div className="flex items-center justify-between pb-2 border-b border-[#18202E] mb-2">
-                <span className="font-heading font-semibold text-[#F5F7F2]">
+            <div className="absolute right-0 mt-2 w-80 rounded-2xl bg-[#111827] border border-[#263247] shadow-2xl p-3 z-50 text-xs animate-in fade-in zoom-in-95">
+              <div className="flex items-center justify-between pb-2 border-b border-[#1B2535] mb-2">
+                <span className="font-heading font-semibold text-[#F5F7FA]">
                   Notifications
                 </span>
                 <span className="text-[10px] text-neon-lime cursor-pointer hover:underline">
@@ -138,19 +138,19 @@ export function TopBar() {
                 </span>
               </div>
               <div className="space-y-2">
-                <div className="p-2 rounded-lg bg-[#0D1321] border border-[#202938]">
-                  <p className="font-medium text-[#F5F7F2]">Nouveau palier atteint !</p>
-                  <p className="text-[11px] text-[#98A2B3] mt-0.5">
+                <div className="p-2 rounded-lg bg-[#0D1320] border border-[#263247]">
+                  <p className="font-medium text-[#F5F7FA]">Nouveau palier atteint !</p>
+                  <p className="text-[11px] text-[#94A3B8] mt-0.5">
                     Votre lien « Promo Été 2026 » a dépassé 10 000 clics.
                   </p>
-                  <span className="text-[9px] text-[#667085] mt-1 block">Il y a 35 min</span>
+                  <span className="text-[9px] text-[#64748B] mt-1 block">Il y a 35 min</span>
                 </div>
-                <div className="p-2 rounded-lg bg-[#0D1321] border border-[#202938]">
-                  <p className="font-medium text-[#F5F7F2]">Nouvelle réponse formulaire</p>
-                  <p className="text-[11px] text-[#98A2B3] mt-0.5">
+                <div className="p-2 rounded-lg bg-[#0D1320] border border-[#263247]">
+                  <p className="font-medium text-[#F5F7FA]">Nouvelle réponse formulaire</p>
+                  <p className="text-[11px] text-[#94A3B8] mt-0.5">
                     1 candidat a soumis le formulaire « Beta Testeur ».
                   </p>
-                  <span className="text-[9px] text-[#667085] mt-1 block">Il y a 2h</span>
+                  <span className="text-[9px] text-[#64748B] mt-1 block">Il y a 2h</span>
                 </div>
               </div>
             </div>
@@ -169,11 +169,11 @@ export function TopBar() {
           </button>
 
           {createMenuOpen && (
-            <div className="absolute right-0 mt-2 w-52 rounded-2xl bg-[#111827] border border-[#202938] shadow-2xl p-1.5 z-50 animate-in fade-in zoom-in-95">
+            <div className="absolute right-0 mt-2 w-52 rounded-2xl bg-[#111827] border border-[#263247] shadow-2xl p-1.5 z-50 animate-in fade-in zoom-in-95">
               <Link
                 href="/app/links/new"
                 onClick={() => setCreateMenuOpen(false)}
-                className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-[#98A2B3] hover:text-[#F5F7F2] hover:bg-[#151C2B] transition-colors"
+                className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-[#94A3B8] hover:text-[#F5F7FA] hover:bg-[#151C2B] transition-colors"
               >
                 <Link2 className="w-4 h-4 text-neon-lime" />
                 <span>Nouveau lien court</span>
@@ -181,7 +181,7 @@ export function TopBar() {
               <Link
                 href="/app/qr-codes/new"
                 onClick={() => setCreateMenuOpen(false)}
-                className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-[#98A2B3] hover:text-[#F5F7F2] hover:bg-[#151C2B] transition-colors"
+                className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-[#94A3B8] hover:text-[#F5F7FA] hover:bg-[#151C2B] transition-colors"
               >
                 <QrCode className="w-4 h-4 text-signal-cyan" />
                 <span>Nouveau QR code</span>
@@ -189,7 +189,7 @@ export function TopBar() {
               <Link
                 href="/app/files/upload"
                 onClick={() => setCreateMenuOpen(false)}
-                className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-[#98A2B3] hover:text-[#F5F7F2] hover:bg-[#151C2B] transition-colors"
+                className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-[#94A3B8] hover:text-[#F5F7FA] hover:bg-[#151C2B] transition-colors"
               >
                 <Files className="w-4 h-4 text-[#8B5CF6]" />
                 <span>Partager un fichier</span>
@@ -197,7 +197,7 @@ export function TopBar() {
               <Link
                 href="/app/forms/new"
                 onClick={() => setCreateMenuOpen(false)}
-                className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-[#98A2B3] hover:text-[#F5F7F2] hover:bg-[#151C2B] transition-colors"
+                className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-[#94A3B8] hover:text-[#F5F7FA] hover:bg-[#151C2B] transition-colors"
               >
                 <FileSpreadsheet className="w-4 h-4 text-[#F59E0B]" />
                 <span>Créer un formulaire</span>
@@ -210,23 +210,23 @@ export function TopBar() {
         <div className="relative" ref={userRef}>
           <button
             onClick={() => setUserMenuOpen(!userMenuOpen)}
-            className="w-8 h-8 rounded-full bg-[#151C2B] border border-[#202938] flex items-center justify-center text-xs font-bold text-neon-lime hover:border-neon-lime/40 transition-colors"
+            className="w-8 h-8 rounded-full bg-[#151C2B] border border-[#263247] flex items-center justify-center text-xs font-bold text-neon-lime hover:border-neon-lime/40 transition-colors"
             aria-label="Menu utilisateur"
           >
             EK
           </button>
 
           {userMenuOpen && (
-            <div className="absolute right-0 mt-2 w-56 rounded-2xl bg-[#111827] border border-[#202938] shadow-2xl p-1.5 z-50 animate-in fade-in zoom-in-95">
-              <div className="px-3 py-2 border-b border-[#18202E] mb-1">
-                <p className="text-xs font-semibold text-[#F5F7F2]">Ezeckiel K.</p>
-                <p className="text-[10px] text-[#667085]">ezeckiel@blipzy.co</p>
+            <div className="absolute right-0 mt-2 w-56 rounded-2xl bg-[#111827] border border-[#263247] shadow-2xl p-1.5 z-50 animate-in fade-in zoom-in-95">
+              <div className="px-3 py-2 border-b border-[#1B2535] mb-1">
+                <p className="text-xs font-semibold text-[#F5F7FA]">Ezeckiel K.</p>
+                <p className="text-[10px] text-[#64748B]">ezeckiel@blipzy.co</p>
               </div>
 
               <Link
                 href="/app/settings/profile"
                 onClick={() => setUserMenuOpen(false)}
-                className="flex items-center gap-2.5 px-3 py-1.5 rounded-xl text-xs text-[#98A2B3] hover:text-[#F5F7F2] hover:bg-[#151C2B] transition-colors"
+                className="flex items-center gap-2.5 px-3 py-1.5 rounded-xl text-xs text-[#94A3B8] hover:text-[#F5F7FA] hover:bg-[#151C2B] transition-colors"
               >
                 <User className="w-3.5 h-3.5 text-neon-lime" />
                 Mon profil
@@ -234,7 +234,7 @@ export function TopBar() {
               <Link
                 href="/app/settings/workspace"
                 onClick={() => setUserMenuOpen(false)}
-                className="flex items-center gap-2.5 px-3 py-1.5 rounded-xl text-xs text-[#98A2B3] hover:text-[#F5F7F2] hover:bg-[#151C2B] transition-colors"
+                className="flex items-center gap-2.5 px-3 py-1.5 rounded-xl text-xs text-[#94A3B8] hover:text-[#F5F7FA] hover:bg-[#151C2B] transition-colors"
               >
                 <Settings className="w-3.5 h-3.5 text-signal-cyan" />
                 Paramètres workspace
@@ -242,13 +242,13 @@ export function TopBar() {
               <Link
                 href="/app/billing"
                 onClick={() => setUserMenuOpen(false)}
-                className="flex items-center gap-2.5 px-3 py-1.5 rounded-xl text-xs text-[#98A2B3] hover:text-[#F5F7F2] hover:bg-[#151C2B] transition-colors"
+                className="flex items-center gap-2.5 px-3 py-1.5 rounded-xl text-xs text-[#94A3B8] hover:text-[#F5F7FA] hover:bg-[#151C2B] transition-colors"
               >
                 <CreditCard className="w-3.5 h-3.5 text-[#8B5CF6]" />
                 Facturation &amp; Plans
               </Link>
 
-              <div className="my-1 border-t border-[#18202E]" />
+              <div className="my-1 border-t border-[#1B2535]" />
 
               <Link
                 href="/login"

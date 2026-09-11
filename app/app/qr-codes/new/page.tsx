@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React, { useState } from "react";
 import Link from "next/link";
@@ -39,25 +39,25 @@ export default function NewQRCodePage() {
     <div className="max-w-3xl mx-auto space-y-6">
       <Link
         href="/app/qr-codes"
-        className="inline-flex items-center gap-2 text-xs font-medium text-[#98A2B3] hover:text-[#F5F7F2] transition-colors"
+        className="inline-flex items-center gap-2 text-xs font-medium text-[#94A3B8] hover:text-[#F5F7FA] transition-colors"
       >
         <ArrowLeft className="w-3.5 h-3.5" /> Retour aux QR Codes
       </Link>
 
       <div>
-        <h1 className="text-2xl font-heading font-bold text-[#F5F7F2]">
+        <h1 className="text-2xl font-heading font-bold text-[#F5F7FA]">
           Créer un QR Code dynamique
         </h1>
-        <p className="text-xs sm:text-sm text-[#98A2B3] mt-1">
+        <p className="text-xs sm:text-sm text-[#94A3B8] mt-1">
           Générez un QR code modifiable à distance même après impression.
         </p>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         <form onSubmit={handleSubmit} className="md:col-span-2 space-y-5">
-          <div className="p-6 rounded-3xl bg-[#0D1321] border border-[#202938] space-y-4">
+          <div className="p-6 rounded-3xl bg-[#0D1320] border border-[#263247] space-y-4">
             <div>
-              <label className="block text-xs font-semibold text-[#F5F7F2] mb-1.5">
+              <label className="block text-xs font-semibold text-[#F5F7FA] mb-1.5">
                 Nom du QR code <span className="text-neon-lime">*</span>
               </label>
               <input
@@ -66,12 +66,12 @@ export default function NewQRCodePage() {
                 placeholder="ex: Menu Restaurant Automne"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-xl bg-[#111827] border border-[#202938] text-xs text-[#F5F7F2] placeholder-[#667085] focus:outline-none focus:border-neon-lime"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-[#111827] border border-[#263247] text-xs text-[#F5F7FA] placeholder-[#64748B] focus:outline-none focus:border-neon-lime"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-[#F5F7F2] mb-1.5">
+              <label className="block text-xs font-semibold text-[#F5F7FA] mb-1.5">
                 URL de redirection <span className="text-neon-lime">*</span>
               </label>
               <input
@@ -80,16 +80,16 @@ export default function NewQRCodePage() {
                 placeholder="https://votre-site.com/cible"
                 value={destination}
                 onChange={(e) => setDestination(e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-xl bg-[#111827] border border-[#202938] text-xs text-[#F5F7F2] placeholder-[#667085] focus:outline-none focus:border-neon-lime"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-[#111827] border border-[#263247] text-xs text-[#F5F7FA] placeholder-[#64748B] focus:outline-none focus:border-neon-lime"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-[#F5F7F2] mb-1.5">
+              <label className="block text-xs font-semibold text-[#F5F7FA] mb-1.5">
                 Couleur d'accent du QR Code
               </label>
               <div className="flex items-center gap-3">
-                {["#C7FF00", "#38BDF8", "#F5F7F2", "#8B5CF6"].map((color) => (
+                {["#C7FF00", "#38BDF8", "#F5F7FA", "#8B5CF6"].map((color) => (
                   <button
                     key={color}
                     type="button"
@@ -109,7 +109,7 @@ export default function NewQRCodePage() {
           <div className="flex items-center justify-end gap-3">
             <Link
               href="/app/qr-codes"
-              className="px-4 py-2.5 rounded-xl border border-[#202938] text-xs font-medium text-[#98A2B3] hover:text-[#F5F7F2] hover:bg-[#111827] transition-colors"
+              className="px-4 py-2.5 rounded-xl border border-[#263247] text-xs font-medium text-[#94A3B8] hover:text-[#F5F7FA] hover:bg-[#111827] transition-colors"
             >
               Annuler
             </Link>
@@ -124,8 +124,8 @@ export default function NewQRCodePage() {
         </form>
 
         {/* Live QR Preview */}
-        <div className="p-5 rounded-3xl bg-[#0D1321] border border-[#202938] flex flex-col items-center justify-center text-center">
-          <p className="text-[10px] font-semibold uppercase tracking-wider text-[#667085] mb-4 font-mono">
+        <div className="p-5 rounded-3xl bg-[#0D1320] border border-[#263247] flex flex-col items-center justify-center text-center">
+          <p className="text-[10px] font-semibold uppercase tracking-wider text-[#64748B] mb-4 font-mono">
             Aperçu instantané
           </p>
           <div className="w-40 h-40 p-4 bg-white rounded-2xl shadow-xl flex items-center justify-center">
@@ -152,7 +152,7 @@ export default function NewQRCodePage() {
               <rect x="65" y="65" width="8" height="20" rx="1" fill={foreground} />
             </svg>
           </div>
-          <p className="font-heading font-semibold text-xs text-[#F5F7F2] mt-3 truncate max-w-[180px]">
+          <p className="font-heading font-semibold text-xs text-[#F5F7FA] mt-3 truncate max-w-[180px]">
             {name.trim() || "Nom du QR Code"}
           </p>
           <span className="mt-1 text-[10px] text-emerald-400 font-mono">

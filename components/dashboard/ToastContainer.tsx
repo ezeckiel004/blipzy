@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React from "react";
 import { CheckCircle2, AlertCircle, Info, X } from "lucide-react";
@@ -18,7 +18,7 @@ export function ToastContainer() {
         return (
           <div
             key={toast.id}
-            className="pointer-events-auto flex items-center justify-between gap-3 p-3.5 rounded-2xl bg-[#111827] border border-[#202938] shadow-[0_12px_40px_rgba(0,0,0,0.6)] text-xs text-[#F5F7F2] animate-in slide-in-from-bottom-2 fade-in duration-200"
+            className="pointer-events-auto flex items-center justify-between gap-3 p-3.5 rounded-2xl bg-[#111827] border border-[#263247] shadow-[0_12px_40px_rgba(0,0,0,0.6)] text-xs text-[#F5F7FA] animate-in slide-in-from-bottom-2 fade-in duration-200"
           >
             <div className="flex items-center gap-2.5 min-w-0">
               {isSuccess && <CheckCircle2 className="w-4 h-4 text-neon-lime shrink-0" />}
@@ -28,7 +28,7 @@ export function ToastContainer() {
             </div>
             <button
               onClick={() => removeToast(toast.id)}
-              className="p-1 text-[#98A2B3] hover:text-[#F5F7F2] rounded-lg transition-colors"
+              className="p-1 text-[#94A3B8] hover:text-[#F5F7FA] rounded-lg transition-colors"
             >
               <X className="w-3.5 h-3.5" />
             </button>

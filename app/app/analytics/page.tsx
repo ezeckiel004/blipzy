@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React, { useState } from "react";
 import {
@@ -40,25 +40,25 @@ export default function AnalyticsPage() {
   return (
     <div className="space-y-8">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-6 border-b border-[#18202E]">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-6 border-b border-[#1B2535]">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-heading font-bold text-[#F5F7F2]">
+          <h1 className="text-2xl sm:text-3xl font-heading font-bold text-[#F5F7FA]">
             Analytics détaillés
           </h1>
-          <p className="text-xs sm:text-sm text-[#98A2B3] mt-1">
+          <p className="text-xs sm:text-sm text-[#94A3B8] mt-1">
             Visualisez les sources de trafic, les appareils et la répartition géographique de votre audience.
           </p>
         </div>
 
-        <div className="flex items-center gap-1.5 p-1 rounded-xl bg-[#0D1321] border border-[#202938]">
+        <div className="flex items-center gap-1.5 p-1 rounded-xl bg-[#0D1320] border border-[#263247]">
           {(["7d", "30d", "90d"] as const).map((p) => (
             <button
               key={p}
               onClick={() => setPeriod(p)}
               className={`px-3 py-1 rounded-lg text-xs font-medium transition-all ${
                 period === p
-                  ? "bg-[#111827] text-[#F5F7F2] shadow-sm border border-[#202938]"
-                  : "text-[#667085] hover:text-[#98A2B3]"
+                  ? "bg-[#111827] text-[#F5F7FA] shadow-sm border border-[#263247]"
+                  : "text-[#64748B] hover:text-[#94A3B8]"
               }`}
             >
               {p === "7d" ? "7 derniers jours" : p === "30d" ? "30 derniers jours" : "Trimestre"}
@@ -70,9 +70,9 @@ export default function AnalyticsPage() {
       {/* Grid: Devices + Countries */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         {/* Device breakdown */}
-        <div className="p-6 rounded-3xl bg-[#0D1321] border border-[#202938] space-y-4">
+        <div className="p-6 rounded-3xl bg-[#0D1320] border border-[#263247] space-y-4">
           <div className="flex items-center justify-between">
-            <h3 className="font-heading font-bold text-base text-[#F5F7F2]">
+            <h3 className="font-heading font-bold text-base text-[#F5F7FA]">
               Répartition par appareil
             </h3>
             <Smartphone className="w-4 h-4 text-neon-lime" />
@@ -82,7 +82,7 @@ export default function AnalyticsPage() {
             {deviceDistribution.map((d) => (
               <div key={d.name} className="space-y-1.5">
                 <div className="flex justify-between text-xs">
-                  <span className="text-[#F5F7F2] font-medium">{d.name}</span>
+                  <span className="text-[#F5F7FA] font-medium">{d.name}</span>
                   <span className="text-neon-lime font-mono font-semibold">
                     {d.percentage}% ({d.count})
                   </span>
@@ -99,9 +99,9 @@ export default function AnalyticsPage() {
         </div>
 
         {/* Geographic breakdown */}
-        <div className="p-6 rounded-3xl bg-[#0D1321] border border-[#202938] space-y-4">
+        <div className="p-6 rounded-3xl bg-[#0D1320] border border-[#263247] space-y-4">
           <div className="flex items-center justify-between">
-            <h3 className="font-heading font-bold text-base text-[#F5F7F2]">
+            <h3 className="font-heading font-bold text-base text-[#F5F7FA]">
               Top Pays &amp; Régions
             </h3>
             <Globe className="w-4 h-4 text-signal-cyan" />
@@ -111,8 +111,8 @@ export default function AnalyticsPage() {
             {topCountries.map((c) => (
               <div key={c.country} className="space-y-1.5">
                 <div className="flex justify-between text-xs">
-                  <span className="text-[#F5F7F2] font-medium flex items-center gap-2">
-                    <span className="w-5 text-[10px] font-mono text-[#667085]">{c.code}</span>
+                  <span className="text-[#F5F7FA] font-medium flex items-center gap-2">
+                    <span className="w-5 text-[10px] font-mono text-[#64748B]">{c.code}</span>
                     {c.country}
                   </span>
                   <span className="text-signal-cyan font-mono font-semibold">
@@ -132,25 +132,25 @@ export default function AnalyticsPage() {
       </div>
 
       {/* Top Referrers */}
-      <div className="p-6 rounded-3xl bg-[#0D1321] border border-[#202938] space-y-4">
-        <h3 className="font-heading font-bold text-base text-[#F5F7F2]">
+      <div className="p-6 rounded-3xl bg-[#0D1320] border border-[#263247] space-y-4">
+        <h3 className="font-heading font-bold text-base text-[#F5F7FA]">
           Canaux d'acquisition et référents
         </h3>
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
             <thead>
-              <tr className="border-b border-[#18202E] text-[#667085] font-semibold uppercase tracking-wider text-[10px]">
+              <tr className="border-b border-[#1B2535] text-[#64748B] font-semibold uppercase tracking-wider text-[10px]">
                 <th className="pb-3 pl-2">Canal</th>
                 <th className="pb-3 text-right">Part du trafic</th>
                 <th className="pb-3 text-right pr-2">Clics enregistrés</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#18202E]">
+            <tbody className="divide-y divide-[#1B2535]">
               {topReferrers.map((ref) => (
                 <tr key={ref.name} className="hover:bg-[#111827]/40 transition-colors">
-                  <td className="py-3.5 pl-2 font-medium text-[#F5F7F2]">{ref.name}</td>
+                  <td className="py-3.5 pl-2 font-medium text-[#F5F7FA]">{ref.name}</td>
                   <td className="py-3.5 text-right font-mono text-neon-lime">{ref.percentage}%</td>
-                  <td className="py-3.5 text-right pr-2 font-heading font-bold text-[#F5F7F2]">
+                  <td className="py-3.5 text-right pr-2 font-heading font-bold text-[#F5F7FA]">
                     {ref.clicks}
                   </td>
                 </tr>

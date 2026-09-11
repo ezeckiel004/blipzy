@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React, { useState } from "react";
 import Link from "next/link";
@@ -30,12 +30,12 @@ export default function FormsPage() {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-6 border-b border-[#18202E]">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-6 border-b border-[#1B2535]">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-heading font-bold text-[#F5F7F2]">
+          <h1 className="text-2xl sm:text-3xl font-heading font-bold text-[#F5F7FA]">
             Formulaires sans code
           </h1>
-          <p className="text-xs sm:text-sm text-[#98A2B3] mt-1">
+          <p className="text-xs sm:text-sm text-[#94A3B8] mt-1">
             Créez des formulaires sur mesure, collectez des leads et consultez les réponses en temps réel.
           </p>
         </div>
@@ -52,13 +52,13 @@ export default function FormsPage() {
       {/* Search */}
       <div className="flex items-center justify-between gap-3">
         <div className="relative w-full sm:w-80">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#667085]" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#64748B]" />
           <input
             type="text"
             placeholder="Rechercher un formulaire..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="w-full pl-9 pr-4 py-2 rounded-xl bg-[#0D1321] border border-[#202938] text-xs text-[#F5F7F2] placeholder-[#667085] focus:outline-none focus:border-neon-lime/40"
+            className="w-full pl-9 pr-4 py-2 rounded-xl bg-[#0D1320] border border-[#263247] text-xs text-[#F5F7FA] placeholder-[#64748B] focus:outline-none focus:border-neon-lime/40"
           />
         </div>
       </div>
@@ -68,7 +68,7 @@ export default function FormsPage() {
         {filteredForms.map((form) => (
           <div
             key={form.id}
-            className="p-5 rounded-3xl bg-[#0D1321] border border-[#202938] hover:border-[#2A364A] transition-all flex flex-col justify-between space-y-4 group"
+            className="p-5 rounded-3xl bg-[#0D1320] border border-[#263247] hover:border-[#2A364A] transition-all flex flex-col justify-between space-y-4 group"
           >
             <div>
               <div className="flex items-center justify-between mb-3">
@@ -76,30 +76,30 @@ export default function FormsPage() {
                   <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
                   Publié
                 </span>
-                <span className="text-[10px] text-[#667085] font-mono">
+                <span className="text-[10px] text-[#64748B] font-mono">
                   {form.createdAt}
                 </span>
               </div>
 
-              <h3 className="font-heading font-bold text-base text-[#F5F7F2] line-clamp-1">
+              <h3 className="font-heading font-bold text-base text-[#F5F7FA] line-clamp-1">
                 {form.title}
               </h3>
-              <p className="text-xs text-[#98A2B3] mt-1">
+              <p className="text-xs text-[#94A3B8] mt-1">
                 {form.fieldsCount} questions configurées
               </p>
 
               {/* Stats Box */}
-              <div className="mt-4 p-3 rounded-2xl bg-[#111827] border border-[#202938] grid grid-cols-2 gap-2 text-center">
+              <div className="mt-4 p-3 rounded-2xl bg-[#111827] border border-[#263247] grid grid-cols-2 gap-2 text-center">
                 <div>
-                  <p className="text-[10px] text-[#667085] uppercase tracking-wider">
+                  <p className="text-[10px] text-[#64748B] uppercase tracking-wider">
                     Réponses
                   </p>
-                  <p className="font-heading font-bold text-base text-[#F5F7F2] mt-0.5">
+                  <p className="font-heading font-bold text-base text-[#F5F7FA] mt-0.5">
                     {form.responsesCount}
                   </p>
                 </div>
                 <div>
-                  <p className="text-[10px] text-[#667085] uppercase tracking-wider">
+                  <p className="text-[10px] text-[#64748B] uppercase tracking-wider">
                     Complétion
                   </p>
                   <p className="font-heading font-bold text-base text-neon-lime mt-0.5">
@@ -110,23 +110,23 @@ export default function FormsPage() {
             </div>
 
             {/* Bottom Actions */}
-            <div className="pt-3 border-t border-[#18202E] flex items-center justify-between gap-2">
+            <div className="pt-3 border-t border-[#1B2535] flex items-center justify-between gap-2">
               <Link
                 href={`/app/forms/${form.id}/responses`}
-                className="flex-1 py-1.5 px-3 rounded-xl bg-[#111827] border border-[#202938] hover:border-neon-lime/40 text-xs font-medium text-[#F5F7F2] text-center transition-colors"
+                className="flex-1 py-1.5 px-3 rounded-xl bg-[#111827] border border-[#263247] hover:border-neon-lime/40 text-xs font-medium text-[#F5F7FA] text-center transition-colors"
               >
                 Voir réponses
               </Link>
               <button
                 onClick={() => copyFormLink(form.id)}
-                className="p-2 rounded-xl bg-[#111827] border border-[#202938] text-[#98A2B3] hover:text-[#F5F7F2] transition-colors"
+                className="p-2 rounded-xl bg-[#111827] border border-[#263247] text-[#94A3B8] hover:text-[#F5F7FA] transition-colors"
                 title="Copier le lien public"
               >
                 <Copy className="w-3.5 h-3.5" />
               </button>
               <button
                 onClick={() => deleteForm(form.id)}
-                className="p-2 rounded-xl text-[#667085] hover:text-[#EF4444] hover:bg-[#EF4444]/10 transition-colors"
+                className="p-2 rounded-xl text-[#64748B] hover:text-[#EF4444] hover:bg-[#EF4444]/10 transition-colors"
                 title="Supprimer"
               >
                 <Trash2 className="w-3.5 h-3.5" />

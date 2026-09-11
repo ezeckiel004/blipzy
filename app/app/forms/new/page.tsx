@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React, { useState } from "react";
 import Link from "next/link";
@@ -69,16 +69,16 @@ export default function NewFormPage() {
     <div className="max-w-5xl mx-auto space-y-6">
       <Link
         href="/app/forms"
-        className="inline-flex items-center gap-2 text-xs font-medium text-[#98A2B3] hover:text-[#F5F7F2] transition-colors"
+        className="inline-flex items-center gap-2 text-xs font-medium text-[#94A3B8] hover:text-[#F5F7FA] transition-colors"
       >
         <ArrowLeft className="w-3.5 h-3.5" /> Retour aux formulaires
       </Link>
 
       <div>
-        <h1 className="text-2xl font-heading font-bold text-[#F5F7F2]">
+        <h1 className="text-2xl font-heading font-bold text-[#F5F7FA]">
           Créateur de formulaire interactif
         </h1>
-        <p className="text-xs sm:text-sm text-[#98A2B3] mt-1">
+        <p className="text-xs sm:text-sm text-[#94A3B8] mt-1">
           Ajoutez des champs personnalisés et visualisez le rendu instantanément.
         </p>
       </div>
@@ -86,9 +86,9 @@ export default function NewFormPage() {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
         {/* Left 7 Cols: Builder Form */}
         <form onSubmit={handleSubmit} className="lg:col-span-7 space-y-6">
-          <div className="p-6 rounded-3xl bg-[#0D1321] border border-[#202938] space-y-4">
+          <div className="p-6 rounded-3xl bg-[#0D1320] border border-[#263247] space-y-4">
             <div>
-              <label className="block text-xs font-semibold text-[#F5F7F2] mb-1.5">
+              <label className="block text-xs font-semibold text-[#F5F7FA] mb-1.5">
                 Titre du formulaire <span className="text-neon-lime">*</span>
               </label>
               <input
@@ -97,13 +97,13 @@ export default function NewFormPage() {
                 placeholder="ex: Enquête Feedback Utilisateurs"
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-xl bg-[#111827] border border-[#202938] text-xs text-[#F5F7F2] placeholder-[#667085] focus:outline-none focus:border-neon-lime"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-[#111827] border border-[#263247] text-xs text-[#F5F7FA] placeholder-[#64748B] focus:outline-none focus:border-neon-lime"
               />
             </div>
 
-            <div className="pt-3 border-t border-[#18202E]">
+            <div className="pt-3 border-t border-[#1B2535]">
               <div className="flex items-center justify-between mb-3">
-                <span className="text-xs font-semibold text-[#F5F7F2]">
+                <span className="text-xs font-semibold text-[#F5F7FA]">
                   Champs du formulaire ({fields.length})
                 </span>
                 <button
@@ -119,16 +119,16 @@ export default function NewFormPage() {
                 {fields.map((field, idx) => (
                   <div
                     key={field.id}
-                    className="p-3.5 rounded-2xl bg-[#111827] border border-[#202938] space-y-3"
+                    className="p-3.5 rounded-2xl bg-[#111827] border border-[#263247] space-y-3"
                   >
                     <div className="flex items-center justify-between gap-2">
-                      <span className="text-[10px] font-mono text-[#667085]">
+                      <span className="text-[10px] font-mono text-[#64748B]">
                         #{idx + 1}
                       </span>
                       <button
                         type="button"
                         onClick={() => removeField(field.id)}
-                        className="text-[#667085] hover:text-[#EF4444] transition-colors"
+                        className="text-[#64748B] hover:text-[#EF4444] transition-colors"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
                       </button>
@@ -136,24 +136,24 @@ export default function NewFormPage() {
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                       <div>
-                        <label className="block text-[10px] text-[#98A2B3] mb-1">
+                        <label className="block text-[10px] text-[#94A3B8] mb-1">
                           Label
                         </label>
                         <input
                           type="text"
                           value={field.label}
                           onChange={(e) => updateField(field.id, "label", e.target.value)}
-                          className="w-full px-2.5 py-1.5 rounded-lg bg-[#0D1321] border border-[#202938] text-xs text-[#F5F7F2] focus:outline-none focus:border-neon-lime"
+                          className="w-full px-2.5 py-1.5 rounded-lg bg-[#0D1320] border border-[#263247] text-xs text-[#F5F7FA] focus:outline-none focus:border-neon-lime"
                         />
                       </div>
                       <div>
-                        <label className="block text-[10px] text-[#98A2B3] mb-1">
+                        <label className="block text-[10px] text-[#94A3B8] mb-1">
                           Type
                         </label>
                         <select
                           value={field.type}
                           onChange={(e) => updateField(field.id, "type", e.target.value)}
-                          className="w-full px-2 py-1.5 rounded-lg bg-[#0D1321] border border-[#202938] text-xs text-[#F5F7F2] focus:outline-none focus:border-neon-lime"
+                          className="w-full px-2 py-1.5 rounded-lg bg-[#0D1320] border border-[#263247] text-xs text-[#F5F7FA] focus:outline-none focus:border-neon-lime"
                         >
                           <option value="text">Texte court</option>
                           <option value="email">Email</option>
@@ -168,9 +168,9 @@ export default function NewFormPage() {
                         type="checkbox"
                         checked={field.required}
                         onChange={(e) => updateField(field.id, "required", e.target.checked)}
-                        className="rounded border-[#202938] bg-[#0D1321] text-neon-lime focus:ring-0"
+                        className="rounded border-[#263247] bg-[#0D1320] text-neon-lime focus:ring-0"
                       />
-                      <span className="text-[11px] text-[#98A2B3]">
+                      <span className="text-[11px] text-[#94A3B8]">
                         Champ obligatoire
                       </span>
                     </label>
@@ -183,7 +183,7 @@ export default function NewFormPage() {
           <div className="flex items-center justify-end gap-3">
             <Link
               href="/app/forms"
-              className="px-4 py-2.5 rounded-xl border border-[#202938] text-xs font-medium text-[#98A2B3] hover:text-[#F5F7F2] hover:bg-[#111827] transition-colors"
+              className="px-4 py-2.5 rounded-xl border border-[#263247] text-xs font-medium text-[#94A3B8] hover:text-[#F5F7FA] hover:bg-[#111827] transition-colors"
             >
               Annuler
             </Link>
@@ -199,20 +199,20 @@ export default function NewFormPage() {
 
         {/* Right 5 Cols: Live Form Preview */}
         <div className="lg:col-span-5 space-y-4">
-          <div className="p-5 rounded-3xl bg-[#0D1321] border border-[#202938]">
-            <p className="text-[10px] font-semibold uppercase tracking-wider text-[#667085] mb-3 font-mono">
+          <div className="p-5 rounded-3xl bg-[#0D1320] border border-[#263247]">
+            <p className="text-[10px] font-semibold uppercase tracking-wider text-[#64748B] mb-3 font-mono">
               Aperçu public
             </p>
 
-            <div className="p-5 rounded-2xl bg-[#111827] border border-[#202938] space-y-4">
-              <h4 className="font-heading font-bold text-base text-[#F5F7F2]">
+            <div className="p-5 rounded-2xl bg-[#111827] border border-[#263247] space-y-4">
+              <h4 className="font-heading font-bold text-base text-[#F5F7FA]">
                 {title.trim() || "Titre de votre formulaire"}
               </h4>
 
               <div className="space-y-3">
                 {fields.map((f) => (
                   <div key={f.id}>
-                    <label className="block text-xs font-medium text-[#F5F7F2] mb-1">
+                    <label className="block text-xs font-medium text-[#F5F7FA] mb-1">
                       {f.label}{" "}
                       {f.required && <span className="text-neon-lime">*</span>}
                     </label>
@@ -221,14 +221,14 @@ export default function NewFormPage() {
                         disabled
                         rows={2}
                         placeholder={f.placeholder || "Zone de texte..."}
-                        className="w-full px-3 py-2 rounded-xl bg-[#0D1321] border border-[#202938] text-xs text-[#98A2B3] placeholder-[#667085] resize-none"
+                        className="w-full px-3 py-2 rounded-xl bg-[#0D1320] border border-[#263247] text-xs text-[#94A3B8] placeholder-[#64748B] resize-none"
                       />
                     ) : (
                       <input
                         type={f.type}
                         disabled
                         placeholder={f.placeholder || "Votre saisie..."}
-                        className="w-full px-3 py-2 rounded-xl bg-[#0D1321] border border-[#202938] text-xs text-[#98A2B3] placeholder-[#667085]"
+                        className="w-full px-3 py-2 rounded-xl bg-[#0D1320] border border-[#263247] text-xs text-[#94A3B8] placeholder-[#64748B]"
                       />
                     )}
                   </div>

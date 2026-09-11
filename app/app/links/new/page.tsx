@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React, { useState } from "react";
 import Link from "next/link";
@@ -59,16 +59,16 @@ export default function NewLinkPage() {
       {/* Back button */}
       <Link
         href="/app/links"
-        className="inline-flex items-center gap-2 text-xs font-medium text-[#98A2B3] hover:text-[#F5F7F2] transition-colors"
+        className="inline-flex items-center gap-2 text-xs font-medium text-[#94A3B8] hover:text-[#F5F7FA] transition-colors"
       >
         <ArrowLeft className="w-3.5 h-3.5" /> Retour à la liste des liens
       </Link>
 
       <div>
-        <h1 className="text-2xl font-heading font-bold text-[#F5F7F2]">
+        <h1 className="text-2xl font-heading font-bold text-[#F5F7FA]">
           Créer un lien court
         </h1>
-        <p className="text-xs sm:text-sm text-[#98A2B3] mt-1">
+        <p className="text-xs sm:text-sm text-[#94A3B8] mt-1">
           Raccourcissez une URL, ajoutez un slug personnalisé et protégez l'accès.
         </p>
       </div>
@@ -76,10 +76,10 @@ export default function NewLinkPage() {
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         {/* Form Column */}
         <form onSubmit={handleSubmit} className="md:col-span-2 space-y-5">
-          <div className="p-6 rounded-3xl bg-[#0D1321] border border-[#202938] space-y-4">
+          <div className="p-6 rounded-3xl bg-[#0D1320] border border-[#263247] space-y-4">
             {/* Destination URL */}
             <div>
-              <label className="block text-xs font-semibold text-[#F5F7F2] mb-1.5">
+              <label className="block text-xs font-semibold text-[#F5F7FA] mb-1.5">
                 URL de destination <span className="text-neon-lime">*</span>
               </label>
               <input
@@ -88,13 +88,13 @@ export default function NewLinkPage() {
                 placeholder="https://votre-site.com/ma-page-longue"
                 value={destination}
                 onChange={(e) => setDestination(e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-xl bg-[#111827] border border-[#202938] text-xs text-[#F5F7F2] placeholder-[#667085] focus:outline-none focus:border-neon-lime"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-[#111827] border border-[#263247] text-xs text-[#F5F7FA] placeholder-[#64748B] focus:outline-none focus:border-neon-lime"
               />
             </div>
 
             {/* Internal Title */}
             <div>
-              <label className="block text-xs font-semibold text-[#F5F7F2] mb-1.5">
+              <label className="block text-xs font-semibold text-[#F5F7FA] mb-1.5">
                 Titre interne (optionnel)
               </label>
               <input
@@ -102,20 +102,20 @@ export default function NewLinkPage() {
                 placeholder="ex: Campagne LinkedIn Q4"
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-xl bg-[#111827] border border-[#202938] text-xs text-[#F5F7F2] placeholder-[#667085] focus:outline-none focus:border-neon-lime"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-[#111827] border border-[#263247] text-xs text-[#F5F7FA] placeholder-[#64748B] focus:outline-none focus:border-neon-lime"
               />
             </div>
 
             {/* Custom Slug & Domain */}
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div>
-                <label className="block text-xs font-semibold text-[#F5F7F2] mb-1.5">
+                <label className="block text-xs font-semibold text-[#F5F7FA] mb-1.5">
                   Domaine
                 </label>
                 <select
                   value={domain}
                   onChange={(e) => setDomain(e.target.value)}
-                  className="w-full px-3 py-2.5 rounded-xl bg-[#111827] border border-[#202938] text-xs text-[#F5F7F2] focus:outline-none focus:border-neon-lime"
+                  className="w-full px-3 py-2.5 rounded-xl bg-[#111827] border border-[#263247] text-xs text-[#F5F7FA] focus:outline-none focus:border-neon-lime"
                 >
                   <option value="blipzy.co">blipzy.co</option>
                   <option value="blip.me">blip.me</option>
@@ -124,32 +124,32 @@ export default function NewLinkPage() {
               </div>
 
               <div className="sm:col-span-2">
-                <label className="block text-xs font-semibold text-[#F5F7F2] mb-1.5">
+                <label className="block text-xs font-semibold text-[#F5F7FA] mb-1.5">
                   Slug personnalisé
                 </label>
-                <div className="flex items-center rounded-xl bg-[#111827] border border-[#202938] px-3 focus-within:border-neon-lime">
-                  <span className="text-xs text-[#667085] font-mono select-none">/</span>
+                <div className="flex items-center rounded-xl bg-[#111827] border border-[#263247] px-3 focus-within:border-neon-lime">
+                  <span className="text-xs text-[#64748B] font-mono select-none">/</span>
                   <input
                     type="text"
                     placeholder="promo-automne"
                     value={slug}
                     onChange={(e) => setSlug(e.target.value.toLowerCase().replace(/[^a-z0-9-_]/g, ""))}
-                    className="w-full py-2.5 pl-1 bg-transparent text-xs text-[#F5F7F2] placeholder-[#667085] focus:outline-none font-mono"
+                    className="w-full py-2.5 pl-1 bg-transparent text-xs text-[#F5F7FA] placeholder-[#64748B] focus:outline-none font-mono"
                   />
                 </div>
               </div>
             </div>
 
             {/* Password Protection */}
-            <div className="pt-2 border-t border-[#18202E]">
+            <div className="pt-2 border-t border-[#1B2535]">
               <label className="flex items-center gap-2 cursor-pointer mb-2">
                 <input
                   type="checkbox"
                   checked={hasPassword}
                   onChange={(e) => setHasPassword(e.target.checked)}
-                  className="rounded border-[#202938] bg-[#111827] text-neon-lime focus:ring-0"
+                  className="rounded border-[#263247] bg-[#111827] text-neon-lime focus:ring-0"
                 />
-                <span className="text-xs font-medium text-[#F5F7F2] flex items-center gap-1.5">
+                <span className="text-xs font-medium text-[#F5F7FA] flex items-center gap-1.5">
                   <Lock className="w-3.5 h-3.5 text-[#F59E0B]" />
                   Protéger par mot de passe
                 </span>
@@ -161,7 +161,7 @@ export default function NewLinkPage() {
                   placeholder="Définir un mot de passe d'accès"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="w-full px-3.5 py-2 rounded-xl bg-[#111827] border border-[#202938] text-xs text-[#F5F7F2] placeholder-[#667085] focus:outline-none focus:border-neon-lime mt-1"
+                  className="w-full px-3.5 py-2 rounded-xl bg-[#111827] border border-[#263247] text-xs text-[#F5F7FA] placeholder-[#64748B] focus:outline-none focus:border-neon-lime mt-1"
                 />
               )}
             </div>
@@ -170,7 +170,7 @@ export default function NewLinkPage() {
           <div className="flex items-center justify-end gap-3">
             <Link
               href="/app/links"
-              className="px-4 py-2.5 rounded-xl border border-[#202938] text-xs font-medium text-[#98A2B3] hover:text-[#F5F7F2] hover:bg-[#111827] transition-colors"
+              className="px-4 py-2.5 rounded-xl border border-[#263247] text-xs font-medium text-[#94A3B8] hover:text-[#F5F7FA] hover:bg-[#111827] transition-colors"
             >
               Annuler
             </Link>
@@ -186,18 +186,18 @@ export default function NewLinkPage() {
 
         {/* Live Preview Card */}
         <div className="space-y-4">
-          <div className="p-5 rounded-3xl bg-[#0D1321] border border-[#202938]">
-            <p className="text-[10px] font-semibold uppercase tracking-wider text-[#667085] mb-3 font-mono">
+          <div className="p-5 rounded-3xl bg-[#0D1320] border border-[#263247]">
+            <p className="text-[10px] font-semibold uppercase tracking-wider text-[#64748B] mb-3 font-mono">
               Aperçu en direct
             </p>
 
-            <div className="p-4 rounded-2xl bg-[#111827] border border-[#202938] space-y-3">
+            <div className="p-4 rounded-2xl bg-[#111827] border border-[#263247] space-y-3">
               <div className="flex items-center gap-2">
                 <div className="w-7 h-7 rounded-lg bg-neon-lime/10 border border-neon-lime/20 flex items-center justify-center text-neon-lime">
                   <Link2 className="w-3.5 h-3.5" />
                 </div>
                 <div className="min-w-0">
-                  <p className="font-heading font-semibold text-xs text-[#F5F7F2] truncate">
+                  <p className="font-heading font-semibold text-xs text-[#F5F7FA] truncate">
                     {title.trim() || "Titre du lien"}
                   </p>
                   <p className="font-mono text-[11px] text-neon-lime truncate">
@@ -206,14 +206,14 @@ export default function NewLinkPage() {
                 </div>
               </div>
 
-              <div className="pt-2 border-t border-[#18202E] text-[10px] text-[#98A2B3]">
-                <p className="text-[#667085]">Destination :</p>
+              <div className="pt-2 border-t border-[#1B2535] text-[10px] text-[#94A3B8]">
+                <p className="text-[#64748B]">Destination :</p>
                 <p className="font-mono truncate mt-0.5">
                   {destination || "https://..."}
                 </p>
               </div>
 
-              <div className="flex items-center justify-between pt-2 border-t border-[#18202E] text-[10px] text-[#667085]">
+              <div className="flex items-center justify-between pt-2 border-t border-[#1B2535] text-[10px] text-[#64748B]">
                 <span>Analytics actifs</span>
                 <span className="text-emerald-400 font-semibold">Ready</span>
               </div>

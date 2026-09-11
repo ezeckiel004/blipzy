@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React, { useState } from "react";
 import Link from "next/link";
@@ -32,12 +32,12 @@ export default function QRCodesPage() {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-6 border-b border-[#18202E]">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-6 border-b border-[#1B2535]">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-heading font-bold text-[#F5F7F2]">
+          <h1 className="text-2xl sm:text-3xl font-heading font-bold text-[#F5F7FA]">
             QR Codes dynamiques
           </h1>
-          <p className="text-xs sm:text-sm text-[#98A2B3] mt-1">
+          <p className="text-xs sm:text-sm text-[#94A3B8] mt-1">
             Modifiez la destination à tout moment sans jamais réimprimer vos supports physiques.
           </p>
         </div>
@@ -54,13 +54,13 @@ export default function QRCodesPage() {
       {/* Search */}
       <div className="flex items-center justify-between gap-3">
         <div className="relative w-full sm:w-80">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#667085]" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#64748B]" />
           <input
             type="text"
             placeholder="Rechercher un QR code..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="w-full pl-9 pr-4 py-2 rounded-xl bg-[#0D1321] border border-[#202938] text-xs text-[#F5F7F2] placeholder-[#667085] focus:outline-none focus:border-neon-lime/40"
+            className="w-full pl-9 pr-4 py-2 rounded-xl bg-[#0D1320] border border-[#263247] text-xs text-[#F5F7FA] placeholder-[#64748B] focus:outline-none focus:border-neon-lime/40"
           />
         </div>
       </div>
@@ -70,7 +70,7 @@ export default function QRCodesPage() {
         {filteredQRs.map((qr) => (
           <div
             key={qr.id}
-            className="p-5 rounded-3xl bg-[#0D1321] border border-[#202938] hover:border-[#2A364A] transition-all flex flex-col justify-between space-y-4 group"
+            className="p-5 rounded-3xl bg-[#0D1320] border border-[#263247] hover:border-[#2A364A] transition-all flex flex-col justify-between space-y-4 group"
           >
             <div>
               {/* Card Top: Title & Status */}
@@ -81,13 +81,13 @@ export default function QRCodesPage() {
                     Dynamique
                   </span>
                 </div>
-                <span className="text-[10px] text-[#667085] font-mono">
+                <span className="text-[10px] text-[#64748B] font-mono">
                   {qr.createdAt}
                 </span>
               </div>
 
               {/* QR Preview Block */}
-              <div className="p-6 rounded-2xl bg-[#111827] border border-[#202938] flex flex-col items-center justify-center relative overflow-hidden mb-4 group-hover:border-neon-lime/30 transition-colors">
+              <div className="p-6 rounded-2xl bg-[#111827] border border-[#263247] flex flex-col items-center justify-center relative overflow-hidden mb-4 group-hover:border-neon-lime/30 transition-colors">
                 <div className="w-32 h-32 p-3 bg-white rounded-xl shadow-lg flex items-center justify-center">
                   {/* Stylized QR Vector */}
                   <svg viewBox="0 0 100 100" className="w-full h-full">
@@ -116,18 +116,18 @@ export default function QRCodesPage() {
                     <rect x="80" y="75" width="12" height="12" rx="1" fill="#080B12" />
                   </svg>
                 </div>
-                <p className="mt-3 font-mono text-[10px] text-[#667085] truncate max-w-[200px]">
+                <p className="mt-3 font-mono text-[10px] text-[#64748B] truncate max-w-[200px]">
                   {qr.destination}
                 </p>
               </div>
 
               {/* Title & Scan Metrics */}
               <div>
-                <h3 className="font-heading font-bold text-base text-[#F5F7F2]">
+                <h3 className="font-heading font-bold text-base text-[#F5F7FA]">
                   {qr.name}
                 </h3>
-                <div className="flex items-center justify-between mt-2 pt-2 border-t border-[#18202E]">
-                  <span className="text-xs text-[#98A2B3]">Scans comptabilisés</span>
+                <div className="flex items-center justify-between mt-2 pt-2 border-t border-[#1B2535]">
+                  <span className="text-xs text-[#94A3B8]">Scans comptabilisés</span>
                   <span className="font-heading font-bold text-sm text-neon-lime">
                     {qr.scans.toLocaleString()}
                   </span>
@@ -136,16 +136,16 @@ export default function QRCodesPage() {
             </div>
 
             {/* Actions Bottom Bar */}
-            <div className="pt-3 border-t border-[#18202E] flex items-center justify-between gap-2">
+            <div className="pt-3 border-t border-[#1B2535] flex items-center justify-between gap-2">
               <button
                 onClick={() => handleDownload(qr.name)}
-                className="flex-1 py-1.5 px-3 rounded-xl bg-[#111827] border border-[#202938] hover:border-neon-lime/40 text-xs font-medium text-[#F5F7F2] flex items-center justify-center gap-1.5 transition-colors"
+                className="flex-1 py-1.5 px-3 rounded-xl bg-[#111827] border border-[#263247] hover:border-neon-lime/40 text-xs font-medium text-[#F5F7FA] flex items-center justify-center gap-1.5 transition-colors"
               >
                 <Download className="w-3.5 h-3.5" /> SVG / PNG
               </button>
               <button
                 onClick={() => deleteQRCode(qr.id)}
-                className="p-2 rounded-xl text-[#667085] hover:text-[#EF4444] hover:bg-[#EF4444]/10 transition-colors"
+                className="p-2 rounded-xl text-[#64748B] hover:text-[#EF4444] hover:bg-[#EF4444]/10 transition-colors"
                 title="Supprimer"
               >
                 <Trash2 className="w-4 h-4" />
