@@ -95,7 +95,7 @@ export function Sidebar() {
           {/* Desktop collapse button */}
           <button
             onClick={() => setSidebarCollapsed(!sidebarCollapsed)}
-            className="hidden lg:flex w-7 h-7 rounded-lg bg-[#111827] border border-[#263247] text-[#94A3B8] hover:text-[#F5F7FA] hover:border-[#C7FF00]/40 items-center justify-center transition-colors"
+            className="hidden lg:flex w-7 h-7 rounded-lg bg-[#111827] border border-[#263247] text-[#94A3B8] hover:text-[#F5F7FA] hover:border-[#2F6FFF]/40 items-center justify-center transition-colors"
             title={sidebarCollapsed ? "Agrandir" : "Réduire"}
           >
             {sidebarCollapsed ? (
@@ -165,7 +165,7 @@ export function Sidebar() {
                 >
                   {/* Subtle Acid Lime active indicator bar */}
                   {isActive && (
-                    <span className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-5 rounded-r-full bg-neon-lime shadow-[0_0_8px_#C7FF00]" />
+                    <span className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-5 rounded-r-full bg-neon-lime shadow-[0_0_8px_#2F6FFF]" />
                   )}
                   <Icon
                     className={`w-4 h-4 shrink-0 transition-colors ${

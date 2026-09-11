@@ -237,8 +237,8 @@ export default function DashboardOverviewPage() {
               <svg viewBox="0 0 700 180" className="w-full h-full overflow-visible">
                 <defs>
                   <linearGradient id="chartGradient" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="#C7FF00" stopOpacity="0.25" />
-                    <stop offset="100%" stopColor="#C7FF00" stopOpacity="0.0" />
+                    <stop offset="0%" stopColor="#2F6FFF" stopOpacity="0.25" />
+                    <stop offset="100%" stopColor="#2F6FFF" stopOpacity="0.0" />
                   </linearGradient>
                 </defs>
 
@@ -255,7 +255,7 @@ export default function DashboardOverviewPage() {
                 <path
                   d={svgPath}
                   fill="none"
-                  stroke="#C7FF00"
+                  stroke="#2F6FFF"
                   strokeWidth="2.5"
                   strokeLinecap="round"
                 />
@@ -267,8 +267,8 @@ export default function DashboardOverviewPage() {
                       cx={p.x}
                       cy={p.y}
                       r={hoveredPoint === i ? 6 : 4}
-                      fill={hoveredPoint === i ? "#C7FF00" : "#080B12"}
-                      stroke="#C7FF00"
+                      fill={hoveredPoint === i ? "#2F6FFF" : "#080B12"}
+                      stroke="#2F6FFF"
                       strokeWidth="2.5"
                       className="cursor-pointer transition-all duration-150"
                       onMouseEnter={() => setHoveredPoint(i)}

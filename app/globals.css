@@ -1,34 +1,34 @@
 @import "tailwindcss";
 
 @theme {
-  --font-heading: var(--font-heading), "Space Grotesk", sans-serif;
+  --font-heading: var(--font-heading), "Sora", sans-serif;
   --font-sans: var(--font-sans), "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
 
-  /* Blipzy Strict Color System */
-  --color-obsidian: #080B12;        /* Void Black */
-  --color-deep-graphite: #0D1320;   /* Midnight */
-  --color-graphite: #111827;        /* Surface */
-  --color-elevated-navy: #151C2B;   /* Surface Elevated */
+  /* Color System */
+  --color-obsidian: #080B12;
+  --color-deep-graphite: #0D1320;
+  --color-graphite: #111827;
+  --color-elevated-navy: #172033;
 
-  /* Acid Lime Brand Accent */
-  --color-neon-lime: #C7FF00;       /* Acid Lime */
-  --color-lime-hover: #D9FF4D;      /* Acid Lime Hover */
+  /* Identité de marque : bleu électrique (#2F6FFF) avec dégradé vers cyan (#38BDF8) */
+  --color-neon-lime: #2F6FFF;
+  --color-lime-hover: #5C8FFF;
   --color-signal-cyan: #38BDF8;
-  --gradient-signal: linear-gradient(135deg, #C7FF00, #38BDF8);
+  --gradient-signal: linear-gradient(135deg, #2F6FFF, #38BDF8);
 
   /* Typography Colors */
-  --color-soft-white: #F5F7FA;      /* Main text */
-  --color-slate-subtle: #94A3B8;    /* Secondary text */
-  --color-muted-slate: #64748B;     /* Muted text */
+  --color-soft-white: #F5F7FA;
+  --color-slate-subtle: #94A3B8;
+  --color-muted-slate: #64748B;
 
   /* Borders */
-  --color-border-default: #263247;  /* Border main */
-  --color-border-subtle: #1B2535;   /* Border subtle */
-  --color-border-strong: #2A364A;
+  --color-border-default: #263247;
+  --color-border-subtle: #1B2535;
+  --color-border-strong: #344158;
 
-  /* Semantics */
+  /* Couleurs sémantiques */
   --color-emerald-accent: #22C55E;
-  --color-amber-accent: #F59E0B;
+  --color-amber-accent: #F5A623;
   --color-red-accent: #EF4444;
   --color-violet-accent: #8B5CF6;
 }

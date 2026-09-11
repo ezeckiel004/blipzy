@@ -97,7 +97,7 @@ export function TopBar() {
             placeholder="Search links, files, forms..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-9 pr-8 py-1.5 rounded-xl bg-[#0D1320] border border-[#263247] text-xs text-[#F5F7FA] placeholder-[#64748B] focus:outline-none focus:border-[#C7FF00]/50 transition-colors"
+            className="w-full pl-9 pr-8 py-1.5 rounded-xl bg-[#0D1320] border border-[#263247] text-xs text-[#F5F7FA] placeholder-[#64748B] focus:outline-none focus:border-[#2F6FFF]/50 transition-colors"
           />
           <kbd className="absolute right-2.5 top-1/2 -translate-y-1/2 px-1.5 py-0.5 text-[10px] font-mono text-[#64748B] bg-[#111827] rounded border border-[#263247]">
             ⌘K

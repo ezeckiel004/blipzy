@@ -17,7 +17,7 @@ export default function AnalyticsPage() {
   const [period, setPeriod] = useState<"7d" | "30d" | "90d">("30d");
 
   const deviceDistribution = [
-    { name: "Mobile (iOS & Android)", percentage: 68, count: "16,926", color: "#C7FF00" },
+    { name: "Mobile (iOS & Android)", percentage: 68, count: "16,926", color: "#2F6FFF" },
     { name: "Desktop (Chrome, Safari, Edge)", percentage: 26, count: "6,471", color: "#38BDF8" },
     { name: "Tablette", percentage: 6, count: "1,495", color: "#8B5CF6" },
   ];

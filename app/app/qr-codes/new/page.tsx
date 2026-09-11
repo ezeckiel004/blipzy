@@ -13,7 +13,7 @@ export default function NewQRCodePage() {
   const [name, setName] = useState("");
   const [destination, setDestination] = useState("");
   const [qrType, setQrType] = useState<"url" | "vcard" | "wifi">("url");
-  const [foreground, setForeground] = useState("#C7FF00");
+  const [foreground, setForeground] = useState("#2F6FFF");
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -89,7 +89,7 @@ export default function NewQRCodePage() {
                 Couleur d'accent du QR Code
               </label>
               <div className="flex items-center gap-3">
-                {["#C7FF00", "#38BDF8", "#F5F7FA", "#8B5CF6"].map((color) => (
+                {["#2F6FFF", "#38BDF8", "#F5F7FA", "#8B5CF6"].map((color) => (
                   <button
                     key={color}
                     type="button"
