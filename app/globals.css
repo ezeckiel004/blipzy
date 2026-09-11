@@ -1,39 +1,34 @@
 @import "tailwindcss";
 
 @theme {
-  --font-heading: var(--font-heading), "Sora", sans-serif;
+  --font-heading: var(--font-heading), "Space Grotesk", sans-serif;
   --font-sans: var(--font-sans), "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
 
-  /* Color System */
-  --color-obsidian: #080B12;
-  --color-deep-graphite: #0D1320;
-  --color-graphite: #111827;
-  --color-elevated-navy: #172033;
+  /* Blipzy Strict Color System */
+  --color-obsidian: #080B12;        /* Void Black */
+  --color-deep-graphite: #0D1321;   /* Midnight */
+  --color-graphite: #111827;        /* Surface */
+  --color-elevated-navy: #151C2B;   /* Surface Elevated */
 
-  /* Identité de marque : bleu électrique, avec un dégradé vers un bleu ciel
-     plus clair pour les halos et effets de fond (voir --gradient-signal
-     plus bas). Reste dans la même famille de teintes que le fond (navy),
-     donc le bleu ressort par la luminosité et la saturation plutôt que par
-     un contraste de couleur — plus sobre et cohérent qu'un accent opposé.
-     Noms de variables inchangés pour ne rien casser dans le code existant
-     (bg-neon-lime, text-neon-lime, etc.) — seule la valeur change. */
-  --color-neon-lime: #2F6FFF;
-  --color-lime-hover: #5C8FFF;
+  /* Acid Lime Brand Accent */
+  --color-neon-lime: #C7FF00;       /* Acid Lime */
+  --color-lime-hover: #D9FF4D;      /* Acid Lime Hover */
   --color-signal-cyan: #38BDF8;
-  --gradient-signal: linear-gradient(135deg, var(--color-neon-lime), var(--color-signal-cyan));
+  --gradient-signal: linear-gradient(135deg, #C7FF00, #38BDF8);
 
-  --color-soft-white: #F5F7FA;
-  --color-slate-subtle: #94A3B8;
-  --color-muted-slate: #64748B;
+  /* Typography Colors */
+  --color-soft-white: #F5F7F2;      /* Main text */
+  --color-slate-subtle: #98A2B3;    /* Secondary text */
+  --color-muted-slate: #667085;     /* Muted text */
 
-  --color-border-default: #263247;
-  --color-border-subtle: #1B2535;
-  --color-border-strong: #344158;
+  /* Borders */
+  --color-border-default: #202938;  /* Border main */
+  --color-border-subtle: #18202E;   /* Border subtle */
+  --color-border-strong: #2A364A;
 
-  /* Couleurs sémantiques : volontairement éloignées du duo de marque pour
-     rester lisibles comme des statuts, pas comme de la décoration. */
+  /* Semantics */
   --color-emerald-accent: #22C55E;
-  --color-amber-accent: #F5A623;
+  --color-amber-accent: #F59E0B;
   --color-red-accent: #EF4444;
   --color-violet-accent: #8B5CF6;
 }
