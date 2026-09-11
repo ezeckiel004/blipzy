@@ -29,8 +29,8 @@ export default function RegisterPage() {
     setLoading(true);
 
     try {
-      await register(email, password, name);
-      router.push("/app/dashboard");
+      const res = await register(email, password, name);
+      router.push(`/verify-email?email=${encodeURIComponent(res.email)}`);
     } catch (err: any) {
       setError(err?.message || "Une erreur est survenue lors de la création du compte.");
     } finally {

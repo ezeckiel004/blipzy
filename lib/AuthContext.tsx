@@ -8,7 +8,9 @@ interface AuthContextType {
   isLoading: boolean;
   isAuthenticated: boolean;
   login: (email: string, password: string) => Promise<void>;
-  register: (email: string, password: string, name?: string) => Promise<void>;
+  register: (email: string, password: string, name?: string) => Promise<{ email: string; message: string }>;
+  verifyEmail: (email: string, code: string) => Promise<void>;
+  resendCode: (email: string) => Promise<void>;
   logout: () => Promise<void>;
 }
 
@@ -36,12 +38,18 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       authApi
         .getMe()
         .then((res) => {
-          setUser(res.user);
-          localStorage.setItem("blipzy_user", JSON.stringify(res.user));
+          if (res?.user?.isEmailVerified) {
+            setUser(res.user);
+            localStorage.setItem("blipzy_user", JSON.stringify(res.user));
+          } else {
+            // Utilisateur non vérifié : révocation
+            setUser(null);
+            localStorage.removeItem("blipzy_token");
+            localStorage.removeItem("blipzy_user");
+          }
         })
         .catch(() => {
-          // Si le token est expiré
-          // On ne déconnecte pas immédiatement pour permettre l'utilisation hors-ligne ou dev si besoin
+          // Token invalide ou backend déconnecté
         })
         .finally(() => {
           setIsLoading(false);
@@ -64,6 +72,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const register = async (email: string, password: string, name?: string) => {
     const res = await authApi.register({ email, password, name });
+    return { email: res.email || email, message: res.message };
+  };
+
+  const verifyEmail = async (email: string, code: string) => {
+    const res = await authApi.verifyEmail({ email, code });
     if (res.accessToken) {
       localStorage.setItem("blipzy_token", res.accessToken);
     }
@@ -71,6 +84,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       setUser(res.user);
       localStorage.setItem("blipzy_user", JSON.stringify(res.user));
     }
+  };
+
+  const resendCode = async (email: string) => {
+    await authApi.resendCode({ email });
   };
 
   const logout = async () => {
@@ -91,9 +108,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       value={{
         user,
         isLoading,
-        isAuthenticated: !!user,
+        isAuthenticated: !!user && user.isEmailVerified,
         login,
         register,
+        verifyEmail,
+        resendCode,
         logout,
       }}
     >

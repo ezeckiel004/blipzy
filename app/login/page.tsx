@@ -25,6 +25,10 @@ export default function LoginPage() {
       await login(email, password);
       router.push("/app/dashboard");
     } catch (err: any) {
+      if (err?.requiresVerification) {
+        router.push(`/verify-email?email=${encodeURIComponent(err.email || email)}`);
+        return;
+      }
       setError(err?.message || "Identifiants de connexion invalides.");
     } finally {
       setLoading(false);

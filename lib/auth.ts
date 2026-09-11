@@ -13,14 +13,10 @@ export interface User {
 
 export interface AuthResponse {
   message: string;
-  user: User;
-  accessToken: string;
-}
-
-export interface ApiError {
-  message: string;
-  statusCode?: number;
-  errors?: string[];
+  user?: User;
+  accessToken?: string;
+  requiresVerification?: boolean;
+  email?: string;
 }
 
 export const authApi = {
@@ -41,6 +37,40 @@ export const authApi = {
     return body.data || body;
   },
 
+  async verifyEmail(data: { email: string; code: string }): Promise<AuthResponse> {
+    const res = await fetch(`${API_URL}/auth/verify-email`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      credentials: 'include',
+      body: JSON.stringify(data),
+    });
+
+    const body = await res.json();
+    if (!res.ok) {
+      throw new Error(body?.message || 'Code de vérification invalide.');
+    }
+    return body.data || body;
+  },
+
+  async resendCode(data: { email: string }): Promise<{ message: string }> {
+    const res = await fetch(`${API_URL}/auth/resend-code`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      credentials: 'include',
+      body: JSON.stringify(data),
+    });
+
+    const body = await res.json();
+    if (!res.ok) {
+      throw new Error(body?.message || "Impossible de renvoyer le code.");
+    }
+    return body.data || body;
+  },
+
   async login(data: { email: string; password: string }): Promise<AuthResponse> {
     const res = await fetch(`${API_URL}/auth/login`, {
       method: 'POST',
@@ -53,6 +83,13 @@ export const authApi = {
 
     const body = await res.json();
     if (!res.ok) {
+      // Détecter si le compte nécessite la vérification email
+      if (res.status === 403 && (body?.requiresVerification || body?.message?.includes('valider votre adresse email'))) {
+        const error: any = new Error(body?.message || 'Vérification email requise.');
+        error.requiresVerification = true;
+        error.email = data.email;
+        throw error;
+      }
       throw new Error(body?.message || 'Identifiants invalides.');
     }
     return body.data || body;
