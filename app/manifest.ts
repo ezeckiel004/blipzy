@@ -1,8 +1,8 @@
-import type { MetadataRoute } from 'next';
+ï»¿import type { MetadataRoute } from 'next';
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: 'Blipzy — One link. More possibilities.',
+    name: 'Blipzy - One link. More possibilities.',
     short_name: 'Blipzy',
     description: 'Create short links, dynamic QR codes, shareable files, and powerful forms.',
     start_url: '/',
