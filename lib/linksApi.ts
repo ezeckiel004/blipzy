@@ -1,5 +1,16 @@
 const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000/api/v1';
 
+export function getBaseUrl(): string {
+  if (typeof window !== 'undefined') {
+    return window.location.origin;
+  }
+  return process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000';
+}
+
+export function formatShortUrl(slug: string): string {
+  return `${getBaseUrl()}/r/${slug}`;
+}
+
 export interface LinkItem {
   id: string;
   title: string;
@@ -59,7 +70,11 @@ export const linksApi = {
     if (!res.ok) {
       throw new Error(body?.message || 'Erreur lors du chargement des liens.');
     }
-    return body.data?.links || body.links || [];
+    const rawLinks: LinkItem[] = body.data?.links || body.links || [];
+    return rawLinks.map((l) => ({
+      ...l,
+      shortUrl: formatShortUrl(l.slug),
+    }));
   },
 
   async getOne(id: string): Promise<LinkDetailResponse> {
@@ -76,7 +91,11 @@ export const linksApi = {
     if (!res.ok) {
       throw new Error(body?.message || 'Lien introuvable.');
     }
-    return body.data || body;
+    const result: LinkDetailResponse = body.data || body;
+    if (result.link) {
+      result.link.shortUrl = formatShortUrl(result.link.slug);
+    }
+    return result;
   },
 
   async create(data: {
@@ -101,7 +120,14 @@ export const linksApi = {
     if (!res.ok) {
       throw new Error(body?.message || 'Erreur lors de la création du lien.');
     }
-    return body.data || body;
+    const link: LinkItem = body.data?.link || body.link;
+    return {
+      message: body.message || 'Lien créé avec succès',
+      link: {
+        ...link,
+        shortUrl: formatShortUrl(link.slug),
+      },
+    };
   },
 
   async update(id: string, data: Partial<LinkItem>): Promise<LinkItem> {
@@ -119,7 +145,11 @@ export const linksApi = {
     if (!res.ok) {
       throw new Error(body?.message || 'Erreur lors de la mise à jour.');
     }
-    return body.data?.link || body.link;
+    const link = body.data?.link || body.link;
+    return {
+      ...link,
+      shortUrl: formatShortUrl(link.slug),
+    };
   },
 
   async delete(id: string): Promise<void> {

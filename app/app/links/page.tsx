@@ -215,7 +215,7 @@ export default function LinksPage() {
                             </Link>
                             <div className="flex items-center gap-2 mt-0.5">
                               <span className="font-mono text-neon-lime font-medium">
-                                blipzy.co/{link.slug}
+                                {link.shortUrl}
                               </span>
                             </div>
                           </div>

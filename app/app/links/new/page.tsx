@@ -135,7 +135,7 @@ export default function NewLinkPage() {
               </div>
               <div className="flex rounded-xl overflow-hidden border border-[#263247] focus-within:border-neon-lime">
                 <span className="px-3 py-2.5 bg-[#151C2B] text-xs text-[#94A3B8] border-r border-[#263247] font-mono select-none flex items-center">
-                  blipzy.co/
+                  /r/
                 </span>
                 <input
                   type="text"
@@ -248,7 +248,7 @@ export default function NewLinkPage() {
               <div className="flex items-center gap-2">
                 <span className="w-2 h-2 rounded-full bg-emerald-400" />
                 <span className="text-[11px] font-mono text-neon-lime font-semibold truncate">
-                  blipzy.co/{previewSlug}
+                  /r/{previewSlug}
                 </span>
               </div>
               <p className="text-[11px] text-[#94A3B8] truncate">

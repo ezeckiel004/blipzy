@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import React, { useState } from "react";
 import Link from "next/link";
@@ -476,11 +476,17 @@ export default function DashboardOverviewPage() {
                 <input
                   type="text"
                   readOnly
-                  value="https://blipzy.co/promo-ete"
+                  value={typeof window !== "undefined" ? `${window.location.origin}/r/promo-ete` : "/r/promo-ete"}
                   className="bg-transparent text-[11px] text-[#F5F7FA] font-mono focus:outline-none w-full truncate"
                 />
                 <button
-                  onClick={() => copyToClipboard("https://blipzy.co/promo-ete")}
+                  onClick={() =>
+                    copyToClipboard(
+                      typeof window !== "undefined"
+                        ? `${window.location.origin}/r/promo-ete`
+                        : "https://blipzy.vercel.app/r/promo-ete"
+                    )
+                  }
                   className="px-2 py-1 rounded-lg bg-neon-lime text-obsidian text-[10px] font-semibold shrink-0 hover:bg-lime-hover transition-colors"
                 >
                   Copier
