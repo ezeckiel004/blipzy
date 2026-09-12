@@ -1,6 +1,6 @@
-﻿"use client";
+"use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -10,60 +10,331 @@ import {
   FileSpreadsheet,
   CheckCircle2,
   Sparkles,
+  AlertCircle,
+  Copy,
+  ExternalLink,
+  QrCode as QrIcon,
+  ChevronUp,
+  ChevronDown,
+  Settings,
+  Eye,
+  Type,
+  AlignLeft,
+  Mail,
+  Phone,
+  List,
+  CheckSquare,
+  UploadCloud,
+  FileText,
+  Loader2,
 } from "lucide-react";
-import { useDashboard } from "@/lib/DashboardContext";
-import { FormField } from "@/lib/mockData";
+import { formsApi, FormFieldDefinition, getBaseUrl, UserFormQuotas } from "@/lib/formsApi";
+import { downloadStyledQr } from "@/lib/styledQrDownload";
 
 export default function NewFormPage() {
   const router = useRouter();
-  const { addForm } = useDashboard();
 
+  const [quotas, setQuotas] = useState<UserFormQuotas | null>(null);
   const [title, setTitle] = useState("");
-  const [fields, setFields] = useState<FormField[]>([
-    { id: "1", label: "Nom complet", type: "text", required: true, placeholder: "Jean Dupont" },
-    { id: "2", label: "Email professionnel", type: "email", required: true, placeholder: "jean@entreprise.com" },
-    { id: "3", label: "Votre message", type: "textarea", required: false, placeholder: "Expliquez votre besoin..." },
-  ]);
-  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [description, setDescription] = useState("");
+  const [slug, setSlug] = useState("");
+  const [submitButtonText, setSubmitButtonText] = useState("Envoyer ma réponse");
+  const [successMessage, setSuccessMessage] = useState("Merci pour votre réponse ! Nous avons bien enregistré vos informations.");
+  const [redirectUrl, setRedirectUrl] = useState("");
 
-  const addField = () => {
-    const newField: FormField = {
-      id: Date.now().toString(),
-      label: `Champ ${fields.length + 1}`,
+  const [fields, setFields] = useState<FormFieldDefinition[]>([
+    {
+      id: "field-1",
+      label: "Nom & Prénom",
       type: "text",
+      required: true,
+      placeholder: "ex: Jean Dupont",
+    },
+    {
+      id: "field-2",
+      label: "Adresse email",
+      type: "email",
+      required: true,
+      placeholder: "jean.dupont@exemple.com",
+    },
+    {
+      id: "field-3",
+      label: "Numéro de téléphone (WhatsApp)",
+      type: "phone",
       required: false,
-      placeholder: "Votre réponse...",
+      placeholder: "+229 97 00 00 00",
+    },
+    {
+      id: "field-4",
+      label: "Votre message ou commentaire",
+      type: "textarea",
+      required: false,
+      placeholder: "Dites-nous en plus...",
+    },
+  ]);
+
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+
+  // Success state
+  const [createdForm, setCreatedForm] = useState<{
+    id: string;
+    slug: string;
+    title: string;
+  } | null>(null);
+  const [copiedLink, setCopiedLink] = useState(false);
+
+  useEffect(() => {
+    formsApi.getQuotas().then(setQuotas).catch(() => {});
+  }, []);
+
+  const addField = (type: FormFieldDefinition["type"]) => {
+    const newId = `field-${Date.now()}`;
+    const defaultLabels: Record<FormFieldDefinition["type"], string> = {
+      text: "Nouveau champ texte",
+      textarea: "Zone de texte détaillée",
+      email: "Adresse email",
+      phone: "Numéro de téléphone",
+      select: "Sélectionnez une option",
+      radio: "Choisissez une réponse",
+      checkbox: "Sélectionnez vos options",
+      file: "Pièce jointe / Fichier",
     };
+
+    const newField: FormFieldDefinition = {
+      id: newId,
+      label: defaultLabels[type],
+      type,
+      required: false,
+      placeholder: "",
+      options: ["select", "radio", "checkbox"].includes(type)
+        ? ["Option 1", "Option 2", "Option 3"]
+        : undefined,
+    };
+
     setFields([...fields, newField]);
   };
 
   const removeField = (id: string) => {
-    if (fields.length <= 1) return;
+    if (fields.length <= 1) {
+      alert("Le formulaire doit contenir au moins un champ.");
+      return;
+    }
     setFields(fields.filter((f) => f.id !== id));
   };
 
-  const updateField = (id: string, key: keyof FormField, value: any) => {
+  const updateField = (id: string, updates: Partial<FormFieldDefinition>) => {
+    setFields(fields.map((f) => (f.id === id ? { ...f, ...updates } : f)));
+  };
+
+  const moveField = (index: number, direction: "up" | "down") => {
+    if (
+      (direction === "up" && index === 0) ||
+      (direction === "down" && index === fields.length - 1)
+    ) {
+      return;
+    }
+    const newFields = [...fields];
+    const targetIndex = direction === "up" ? index - 1 : index + 1;
+    const temp = newFields[index];
+    newFields[index] = newFields[targetIndex];
+    newFields[targetIndex] = temp;
+    setFields(newFields);
+  };
+
+  const addOptionToField = (fieldId: string) => {
     setFields(
-      fields.map((f) => (f.id === id ? { ...f, [key]: value } : f))
+      fields.map((f) => {
+        if (f.id === fieldId) {
+          const currentOptions = f.options || [];
+          return {
+            ...f,
+            options: [...currentOptions, `Option ${currentOptions.length + 1}`],
+          };
+        }
+        return f;
+      })
     );
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!title.trim()) return;
-
-    setIsSubmitting(true);
-    setTimeout(() => {
-      addForm({
-        title: title.trim(),
-        fieldsCount: fields.length,
-        status: "published",
-        fields,
-      });
-      setIsSubmitting(false);
-      router.push("/app/forms");
-    }, 400);
+  const updateOptionInField = (fieldId: string, optIndex: number, value: string) => {
+    setFields(
+      fields.map((f) => {
+        if (f.id === fieldId && f.options) {
+          const newOpts = [...f.options];
+          newOpts[optIndex] = value;
+          return { ...f, options: newOpts };
+        }
+        return f;
+      })
+    );
   };
+
+  const removeOptionFromField = (fieldId: string, optIndex: number) => {
+    setFields(
+      fields.map((f) => {
+        if (f.id === fieldId && f.options) {
+          if (f.options.length <= 1) return f;
+          return { ...f, options: f.options.filter((_, i) => i !== optIndex) };
+        }
+        return f;
+      })
+    );
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!title.trim()) {
+      setErrorMessage("Veuillez renseigner un titre pour le formulaire.");
+      return;
+    }
+
+    if (fields.length === 0) {
+      setErrorMessage("Veuillez ajouter au moins un champ au formulaire.");
+      return;
+    }
+
+    setErrorMessage(null);
+    setIsSubmitting(true);
+
+    try {
+      const res = await formsApi.create({
+        title: title.trim(),
+        description: description.trim() || undefined,
+        slug: slug.trim() || undefined,
+        fieldsConfig: fields,
+        submitButtonText: submitButtonText.trim() || undefined,
+        successMessage: successMessage.trim() || undefined,
+        redirectUrl: redirectUrl.trim() || undefined,
+        isPublished: true,
+      });
+
+      setCreatedForm({
+        id: res.id,
+        slug: res.slug,
+        title: res.form.title,
+      });
+    } catch (err: any) {
+      setErrorMessage(err.message || "Erreur lors de la création du formulaire.");
+      setIsSubmitting(false);
+    }
+  };
+
+  const copyShareLink = () => {
+    if (!createdForm) return;
+    const fullUrl = `${getBaseUrl()}/forms/${createdForm.slug}`;
+    navigator.clipboard.writeText(fullUrl);
+    setCopiedLink(true);
+    setTimeout(() => setCopiedLink(false), 2500);
+  };
+
+  const handleDownloadQr = async () => {
+    if (!createdForm) return;
+    const fullUrl = `${getBaseUrl()}/forms/${createdForm.slug}`;
+    try {
+      await downloadStyledQr({
+        title: `blipzy-form-${createdForm.slug}`,
+        data: fullUrl,
+        foreground: "#080B12",
+        background: "#FFFFFF",
+        dotStyle: "rounded",
+        cornerStyle: "extra-rounded",
+        format: "png",
+        size: 1024,
+      });
+    } catch (err) {
+      console.error(err);
+    }
+  };
+
+  // SUCCESS SCREEN
+  if (createdForm) {
+    const fullShareUrl = `${getBaseUrl()}/forms/${createdForm.slug}`;
+
+    return (
+      <div className="max-w-2xl mx-auto space-y-6 animate-in fade-in duration-300">
+        <div className="p-8 rounded-3xl bg-[#0D1320] border border-[#263247] text-center space-y-6">
+          <div className="w-16 h-16 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 flex items-center justify-center mx-auto shadow-[0_0_30px_rgba(16,185,129,0.2)]">
+            <CheckCircle2 className="w-8 h-8" />
+          </div>
+
+          <div>
+            <h2 className="text-2xl font-heading font-bold text-[#F5F7FA]">
+              Formulaire publié avec succès !
+            </h2>
+            <p className="text-xs sm:text-sm text-[#94A3B8] mt-1 max-w-md mx-auto">
+              Votre formulaire <strong className="text-[#F5F7FA]">« {createdForm.title} »</strong> est maintenant en ligne et prêt à recevoir des réponses.
+            </p>
+          </div>
+
+          {/* Share Link Box */}
+          <div className="p-4 rounded-2xl bg-[#111827] border border-[#263247] flex items-center justify-between gap-3">
+            <div className="min-w-0 text-left">
+              <span className="text-[10px] uppercase font-semibold text-[#64748B] block tracking-wider">
+                Lien public du formulaire
+              </span>
+              <span className="font-mono text-xs sm:text-sm text-neon-lime truncate block mt-0.5">
+                {fullShareUrl}
+              </span>
+            </div>
+
+            <button
+              onClick={copyShareLink}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-neon-lime text-obsidian text-xs font-heading font-semibold hover:bg-lime-hover transition-all shrink-0"
+            >
+              {copiedLink ? (
+                <>
+                  <CheckCircle2 className="w-3.5 h-3.5" />
+                  <span>Copié !</span>
+                </>
+              ) : (
+                <>
+                  <Copy className="w-3.5 h-3.5" />
+                  <span>Copier</span>
+                </>
+              )}
+            </button>
+          </div>
+
+          {/* Actions */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
+            <button
+              onClick={handleDownloadQr}
+              className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#151C2B] hover:bg-[#1B2535] border border-[#263247] text-xs font-semibold text-[#F5F7FA] transition-colors"
+            >
+              <QrIcon className="w-4 h-4 text-neon-lime" />
+              <span>Télécharger le QR Code</span>
+            </button>
+
+            <Link
+              href={`/forms/${createdForm.slug}`}
+              target="_blank"
+              className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#151C2B] hover:bg-[#1B2535] border border-[#263247] text-xs font-semibold text-[#F5F7FA] transition-colors"
+            >
+              <ExternalLink className="w-4 h-4 text-signal-cyan" />
+              <span>Voir le formulaire public</span>
+            </Link>
+          </div>
+
+          <div className="pt-4 border-t border-[#1B2535] flex items-center justify-center gap-4">
+            <Link
+              href={`/app/forms/${createdForm.id}/responses`}
+              className="text-xs text-neon-lime hover:underline font-semibold"
+            >
+              Accéder au tableau des réponses
+            </Link>
+            <span className="text-[#64748B]">•</span>
+            <Link
+              href="/app/forms"
+              className="text-xs text-[#94A3B8] hover:text-[#F5F7FA] transition-colors"
+            >
+              Tous mes formulaires
+            </Link>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="max-w-5xl mx-auto space-y-6">
@@ -76,17 +347,51 @@ export default function NewFormPage() {
 
       <div>
         <h1 className="text-2xl font-heading font-bold text-[#F5F7FA]">
-          Créateur de formulaire interactif
+          Créer un nouveau formulaire
         </h1>
         <p className="text-xs sm:text-sm text-[#94A3B8] mt-1">
-          Ajoutez des champs personnalisés et visualisez le rendu instantanément.
+          Concevez vos questions, personnalisez le design et collectez vos réponses en quelques clics.
         </p>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-        {/* Left 7 Cols: Builder Form */}
-        <form onSubmit={handleSubmit} className="lg:col-span-7 space-y-6">
-          <div className="p-6 rounded-3xl bg-[#0D1320] border border-[#263247] space-y-4">
+      {/* Quota limit warnings */}
+      {quotas && quotas.usedForms >= quotas.maxForms && (
+        <div className="p-4 rounded-2xl bg-rose-500/10 border border-rose-500/20 flex items-start gap-3 text-xs text-rose-300">
+          <AlertCircle className="w-5 h-5 text-rose-400 shrink-0 mt-0.5" />
+          <div className="space-y-1">
+            <p className="font-semibold text-rose-200">
+              Limite de formulaires atteinte ({quotas.usedForms} / {quotas.maxForms})
+            </p>
+            <p className="text-rose-300/90">
+              Vous avez atteint la limite de formulaires pour votre forfait {quotas.plan}. Supprimez un formulaire ou passez à Starter ou Pro pour en créer davantage.
+            </p>
+            <Link
+              href="/pricing"
+              className="inline-flex items-center gap-1 font-semibold text-neon-lime hover:underline pt-1"
+            >
+              <Sparkles className="w-3.5 h-3.5" />
+              <span>Augmenter mes quotas</span>
+            </Link>
+          </div>
+        </div>
+      )}
+
+      {errorMessage && (
+        <div className="p-4 rounded-2xl bg-rose-500/10 border border-rose-500/20 flex items-start gap-3 text-xs text-rose-300">
+          <AlertCircle className="w-4 h-4 text-rose-400 shrink-0 mt-0.5" />
+          <p>{errorMessage}</p>
+        </div>
+      )}
+
+      <form onSubmit={handleSubmit} className="space-y-6">
+        {/* Section 1: Informations Générales */}
+        <div className="p-6 rounded-3xl bg-[#0D1320] border border-[#263247] space-y-4">
+          <h2 className="font-heading font-bold text-sm text-[#F5F7FA] flex items-center gap-2">
+            <Settings className="w-4 h-4 text-neon-lime" />
+            <span>Paramètres généraux</span>
+          </h2>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label className="block text-xs font-semibold text-[#F5F7FA] mb-1.5">
                 Titre du formulaire <span className="text-neon-lime">*</span>
@@ -94,158 +399,336 @@ export default function NewFormPage() {
               <input
                 type="text"
                 required
-                placeholder="ex: Enquête Feedback Utilisateurs"
+                placeholder="ex: Inscription Atelier Stratégie 2026"
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 className="w-full px-3.5 py-2.5 rounded-xl bg-[#111827] border border-[#263247] text-xs text-[#F5F7FA] placeholder-[#64748B] focus:outline-none focus:border-neon-lime"
               />
             </div>
 
-            <div className="pt-3 border-t border-[#1B2535]">
-              <div className="flex items-center justify-between mb-3">
-                <span className="text-xs font-semibold text-[#F5F7FA]">
-                  Champs du formulaire ({fields.length})
+            <div>
+              <label className="block text-xs font-semibold text-[#F5F7FA] mb-1.5">
+                Lien court personnalisé (Optionnel)
+              </label>
+              <div className="relative">
+                <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs text-[#64748B] font-mono">
+                  /forms/
                 </span>
-                <button
-                  type="button"
-                  onClick={addField}
-                  className="flex items-center gap-1 text-xs text-neon-lime hover:underline"
-                >
-                  <Plus className="w-3 h-3" /> Ajouter un champ
-                </button>
-              </div>
-
-              <div className="space-y-3">
-                {fields.map((field, idx) => (
-                  <div
-                    key={field.id}
-                    className="p-3.5 rounded-2xl bg-[#111827] border border-[#263247] space-y-3"
-                  >
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="text-[10px] font-mono text-[#64748B]">
-                        #{idx + 1}
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() => removeField(field.id)}
-                        className="text-[#64748B] hover:text-[#EF4444] transition-colors"
-                      >
-                        <Trash2 className="w-3.5 h-3.5" />
-                      </button>
-                    </div>
-
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                      <div>
-                        <label className="block text-[10px] text-[#94A3B8] mb-1">
-                          Label
-                        </label>
-                        <input
-                          type="text"
-                          value={field.label}
-                          onChange={(e) => updateField(field.id, "label", e.target.value)}
-                          className="w-full px-2.5 py-1.5 rounded-lg bg-[#0D1320] border border-[#263247] text-xs text-[#F5F7FA] focus:outline-none focus:border-neon-lime"
-                        />
-                      </div>
-                      <div>
-                        <label className="block text-[10px] text-[#94A3B8] mb-1">
-                          Type
-                        </label>
-                        <select
-                          value={field.type}
-                          onChange={(e) => updateField(field.id, "type", e.target.value)}
-                          className="w-full px-2 py-1.5 rounded-lg bg-[#0D1320] border border-[#263247] text-xs text-[#F5F7FA] focus:outline-none focus:border-neon-lime"
-                        >
-                          <option value="text">Texte court</option>
-                          <option value="email">Email</option>
-                          <option value="number">Nombre</option>
-                          <option value="textarea">Texte long</option>
-                        </select>
-                      </div>
-                    </div>
-
-                    <label className="flex items-center gap-2 cursor-pointer pt-1">
-                      <input
-                        type="checkbox"
-                        checked={field.required}
-                        onChange={(e) => updateField(field.id, "required", e.target.checked)}
-                        className="rounded border-[#263247] bg-[#0D1320] text-neon-lime focus:ring-0"
-                      />
-                      <span className="text-[11px] text-[#94A3B8]">
-                        Champ obligatoire
-                      </span>
-                    </label>
-                  </div>
-                ))}
+                <input
+                  type="text"
+                  placeholder="atelier-2026"
+                  value={slug}
+                  onChange={(e) =>
+                    setSlug(e.target.value.toLowerCase().replace(/[^a-z0-9_-]/g, ""))
+                  }
+                  className="w-full pl-16 pr-3.5 py-2.5 rounded-xl bg-[#111827] border border-[#263247] text-xs text-[#F5F7FA] placeholder-[#64748B] font-mono focus:outline-none focus:border-neon-lime"
+                />
               </div>
             </div>
           </div>
 
-          <div className="flex items-center justify-end gap-3">
-            <Link
-              href="/app/forms"
-              className="px-4 py-2.5 rounded-xl border border-[#263247] text-xs font-medium text-[#94A3B8] hover:text-[#F5F7FA] hover:bg-[#111827] transition-colors"
-            >
-              Annuler
-            </Link>
-            <button
-              type="submit"
-              disabled={isSubmitting || !title.trim()}
-              className="px-5 py-2.5 rounded-xl bg-neon-lime text-obsidian text-xs font-heading font-semibold hover:bg-lime-hover transition-colors disabled:opacity-50 shadow-[0_0_20px_rgba(199,255,0,0.2)]"
-            >
-              {isSubmitting ? "Publication..." : "Publier le formulaire"}
-            </button>
+          <div>
+            <label className="block text-xs font-semibold text-[#F5F7FA] mb-1.5">
+              Description ou consignes pour les répondants
+            </label>
+            <textarea
+              rows={2}
+              placeholder="Expliquez l'objectif de ce formulaire ou donnez des instructions claires..."
+              value={description}
+              onChange={(e) => setDescription(e.target.value)}
+              className="w-full px-3.5 py-2.5 rounded-xl bg-[#111827] border border-[#263247] text-xs text-[#F5F7FA] placeholder-[#64748B] focus:outline-none focus:border-neon-lime"
+            />
           </div>
-        </form>
+        </div>
 
-        {/* Right 5 Cols: Live Form Preview */}
-        <div className="lg:col-span-5 space-y-4">
-          <div className="p-5 rounded-3xl bg-[#0D1320] border border-[#263247]">
-            <p className="text-[10px] font-semibold uppercase tracking-wider text-[#64748B] mb-3 font-mono">
-              Aperçu public
-            </p>
+        {/* Section 2: Form Builder (Champs) */}
+        <div className="p-6 rounded-3xl bg-[#0D1320] border border-[#263247] space-y-5">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pb-3 border-b border-[#1B2535]">
+            <div>
+              <h2 className="font-heading font-bold text-sm text-[#F5F7FA]">
+                Questions & Champs du formulaire ({fields.length})
+              </h2>
+              <p className="text-xs text-[#64748B] mt-0.5">
+                Personnalisez vos questions, leur ordre et leur niveau d'obligation.
+              </p>
+            </div>
+          </div>
 
-            <div className="p-5 rounded-2xl bg-[#111827] border border-[#263247] space-y-4">
-              <h4 className="font-heading font-bold text-base text-[#F5F7FA]">
-                {title.trim() || "Titre de votre formulaire"}
-              </h4>
-
-              <div className="space-y-3">
-                {fields.map((f) => (
-                  <div key={f.id}>
-                    <label className="block text-xs font-medium text-[#F5F7FA] mb-1">
-                      {f.label}{" "}
-                      {f.required && <span className="text-neon-lime">*</span>}
-                    </label>
-                    {f.type === "textarea" ? (
-                      <textarea
-                        disabled
-                        rows={2}
-                        placeholder={f.placeholder || "Zone de texte..."}
-                        className="w-full px-3 py-2 rounded-xl bg-[#0D1320] border border-[#263247] text-xs text-[#94A3B8] placeholder-[#64748B] resize-none"
-                      />
-                    ) : (
-                      <input
-                        type={f.type}
-                        disabled
-                        placeholder={f.placeholder || "Votre saisie..."}
-                        className="w-full px-3 py-2 rounded-xl bg-[#0D1320] border border-[#263247] text-xs text-[#94A3B8] placeholder-[#64748B]"
-                      />
-                    )}
+          {/* Fields list */}
+          <div className="space-y-3">
+            {fields.map((field, idx) => (
+              <div
+                key={field.id}
+                className="p-4 rounded-2xl bg-[#111827] border border-[#263247] space-y-3 transition-all group"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2">
+                    <span className="w-6 h-6 rounded-lg bg-[#151C2B] border border-[#263247] text-[11px] font-mono text-[#94A3B8] flex items-center justify-center">
+                      {idx + 1}
+                    </span>
+                    <span className="text-[11px] uppercase font-semibold text-neon-lime tracking-wide">
+                      {field.type}
+                    </span>
                   </div>
-                ))}
+
+                  <div className="flex items-center gap-1">
+                    <button
+                      type="button"
+                      onClick={() => moveField(idx, "up")}
+                      disabled={idx === 0}
+                      className="p-1 rounded text-[#64748B] hover:text-[#F5F7FA] disabled:opacity-30"
+                      title="Monter"
+                    >
+                      <ChevronUp className="w-4 h-4" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => moveField(idx, "down")}
+                      disabled={idx === fields.length - 1}
+                      className="p-1 rounded text-[#64748B] hover:text-[#F5F7FA] disabled:opacity-30"
+                      title="Descendre"
+                    >
+                      <ChevronDown className="w-4 h-4" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => removeField(field.id)}
+                      className="p-1 rounded text-[#64748B] hover:text-rose-400 ml-1"
+                      title="Supprimer ce champ"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </button>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-[11px] font-medium text-[#94A3B8] mb-1">
+                      Intitulé de la question
+                    </label>
+                    <input
+                      type="text"
+                      value={field.label}
+                      onChange={(e) => updateField(field.id, { label: e.target.value })}
+                      className="w-full px-3 py-2 rounded-xl bg-[#0D1320] border border-[#263247] text-xs text-[#F5F7FA] focus:outline-none focus:border-neon-lime"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-[11px] font-medium text-[#94A3B8] mb-1">
+                      Texte indicatif (Placeholder)
+                    </label>
+                    <input
+                      type="text"
+                      value={field.placeholder || ""}
+                      onChange={(e) => updateField(field.id, { placeholder: e.target.value })}
+                      placeholder="Texte affiché en gris dans le champ..."
+                      className="w-full px-3 py-2 rounded-xl bg-[#0D1320] border border-[#263247] text-xs text-[#F5F7FA] focus:outline-none focus:border-neon-lime"
+                    />
+                  </div>
+                </div>
+
+                {/* Options editor for choice fields */}
+                {["select", "radio", "checkbox"].includes(field.type) && (
+                  <div className="pt-2 border-t border-[#1B2535] space-y-2">
+                    <div className="flex items-center justify-between">
+                      <span className="text-[11px] font-medium text-[#94A3B8]">
+                        Options de réponse :
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => addOptionToField(field.id)}
+                        className="text-[11px] text-neon-lime hover:underline font-semibold"
+                      >
+                        + Ajouter une option
+                      </button>
+                    </div>
+
+                    <div className="space-y-1.5">
+                      {field.options?.map((opt, optIdx) => (
+                        <div key={optIdx} className="flex items-center gap-2">
+                          <input
+                            type="text"
+                            value={opt}
+                            onChange={(e) =>
+                              updateOptionInField(field.id, optIdx, e.target.value)
+                            }
+                            className="flex-1 px-3 py-1.5 rounded-lg bg-[#0D1320] border border-[#263247] text-xs text-[#F5F7FA] focus:outline-none focus:border-neon-lime"
+                          />
+                          <button
+                            type="button"
+                            onClick={() => removeOptionFromField(field.id, optIdx)}
+                            className="p-1.5 text-[#64748B] hover:text-rose-400"
+                            title="Supprimer cette option"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                <div className="flex items-center justify-between pt-2 border-t border-[#1B2535]">
+                  <label className="flex items-center gap-2 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={field.required || false}
+                      onChange={(e) => updateField(field.id, { required: e.target.checked })}
+                      className="w-4 h-4 rounded border-[#263247] bg-[#0D1320] text-neon-lime focus:ring-0"
+                    />
+                    <span className="text-xs text-[#94A3B8]">Réponse obligatoire</span>
+                  </label>
+                </div>
               </div>
+            ))}
+          </div>
+
+          {/* Add Field Toolbar */}
+          <div className="p-4 rounded-2xl bg-[#111827] border border-dashed border-[#263247] space-y-2">
+            <span className="text-xs font-semibold text-[#F5F7FA] block">
+              Ajouter un type de champ :
+            </span>
+            <div className="flex flex-wrap gap-2">
+              <button
+                type="button"
+                onClick={() => addField("text")}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#0D1320] hover:bg-[#151C2B] border border-[#263247] text-xs text-[#F5F7FA] transition-colors"
+              >
+                <Type className="w-3.5 h-3.5 text-neon-lime" />
+                <span>Texte court</span>
+              </button>
 
               <button
                 type="button"
-                disabled
-                className="w-full py-2 rounded-xl bg-neon-lime/30 text-obsidian text-xs font-semibold"
+                onClick={() => addField("textarea")}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#0D1320] hover:bg-[#151C2B] border border-[#263247] text-xs text-[#F5F7FA] transition-colors"
               >
-                Envoyer ma réponse
+                <AlignLeft className="w-3.5 h-3.5 text-signal-cyan" />
+                <span>Texte long</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => addField("email")}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#0D1320] hover:bg-[#151C2B] border border-[#263247] text-xs text-[#F5F7FA] transition-colors"
+              >
+                <Mail className="w-3.5 h-3.5 text-red-400" />
+                <span>Email</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => addField("phone")}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#0D1320] hover:bg-[#151C2B] border border-[#263247] text-xs text-[#F5F7FA] transition-colors"
+              >
+                <Phone className="w-3.5 h-3.5 text-emerald-400" />
+                <span>Téléphone</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => addField("radio")}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#0D1320] hover:bg-[#151C2B] border border-[#263247] text-xs text-[#F5F7FA] transition-colors"
+              >
+                <CheckSquare className="w-3.5 h-3.5 text-amber-400" />
+                <span>Choix unique</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => addField("checkbox")}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#0D1320] hover:bg-[#151C2B] border border-[#263247] text-xs text-[#F5F7FA] transition-colors"
+              >
+                <List className="w-3.5 h-3.5 text-purple-400" />
+                <span>Choix multiple</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => addField("file")}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#0D1320] hover:bg-[#151C2B] border border-[#263247] text-xs text-[#F5F7FA] transition-colors"
+              >
+                <UploadCloud className="w-3.5 h-3.5 text-pink-400" />
+                <span>Pièce jointe</span>
               </button>
             </div>
           </div>
         </div>
-      </div>
+
+        {/* Section 3: Messages & Soumission */}
+        <div className="p-6 rounded-3xl bg-[#0D1320] border border-[#263247] space-y-4">
+          <h2 className="font-heading font-bold text-sm text-[#F5F7FA]">
+            Expérience après soumission
+          </h2>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label className="block text-xs font-semibold text-[#F5F7FA] mb-1.5">
+                Texte du bouton d'envoi
+              </label>
+              <input
+                type="text"
+                value={submitButtonText}
+                onChange={(e) => setSubmitButtonText(e.target.value)}
+                className="w-full px-3.5 py-2.5 rounded-xl bg-[#111827] border border-[#263247] text-xs text-[#F5F7FA] focus:outline-none focus:border-neon-lime"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-[#F5F7FA] mb-1.5">
+                URL de redirection après envoi (Optionnel)
+              </label>
+              <input
+                type="url"
+                placeholder="https://votre-site.com/merci"
+                value={redirectUrl}
+                onChange={(e) => setRedirectUrl(e.target.value)}
+                className="w-full px-3.5 py-2.5 rounded-xl bg-[#111827] border border-[#263247] text-xs text-[#F5F7FA] placeholder-[#64748B] focus:outline-none focus:border-neon-lime"
+              />
+            </div>
+          </div>
+
+          <div>
+            <label className="block text-xs font-semibold text-[#F5F7FA] mb-1.5">
+              Message de confirmation
+            </label>
+            <textarea
+              rows={2}
+              value={successMessage}
+              onChange={(e) => setSuccessMessage(e.target.value)}
+              className="w-full px-3.5 py-2.5 rounded-xl bg-[#111827] border border-[#263247] text-xs text-[#F5F7FA] focus:outline-none focus:border-neon-lime"
+            />
+          </div>
+        </div>
+
+        {/* Submit Bar */}
+        <div className="flex items-center justify-end gap-3">
+          <Link
+            href="/app/forms"
+            className="px-4 py-2.5 rounded-xl border border-[#263247] text-xs font-medium text-[#94A3B8] hover:text-[#F5F7FA] hover:bg-[#111827] transition-colors"
+          >
+            Annuler
+          </Link>
+          <button
+            type="submit"
+            disabled={isSubmitting || !title.trim() || (quotas ? quotas.usedForms >= quotas.maxForms : false)}
+            className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-neon-lime text-obsidian text-xs font-heading font-semibold hover:bg-lime-hover transition-all disabled:opacity-50 shadow-[0_0_20px_rgba(199,255,0,0.2)]"
+          >
+            {isSubmitting ? (
+              <>
+                <Loader2 className="w-4 h-4 animate-spin" />
+                <span>Publication...</span>
+              </>
+            ) : (
+              <>
+                <CheckCircle2 className="w-4 h-4" />
+                <span>Publier le formulaire</span>
+              </>
+            )}
+          </button>
+        </div>
+      </form>
     </div>
   );
 }

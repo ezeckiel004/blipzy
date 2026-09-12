@@ -1,49 +1,151 @@
-﻿"use client";
+"use client";
 
-import React from "react";
+import React, { useState, useEffect } from "react";
 import Link from "next/link";
-import { ArrowLeft, Download, Search, CheckCircle2, User, Clock } from "lucide-react";
-import { useDashboard } from "@/lib/DashboardContext";
+import { useParams } from "next/navigation";
+import {
+  ArrowLeft,
+  Download,
+  Search,
+  CheckCircle2,
+  Clock,
+  ExternalLink,
+  Copy,
+  FileSpreadsheet,
+  AlertCircle,
+  Loader2,
+  Users,
+  Eye,
+  Percent,
+  QrCode as QrIcon,
+} from "lucide-react";
+import { formsApi, FormDetailResponse, getBaseUrl } from "@/lib/formsApi";
+import { downloadStyledQr } from "@/lib/styledQrDownload";
 
 export default function FormResponsesPage() {
-  const { showToast } = useDashboard();
+  const params = useParams();
+  const formId = params.id as string;
 
-  const mockAnswers = [
-    {
-      id: "resp-1",
-      submittedAt: "11 Sep 2026, 12:44",
-      user: "Marc Lambert",
-      email: "marc.lambert@techcorp.io",
-      role: "Fondateur SaaS",
-      volume: "500 liens/mois",
-      feedback: "Interface rapide et clean. Hâte de tester l'intégration Zapier.",
-    },
-    {
-      id: "resp-2",
-      submittedAt: "11 Sep 2026, 10:12",
-      user: "Claire Benali",
-      email: "claire@growthagency.fr",
-      role: "Responsable Marketing",
-      volume: "1,200 liens/mois",
-      feedback: "Les QR dynamiques modifiables sans réimpression nous font gagner un temps fou.",
-    },
-    {
-      id: "resp-3",
-      submittedAt: "10 Sep 2026, 17:30",
-      user: "Théo Vasseur",
-      email: "theo@vasseur-studio.com",
-      role: "Designer Freelance",
-      volume: "150 liens/mois",
-      feedback: "Superbe typographie et expérience dark mode au top.",
-    },
-  ];
+  const [data, setData] = useState<FormDetailResponse | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [search, setSearch] = useState("");
+  const [copied, setCopied] = useState(false);
+  const [isExporting, setIsExporting] = useState(false);
 
-  const handleExportCSV = () => {
-    showToast("Fichier responses_export.csv téléchargé !");
+  useEffect(() => {
+    if (!formId) return;
+
+    formsApi
+      .getOne(formId)
+      .then((res) => {
+        setData(res);
+      })
+      .catch((err) => {
+        setError(err.message || "Impossible de charger les réponses.");
+      })
+      .finally(() => {
+        setLoading(false);
+      });
+  }, [formId]);
+
+  const copyFormLink = () => {
+    if (!data) return;
+    const fullUrl = `${getBaseUrl()}/forms/${data.form.slug}`;
+    navigator.clipboard.writeText(fullUrl);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
   };
 
+  const handleDownloadQr = async () => {
+    if (!data) return;
+    const fullUrl = `${getBaseUrl()}/forms/${data.form.slug}`;
+    try {
+      await downloadStyledQr({
+        title: `blipzy-form-${data.form.slug}`,
+        data: fullUrl,
+        foreground: "#080B12",
+        background: "#FFFFFF",
+        dotStyle: "rounded",
+        cornerStyle: "extra-rounded",
+        format: "png",
+        size: 1024,
+      });
+    } catch (err) {
+      console.error(err);
+    }
+  };
+
+  const handleExportCSV = async () => {
+    if (!data) return;
+    setIsExporting(true);
+
+    try {
+      const token = typeof window !== "undefined" ? localStorage.getItem("blipzy_token") : null;
+      const res = await fetch(formsApi.getExportCsvUrl(formId), {
+        headers: {
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        },
+      });
+
+      if (!res.ok) {
+        throw new Error("Erreur lors du téléchargement du fichier CSV.");
+      }
+
+      const blob = await res.blob();
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `reponses-${data.form.slug}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      window.URL.revokeObjectURL(url);
+    } catch (err: any) {
+      alert(err.message || "Impossible d'exporter les réponses.");
+    } finally {
+      setIsExporting(false);
+    }
+  };
+
+  if (loading) {
+    return (
+      <div className="p-20 text-center space-y-3">
+        <Loader2 className="w-8 h-8 text-neon-lime animate-spin mx-auto" />
+        <p className="text-xs text-[#94A3B8]">Chargement des réponses et statistiques...</p>
+      </div>
+    );
+  }
+
+  if (error || !data) {
+    return (
+      <div className="max-w-xl mx-auto p-8 rounded-3xl bg-[#0D1320] border border-[#263247] text-center space-y-4">
+        <AlertCircle className="w-10 h-10 text-rose-400 mx-auto" />
+        <h2 className="text-lg font-heading font-bold text-[#F5F7FA]">Formulaire introuvable</h2>
+        <p className="text-xs text-[#94A3B8]">{error || "Ce formulaire n'existe pas ou a été supprimé."}</p>
+        <Link
+          href="/app/forms"
+          className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#111827] border border-[#263247] text-xs font-semibold text-[#F5F7FA] hover:bg-[#151C2B] transition-colors"
+        >
+          <ArrowLeft className="w-3.5 h-3.5" /> Retour aux formulaires
+        </Link>
+      </div>
+    );
+  }
+
+  const { form, stats } = data;
+  const fields = form.fieldsConfig || [];
+
+  // Filter submissions by search term
+  const filteredSubmissions = stats.recentSubmissions.filter((sub) => {
+    if (!search) return true;
+    const values = Object.values(sub.data || {}).join(" ").toLowerCase();
+    return values.includes(search.toLowerCase());
+  });
+
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 max-w-7xl mx-auto">
+      {/* Top Navigation */}
       <Link
         href="/app/forms"
         className="inline-flex items-center gap-2 text-xs font-medium text-[#94A3B8] hover:text-[#F5F7FA] transition-colors"
@@ -51,56 +153,212 @@ export default function FormResponsesPage() {
         <ArrowLeft className="w-3.5 h-3.5" /> Retour aux formulaires
       </Link>
 
+      {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-6 border-b border-[#1B2535]">
         <div>
-          <h1 className="text-2xl font-heading font-bold text-[#F5F7FA]">
-            Réponses : Candidatures Beta Testeur Blipzy
-          </h1>
+          <div className="flex items-center gap-2.5">
+            <h1 className="text-xl sm:text-2xl font-heading font-bold text-[#F5F7FA]">
+              Réponses : {form.title}
+            </h1>
+            <span className="px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-neon-lime/10 text-neon-lime border border-neon-lime/20 font-mono">
+              /forms/{form.slug}
+            </span>
+          </div>
           <p className="text-xs sm:text-sm text-[#94A3B8] mt-1">
-            3 réponses récentes enregistrées • Taux de complétion 94.2%
+            {stats.totalSubmissions} réponses collectées • Taux de complétion de {stats.completionRate}%
           </p>
         </div>
 
-        <button
-          onClick={handleExportCSV}
-          className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#111827] border border-[#263247] hover:border-neon-lime/40 text-xs font-heading font-semibold text-[#F5F7FA] transition-colors"
-        >
-          <Download className="w-4 h-4" /> Exporter en CSV
-        </button>
+        <div className="flex items-center gap-2 flex-wrap">
+          <button
+            onClick={copyFormLink}
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#111827] hover:bg-[#151C2B] border border-[#263247] text-xs font-semibold text-[#F5F7FA] transition-colors"
+          >
+            {copied ? (
+              <>
+                <CheckCircle2 className="w-3.5 h-3.5 text-neon-lime" />
+                <span className="text-neon-lime">Lien copié !</span>
+              </>
+            ) : (
+              <>
+                <Copy className="w-3.5 h-3.5 text-[#94A3B8]" />
+                <span>Copier le lien</span>
+              </>
+            )}
+          </button>
+
+          <button
+            onClick={handleDownloadQr}
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#111827] hover:bg-[#151C2B] border border-[#263247] text-xs font-semibold text-[#F5F7FA] transition-colors"
+          >
+            <QrIcon className="w-3.5 h-3.5 text-neon-lime" />
+            <span>QR Code</span>
+          </button>
+
+          <Link
+            href={`/forms/${form.slug}`}
+            target="_blank"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#111827] hover:bg-[#151C2B] border border-[#263247] text-xs font-semibold text-signal-cyan transition-colors"
+          >
+            <ExternalLink className="w-3.5 h-3.5" />
+            <span>Formulaire public</span>
+          </Link>
+
+          <button
+            onClick={handleExportCSV}
+            disabled={isExporting || stats.totalSubmissions === 0}
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-neon-lime text-obsidian text-xs font-heading font-semibold hover:bg-lime-hover transition-colors disabled:opacity-50 shadow-[0_0_20px_rgba(199,255,0,0.2)]"
+          >
+            {isExporting ? (
+              <Loader2 className="w-4 h-4 animate-spin" />
+            ) : (
+              <Download className="w-4 h-4 stroke-[2.5]" />
+            )}
+            <span>Exporter en CSV</span>
+          </button>
+        </div>
       </div>
 
-      <div className="rounded-3xl bg-[#0D1320] border border-[#263247] overflow-hidden">
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs">
-            <thead>
-              <tr className="border-b border-[#1B2535] text-[#64748B] font-semibold uppercase tracking-wider text-[10px] bg-[#111827]/40">
-                <th className="py-3 px-4">Participant</th>
-                <th className="py-3 px-4">Rôle</th>
-                <th className="py-3 px-4">Volume estimé</th>
-                <th className="py-3 px-4">Commentaire</th>
-                <th className="py-3 px-4 text-right">Date de soumission</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-[#1B2535]">
-              {mockAnswers.map((resp) => (
-                <tr key={resp.id} className="hover:bg-[#111827]/50 transition-colors">
-                  <td className="py-4 px-4">
-                    <p className="font-semibold text-[#F5F7FA]">{resp.user}</p>
-                    <p className="text-[11px] text-[#64748B] font-mono">{resp.email}</p>
-                  </td>
-                  <td className="py-4 px-4 text-[#94A3B8]">{resp.role}</td>
-                  <td className="py-4 px-4 font-mono text-neon-lime">{resp.volume}</td>
-                  <td className="py-4 px-4 text-[#94A3B8] max-w-xs truncate">
-                    {resp.feedback}
-                  </td>
-                  <td className="py-4 px-4 text-right text-[#64748B] font-mono">
-                    {resp.submittedAt}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+      {/* 3 Metric Cards */}
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div className="p-5 rounded-2xl bg-[#0D1320] border border-[#263247] space-y-1">
+          <div className="flex items-center justify-between text-xs text-[#64748B]">
+            <span>Total Réponses</span>
+            <Users className="w-4 h-4 text-neon-lime" />
+          </div>
+          <p className="font-heading font-bold text-2xl text-[#F5F7FA]">
+            {stats.totalSubmissions.toLocaleString()}
+          </p>
+          <p className="text-[11px] text-[#64748B]">Soumissions enregistrées</p>
         </div>
+
+        <div className="p-5 rounded-2xl bg-[#0D1320] border border-[#263247] space-y-1">
+          <div className="flex items-center justify-between text-xs text-[#64748B]">
+            <span>Vues du formulaire</span>
+            <Eye className="w-4 h-4 text-signal-cyan" />
+          </div>
+          <p className="font-heading font-bold text-2xl text-[#F5F7FA]">
+            {stats.totalViews.toLocaleString()}
+          </p>
+          <p className="text-[11px] text-[#64748B]">Visiteurs uniques sur le lien</p>
+        </div>
+
+        <div className="p-5 rounded-2xl bg-[#0D1320] border border-[#263247] space-y-1">
+          <div className="flex items-center justify-between text-xs text-[#64748B]">
+            <span>Taux de complétion</span>
+            <Percent className="w-4 h-4 text-purple-400" />
+          </div>
+          <p className="font-heading font-bold text-2xl text-[#F5F7FA]">
+            {stats.completionRate}%
+          </p>
+          <p className="text-[11px] text-[#64748B]">Rapport réponses / vues</p>
+        </div>
+      </div>
+
+      {/* Search Input */}
+      <div className="flex items-center justify-between gap-3">
+        <div className="relative w-full sm:w-80">
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#64748B]" />
+          <input
+            type="text"
+            placeholder="Filtrer parmi les réponses..."
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            className="w-full pl-9 pr-4 py-2 rounded-xl bg-[#0D1320] border border-[#263247] text-xs text-[#F5F7FA] placeholder-[#64748B] focus:outline-none focus:border-neon-lime/40"
+          />
+        </div>
+
+        <div className="text-xs text-[#64748B] font-mono">
+          {filteredSubmissions.length} réponse{filteredSubmissions.length > 1 ? "s" : ""}
+        </div>
+      </div>
+
+      {/* Dynamic Submissions Table */}
+      <div className="rounded-3xl bg-[#0D1320] border border-[#263247] overflow-hidden">
+        {filteredSubmissions.length === 0 ? (
+          <div className="p-16 text-center space-y-4">
+            <div className="w-14 h-14 rounded-2xl bg-[#111827] border border-[#263247] flex items-center justify-center mx-auto text-neon-lime">
+              <FileSpreadsheet className="w-7 h-7 stroke-[1.5]" />
+            </div>
+            <div>
+              <h3 className="font-heading font-semibold text-base text-[#F5F7FA]">
+                {search ? "Aucune réponse correspondante" : "Aucune réponse pour le moment"}
+              </h3>
+              <p className="text-xs text-[#64748B] max-w-sm mx-auto mt-1">
+                {search
+                  ? "Modifiez votre mot-clé de recherche."
+                  : "Partagez votre lien de formulaire ou votre QR code pour commencer à collecter des réponses en direct."}
+              </p>
+            </div>
+          </div>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-xs">
+              <thead>
+                <tr className="border-b border-[#1B2535] text-[#64748B] font-semibold uppercase tracking-wider text-[10px] bg-[#111827]/60">
+                  <th className="py-3.5 px-4 whitespace-nowrap">Date & Heure</th>
+                  {fields.map((f) => (
+                    <th key={f.id} className="py-3.5 px-4 whitespace-nowrap">
+                      {f.label}
+                    </th>
+                  ))}
+                  <th className="py-3.5 px-4 text-right whitespace-nowrap">Adresse IP</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[#1B2535]">
+                {filteredSubmissions.map((sub) => {
+                  const subData = sub.data || {};
+
+                  return (
+                    <tr
+                      key={sub.id}
+                      className="hover:bg-[#111827]/50 transition-colors group"
+                    >
+                      <td className="py-3.5 px-4 font-mono text-[#F5F7FA] whitespace-nowrap">
+                        {new Date(sub.createdAt).toLocaleString("fr-FR", {
+                          day: "2-digit",
+                          month: "2-digit",
+                          year: "numeric",
+                          hour: "2-digit",
+                          minute: "2-digit",
+                        })}
+                      </td>
+
+                      {fields.map((f) => {
+                        const val = subData[f.id];
+                        let displayValue = "-";
+
+                        if (val !== undefined && val !== null) {
+                          if (Array.isArray(val)) {
+                            displayValue = val.join(", ");
+                          } else if (typeof val === "boolean") {
+                            displayValue = val ? "Oui" : "Non";
+                          } else {
+                            displayValue = String(val);
+                          }
+                        }
+
+                        return (
+                          <td
+                            key={f.id}
+                            className="py-3.5 px-4 text-[#94A3B8] max-w-xs truncate"
+                            title={displayValue}
+                          >
+                            {displayValue}
+                          </td>
+                        );
+                      })}
+
+                      <td className="py-3.5 px-4 text-right font-mono text-[#64748B] whitespace-nowrap">
+                        {sub.ipAddress ? `${sub.ipAddress.slice(0, 7)}***` : "Anonyme"}
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        )}
       </div>
     </div>
   );
