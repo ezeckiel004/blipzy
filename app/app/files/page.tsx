@@ -162,7 +162,7 @@ export default function FilesPage() {
         <div>
           <div className="flex items-center gap-2.5">
             <h1 className="text-2xl sm:text-3xl font-heading font-bold text-[#F5F7FA]">
-              Partage de fichiers (Cloudflare R2)
+              Partage de fichiers sécurisé
             </h1>
             <span className="px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-neon-lime/10 text-neon-lime border border-neon-lime/20">
               Blipzy Files

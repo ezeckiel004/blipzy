@@ -194,7 +194,7 @@ export default function UploadFilePage() {
               Fichier prêt et partagé !
             </h2>
             <p className="text-xs sm:text-sm text-[#94A3B8] mt-1 max-w-md mx-auto">
-              Votre fichier <strong className="text-[#F5F7FA]">« {uploadSuccess.title} »</strong> est maintenant hébergé sur Cloudflare R2 et accessible via votre lien unique.
+              Votre fichier <strong className="text-[#F5F7FA]">« {uploadSuccess.title} »</strong> est maintenant hébergé en toute sécurité sur Blipzy Cloud et accessible via votre lien unique.
             </p>
           </div>
 
@@ -288,7 +288,7 @@ export default function UploadFilePage() {
           Transférer un nouveau fichier
         </h1>
         <p className="text-xs sm:text-sm text-[#94A3B8] mt-1">
-          Hébergez vos fichiers volumineux avec Cloudflare R2, sécurisez l'accès par mot de passe et limitez les téléchargements.
+          Hébergez vos fichiers volumineux à haute vitesse, sécurisez l'accès par mot de passe et limitez les téléchargements.
         </p>
       </div>
 
@@ -519,7 +519,7 @@ export default function UploadFilePage() {
               <div className="flex justify-between text-xs text-[#94A3B8]">
                 <span className="flex items-center gap-2">
                   <UploadCloud className="w-3.5 h-3.5 text-neon-lime animate-pulse" />
-                  Téléversement vers Cloudflare R2...
+                  Téléversement sécurisé en cours...
                 </span>
                 <span className="font-mono text-neon-lime font-bold">{uploadProgress}%</span>
               </div>

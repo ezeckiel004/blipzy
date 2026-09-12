@@ -326,7 +326,7 @@ export default function PublicFileDownloadPage() {
 
         {/* Footer */}
         <div className="text-center text-xs text-[#64748B] py-4">
-          Propulsé par <Link href="/" className="text-neon-lime hover:underline">Blipzy</Link> • Stockage Cloudflare R2 Sécurisé
+          Propulsé par <Link href="/" className="text-neon-lime hover:underline">Blipzy</Link> • Stockage Cloud Haute Performance
         </div>
       </div>
     );
@@ -479,7 +479,7 @@ export default function PublicFileDownloadPage() {
           <div className="pt-4 border-t border-[#1B2535] flex items-center justify-between text-[11px] text-[#64748B] font-mono">
             <div className="flex items-center gap-1.5">
               <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
-              <span>Analyse et chiffrement Cloudflare R2</span>
+              <span>Analyse et chiffrement sécurisé Blipzy</span>
             </div>
             {file.expiresAt && (
               <div className="flex items-center gap-1">

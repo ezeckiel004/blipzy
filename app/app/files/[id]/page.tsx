@@ -248,7 +248,7 @@ export default function FileDetailPage() {
                 )}
               </div>
               <p className="text-xs text-[#64748B] font-mono mt-0.5">
-                {file.originalName} • {formatFileSize(file.fileSize)} • R2 Storage
+                {file.originalName} • {formatFileSize(file.fileSize)} • Blipzy Cloud
               </p>
             </div>
           </div>
