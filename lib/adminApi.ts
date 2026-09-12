@@ -23,6 +23,25 @@ function getAuthHeader(): Record<string, string> {
   return token ? { Authorization: `Bearer ${token}` } : {};
 }
 
+async function parseApiResponse(res: Response, defaultError: string) {
+  const contentType = res.headers.get('content-type') || '';
+  if (!contentType.includes('application/json')) {
+    const text = await res.text();
+    if (res.status === 404 || text.includes('Cannot GET')) {
+      throw new Error(
+        "Le module administrateur est en cours de redémarrage sur Render (propagation en cours). Veuillez patienter une minute puis cliquer sur Rafraîchir."
+      );
+    }
+    throw new Error(defaultError);
+  }
+
+  const body = await res.json();
+  if (!res.ok) {
+    throw new Error(body?.message || defaultError);
+  }
+  return body.data || body;
+}
+
 export const adminApi = {
   /**
    * Récupérer tous les utilisateurs
@@ -37,11 +56,7 @@ export const adminApi = {
       credentials: 'include',
     });
 
-    const body = await res.json();
-    if (!res.ok) {
-      throw new Error(body?.message || 'Erreur lors du chargement des utilisateurs.');
-    }
-    return body.data || body;
+    return await parseApiResponse(res, 'Erreur lors du chargement des utilisateurs.');
   },
 
   /**
@@ -61,11 +76,7 @@ export const adminApi = {
       body: JSON.stringify({ plan }),
     });
 
-    const body = await res.json();
-    if (!res.ok) {
-      throw new Error(body?.message || 'Erreur lors de la mise à jour du plan.');
-    }
-    return body.data || body;
+    return await parseApiResponse(res, 'Erreur lors de la mise à jour du plan.');
   },
 
   /**
@@ -85,11 +96,7 @@ export const adminApi = {
       body: JSON.stringify({ role }),
     });
 
-    const body = await res.json();
-    if (!res.ok) {
-      throw new Error(body?.message || 'Erreur lors de la mise à jour du rôle.');
-    }
-    return body.data || body;
+    return await parseApiResponse(res, 'Erreur lors de la mise à jour du rôle.');
   },
 
   /**
@@ -105,10 +112,6 @@ export const adminApi = {
       credentials: 'include',
     });
 
-    const body = await res.json();
-    if (!res.ok) {
-      throw new Error(body?.message || "Erreur lors de la suppression de l'utilisateur.");
-    }
-    return body.data || body;
+    return await parseApiResponse(res, "Erreur lors de la suppression de l'utilisateur.");
   },
 };
