@@ -27,7 +27,6 @@ import {
 } from "lucide-react";
 import { useDashboard } from "@/lib/DashboardContext";
 import { qrCodesApi, QrCodeItem, QrCodeType, getBaseUrl } from "@/lib/qrCodesApi";
-import { QrCodeCanvas } from "@/components/dashboard/QrCodeCanvas";
 
 export default function QRCodesPage() {
   const { showToast } = useDashboard();
@@ -246,7 +245,7 @@ export default function QRCodesPage() {
                     </div>
                   </div>
 
-                  {/* QR Preview Canvas */}
+                  {/* QR Preview Block */}
                   <Link
                     href={`/app/qr-codes/${qr.id}`}
                     className="p-5 rounded-2xl bg-[#111827] border border-[#263247] flex flex-col items-center justify-center relative overflow-hidden mb-4 group-hover:border-neon-lime/30 transition-colors"
@@ -255,14 +254,12 @@ export default function QRCodesPage() {
                       className="p-3 rounded-xl shadow-lg flex items-center justify-center transition-transform group-hover:scale-105"
                       style={{ backgroundColor: qr.background || "#FFFFFF" }}
                     >
-                      <QrCodeCanvas
-                        data={scanTarget}
-                        size={120}
-                        foreground={qr.foreground || "#080B12"}
-                        background={qr.background || "#FFFFFF"}
-                        dotStyle={qr.dotStyle || "square"}
-                        cornerSquareStyle={qr.cornerStyle || "square"}
-                        cornerDotStyle={qr.cornerStyle === "DOT" ? "dot" : "square"}
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={qrCodesApi.getRenderUrl(qr.id, "svg", 256)}
+                        alt={qr.title}
+                        className="w-28 h-28 object-contain"
+                        loading="lazy"
                       />
                     </div>
                     <p className="mt-3 font-mono text-[10px] text-[#64748B] truncate max-w-[220px]">

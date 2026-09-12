@@ -1,7 +1,6 @@
 "use client";
 
-import React, { useEffect, useRef, useImperativeHandle, forwardRef } from "react";
-import type QRCodeStyling from "qr-code-styling";
+import React, { useEffect, useRef, useState, useImperativeHandle, forwardRef } from "react";
 import type {
   DotType,
   CornerSquareType,
@@ -43,11 +42,12 @@ export const QrCodeCanvas = forwardRef<QrCodeCanvasHandle, QrCodeCanvasProps>(
     ref
   ) => {
     const containerRef = useRef<HTMLDivElement>(null);
-    const qrCodeInstanceRef = useRef<QRCodeStyling | null>(null);
+    const qrCodeInstanceRef = useRef<any>(null);
+    const [mounted, setMounted] = useState(false);
 
     // Map Prisma enum styles to qr-code-styling accepted types
     const mappedDotType: DotType = (() => {
-      const lower = dotStyle.toLowerCase().replace("_", "-");
+      const lower = (dotStyle || "square").toLowerCase().replace(/_/g, "-");
       if (["square", "dots", "rounded", "classy", "classy-rounded", "extra-rounded"].includes(lower)) {
         return lower as DotType;
       }
@@ -55,7 +55,7 @@ export const QrCodeCanvas = forwardRef<QrCodeCanvasHandle, QrCodeCanvasProps>(
     })();
 
     const mappedCornerSquare: CornerSquareType = (() => {
-      const lower = cornerSquareStyle.toLowerCase().replace("_", "-");
+      const lower = (cornerSquareStyle || "square").toLowerCase().replace(/_/g, "-");
       if (["square", "dot", "extra-rounded"].includes(lower)) {
         return lower as CornerSquareType;
       }
@@ -63,7 +63,7 @@ export const QrCodeCanvas = forwardRef<QrCodeCanvasHandle, QrCodeCanvasProps>(
     })();
 
     const mappedCornerDot: CornerDotType = (() => {
-      const lower = cornerDotStyle.toLowerCase().replace("_", "-");
+      const lower = (cornerDotStyle || "square").toLowerCase().replace(/_/g, "-");
       if (["square", "dot"].includes(lower)) {
         return lower as CornerDotType;
       }
@@ -72,63 +72,80 @@ export const QrCodeCanvas = forwardRef<QrCodeCanvasHandle, QrCodeCanvasProps>(
 
     useImperativeHandle(ref, () => ({
       async download(format: "png" | "svg" = "png", name = "blipzy-qr-code") {
-        if (qrCodeInstanceRef.current) {
-          await qrCodeInstanceRef.current.download({
-            extension: format,
-            name,
-          });
+        if (qrCodeInstanceRef.current && typeof qrCodeInstanceRef.current.download === "function") {
+          try {
+            await qrCodeInstanceRef.current.download({
+              extension: format,
+              name,
+            });
+          } catch (e) {
+            console.warn("Client QR download error, fallback to data url", e);
+          }
         }
       },
     }));
 
     useEffect(() => {
+      setMounted(true);
+    }, []);
+
+    useEffect(() => {
+      if (!mounted) return;
       let isMounted = true;
 
       const initOrUpdate = async () => {
-        const QRCodeStylingLib = (await import("qr-code-styling")).default;
+        try {
+          if (typeof window === "undefined") return;
 
-        if (!isMounted) return;
+          const imported = await import("qr-code-styling");
+          const QRCodeStylingClass =
+            imported.default || (imported as any).QRCodeStyling || imported;
 
-        const qrOptions = {
-          width: size,
-          height: size,
-          data: data || "https://blipzy-ecru.vercel.app",
-          dotsOptions: {
-            color: foreground || "#080B12",
-            type: mappedDotType,
-          },
-          backgroundOptions: {
-            color: background || "#FFFFFF",
-          },
-          cornersSquareOptions: {
-            color: foreground || "#080B12",
-            type: mappedCornerSquare,
-          },
-          cornersDotOptions: {
-            color: foreground || "#080B12",
-            type: mappedCornerDot,
-          },
-          image: logoUrl || undefined,
-          imageOptions: {
-            crossOrigin: "anonymous",
-            margin: 4,
-            imageSize: 0.3,
-          },
-          qrOptions: {
-            errorCorrectionLevel: errorCorrection as ErrorCorrectionLevel,
-          },
-        };
+          if (!isMounted || !QRCodeStylingClass) return;
 
-        if (!qrCodeInstanceRef.current) {
-          const qrCode = new QRCodeStylingLib(qrOptions);
-          qrCodeInstanceRef.current = qrCode;
+          const qrOptions = {
+            width: size,
+            height: size,
+            data: data || "https://blipzy-ecru.vercel.app",
+            dotsOptions: {
+              color: foreground || "#080B12",
+              type: mappedDotType,
+            },
+            backgroundOptions: {
+              color: background || "#FFFFFF",
+            },
+            cornersSquareOptions: {
+              color: foreground || "#080B12",
+              type: mappedCornerSquare,
+            },
+            cornersDotOptions: {
+              color: foreground || "#080B12",
+              type: mappedCornerDot,
+            },
+            image: logoUrl || undefined,
+            imageOptions: {
+              crossOrigin: "anonymous",
+              margin: 4,
+              imageSize: 0.3,
+            },
+            qrOptions: {
+              errorCorrectionLevel: (errorCorrection || "M") as ErrorCorrectionLevel,
+            },
+          };
 
-          if (containerRef.current) {
-            containerRef.current.innerHTML = "";
-            qrCode.append(containerRef.current);
+          if (!qrCodeInstanceRef.current) {
+            const qrCode = new QRCodeStylingClass(qrOptions);
+            qrCodeInstanceRef.current = qrCode;
+
+            if (containerRef.current) {
+              containerRef.current.innerHTML = "";
+              qrCode.append(containerRef.current);
+            }
+          } else {
+            qrCodeInstanceRef.current.update(qrOptions);
           }
-        } else {
-          qrCodeInstanceRef.current.update(qrOptions);
+        } catch (err) {
+          console.warn("Erreur lors de l'initialisation de QrCodeCanvas:", err);
         }
       };
 
@@ -138,6 +155,7 @@ export const QrCodeCanvas = forwardRef<QrCodeCanvasHandle, QrCodeCanvasProps>(
         isMounted = false;
       };
     }, [
+      mounted,
       data,
       size,
       foreground,
@@ -148,6 +166,17 @@ export const QrCodeCanvas = forwardRef<QrCodeCanvasHandle, QrCodeCanvasProps>(
       logoUrl,
       errorCorrection,
     ]);
+
+    if (!mounted) {
+      return (
+        <div
+          style={{ width: size, height: size, backgroundColor: background }}
+          className={`flex items-center justify-center rounded-xl animate-pulse ${className}`}
+        >
+          <div className="w-10 h-10 rounded border-2 border-dashed border-gray-400/40" />
+        </div>
+      );
+    }
 
     return (
       <div
