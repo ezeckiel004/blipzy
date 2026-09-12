@@ -1,0 +1,538 @@
+"use client";
+
+import React, { useState, useEffect, useRef } from "react";
+import Link from "next/link";
+import { useParams, useRouter } from "next/navigation";
+import {
+  ArrowLeft,
+  QrCode,
+  ExternalLink,
+  Copy,
+  CheckCircle2,
+  BarChart3,
+  Calendar,
+  Smartphone,
+  Globe2,
+  Compass,
+  Trash2,
+  Loader2,
+  AlertCircle,
+  Download,
+  Edit3,
+  Check,
+  RefreshCw,
+  Eye,
+  Sliders,
+  Sparkles,
+} from "lucide-react";
+import { qrCodesApi, QrCodeDetailResponse, QrCodeItem } from "@/lib/qrCodesApi";
+import { useDashboard } from "@/lib/DashboardContext";
+import { QrCodeCanvas, QrCodeCanvasHandle } from "@/components/dashboard/QrCodeCanvas";
+
+export default function QrCodeDetailPage() {
+  const params = useParams();
+  const router = useRouter();
+  const qrId = params.id as string;
+  const { showToast } = useDashboard();
+  const canvasRef = useRef<QrCodeCanvasHandle>(null);
+
+  const [data, setData] = useState<QrCodeDetailResponse | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [copied, setCopied] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  // In-place destination editing for dynamic QR codes
+  const [isEditing, setIsEditing] = useState(false);
+  const [editDestination, setEditDestination] = useState("");
+  const [editTitle, setEditTitle] = useState("");
+  const [isSaving, setIsSaving] = useState(false);
+
+  useEffect(() => {
+    async function loadQrCode() {
+      try {
+        setLoading(true);
+        const res = await qrCodesApi.getOne(qrId);
+        setData(res);
+        setEditDestination(res.qr.destinationUrl || res.qr.content || "");
+        setEditTitle(res.qr.title);
+      } catch (err: any) {
+        setError(err?.message || "Impossible de charger les statistiques du QR Code.");
+      } finally {
+        setLoading(false);
+      }
+    }
+    if (qrId) {
+      loadQrCode();
+    }
+  }, [qrId]);
+
+  const scanUrl = data?.qr
+    ? data.qr.isDynamic
+      ? qrCodesApi.getScanUrl(data.qr.slug)
+      : data.qr.destinationUrl || data.qr.content
+    : "";
+
+  const handleCopy = () => {
+    if (!scanUrl) return;
+    navigator.clipboard.writeText(scanUrl);
+    setCopied(true);
+    showToast("Lien de scan copié dans le presse-papiers !", "success");
+    setTimeout(() => setCopied(false), 2000);
+  };
+
+  const handleDownload = async (format: "png" | "svg" = "png", size = 1024) => {
+    if (!data) return;
+    try {
+      const renderUrl = qrCodesApi.getRenderUrl(data.qr.id, format, size);
+      const res = await fetch(renderUrl);
+      const blob = await res.blob();
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `qrcode-${data.qr.title.toLowerCase().replace(/[^a-z0-9]/g, "-")}-${size}px.${format}`;
+      document.body.appendChild(a);
+      a.click();
+      window.URL.revokeObjectURL(url);
+      document.body.removeChild(a);
+      showToast(`Téléchargement ${format.toUpperCase()} (${size}px) réussi !`, "success");
+    } catch {
+      showToast("Erreur lors du téléchargement.", "error");
+    }
+  };
+
+  const handleSaveEdit = async () => {
+    if (!data) return;
+    try {
+      setIsSaving(true);
+      const updated = await qrCodesApi.update(data.qr.id, {
+        title: editTitle.trim(),
+        destinationUrl: editDestination.trim(),
+        content: data.qr.type === "URL" ? editDestination.trim() : data.qr.content,
+      });
+
+      setData((prev) => (prev ? { ...prev, qr: { ...prev.qr, ...updated } } : null));
+      setIsEditing(false);
+      showToast("Destination mise à jour avec succès !", "success");
+    } catch (err: any) {
+      showToast(err?.message || "Erreur de mise à jour.", "error");
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  const handleDelete = async () => {
+    if (!data) return;
+    if (!confirm(`Supprimer définitivement le QR Code « ${data.qr.title} » ?`)) return;
+    try {
+      await qrCodesApi.delete(data.qr.id);
+      showToast("QR Code supprimé.", "success");
+      router.push("/app/qr-codes");
+    } catch {
+      showToast("Erreur lors de la suppression.", "error");
+    }
+  };
+
+  if (loading) {
+    return (
+      <div className="p-16 text-center">
+        <Loader2 className="w-8 h-8 animate-spin mx-auto text-neon-lime mb-3" />
+        <p className="text-xs text-[#94A3B8]">Chargement des données du QR Code...</p>
+      </div>
+    );
+  }
+
+  if (error || !data) {
+    return (
+      <div className="max-w-2xl mx-auto p-8 rounded-3xl bg-[#0D1320] border border-[#263247] text-center space-y-4">
+        <AlertCircle className="w-10 h-10 text-rose-400 mx-auto" />
+        <h2 className="text-lg font-heading font-bold text-[#F5F7FA]">QR Code introuvable</h2>
+        <p className="text-xs text-[#94A3B8]">{error || "Ce QR Code n'existe pas ou a été supprimé."}</p>
+        <Link
+          href="/app/qr-codes"
+          className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#111827] border border-[#263247] text-xs font-semibold text-[#F5F7FA] hover:bg-[#151C2B] transition-colors"
+        >
+          <ArrowLeft className="w-3.5 h-3.5" /> Retour aux QR Codes
+        </Link>
+      </div>
+    );
+  }
+
+  const { qr, stats } = data;
+  const maxScanDay = Math.max(...stats.scansOverTime.map((d) => d.scans), 1);
+
+  return (
+    <div className="space-y-6 pb-16">
+      {/* Top navigation */}
+      <div className="flex items-center justify-between">
+        <Link
+          href="/app/qr-codes"
+          className="inline-flex items-center gap-2 text-xs font-medium text-[#94A3B8] hover:text-[#F5F7FA] transition-colors"
+        >
+          <ArrowLeft className="w-3.5 h-3.5" /> Retour aux QR Codes
+        </Link>
+
+        <button
+          onClick={handleDelete}
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium text-rose-400 hover:bg-rose-500/10 border border-transparent hover:border-rose-500/20 transition-colors"
+        >
+          <Trash2 className="w-3.5 h-3.5" /> Supprimer
+        </button>
+      </div>
+
+      {/* Hero Overview Box */}
+      <div className="p-6 sm:p-8 rounded-3xl bg-[#0D1320] border border-[#263247] grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+        {/* QR Canvas Render */}
+        <div className="lg:col-span-4 flex flex-col items-center justify-center">
+          <div
+            className="p-4 rounded-2xl shadow-xl border border-[#263247] flex items-center justify-center"
+            style={{ backgroundColor: qr.background || "#FFFFFF" }}
+          >
+            <QrCodeCanvas
+              ref={canvasRef}
+              data={scanUrl}
+              size={180}
+              foreground={qr.foreground || "#080B12"}
+              background={qr.background || "#FFFFFF"}
+              dotStyle={qr.dotStyle || "square"}
+              cornerSquareStyle={qr.cornerStyle || "square"}
+              cornerDotStyle={qr.cornerStyle === "DOT" ? "dot" : "square"}
+              errorCorrection={qr.errorCorrection as any}
+            />
+          </div>
+
+          <div className="flex items-center gap-2 mt-4">
+            <button
+              onClick={() => handleDownload("png", 1024)}
+              className="px-3 py-1.5 rounded-xl bg-[#111827] border border-[#263247] hover:border-neon-lime/40 text-xs font-medium text-[#F5F7FA] flex items-center gap-1.5 transition-colors"
+            >
+              <Download className="w-3.5 h-3.5 text-neon-lime" /> PNG HD
+            </button>
+            <button
+              onClick={() => handleDownload("svg")}
+              className="px-3 py-1.5 rounded-xl bg-[#111827] border border-[#263247] hover:border-neon-lime/40 text-xs font-medium text-[#F5F7FA] flex items-center gap-1.5 transition-colors"
+            >
+              <Download className="w-3.5 h-3.5 text-neon-lime" /> SVG Vectoriel
+            </button>
+          </div>
+        </div>
+
+        {/* Details & Destination Editor */}
+        <div className="lg:col-span-8 space-y-4">
+          <div className="flex flex-wrap items-center gap-2">
+            <span
+              className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider ${
+                qr.isDynamic
+                  ? "bg-neon-lime/15 text-neon-lime border border-neon-lime/30"
+                  : "bg-blue-500/15 text-blue-400 border border-blue-500/30"
+              }`}
+            >
+              {qr.isDynamic ? "Dynamique" : "Statique"}
+            </span>
+            <span className="px-2.5 py-0.5 rounded-full bg-[#111827] border border-[#263247] text-[10px] font-mono text-[#94A3B8]">
+              Type: {qr.type}
+            </span>
+            <span className="text-xs text-[#64748B]">
+              Créé le {new Date(qr.createdAt).toLocaleDateString("fr-FR")}
+            </span>
+          </div>
+
+          {!isEditing ? (
+            <div>
+              <div className="flex items-center gap-3">
+                <h1 className="text-2xl sm:text-3xl font-heading font-bold text-[#F5F7FA]">
+                  {qr.title}
+                </h1>
+                {qr.isDynamic && (
+                  <button
+                    onClick={() => setIsEditing(true)}
+                    className="p-1.5 rounded-lg text-[#94A3B8] hover:text-[#F5F7FA] hover:bg-[#111827] transition-colors"
+                    title="Modifier la destination"
+                  >
+                    <Edit3 className="w-4 h-4" />
+                  </button>
+                )}
+              </div>
+
+              {/* Dynamic Scan URL */}
+              <div className="mt-3 flex items-center gap-2 max-w-xl">
+                <div className="flex-1 px-3.5 py-2 rounded-xl bg-[#111827] border border-[#263247] text-xs font-mono text-[#F5F7FA] truncate">
+                  {scanUrl}
+                </div>
+                <button
+                  onClick={handleCopy}
+                  className="px-3.5 py-2 rounded-xl bg-[#111827] border border-[#263247] hover:border-neon-lime/40 text-xs font-medium text-[#F5F7FA] flex items-center gap-1.5 transition-colors shrink-0"
+                >
+                  {copied ? (
+                    <CheckCircle2 className="w-4 h-4 text-neon-lime" />
+                  ) : (
+                    <Copy className="w-4 h-4 text-[#94A3B8]" />
+                  )}
+                  <span>{copied ? "Copié" : "Copier"}</span>
+                </button>
+              </div>
+
+              {/* Destination URL */}
+              {qr.destinationUrl && (
+                <div className="mt-2 text-xs text-[#94A3B8] flex items-center gap-1.5 truncate">
+                  <span>Redirige vers :</span>
+                  <a
+                    href={qr.destinationUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="text-neon-lime hover:underline inline-flex items-center gap-1 font-mono"
+                  >
+                    {qr.destinationUrl} <ExternalLink className="w-3 h-3" />
+                  </a>
+                </div>
+              )}
+            </div>
+          ) : (
+            /* Editing form */
+            <div className="p-4 rounded-2xl bg-[#111827] border border-neon-lime/30 space-y-3">
+              <div>
+                <label className="block text-xs font-semibold text-[#F5F7FA] mb-1">Titre</label>
+                <input
+                  type="text"
+                  value={editTitle}
+                  onChange={(e) => setEditTitle(e.target.value)}
+                  className="w-full px-3 py-2 rounded-xl bg-[#0D1320] border border-[#263247] text-xs text-[#F5F7FA] focus:outline-none focus:border-neon-lime"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-[#F5F7FA] mb-1">
+                  Nouvelle cible / URL de redirection
+                </label>
+                <input
+                  type="text"
+                  value={editDestination}
+                  onChange={(e) => setEditDestination(e.target.value)}
+                  className="w-full px-3 py-2 rounded-xl bg-[#0D1320] border border-[#263247] text-xs text-[#F5F7FA] font-mono focus:outline-none focus:border-neon-lime"
+                />
+              </div>
+
+              <div className="flex items-center justify-end gap-2 pt-1">
+                <button
+                  type="button"
+                  onClick={() => setIsEditing(false)}
+                  className="px-3 py-1.5 rounded-lg text-xs text-[#94A3B8] hover:text-[#F5F7FA]"
+                >
+                  Annuler
+                </button>
+                <button
+                  type="button"
+                  disabled={isSaving}
+                  onClick={handleSaveEdit}
+                  className="px-4 py-1.5 rounded-lg bg-neon-lime text-obsidian text-xs font-semibold hover:bg-lime-hover transition-colors flex items-center gap-1.5"
+                >
+                  {isSaving ? <RefreshCw className="w-3.5 h-3.5 animate-spin" /> : <Check className="w-3.5 h-3.5" />}
+                  <span>Enregistrer la modification</span>
+                </button>
+              </div>
+            </div>
+          )}
+
+          {/* Quick Metrics Bar */}
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 pt-3">
+            <div className="p-3.5 rounded-2xl bg-[#111827] border border-[#263247]">
+              <div className="text-[11px] text-[#94A3B8]">Scans totaux</div>
+              <div className="text-xl font-heading font-bold text-neon-lime mt-1">
+                {stats.totalScans.toLocaleString()}
+              </div>
+            </div>
+            <div className="p-3.5 rounded-2xl bg-[#111827] border border-[#263247]">
+              <div className="text-[11px] text-[#94A3B8]">Statut</div>
+              <div className="text-sm font-heading font-bold text-emerald-400 mt-1 flex items-center gap-1.5">
+                <span className="w-2 h-2 rounded-full bg-emerald-400" />
+                {qr.isActive ? "Actif & Scannable" : "En pause"}
+              </div>
+            </div>
+            <div className="p-3.5 rounded-2xl bg-[#111827] border border-[#263247]">
+              <div className="text-[11px] text-[#94A3B8]">Redirection</div>
+              <div className="text-sm font-heading font-bold text-[#F5F7FA] mt-1 truncate">
+                {qr.isDynamic ? "Dynamique (< 200ms)" : "Statique directe"}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Analytics Dashboard Section */}
+      <div className="space-y-6">
+        <h2 className="text-lg font-heading font-bold text-[#F5F7FA] flex items-center gap-2">
+          <BarChart3 className="w-5 h-5 text-neon-lime" /> Statistiques de Scans
+        </h2>
+
+        {/* Scans over time Chart */}
+        <div className="p-6 rounded-3xl bg-[#0D1320] border border-[#263247] space-y-4">
+          <div className="flex items-center justify-between">
+            <h3 className="text-sm font-heading font-bold text-[#F5F7FA]">
+              Activité des scans
+            </h3>
+            <span className="text-xs text-[#94A3B8]">Historique récent</span>
+          </div>
+
+          {stats.scansOverTime.length === 0 ? (
+            <div className="py-12 text-center text-xs text-[#64748B]">
+              Aucun scan enregistré pour l'instant. Scannez le QR code avec votre téléphone pour tester !
+            </div>
+          ) : (
+            <div className="space-y-2 pt-2">
+              <div className="h-44 flex items-end gap-2 sm:gap-3 border-b border-[#1B2535] pb-2">
+                {stats.scansOverTime.map((point) => {
+                  const heightPercent = Math.max(12, Math.round((point.scans / maxScanDay) * 100));
+                  return (
+                    <div
+                      key={point.date}
+                      className="flex-1 flex flex-col items-center gap-1 group relative h-full justify-end"
+                    >
+                      <div className="opacity-0 group-hover:opacity-100 absolute -top-8 px-2 py-1 rounded bg-[#111827] border border-[#263247] text-[10px] font-mono text-[#F5F7FA] pointer-events-none transition-opacity z-10 whitespace-nowrap">
+                        {point.scans} scan{point.scans > 1 ? "s" : ""}
+                      </div>
+                      <div
+                        style={{ height: `${heightPercent}%` }}
+                        className="w-full max-w-[36px] rounded-t-lg bg-neon-lime/80 group-hover:bg-neon-lime transition-all"
+                      />
+                      <span className="text-[10px] text-[#64748B] font-mono truncate w-full text-center">
+                        {point.date.slice(5)}
+                      </span>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+        </div>
+
+        {/* Breakdown: Devices, Browsers, Countries */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          {/* Devices */}
+          <div className="p-6 rounded-3xl bg-[#0D1320] border border-[#263247] space-y-4">
+            <div className="flex items-center gap-2">
+              <Smartphone className="w-4 h-4 text-neon-lime" />
+              <h3 className="text-sm font-heading font-bold text-[#F5F7FA]">Appareils</h3>
+            </div>
+            {stats.devices.length === 0 ? (
+              <p className="text-xs text-[#64748B]">Données en attente</p>
+            ) : (
+              <div className="space-y-3">
+                {stats.devices.map((d) => (
+                  <div key={d.name} className="space-y-1">
+                    <div className="flex justify-between text-xs">
+                      <span className="text-[#F5F7FA] font-medium">{d.name}</span>
+                      <span className="text-[#94A3B8] font-mono">{d.percentage}% ({d.count})</span>
+                    </div>
+                    <div className="w-full h-1.5 rounded-full bg-[#111827] overflow-hidden">
+                      <div
+                        className="h-full rounded-full bg-neon-lime"
+                        style={{ width: `${d.percentage}%` }}
+                      />
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+
+          {/* Browsers */}
+          <div className="p-6 rounded-3xl bg-[#0D1320] border border-[#263247] space-y-4">
+            <div className="flex items-center gap-2">
+              <Compass className="w-4 h-4 text-blue-400" />
+              <h3 className="text-sm font-heading font-bold text-[#F5F7FA]">Navigateurs</h3>
+            </div>
+            {stats.browsers.length === 0 ? (
+              <p className="text-xs text-[#64748B]">Données en attente</p>
+            ) : (
+              <div className="space-y-3">
+                {stats.browsers.map((b) => (
+                  <div key={b.name} className="space-y-1">
+                    <div className="flex justify-between text-xs">
+                      <span className="text-[#F5F7FA] font-medium">{b.name}</span>
+                      <span className="text-[#94A3B8] font-mono">{b.percentage}% ({b.count})</span>
+                    </div>
+                    <div className="w-full h-1.5 rounded-full bg-[#111827] overflow-hidden">
+                      <div
+                        className="h-full rounded-full bg-blue-400"
+                        style={{ width: `${b.percentage}%` }}
+                      />
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+
+          {/* Countries */}
+          <div className="p-6 rounded-3xl bg-[#0D1320] border border-[#263247] space-y-4">
+            <div className="flex items-center gap-2">
+              <Globe2 className="w-4 h-4 text-emerald-400" />
+              <h3 className="text-sm font-heading font-bold text-[#F5F7FA]">Origine Géographique</h3>
+            </div>
+            {stats.countries.length === 0 ? (
+              <p className="text-xs text-[#64748B]">Données en attente</p>
+            ) : (
+              <div className="space-y-3">
+                {stats.countries.map((c) => (
+                  <div key={c.name} className="space-y-1">
+                    <div className="flex justify-between text-xs">
+                      <span className="text-[#F5F7FA] font-medium">{c.name}</span>
+                      <span className="text-[#94A3B8] font-mono">{c.percentage}% ({c.count})</span>
+                    </div>
+                    <div className="w-full h-1.5 rounded-full bg-[#111827] overflow-hidden">
+                      <div
+                        className="h-full rounded-full bg-emerald-400"
+                        style={{ width: `${c.percentage}%` }}
+                      />
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+
+        {/* Recent Activity Table */}
+        <div className="p-6 rounded-3xl bg-[#0D1320] border border-[#263247] space-y-4">
+          <h3 className="text-sm font-heading font-bold text-[#F5F7FA]">
+            Derniers scans enregistrés
+          </h3>
+
+          {stats.recentActivity.length === 0 ? (
+            <p className="text-xs text-[#64748B]">Aucun scan récent.</p>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-xs">
+                <thead>
+                  <tr className="border-b border-[#1B2535] text-[#64748B]">
+                    <th className="pb-3 font-semibold">Date & Heure</th>
+                    <th className="pb-3 font-semibold">Appareil</th>
+                    <th className="pb-3 font-semibold">Système / Navigateur</th>
+                    <th className="pb-3 font-semibold">Pays</th>
+                    <th className="pb-3 font-semibold text-right">Adresse IP</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[#1B2535]">
+                  {stats.recentActivity.map((scan) => (
+                    <tr key={scan.id} className="text-[#F5F7FA]">
+                      <td className="py-3 font-mono text-[#94A3B8]">
+                        {new Date(scan.createdAt).toLocaleString("fr-FR")}
+                      </td>
+                      <td className="py-3">{scan.device || "Mobile"}</td>
+                      <td className="py-3">
+                        {scan.os || "OS"} • {scan.browser || "Navigateur"}
+                      </td>
+                      <td className="py-3">{scan.country || "Bénin"}</td>
+                      <td className="py-3 font-mono text-[#64748B] text-right">
+                        {scan.ipAddress ? scan.ipAddress.replace(/\.\d+$/, ".***") : "Anonyme"}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}

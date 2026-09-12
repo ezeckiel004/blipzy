@@ -1,6 +1,6 @@
-﻿"use client";
+"use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import {
   QrCode,
@@ -12,148 +12,330 @@ import {
   Trash2,
   Share2,
   CheckCircle2,
+  BarChart2,
+  Globe,
+  FileText,
+  Wifi,
+  Contact,
+  MessageCircle,
+  Mail,
+  Phone,
+  MessageSquare,
+  Loader2,
+  AlertCircle,
+  Eye,
 } from "lucide-react";
 import { useDashboard } from "@/lib/DashboardContext";
+import { qrCodesApi, QrCodeItem, QrCodeType, getBaseUrl } from "@/lib/qrCodesApi";
+import { QrCodeCanvas } from "@/components/dashboard/QrCodeCanvas";
 
 export default function QRCodesPage() {
-  const { qrCodes, deleteQRCode, showToast } = useDashboard();
+  const { showToast } = useDashboard();
+  const [qrCodes, setQrCodes] = useState<QrCodeItem[]>([]);
+  const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
+  const [typeFilter, setTypeFilter] = useState<string>("ALL");
+  const [copiedId, setCopiedId] = useState<string | null>(null);
 
-  const filteredQRs = qrCodes.filter(
-    (qr) =>
-      qr.name.toLowerCase().includes(search.toLowerCase()) ||
-      qr.destination.toLowerCase().includes(search.toLowerCase())
-  );
-
-  const handleDownload = (name: string) => {
-    showToast(`Téléchargement de ${name}.svg lancé !`);
+  const fetchQrCodes = async () => {
+    try {
+      setLoading(true);
+      const data = await qrCodesApi.getAll();
+      setQrCodes(data);
+    } catch {
+      // Non-bloquant si backend indisponible temporairement
+    } finally {
+      setLoading(false);
+    }
   };
 
+  useEffect(() => {
+    fetchQrCodes();
+  }, []);
+
+  const handleDelete = async (id: string, title: string) => {
+    if (!confirm(`Supprimer définitivement le QR Code « ${title} » ?`)) return;
+    try {
+      await qrCodesApi.delete(id);
+      setQrCodes((prev) => prev.filter((q) => q.id !== id));
+      showToast("QR code supprimé avec succès.", "success");
+    } catch {
+      showToast("Erreur lors de la suppression.", "error");
+    }
+  };
+
+  const handleCopyLink = (qr: QrCodeItem) => {
+    const url = qr.isDynamic
+      ? qrCodesApi.getScanUrl(qr.slug)
+      : qr.destinationUrl || qr.content;
+
+    navigator.clipboard.writeText(url);
+    setCopiedId(qr.id);
+    showToast("Lien copié dans le presse-papier !", "success");
+    setTimeout(() => setCopiedId(null), 2500);
+  };
+
+  const handleDownload = async (qr: QrCodeItem, format: "png" | "svg" = "png") => {
+    try {
+      const renderUrl = qrCodesApi.getRenderUrl(qr.id, format, 1024);
+      const res = await fetch(renderUrl);
+      const blob = await res.blob();
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `qrcode-${qr.title.toLowerCase().replace(/[^a-z0-9]/g, "-")}.${format}`;
+      document.body.appendChild(a);
+      a.click();
+      window.URL.revokeObjectURL(url);
+      document.body.removeChild(a);
+      showToast(`Téléchargement ${format.toUpperCase()} réussi !`, "success");
+    } catch {
+      showToast("Erreur lors du téléchargement.", "error");
+    }
+  };
+
+  const getTypeIcon = (type: QrCodeType) => {
+    switch (type) {
+      case "URL":
+        return <Globe className="w-3.5 h-3.5 text-blue-400" />;
+      case "TEXT":
+        return <FileText className="w-3.5 h-3.5 text-amber-400" />;
+      case "WIFI":
+        return <Wifi className="w-3.5 h-3.5 text-emerald-400" />;
+      case "VCARD":
+        return <Contact className="w-3.5 h-3.5 text-purple-400" />;
+      case "WHATSAPP":
+        return <MessageCircle className="w-3.5 h-3.5 text-green-500" />;
+      case "EMAIL":
+        return <Mail className="w-3.5 h-3.5 text-cyan-400" />;
+      case "PHONE":
+        return <Phone className="w-3.5 h-3.5 text-rose-400" />;
+      case "SMS":
+        return <MessageSquare className="w-3.5 h-3.5 text-indigo-400" />;
+      default:
+        return <QrCode className="w-3.5 h-3.5 text-neon-lime" />;
+    }
+  };
+
+  const filteredQRs = qrCodes.filter((qr) => {
+    const matchesSearch =
+      qr.title.toLowerCase().includes(search.toLowerCase()) ||
+      qr.content.toLowerCase().includes(search.toLowerCase()) ||
+      qr.slug.toLowerCase().includes(search.toLowerCase());
+
+    const matchesType = typeFilter === "ALL" || qr.type === typeFilter;
+    return matchesSearch && matchesType;
+  });
+
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 pb-12">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-6 border-b border-[#1B2535]">
         <div>
           <h1 className="text-2xl sm:text-3xl font-heading font-bold text-[#F5F7FA]">
-            QR Codes dynamiques
+            QR Codes Intelligents
           </h1>
           <p className="text-xs sm:text-sm text-[#94A3B8] mt-1">
-            Modifiez la destination à tout moment sans jamais réimprimer vos supports physiques.
+            Générez, personnalisez et suivez vos QR Codes dynamiques multi-formats en temps réel.
           </p>
         </div>
 
         <Link
           href="/app/qr-codes/new"
-          className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-neon-lime text-obsidian text-xs font-heading font-semibold hover:bg-lime-hover transition-colors shadow-[0_0_20px_rgba(199,255,0,0.2)]"
+          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-neon-lime text-obsidian text-xs font-heading font-semibold hover:bg-lime-hover transition-colors shadow-[0_0_20px_rgba(199,255,0,0.2)]"
         >
           <Plus className="w-4 h-4 stroke-[2.5]" />
           <span>Créer un QR Code</span>
         </Link>
       </div>
 
-      {/* Search */}
-      <div className="flex items-center justify-between gap-3">
+      {/* Filters Bar */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        {/* Search */}
         <div className="relative w-full sm:w-80">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#64748B]" />
           <input
             type="text"
-            placeholder="Rechercher un QR code..."
+            placeholder="Rechercher un QR code, URL, texte..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             className="w-full pl-9 pr-4 py-2 rounded-xl bg-[#0D1320] border border-[#263247] text-xs text-[#F5F7FA] placeholder-[#64748B] focus:outline-none focus:border-neon-lime/40"
           />
         </div>
+
+        {/* Type Filter */}
+        <div className="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0">
+          {["ALL", "URL", "WIFI", "VCARD", "WHATSAPP", "TEXT"].map((t) => (
+            <button
+              key={t}
+              onClick={() => setTypeFilter(t)}
+              className={`px-3 py-1.5 rounded-xl text-xs font-medium transition-colors shrink-0 ${
+                typeFilter === t
+                  ? "bg-neon-lime text-obsidian font-semibold"
+                  : "bg-[#0D1320] border border-[#263247] text-[#94A3B8] hover:text-[#F5F7FA]"
+              }`}
+            >
+              {t === "ALL" ? "Tous" : t}
+            </button>
+          ))}
+        </div>
       </div>
 
-      {/* Grid of Dynamic QR Codes */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        {filteredQRs.map((qr) => (
-          <div
-            key={qr.id}
-            className="p-5 rounded-3xl bg-[#0D1320] border border-[#263247] hover:border-[#2A364A] transition-all flex flex-col justify-between space-y-4 group"
-          >
-            <div>
-              {/* Card Top: Title & Status */}
-              <div className="flex items-center justify-between mb-4">
-                <div className="flex items-center gap-2">
-                  <span className="w-2 h-2 rounded-full bg-neon-lime" />
-                  <span className="text-[11px] font-semibold text-neon-lime uppercase tracking-wider">
-                    Dynamique
-                  </span>
-                </div>
-                <span className="text-[10px] text-[#64748B] font-mono">
-                  {qr.createdAt}
-                </span>
-              </div>
+      {/* Loading state */}
+      {loading && (
+        <div className="p-12 text-center rounded-3xl bg-[#0D1320] border border-[#263247]">
+          <Loader2 className="w-8 h-8 text-neon-lime animate-spin mx-auto mb-3" />
+          <p className="text-xs text-[#94A3B8]">Chargement de vos QR codes...</p>
+        </div>
+      )}
 
-              {/* QR Preview Block */}
-              <div className="p-6 rounded-2xl bg-[#111827] border border-[#263247] flex flex-col items-center justify-center relative overflow-hidden mb-4 group-hover:border-neon-lime/30 transition-colors">
-                <div className="w-32 h-32 p-3 bg-white rounded-xl shadow-lg flex items-center justify-center">
-                  {/* Stylized QR Vector */}
-                  <svg viewBox="0 0 100 100" className="w-full h-full">
-                    {/* Corners */}
-                    <rect x="5" y="5" width="30" height="30" rx="4" fill="#080B12" />
-                    <rect x="11" y="11" width="18" height="18" rx="2" fill="#FFFFFF" />
-                    <rect x="15" y="15" width="10" height="10" rx="1" fill="#080B12" />
-
-                    <rect x="65" y="5" width="30" height="30" rx="4" fill="#080B12" />
-                    <rect x="71" y="11" width="18" height="18" rx="2" fill="#FFFFFF" />
-                    <rect x="75" y="15" width="10" height="10" rx="1" fill="#080B12" />
-
-                    <rect x="5" y="65" width="30" height="30" rx="4" fill="#080B12" />
-                    <rect x="11" y="71" width="18" height="18" rx="2" fill="#FFFFFF" />
-                    <rect x="15" y="75" width="10" height="10" rx="1" fill="#080B12" />
-
-                    {/* Data matrix dots */}
-                    <rect x="45" y="10" width="8" height="8" rx="1" fill="#080B12" />
-                    <rect x="45" y="25" width="8" height="8" rx="1" fill="#080B12" />
-                    <rect x="10" y="45" width="8" height="8" rx="1" fill="#080B12" />
-                    <rect x="25" y="45" width="8" height="8" rx="1" fill="#080B12" />
-                    <rect x="40" y="45" width="20" height="12" rx="1" fill="#080B12" />
-                    <rect x="68" y="45" width="12" height="12" rx="1" fill="#080B12" />
-                    <rect x="45" y="65" width="12" height="8" rx="1" fill="#080B12" />
-                    <rect x="65" y="65" width="8" height="20" rx="1" fill="#080B12" />
-                    <rect x="80" y="75" width="12" height="12" rx="1" fill="#080B12" />
-                  </svg>
-                </div>
-                <p className="mt-3 font-mono text-[10px] text-[#64748B] truncate max-w-[200px]">
-                  {qr.destination}
-                </p>
-              </div>
-
-              {/* Title & Scan Metrics */}
-              <div>
-                <h3 className="font-heading font-bold text-base text-[#F5F7FA]">
-                  {qr.name}
-                </h3>
-                <div className="flex items-center justify-between mt-2 pt-2 border-t border-[#1B2535]">
-                  <span className="text-xs text-[#94A3B8]">Scans comptabilisés</span>
-                  <span className="font-heading font-bold text-sm text-neon-lime">
-                    {qr.scans.toLocaleString()}
-                  </span>
-                </div>
-              </div>
-            </div>
-
-            {/* Actions Bottom Bar */}
-            <div className="pt-3 border-t border-[#1B2535] flex items-center justify-between gap-2">
-              <button
-                onClick={() => handleDownload(qr.name)}
-                className="flex-1 py-1.5 px-3 rounded-xl bg-[#111827] border border-[#263247] hover:border-neon-lime/40 text-xs font-medium text-[#F5F7FA] flex items-center justify-center gap-1.5 transition-colors"
-              >
-                <Download className="w-3.5 h-3.5" /> SVG / PNG
-              </button>
-              <button
-                onClick={() => deleteQRCode(qr.id)}
-                className="p-2 rounded-xl text-[#64748B] hover:text-[#EF4444] hover:bg-[#EF4444]/10 transition-colors"
-                title="Supprimer"
-              >
-                <Trash2 className="w-4 h-4" />
-              </button>
-            </div>
+      {/* Empty State */}
+      {!loading && filteredQRs.length === 0 && (
+        <div className="p-12 text-center rounded-3xl bg-[#0D1320] border border-[#263247] space-y-4">
+          <div className="w-16 h-16 rounded-2xl bg-neon-lime/10 text-neon-lime flex items-center justify-center mx-auto">
+            <QrCode className="w-8 h-8" />
           </div>
-        ))}
-      </div>
+          <div>
+            <h3 className="font-heading font-bold text-base text-[#F5F7FA]">
+              {search || typeFilter !== "ALL" ? "Aucun QR code trouvé" : "Aucun QR Code créé pour le moment"}
+            </h3>
+            <p className="text-xs text-[#94A3B8] max-w-sm mx-auto mt-1">
+              Générez votre premier QR code dynamique pour vos cartes de visite, menus, connexions Wi-Fi ou liens de redirection.
+            </p>
+          </div>
+          <Link
+            href="/app/qr-codes/new"
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-neon-lime text-obsidian text-xs font-semibold hover:bg-lime-hover transition-colors"
+          >
+            <Plus className="w-4 h-4 stroke-[2.5]" />
+            <span>Créer mon premier QR Code</span>
+          </Link>
+        </div>
+      )}
+
+      {/* Grid of QR Codes */}
+      {!loading && filteredQRs.length > 0 && (
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {filteredQRs.map((qr) => {
+            const scanTarget = qr.isDynamic
+              ? qrCodesApi.getScanUrl(qr.slug)
+              : qr.destinationUrl || qr.content;
+
+            return (
+              <div
+                key={qr.id}
+                className="p-5 rounded-3xl bg-[#0D1320] border border-[#263247] hover:border-[#2A364A] transition-all flex flex-col justify-between space-y-4 group"
+              >
+                <div>
+                  {/* Card Top: Status & Type */}
+                  <div className="flex items-center justify-between mb-4">
+                    <div className="flex items-center gap-2">
+                      <span
+                        className={`w-2 h-2 rounded-full ${
+                          qr.isActive ? "bg-neon-lime" : "bg-zinc-500"
+                        }`}
+                      />
+                      <span className="text-[11px] font-semibold text-neon-lime uppercase tracking-wider">
+                        {qr.isDynamic ? "Dynamique" : "Statique"}
+                      </span>
+                    </div>
+
+                    <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#111827] border border-[#263247] text-[10px] font-medium text-[#F5F7FA]">
+                      {getTypeIcon(qr.type)}
+                      <span>{qr.type}</span>
+                    </div>
+                  </div>
+
+                  {/* QR Preview Canvas */}
+                  <Link
+                    href={`/app/qr-codes/${qr.id}`}
+                    className="p-5 rounded-2xl bg-[#111827] border border-[#263247] flex flex-col items-center justify-center relative overflow-hidden mb-4 group-hover:border-neon-lime/30 transition-colors"
+                  >
+                    <div
+                      className="p-3 rounded-xl shadow-lg flex items-center justify-center transition-transform group-hover:scale-105"
+                      style={{ backgroundColor: qr.background || "#FFFFFF" }}
+                    >
+                      <QrCodeCanvas
+                        data={scanTarget}
+                        size={120}
+                        foreground={qr.foreground || "#080B12"}
+                        background={qr.background || "#FFFFFF"}
+                        dotStyle={qr.dotStyle || "square"}
+                        cornerSquareStyle={qr.cornerStyle || "square"}
+                        cornerDotStyle={qr.cornerStyle === "DOT" ? "dot" : "square"}
+                      />
+                    </div>
+                    <p className="mt-3 font-mono text-[10px] text-[#64748B] truncate max-w-[220px]">
+                      {qr.content}
+                    </p>
+                  </Link>
+
+                  {/* Title & Scan Metrics */}
+                  <div>
+                    <Link
+                      href={`/app/qr-codes/${qr.id}`}
+                      className="font-heading font-bold text-base text-[#F5F7FA] hover:text-neon-lime transition-colors truncate block"
+                    >
+                      {qr.title}
+                    </Link>
+                    <div className="flex items-center justify-between mt-2 pt-2 border-t border-[#1B2535]">
+                      <span className="text-xs text-[#94A3B8]">Scans totaux</span>
+                      <span className="font-heading font-bold text-sm text-neon-lime">
+                        {qr.scans?.toLocaleString() || 0}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Actions Bottom Bar */}
+                <div className="pt-3 border-t border-[#1B2535] flex items-center justify-between gap-2">
+                  <button
+                    onClick={() => handleCopyLink(qr)}
+                    className="p-2 rounded-xl bg-[#111827] border border-[#263247] hover:border-neon-lime/40 text-xs text-[#F5F7FA] flex items-center gap-1.5 transition-colors"
+                    title="Copier le lien"
+                  >
+                    {copiedId === qr.id ? (
+                      <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
+                    ) : (
+                      <Copy className="w-3.5 h-3.5 text-[#94A3B8]" />
+                    )}
+                  </button>
+
+                  <button
+                    onClick={() => handleDownload(qr, "png")}
+                    className="flex-1 py-1.5 px-3 rounded-xl bg-[#111827] border border-[#263247] hover:border-neon-lime/40 text-xs font-medium text-[#F5F7FA] flex items-center justify-center gap-1.5 transition-colors"
+                  >
+                    <Download className="w-3.5 h-3.5 text-neon-lime" /> PNG
+                  </button>
+
+                  <button
+                    onClick={() => handleDownload(qr, "svg")}
+                    className="flex-1 py-1.5 px-3 rounded-xl bg-[#111827] border border-[#263247] hover:border-neon-lime/40 text-xs font-medium text-[#F5F7FA] flex items-center justify-center gap-1.5 transition-colors"
+                  >
+                    <Download className="w-3.5 h-3.5 text-neon-lime" /> SVG
+                  </button>
+
+                  <Link
+                    href={`/app/qr-codes/${qr.id}`}
+                    className="p-2 rounded-xl bg-[#111827] border border-[#263247] hover:border-neon-lime/40 text-xs text-[#94A3B8] hover:text-[#F5F7FA] transition-colors"
+                    title="Statistiques & Édition"
+                  >
+                    <BarChart2 className="w-3.5 h-3.5" />
+                  </Link>
+
+                  <button
+                    onClick={() => handleDelete(qr.id, qr.title)}
+                    className="p-2 rounded-xl text-[#64748B] hover:text-[#EF4444] hover:bg-[#EF4444]/10 transition-colors"
+                    title="Supprimer"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
     </div>
   );
 }
