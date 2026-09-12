@@ -193,7 +193,7 @@ export default function LinksPage() {
               </thead>
               <tbody className="divide-y divide-[#1B2535]">
                 {filteredLinks.map((link) => {
-                  const shortUrl = `https://blipzy.co/${link.slug}`;
+                  const shortUrl = link.shortUrl;
                   const isCopied = copiedId === link.id;
 
                   return (

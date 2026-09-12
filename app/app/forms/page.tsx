@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import React, { useState } from "react";
 import Link from "next/link";
@@ -23,7 +23,8 @@ export default function FormsPage() {
   );
 
   const copyFormLink = (id: string) => {
-    navigator.clipboard.writeText(`https://blipzy.co/f/${id}`);
+    const origin = typeof window !== "undefined" ? window.location.origin : "https://blipzy-ecru.vercel.app";
+    navigator.clipboard.writeText(`${origin}/forms/${id}`);
     showToast("Lien public du formulaire copié !");
   };
 
