@@ -26,6 +26,7 @@ import {
   Loader2,
   RefreshCw,
   Eye,
+  BarChart3,
 } from "lucide-react";
 import {
   filesApi,
@@ -324,9 +325,12 @@ export default function FilesPage() {
                           </div>
                           <div className="min-w-0">
                             <div className="flex items-center gap-2">
-                              <p className="font-heading font-semibold text-sm text-[#F5F7FA] truncate max-w-xs sm:max-w-md">
+                              <Link
+                                href={`/app/files/${file.id}`}
+                                className="font-heading font-semibold text-sm text-[#F5F7FA] hover:text-neon-lime transition-colors truncate max-w-xs sm:max-w-md block"
+                              >
                                 {file.title}
-                              </p>
+                              </Link>
                               {file.hasPassword && (
                                 <span
                                   title="Protégé par mot de passe"
@@ -403,6 +407,14 @@ export default function FilesPage() {
 
                       <td className="py-4 px-4 text-right whitespace-nowrap">
                         <div className="flex items-center justify-end gap-1">
+                          <Link
+                            href={`/app/files/${file.id}`}
+                            className="p-2 rounded-lg text-[#94A3B8] hover:text-neon-lime hover:bg-[#151C2B] transition-colors"
+                            title="Voir l'analyse et les statistiques"
+                          >
+                            <BarChart3 className="w-4 h-4" />
+                          </Link>
+
                           <button
                             onClick={() => copyShareLink(file.slug)}
                             className="p-2 rounded-lg text-[#94A3B8] hover:text-[#F5F7FA] hover:bg-[#151C2B] transition-colors"

@@ -83,6 +83,30 @@ export function formatFileSize(bytes: number): string {
   return `${parseFloat((bytes / Math.pow(k, i)).toFixed(1))} ${sizes[i]}`;
 }
 
+export interface FileDetailStats {
+  totalDownloads: number;
+  totalViews: number;
+  downloadsOverTime: { date: string; downloads: number }[];
+  devices: { name: string; count: number; percentage: number }[];
+  browsers: { name: string; count: number; percentage: number }[];
+  os: { name: string; count: number; percentage: number }[];
+  countries: { name: string; count: number; percentage: number }[];
+  recentActivity: {
+    id: string;
+    ipAddress: string | null;
+    browser: string | null;
+    os: string | null;
+    device: string | null;
+    country: string | null;
+    createdAt: string;
+  }[];
+}
+
+export interface FileDetailResponse {
+  file: SharedFileItem;
+  stats: FileDetailStats;
+}
+
 export const filesApi = {
   /**
    * Récupérer tous les fichiers de l'utilisateur
@@ -135,9 +159,9 @@ export const filesApi = {
   },
 
   /**
-   * Récupérer les détails d'un fichier avec ses téléchargements
+   * Récupérer les détails d'un fichier avec son analyse complète
    */
-  async getOne(id: string): Promise<SharedFileItem & { downloads: FileDownloadRecord[] }> {
+  async getOne(id: string): Promise<FileDetailResponse> {
     const res = await fetch(`${API_URL}/files/${id}`, {
       method: 'GET',
       headers: {
@@ -151,7 +175,20 @@ export const filesApi = {
     if (!res.ok) {
       throw new Error(body?.message || 'Fichier introuvable.');
     }
-    return body.file || body.data || body;
+    const data = body.data || body;
+    return {
+      file: data.file || data,
+      stats: data.stats || {
+        totalDownloads: data.file?.downloadsCount || 0,
+        totalViews: data.file?.viewsCount || 0,
+        downloadsOverTime: [],
+        devices: [],
+        browsers: [],
+        os: [],
+        countries: [],
+        recentActivity: [],
+      },
+    };
   },
 
   /**
