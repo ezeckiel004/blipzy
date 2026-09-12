@@ -31,6 +31,7 @@ export default function BillingPage() {
   // Upgrade Modal state
   const [selectedPlan, setSelectedPlan] = useState<PlanDetails | null>(null);
   const [paymentMethod, setPaymentMethod] = useState("Mobile Money (MTN MoMo, Moov Money, Wave)");
+  const [whatsappNumber, setWhatsappNumber] = useState("");
   const [note, setNote] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [requestSuccess, setRequestSuccess] = useState<string | null>(null);
@@ -51,6 +52,7 @@ export default function BillingPage() {
     setSelectedPlan(plan);
     setRequestSuccess(null);
     setRequestError(null);
+    setWhatsappNumber("");
     setNote("");
   };
 
@@ -65,6 +67,7 @@ export default function BillingPage() {
       const res = await billingApi.requestPlanChange({
         requestedPlan: selectedPlan.name,
         paymentMethod,
+        whatsappNumber: whatsappNumber.trim() || undefined,
         note: note.trim() || undefined,
       });
 
@@ -417,6 +420,23 @@ export default function BillingPage() {
                 )}
 
                 <div className="space-y-4 text-xs">
+                  <div>
+                    <label className="block font-semibold text-[#F5F7FA] mb-1.5">
+                      Numéro WhatsApp <span className="text-neon-lime">*</span>
+                    </label>
+                    <input
+                      type="tel"
+                      required
+                      value={whatsappNumber}
+                      onChange={(e) => setWhatsappNumber(e.target.value)}
+                      placeholder="ex: +229 97 00 00 00"
+                      className="w-full px-3.5 py-2.5 rounded-xl bg-[#111827] border border-[#263247] text-xs text-[#F5F7FA] placeholder-[#64748B] focus:outline-none focus:border-neon-lime font-medium"
+                    />
+                    <p className="text-[11px] text-[#64748B] mt-1">
+                      L'administrateur vous contactera sur ce numéro WhatsApp pour finaliser l'activation.
+                    </p>
+                  </div>
+
                   <div>
                     <label className="block font-semibold text-[#F5F7FA] mb-1.5">
                       Mode de règlement souhaité

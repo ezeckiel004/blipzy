@@ -131,6 +131,83 @@ export default function WorkspaceSettingsPage() {
     }, 1200);
   };
 
+  // Si l'utilisateur est sur le plan Free, bloquer l'accès aux réglages d'espace avec un écran de verrouillage complet
+  if (isFreePlan) {
+    return (
+      <div className="space-y-6 max-w-4xl">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-6 border-b border-[#1B2535]">
+          <div>
+            <div className="flex items-center gap-3">
+              <h1 className="text-2xl sm:text-3xl font-heading font-bold text-[#F5F7FA]">
+                Paramètres de l'espace de travail
+              </h1>
+              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-amber-500/10 text-amber-400 border border-amber-500/20 flex items-center gap-1">
+                <Lock className="w-3 h-3" /> Verrouillé
+              </span>
+            </div>
+            <p className="text-xs sm:text-sm text-[#94A3B8] mt-1">
+              La personnalisation de l'espace de travail requiert un forfait Starter, Pro ou Business.
+            </p>
+          </div>
+        </div>
+
+        {/* Écran de verrouillage complet */}
+        <div className="p-8 sm:p-12 rounded-3xl bg-[#0D1320] border border-[#263247] text-center space-y-6 shadow-2xl relative overflow-hidden">
+          <div className="w-16 h-16 rounded-2xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-400 mx-auto">
+            <Lock className="w-8 h-8" />
+          </div>
+
+          <div className="max-w-xl mx-auto space-y-2">
+            <h2 className="text-xl sm:text-2xl font-heading font-bold text-[#F5F7FA]">
+              Configuration d'espace réservée aux forfaits payants
+            </h2>
+            <p className="text-xs sm:text-sm text-[#94A3B8] leading-relaxed">
+              Sur le <strong>Plan Gratuit</strong>, votre espace de travail utilise les réglages et le branding Blipzy par défaut. Passez au forfait <strong>Starter (2 500 FCFA)</strong> ou supérieur pour personnaliser le nom de l'organisation, masquer la marque Blipzy et connecter un domaine personnalisé.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-left max-w-3xl mx-auto pt-2">
+            <div className="p-4 rounded-2xl bg-[#111827] border border-[#263247] space-y-1.5">
+              <p className="text-xs font-bold text-[#F5F7FA] flex items-center gap-1.5">
+                <CheckCircle2 className="w-4 h-4 text-signal-cyan" /> Marque discrète
+              </p>
+              <p className="text-[11px] text-[#94A3B8]">
+                Retirez la marque Blipzy de vos formulaires et pages de partage.
+              </p>
+            </div>
+
+            <div className="p-4 rounded-2xl bg-[#111827] border border-[#263247] space-y-1.5">
+              <p className="text-xs font-bold text-[#F5F7FA] flex items-center gap-1.5">
+                <CheckCircle2 className="w-4 h-4 text-neon-lime" /> Slug personnalisé
+              </p>
+              <p className="text-[11px] text-[#94A3B8]">
+                Définissez l'identifiant propre de votre structure pour tous vos liens.
+              </p>
+            </div>
+
+            <div className="p-4 rounded-2xl bg-[#111827] border border-[#263247] space-y-1.5">
+              <p className="text-xs font-bold text-[#F5F7FA] flex items-center gap-1.5">
+                <CheckCircle2 className="w-4 h-4 text-purple-400" /> Domaine sur-mesure
+              </p>
+              <p className="text-[11px] text-[#94A3B8]">
+                Connectez votre nom de domaine avec SSL automatique (Business).
+              </p>
+            </div>
+          </div>
+
+          <div className="pt-4">
+            <Link
+              href="/app/billing"
+              className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-neon-lime text-obsidian font-heading font-bold text-xs hover:bg-lime-hover transition-colors shadow-[0_0_25px_rgba(199,255,0,0.25)]"
+            >
+              <span>Débloquer avec un forfait payant →</span>
+            </Link>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-6 max-w-5xl">
       {/* Header */}

@@ -225,6 +225,74 @@ export default function TeamPage() {
     showToast(`Un email d'invitation a été renvoyé à ${memberEmail}.`, "success");
   };
 
+  // Si le plan ne permet pas la gestion d'équipe (Free / Starter), bloquer la page avec un écran de verrouillage complet
+  if (!isTeamAllowed) {
+    return (
+      <div className="space-y-6 max-w-4xl">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-6 border-b border-[#1B2535]">
+          <div>
+            <div className="flex items-center gap-3">
+              <h1 className="text-2xl sm:text-3xl font-heading font-bold text-[#F5F7FA]">
+                Membres de l'espace de travail
+              </h1>
+              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-amber-500/10 text-amber-400 border border-amber-500/20 flex items-center gap-1">
+                <Lock className="w-3 h-3" /> Verrouillé
+              </span>
+            </div>
+            <p className="text-xs sm:text-sm text-[#94A3B8] mt-1">
+              La gestion d'équipe et l'invitation de collaborateurs nécessitent un forfait supérieur.
+            </p>
+          </div>
+        </div>
+
+        {/* Écran de verrouillage complet */}
+        <div className="p-8 sm:p-12 rounded-3xl bg-[#0D1320] border border-[#263247] text-center space-y-6 shadow-2xl relative overflow-hidden">
+          <div className="w-16 h-16 rounded-2xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-400 mx-auto">
+            <Lock className="w-8 h-8" />
+          </div>
+
+          <div className="max-w-xl mx-auto space-y-2">
+            <h2 className="text-xl sm:text-2xl font-heading font-bold text-[#F5F7FA]">
+              Module réservé aux forfaits Pro &amp; Business
+            </h2>
+            <p className="text-xs sm:text-sm text-[#94A3B8] leading-relaxed">
+              Votre compte actuel utilise le <strong>Plan {userPlan}</strong> (Mode individuel solo). Pour inviter des collaborateurs, déléguer la gestion de vos liens et partager vos formulaires, passez au forfait Pro ou Business.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-left max-w-2xl mx-auto pt-2">
+            <div className="p-4 rounded-2xl bg-[#111827] border border-[#263247] space-y-2">
+              <span className="text-xs font-bold text-neon-lime flex items-center gap-1.5">
+                <Users className="w-4 h-4" /> Forfait Pro (7 000 FCFA/mois)
+              </span>
+              <p className="text-[11px] text-[#94A3B8] leading-relaxed">
+                2 sièges d'équipe inclus (1 propriétaire + 1 collaborateur avec rôles Éditeur ou Lecteur).
+              </p>
+            </div>
+
+            <div className="p-4 rounded-2xl bg-[#111827] border border-[#263247] space-y-2">
+              <span className="text-xs font-bold text-purple-400 flex items-center gap-1.5">
+                <Crown className="w-4 h-4" /> Forfait Business (20 000 FCFA/mois)
+              </span>
+              <p className="text-[11px] text-[#94A3B8] leading-relaxed">
+                3 sièges d'équipe inclus, rôles Administrateurs complets et domaine personnalisé.
+              </p>
+            </div>
+          </div>
+
+          <div className="pt-4">
+            <Link
+              href="/app/billing"
+              className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-neon-lime text-obsidian font-heading font-bold text-xs hover:bg-lime-hover transition-colors shadow-[0_0_25px_rgba(199,255,0,0.25)]"
+            >
+              <span>Débloquer avec le forfait Pro ou Business →</span>
+            </Link>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-6">
       {/* Header */}

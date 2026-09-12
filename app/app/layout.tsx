@@ -1,13 +1,39 @@
-﻿"use client";
+"use client";
 
-import React from "react";
+import React, { useEffect } from "react";
+import { useRouter } from "next/navigation";
 import { DashboardProvider, useDashboard } from "@/lib/DashboardContext";
+import { useAuth } from "@/lib/AuthContext";
 import { Sidebar } from "@/components/dashboard/Sidebar";
 import { TopBar } from "@/components/dashboard/TopBar";
 import { ToastContainer } from "@/components/dashboard/ToastContainer";
+import { Loader2 } from "lucide-react";
 
 function ShellContent({ children }: { children: React.ReactNode }) {
   const { sidebarCollapsed } = useDashboard();
+  const { isAuthenticated, isLoading } = useAuth();
+  const router = useRouter();
+
+  useEffect(() => {
+    if (!isLoading && !isAuthenticated) {
+      router.replace("/login");
+    }
+  }, [isLoading, isAuthenticated, router]);
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen bg-[#080B12] flex flex-col items-center justify-center gap-3">
+        <Loader2 className="w-8 h-8 text-neon-lime animate-spin" />
+        <p className="text-xs font-heading font-medium text-[#94A3B8]">
+          Vérification de votre session sécurisée...
+        </p>
+      </div>
+    );
+  }
+
+  if (!isAuthenticated) {
+    return null;
+  }
 
   return (
     <div className="min-h-screen bg-[#080B12] text-[#F5F7FA] flex">

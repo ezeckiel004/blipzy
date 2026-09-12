@@ -136,6 +136,7 @@ export const billingApi = {
     requestedPlan: string;
     note?: string;
     paymentMethod?: string;
+    whatsappNumber?: string;
   }): Promise<{ success: boolean; message: string }> {
     const res = await fetch(`${API_URL}/auth/request-plan`, {
       method: 'POST',

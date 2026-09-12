@@ -58,16 +58,24 @@ export function Sidebar() {
     },
   ];
 
-  // La gestion des membres d'équipe est accessible dès le forfait Pro (2 sièges) et Business (3+ sièges)
+  // La gestion des membres d'équipe requiert Pro/Business, et les réglages de workspace avancés requièrent au moins Starter
   const workspaceNav = [
     {
       label: "Team members",
       href: "/app/team",
       icon: Users,
       minPlan: "PRO",
+      isLocked: !hasTeamAccess,
       planBadge: !hasTeamAccess ? "Pro" : undefined,
     },
-    { label: "Workspace settings", href: "/app/settings/workspace", icon: Settings },
+    {
+      label: "Workspace settings",
+      href: "/app/settings/workspace",
+      icon: Settings,
+      minPlan: "STARTER",
+      isLocked: isFreePlan,
+      planBadge: isFreePlan ? "Starter" : undefined,
+    },
   ];
 
   const accountNav = [
@@ -232,7 +240,38 @@ export function Sidebar() {
             {workspaceNav.map((item) => {
               const Icon = item.icon;
               const isActive = pathname.startsWith(item.href);
-              const isLocked = item.minPlan === "PRO" && !isProPlan;
+              const isLocked = item.isLocked;
+
+              if (isLocked) {
+                return (
+                  <button
+                    key={item.href}
+                    type="button"
+                    onClick={() => {
+                      showToast(
+                        `Le module "${item.label}" est verrouillé. Passez au forfait ${item.planBadge} pour le débloquer.`,
+                        "error"
+                      );
+                    }}
+                    className={`group relative flex items-center justify-between w-full px-3 py-2 rounded-xl text-xs font-medium transition-all duration-150 text-[#64748B] hover:text-[#94A3B8] hover:bg-[#111827]/40 cursor-not-allowed opacity-65 hover:opacity-100 ${
+                      sidebarCollapsed ? "justify-center px-0" : ""
+                    }`}
+                    title={`${item.label} (Verrouillé - Forfait ${item.planBadge} requis)`}
+                  >
+                    <div className="flex items-center gap-3 min-w-0">
+                      <Icon className="w-4 h-4 shrink-0 text-[#64748B] group-hover:text-[#94A3B8]" />
+                      {!sidebarCollapsed && <span className="truncate">{item.label}</span>}
+                    </div>
+
+                    {!sidebarCollapsed && item.planBadge && (
+                      <span className="flex items-center gap-1 text-[9px] font-semibold px-1.5 py-0.5 rounded bg-amber-500/10 text-amber-400 border border-amber-500/20">
+                        <Lock className="w-2.5 h-2.5" />
+                        {item.planBadge}
+                      </span>
+                    )}
+                  </button>
+                );
+              }
 
               return (
                 <Link
@@ -259,13 +298,6 @@ export function Sidebar() {
                     />
                     {!sidebarCollapsed && <span className="truncate">{item.label}</span>}
                   </div>
-
-                  {!sidebarCollapsed && item.planBadge && (
-                    <span className="flex items-center gap-1 text-[9px] font-semibold px-1.5 py-0.5 rounded bg-neon-lime/10 text-neon-lime border border-neon-lime/20">
-                      <Lock className="w-2.5 h-2.5" />
-                      {item.planBadge}
-                    </span>
-                  )}
                 </Link>
               );
             })}
