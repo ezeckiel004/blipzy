@@ -1,9 +1,8 @@
-﻿"use client";
+"use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import {
-  Files,
   UploadCloud,
   Search,
   Download,
@@ -13,146 +12,444 @@ import {
   FileText,
   FileArchive,
   Image as ImageIcon,
+  Music,
+  Video,
+  FileCode,
+  File as FileGeneric,
   CheckCircle2,
+  Clock,
+  AlertCircle,
+  ExternalLink,
+  QrCode as QrIcon,
+  HardDrive,
+  Sparkles,
+  Loader2,
+  RefreshCw,
+  Eye,
 } from "lucide-react";
-import { useDashboard } from "@/lib/DashboardContext";
+import {
+  filesApi,
+  formatFileSize,
+  getBaseUrl,
+  SharedFileItem,
+  UserFileQuotas,
+} from "@/lib/filesApi";
+import { downloadStyledQr } from "@/lib/styledQrDownload";
 
 export default function FilesPage() {
-  const { files, deleteFile, showToast } = useDashboard();
+  const [files, setFiles] = useState<SharedFileItem[]>([]);
+  const [quotas, setQuotas] = useState<UserFileQuotas | null>(null);
+  const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
+  const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const [deletingId, setDeletingId] = useState<string | null>(null);
+  const [selectedFileForQr, setSelectedFileForQr] = useState<SharedFileItem | null>(null);
 
-  const filteredFiles = files.filter((f) =>
-    f.name.toLowerCase().includes(search.toLowerCase())
+  const fetchFilesAndQuotas = async () => {
+    setLoading(true);
+    try {
+      const [allFiles, userQuotas] = await Promise.all([
+        filesApi.getAll(),
+        filesApi.getQuotas().catch(() => null),
+      ]);
+      setFiles(allFiles);
+      if (userQuotas) setQuotas(userQuotas);
+    } catch (err) {
+      console.error("Erreur chargement fichiers:", err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchFilesAndQuotas();
+  }, []);
+
+  const showToast = (msg: string) => {
+    setToastMessage(msg);
+    setTimeout(() => {
+      setToastMessage(null);
+    }, 3000);
+  };
+
+  const copyShareLink = (slug: string) => {
+    const fullUrl = `${getBaseUrl()}/f/${slug}`;
+    navigator.clipboard.writeText(fullUrl);
+    showToast(`Lien copié : ${fullUrl}`);
+  };
+
+  const handleDelete = async (id: string, name: string) => {
+    if (!confirm(`Êtes-vous sûr de vouloir supprimer définitivement « ${name} » ?`)) {
+      return;
+    }
+
+    setDeletingId(id);
+    try {
+      await filesApi.delete(id);
+      setFiles((prev) => prev.filter((f) => f.id !== id));
+      showToast("Fichier supprimé avec succès.");
+      // Refresh quotas
+      filesApi.getQuotas().then(setQuotas).catch(() => {});
+    } catch (err: any) {
+      alert(err.message || "Erreur lors de la suppression du fichier.");
+    } finally {
+      setDeletingId(null);
+    }
+  };
+
+  const handleDownloadQr = async (file: SharedFileItem) => {
+    const fullUrl = `${getBaseUrl()}/f/${file.slug}`;
+    try {
+      await downloadStyledQr({
+        title: `blipzy-file-${file.slug}`,
+        data: fullUrl,
+        foreground: "#080B12",
+        background: "#FFFFFF",
+        dotStyle: "rounded",
+        cornerStyle: "extra-rounded",
+        format: "png",
+        size: 1024,
+      });
+      showToast("QR code téléchargé !");
+    } catch {
+      showToast("Impossible de télécharger le QR code");
+    }
+  };
+
+  const getFileIcon = (ext: string, mime: string) => {
+    const lowerExt = ext.toLowerCase();
+    if (["zip", "rar", "tar", "gz", "7z"].includes(lowerExt)) {
+      return <FileArchive className="w-5 h-5 text-amber-400" />;
+    }
+    if (["pdf", "doc", "docx", "txt", "rtf", "odt"].includes(lowerExt)) {
+      return <FileText className="w-5 h-5 text-red-400" />;
+    }
+    if (["jpg", "jpeg", "png", "webp", "gif", "svg"].includes(lowerExt)) {
+      return <ImageIcon className="w-5 h-5 text-signal-cyan" />;
+    }
+    if (["mp3", "wav", "ogg", "m4a", "flac"].includes(lowerExt)) {
+      return <Music className="w-5 h-5 text-purple-400" />;
+    }
+    if (["mp4", "mov", "avi", "mkv", "webm"].includes(lowerExt)) {
+      return <Video className="w-5 h-5 text-pink-400" />;
+    }
+    if (["js", "ts", "json", "html", "css", "py", "sql"].includes(lowerExt)) {
+      return <FileCode className="w-5 h-5 text-emerald-400" />;
+    }
+    return <FileGeneric className="w-5 h-5 text-[#94A3B8]" />;
+  };
+
+  const filteredFiles = files.filter(
+    (f) =>
+      f.title.toLowerCase().includes(search.toLowerCase()) ||
+      f.originalName.toLowerCase().includes(search.toLowerCase()) ||
+      f.slug.toLowerCase().includes(search.toLowerCase())
   );
 
-  const copyShareLink = (url: string) => {
-    navigator.clipboard.writeText(`https://${url}`);
-    showToast(`Lien de partage copié : https://${url}`);
-  };
-
-  const getFileIcon = (type: string) => {
-    if (type === "zip" || type === "tar") return <FileArchive className="w-4 h-4 text-amber-400" />;
-    if (type === "pdf") return <FileText className="w-4 h-4 text-red-400" />;
-    return <ImageIcon className="w-4 h-4 text-signal-cyan" />;
-  };
-
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 max-w-7xl mx-auto">
+      {/* Toast */}
+      {toastMessage && (
+        <div className="fixed bottom-6 right-6 z-50 flex items-center gap-2 px-4 py-3 rounded-xl bg-[#0D1320] border border-neon-lime/40 text-xs text-[#F5F7FA] shadow-[0_10px_30px_rgba(0,0,0,0.5)] animate-in fade-in slide-in-from-bottom-3 duration-200">
+          <CheckCircle2 className="w-4 h-4 text-neon-lime shrink-0" />
+          <span>{toastMessage}</span>
+        </div>
+      )}
+
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-6 border-b border-[#1B2535]">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-heading font-bold text-[#F5F7FA]">
-            Partage de fichiers
-          </h1>
+          <div className="flex items-center gap-2.5">
+            <h1 className="text-2xl sm:text-3xl font-heading font-bold text-[#F5F7FA]">
+              Partage de fichiers (Cloudflare R2)
+            </h1>
+            <span className="px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-neon-lime/10 text-neon-lime border border-neon-lime/20">
+              Blipzy Files
+            </span>
+          </div>
           <p className="text-xs sm:text-sm text-[#94A3B8] mt-1">
-            Partagez vos documents, archives et médias protégés par lien sécurisé avec expiration.
+            Hébergement ultra-rapide sans limite de bande passante, liens sécurisés, mot de passe et QR codes automatiques.
           </p>
         </div>
 
-        <Link
-          href="/app/files/upload"
-          className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-neon-lime text-obsidian text-xs font-heading font-semibold hover:bg-lime-hover transition-colors shadow-[0_0_20px_rgba(199,255,0,0.2)]"
-        >
-          <UploadCloud className="w-4 h-4 stroke-[2.5]" />
-          <span>Transférer un fichier</span>
-        </Link>
+        <div className="flex items-center gap-2.5">
+          <button
+            onClick={fetchFilesAndQuotas}
+            disabled={loading}
+            className="p-2.5 rounded-xl bg-[#0D1320] border border-[#263247] text-[#94A3B8] hover:text-[#F5F7FA] hover:border-[#3B4C68] transition-colors"
+            title="Rafraîchir"
+          >
+            <RefreshCw className={`w-4 h-4 ${loading ? "animate-spin" : ""}`} />
+          </button>
+
+          <Link
+            href="/app/files/upload"
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-neon-lime text-obsidian text-xs font-heading font-semibold hover:bg-lime-hover transition-colors shadow-[0_0_20px_rgba(199,255,0,0.2)]"
+          >
+            <UploadCloud className="w-4 h-4 stroke-[2.5]" />
+            <span>Transférer un fichier</span>
+          </Link>
+        </div>
       </div>
 
-      {/* Search */}
+      {/* Quotas & Usage Banner */}
+      {quotas && (
+        <div className="p-5 rounded-2xl bg-gradient-to-r from-[#0D1320] via-[#111827] to-[#0D1320] border border-[#263247] flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div className="flex items-center gap-4">
+            <div className="w-12 h-12 rounded-xl bg-neon-lime/10 border border-neon-lime/20 flex items-center justify-center shrink-0">
+              <HardDrive className="w-6 h-6 text-neon-lime" />
+            </div>
+            <div>
+              <div className="flex items-center gap-2">
+                <span className="font-heading font-bold text-sm text-[#F5F7FA]">
+                  Forfait {quotas.plan}
+                </span>
+                <span className="text-xs text-[#64748B]">•</span>
+                <span className="text-xs text-[#94A3B8]">
+                  {quotas.usedFiles} / {quotas.maxFiles >= 9999 ? "Illimité" : `${quotas.maxFiles} fichiers`}
+                </span>
+              </div>
+              <div className="flex items-center gap-4 mt-1.5 text-xs text-[#64748B]">
+                <span>Taille max : <strong className="text-[#F5F7FA]">{quotas.maxFileSizeMb} Mo</strong> / fichier</span>
+                <span>•</span>
+                <span>Rétention : <strong className="text-[#F5F7FA]">{quotas.maxRetentionDays} jours</strong></span>
+              </div>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-4">
+            <div className="w-40 sm:w-48">
+              <div className="h-2 rounded-full bg-[#1B2535] overflow-hidden">
+                <div
+                  className="h-full bg-neon-lime transition-all duration-300"
+                  style={{
+                    width: `${Math.min(100, Math.round((quotas.usedFiles / (quotas.maxFiles || 1)) * 100))}%`,
+                  }}
+                />
+              </div>
+            </div>
+
+            {quotas.plan !== "PRO" && (
+              <Link
+                href="/pricing"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#1B2535] hover:bg-[#263247] border border-[#3B4C68] text-[11px] font-semibold text-neon-lime transition-colors shrink-0"
+              >
+                <Sparkles className="w-3.5 h-3.5" />
+                <span>Augmenter mes quotas</span>
+              </Link>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* Search & Actions Bar */}
       <div className="flex items-center justify-between gap-3">
         <div className="relative w-full sm:w-80">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#64748B]" />
           <input
             type="text"
-            placeholder="Rechercher un fichier..."
+            placeholder="Rechercher par titre, nom de fichier ou slug..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             className="w-full pl-9 pr-4 py-2 rounded-xl bg-[#0D1320] border border-[#263247] text-xs text-[#F5F7FA] placeholder-[#64748B] focus:outline-none focus:border-neon-lime/40"
           />
         </div>
-      </div>
 
-      {/* Files Table */}
-      <div className="rounded-3xl bg-[#0D1320] border border-[#263247] overflow-hidden">
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs">
-            <thead>
-              <tr className="border-b border-[#1B2535] text-[#64748B] font-semibold uppercase tracking-wider text-[10px] bg-[#111827]/40">
-                <th className="py-3 px-4">Nom du fichier</th>
-                <th className="py-3 px-4">Taille</th>
-                <th className="py-3 px-4 text-center">Téléchargements</th>
-                <th className="py-3 px-4 text-center">Date</th>
-                <th className="py-3 px-4 text-center">Statut</th>
-                <th className="py-3 px-4 text-right">Actions</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-[#1B2535]">
-              {filteredFiles.map((file) => (
-                <tr key={file.id} className="hover:bg-[#111827]/60 transition-colors group">
-                  <td className="py-4 px-4">
-                    <div className="flex items-center gap-3">
-                      <div className="w-9 h-9 rounded-xl bg-[#111827] border border-[#263247] flex items-center justify-center shrink-0">
-                        {getFileIcon(file.type)}
-                      </div>
-                      <div>
-                        <p className="font-heading font-semibold text-sm text-[#F5F7FA]">
-                          {file.name}
-                        </p>
-                        <div className="flex items-center gap-2 text-[11px] text-[#64748B] font-mono mt-0.5">
-                          <span>{file.shareUrl}</span>
-                          {file.isPasswordProtected && (
-                            <span title="Mot de passe requis">
-                              <Lock className="w-3 h-3 text-amber-400" />
-                            </span>
-                          )}
-                        </div>
-                      </div>
-                    </div>
-                  </td>
-
-                  <td className="py-4 px-4 font-mono text-[#94A3B8]">
-                    {file.size}
-                  </td>
-
-                  <td className="py-4 px-4 text-center font-heading font-bold text-sm text-[#F5F7FA]">
-                    {file.downloads.toLocaleString()}
-                  </td>
-
-                  <td className="py-4 px-4 text-center text-[#64748B] font-mono">
-                    {file.createdAt}
-                  </td>
-
-                  <td className="py-4 px-4 text-center">
-                    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
-                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
-                      Disponible
-                    </span>
-                  </td>
-
-                  <td className="py-4 px-4 text-right">
-                    <div className="flex items-center justify-end gap-1.5">
-                      <button
-                        onClick={() => copyShareLink(file.shareUrl)}
-                        className="p-1.5 rounded-lg text-[#94A3B8] hover:text-[#F5F7FA] hover:bg-[#151C2B] transition-colors"
-                        title="Copier le lien public"
-                      >
-                        <Copy className="w-4 h-4" />
-                      </button>
-                      <button
-                        onClick={() => deleteFile(file.id)}
-                        className="p-1.5 rounded-lg text-[#64748B] hover:text-[#EF4444] hover:bg-[#EF4444]/10 transition-colors"
-                        title="Supprimer le fichier"
-                      >
-                        <Trash2 className="w-4 h-4" />
-                      </button>
-                    </div>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+        <div className="text-xs text-[#64748B] font-mono">
+          {filteredFiles.length} {filteredFiles.length > 1 ? "fichiers" : "fichier"}
         </div>
       </div>
+
+      {/* Files Table / Empty state */}
+      {loading ? (
+        <div className="p-16 rounded-3xl bg-[#0D1320] border border-[#263247] text-center space-y-3">
+          <Loader2 className="w-8 h-8 text-neon-lime animate-spin mx-auto" />
+          <p className="text-xs text-[#94A3B8]">Chargement de vos fichiers partagés...</p>
+        </div>
+      ) : filteredFiles.length === 0 ? (
+        <div className="p-12 sm:p-16 rounded-3xl bg-[#0D1320] border border-[#263247] text-center space-y-4">
+          <div className="w-14 h-14 rounded-2xl bg-[#111827] border border-[#263247] flex items-center justify-center mx-auto text-neon-lime">
+            <UploadCloud className="w-7 h-7 stroke-[1.5]" />
+          </div>
+          <div>
+            <h3 className="font-heading font-semibold text-base text-[#F5F7FA]">
+              {search ? "Aucun fichier correspondant" : "Aucun fichier partagé pour le moment"}
+            </h3>
+            <p className="text-xs text-[#64748B] max-w-sm mx-auto mt-1">
+              {search
+                ? "Essayez une autre recherche ou réinitialisez le filtre."
+                : "Téléversez vos PDFs, archives, images ou vidéos pour générer des liens courts et QR codes sécurisés."}
+            </p>
+          </div>
+
+          {!search && (
+            <Link
+              href="/app/files/upload"
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-neon-lime text-obsidian text-xs font-heading font-semibold hover:bg-lime-hover transition-colors shadow-[0_0_20px_rgba(199,255,0,0.2)]"
+            >
+              <UploadCloud className="w-4 h-4" />
+              <span>Transférer mon premier fichier</span>
+            </Link>
+          )}
+        </div>
+      ) : (
+        <div className="rounded-3xl bg-[#0D1320] border border-[#263247] overflow-hidden shadow-sm">
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-xs">
+              <thead>
+                <tr className="border-b border-[#1B2535] text-[#64748B] font-semibold uppercase tracking-wider text-[10px] bg-[#111827]/60">
+                  <th className="py-3.5 px-4">Fichier & Lien</th>
+                  <th className="py-3.5 px-4">Taille</th>
+                  <th className="py-3.5 px-4 text-center">Téléchargements</th>
+                  <th className="py-3.5 px-4 text-center">Vues</th>
+                  <th className="py-3.5 px-4 text-center">Expiration</th>
+                  <th className="py-3.5 px-4 text-center">Statut</th>
+                  <th className="py-3.5 px-4 text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[#1B2535]">
+                {filteredFiles.map((file) => {
+                  const isExpired = file.isExpired;
+                  const isLimitReached = file.isLimitReached;
+
+                  return (
+                    <tr
+                      key={file.id}
+                      className="hover:bg-[#111827]/60 transition-colors group"
+                    >
+                      <td className="py-4 px-4">
+                        <div className="flex items-center gap-3">
+                          <div className="w-10 h-10 rounded-xl bg-[#111827] border border-[#263247] flex items-center justify-center shrink-0">
+                            {getFileIcon(file.extension, file.mimeType)}
+                          </div>
+                          <div className="min-w-0">
+                            <div className="flex items-center gap-2">
+                              <p className="font-heading font-semibold text-sm text-[#F5F7FA] truncate max-w-xs sm:max-w-md">
+                                {file.title}
+                              </p>
+                              {file.hasPassword && (
+                                <span
+                                  title="Protégé par mot de passe"
+                                  className="shrink-0 text-amber-400 p-0.5 rounded bg-amber-400/10 border border-amber-400/20"
+                                >
+                                  <Lock className="w-3 h-3" />
+                                </span>
+                              )}
+                            </div>
+                            <div className="flex items-center gap-2 text-[11px] text-[#64748B] font-mono mt-0.5">
+                              <span className="text-neon-lime/90 truncate">/f/{file.slug}</span>
+                              <span>•</span>
+                              <span className="truncate max-w-[140px]" title={file.originalName}>
+                                {file.originalName}
+                              </span>
+                            </div>
+                          </div>
+                        </div>
+                      </td>
+
+                      <td className="py-4 px-4 font-mono text-[#94A3B8] whitespace-nowrap">
+                        {formatFileSize(file.fileSize)}
+                      </td>
+
+                      <td className="py-4 px-4 text-center font-heading font-bold text-sm text-[#F5F7FA] whitespace-nowrap">
+                        {file.downloadsCount.toLocaleString()}
+                        {file.maxDownloads && (
+                          <span className="text-[#64748B] font-normal text-xs ml-1">
+                            / {file.maxDownloads}
+                          </span>
+                        )}
+                      </td>
+
+                      <td className="py-4 px-4 text-center text-xs text-[#94A3B8] font-mono whitespace-nowrap">
+                        {file.viewsCount.toLocaleString()}
+                      </td>
+
+                      <td className="py-4 px-4 text-center text-[#94A3B8] font-mono text-[11px] whitespace-nowrap">
+                        {file.expiresAt ? (
+                          <span
+                            className={
+                              isExpired
+                                ? "text-rose-400 font-semibold"
+                                : "text-[#94A3B8]"
+                            }
+                          >
+                            {new Date(file.expiresAt).toLocaleDateString("fr-FR", {
+                              day: "2-digit",
+                              month: "short",
+                              year: "numeric",
+                            })}
+                          </span>
+                        ) : (
+                          <span className="text-[#64748B]">Sans fin</span>
+                        )}
+                      </td>
+
+                      <td className="py-4 px-4 text-center whitespace-nowrap">
+                        {isExpired ? (
+                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-rose-500/10 text-rose-400 border border-rose-500/20">
+                            Expiré
+                          </span>
+                        ) : isLimitReached ? (
+                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-amber-500/10 text-amber-400 border border-amber-500/20">
+                            Limite atteinte
+                          </span>
+                        ) : (
+                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+                            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+                            Actif
+                          </span>
+                        )}
+                      </td>
+
+                      <td className="py-4 px-4 text-right whitespace-nowrap">
+                        <div className="flex items-center justify-end gap-1">
+                          <button
+                            onClick={() => copyShareLink(file.slug)}
+                            className="p-2 rounded-lg text-[#94A3B8] hover:text-[#F5F7FA] hover:bg-[#151C2B] transition-colors"
+                            title="Copier le lien public"
+                          >
+                            <Copy className="w-4 h-4" />
+                          </button>
+
+                          <button
+                            onClick={() => handleDownloadQr(file)}
+                            className="p-2 rounded-lg text-[#94A3B8] hover:text-neon-lime hover:bg-[#151C2B] transition-colors"
+                            title="Télécharger le QR Code"
+                          >
+                            <QrIcon className="w-4 h-4" />
+                          </button>
+
+                          <Link
+                            href={`/f/${file.slug}`}
+                            target="_blank"
+                            className="p-2 rounded-lg text-[#94A3B8] hover:text-signal-cyan hover:bg-[#151C2B] transition-colors"
+                            title="Ouvrir la page de téléchargement"
+                          >
+                            <ExternalLink className="w-4 h-4" />
+                          </Link>
+
+                          <button
+                            onClick={() => handleDelete(file.id, file.title)}
+                            disabled={deletingId === file.id}
+                            className="p-2 rounded-lg text-[#64748B] hover:text-[#EF4444] hover:bg-[#EF4444]/10 transition-colors disabled:opacity-50"
+                            title="Supprimer définitivement"
+                          >
+                            {deletingId === file.id ? (
+                              <Loader2 className="w-4 h-4 animate-spin text-rose-400" />
+                            ) : (
+                              <Trash2 className="w-4 h-4" />
+                            )}
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
