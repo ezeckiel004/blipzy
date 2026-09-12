@@ -221,6 +221,23 @@ export default function NewQRCodePage() {
       destinationUrl = rawPayload;
     }
 
+    const mappedDotStyle = (() => {
+      const s = (dotStyle || 'square').toLowerCase().replace(/-/g, '_');
+      if (s === 'dots') return 'DOTS';
+      if (s === 'rounded') return 'ROUNDED';
+      if (s === 'classy') return 'CLASSY';
+      if (s === 'extra_rounded') return 'EXTRA_ROUNDED';
+      return 'SQUARE';
+    })();
+
+    const mappedCornerStyle = (() => {
+      const s = (cornerStyle || 'square').toLowerCase().replace(/-/g, '_');
+      if (s === 'dot') return 'DOT';
+      if (s === 'extra_rounded') return 'EXTRA_ROUNDED';
+      if (s === 'rounded') return 'ROUNDED';
+      return 'SQUARE';
+    })();
+
     const payload: CreateQrCodePayload = {
       title: cleanTitle,
       type: selectedType,
@@ -229,8 +246,8 @@ export default function NewQRCodePage() {
       isDynamic,
       foreground,
       background,
-      dotStyle: dotStyle.toUpperCase(),
-      cornerStyle: cornerStyle.toUpperCase(),
+      dotStyle: mappedDotStyle,
+      cornerStyle: mappedCornerStyle,
       logoUrl: logoUrl || undefined,
       errorCorrection,
     };
