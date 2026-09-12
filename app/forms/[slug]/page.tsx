@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, use } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
 import {
@@ -13,16 +13,26 @@ import {
   UploadCloud,
   FileText,
   ExternalLink,
+  RefreshCw,
+  X,
+  Lock,
 } from "lucide-react";
 import { formsApi, PublicFormInfo, FormFieldDefinition } from "@/lib/formsApi";
 
-export default function PublicFormSubmissionPage() {
-  const params = useParams();
-  const slug = params.slug as string;
+export default function PublicFormSubmissionPage(props: {
+  params?: Promise<{ slug: string }>;
+}) {
+  // Support both Next.js 16 Promise params and useParams client hook
+  const resolvedParams = props.params ? use(props.params) : null;
+  const clientParams = useParams();
+  const rawSlug = resolvedParams?.slug || (clientParams?.slug as string | string[] | undefined);
+  const slug = (Array.isArray(rawSlug) ? rawSlug[0] : (rawSlug || "")).trim();
 
   const [form, setForm] = useState<PublicFormInfo | null>(null);
   const [loading, setLoading] = useState(true);
+  const [slowLoading, setSlowLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [retryKey, setRetryKey] = useState(0);
 
   // Form values state
   const [formData, setFormData] = useState<Record<string, any>>({});
@@ -33,8 +43,24 @@ export default function PublicFormSubmissionPage() {
     redirectUrl?: string | null;
   } | null>(null);
 
+  // Timer for server spin-up indicator (Render cold start)
+  useEffect(() => {
+    let timer: NodeJS.Timeout;
+    if (loading) {
+      timer = setTimeout(() => {
+        setSlowLoading(true);
+      }, 3500);
+    } else {
+      setSlowLoading(false);
+    }
+    return () => clearTimeout(timer);
+  }, [loading]);
+
   useEffect(() => {
     if (!slug) return;
+
+    setLoading(true);
+    setError(null);
 
     formsApi
       .getPublic(slug)
@@ -42,12 +68,29 @@ export default function PublicFormSubmissionPage() {
         setForm(data);
       })
       .catch((err) => {
+        console.error("Erreur de récupération du formulaire:", err);
         setError(err.message || "Formulaire introuvable ou fermé.");
       })
       .finally(() => {
         setLoading(false);
       });
-  }, [slug]);
+  }, [slug, retryKey]);
+
+  // Safely extract fieldsConfig as a guaranteed array
+  const fields: FormFieldDefinition[] = React.useMemo(() => {
+    if (!form) return [];
+    if (Array.isArray(form.fieldsConfig)) return form.fieldsConfig;
+    if (typeof (form as any).fieldsConfig === "string") {
+      try {
+        const parsed = JSON.parse((form as any).fieldsConfig);
+        if (Array.isArray(parsed)) return parsed;
+      } catch {
+        return [];
+      }
+    }
+    if (Array.isArray((form as any).fields)) return (form as any).fields;
+    return [];
+  }, [form]);
 
   const handleInputChange = (fieldId: string, value: any) => {
     setFormData((prev) => ({ ...prev, [fieldId]: value }));
@@ -66,10 +109,15 @@ export default function PublicFormSubmissionPage() {
     if (!form) return;
 
     // Validate required fields
-    for (const field of form.fieldsConfig) {
+    for (const field of fields) {
       if (field.required) {
         const val = formData[field.id];
-        if (val === undefined || val === null || (typeof val === "string" && !val.trim())) {
+        if (
+          val === undefined ||
+          val === null ||
+          (typeof val === "string" && !val.trim()) ||
+          (Array.isArray(val) && val.length === 0)
+        ) {
           setSubmissionError(`Le champ « ${field.label} » est obligatoire.`);
           return;
         }
@@ -89,7 +137,7 @@ export default function PublicFormSubmissionPage() {
       if (res.redirectUrl) {
         setTimeout(() => {
           window.location.href = res.redirectUrl!;
-        }, 2000);
+        }, 2500);
       }
     } catch (err: any) {
       setSubmissionError(err.message || "Erreur lors de l'envoi de votre réponse.");
@@ -101,39 +149,67 @@ export default function PublicFormSubmissionPage() {
   if (loading) {
     return (
       <div className="min-h-screen bg-[#080B12] text-[#F5F7FA] flex flex-col items-center justify-center p-4">
-        <div className="text-center space-y-3">
-          <Loader2 className="w-10 h-10 text-neon-lime animate-spin mx-auto" />
-          <p className="text-xs text-[#94A3B8] font-heading tracking-wide">
-            Chargement du formulaire...
-          </p>
+        <div className="max-w-md w-full p-8 rounded-3xl bg-[#0D1320] border border-[#263247] text-center space-y-4 shadow-2xl">
+          <div className="relative w-12 h-12 mx-auto flex items-center justify-center">
+            <Loader2 className="w-10 h-10 text-neon-lime animate-spin" />
+          </div>
+          <div>
+            <h2 className="text-base font-heading font-semibold text-[#F5F7FA]">
+              Chargement du formulaire...
+            </h2>
+            <p className="text-xs text-[#94A3B8] mt-1">
+              Connexion sécurisée en cours
+            </p>
+          </div>
+
+          {slowLoading && (
+            <div className="p-3 rounded-xl bg-[#111827] border border-[#263247]/80 text-[11px] text-[#94A3B8] space-y-1 animate-in fade-in duration-500">
+              <span className="font-semibold text-neon-lime block">
+                Démarrage du service...
+              </span>
+              <span>
+                Le serveur sécurisé s'initialise. Vos questions s'afficheront dans quelques secondes.
+              </span>
+            </div>
+          )}
         </div>
       </div>
     );
   }
 
-  // ERROR / NOT FOUND
+  // ERROR / NOT FOUND STATE
   if (error || !form) {
     return (
       <div className="min-h-screen bg-[#080B12] text-[#F5F7FA] flex flex-col items-center justify-center p-4">
-        <div className="max-w-md w-full p-8 rounded-3xl bg-[#0D1320] border border-[#263247] text-center space-y-5">
+        <div className="max-w-md w-full p-8 rounded-3xl bg-[#0D1320] border border-[#263247] text-center space-y-6 shadow-2xl">
           <div className="w-14 h-14 rounded-2xl bg-rose-500/10 border border-rose-500/20 text-rose-400 flex items-center justify-center mx-auto">
             <AlertCircle className="w-7 h-7" />
           </div>
-          <div>
-            <h1 className="text-xl font-heading font-bold text-[#F5F7FA]">
+          <div className="space-y-1.5">
+            <h1 className="text-lg font-heading font-bold text-[#F5F7FA]">
               Formulaire indisponible
             </h1>
-            <p className="text-xs text-[#94A3B8] mt-1.5">
+            <p className="text-xs text-[#94A3B8] leading-relaxed">
               {error || "Ce formulaire a été clôturé ou n'existe pas."}
             </p>
           </div>
 
-          <Link
-            href="/"
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-neon-lime text-obsidian text-xs font-heading font-semibold hover:bg-lime-hover transition-colors shadow-[0_0_20px_rgba(199,255,0,0.2)]"
-          >
-            Découvrir Blipzy
-          </Link>
+          <div className="flex flex-col sm:flex-row items-center justify-center gap-2.5 pt-2">
+            <button
+              onClick={() => setRetryKey((k) => k + 1)}
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#151C2B] hover:bg-[#1B2535] border border-[#263247] text-xs font-semibold text-[#F5F7FA] transition-colors"
+            >
+              <RefreshCw className="w-3.5 h-3.5 text-neon-lime" />
+              <span>Réessayer</span>
+            </button>
+
+            <Link
+              href="/"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-neon-lime text-white text-xs font-heading font-semibold hover:bg-lime-hover transition-colors shadow-[0_0_20px_rgba(47,111,255,0.25)]"
+            >
+              Découvrir Blipzy
+            </Link>
+          </div>
         </div>
       </div>
     );
@@ -144,22 +220,22 @@ export default function PublicFormSubmissionPage() {
     return (
       <div className="min-h-screen bg-[#080B12] text-[#F5F7FA] flex flex-col justify-between p-4 sm:p-8">
         <div />
-        <div className="max-w-lg w-full mx-auto p-8 rounded-3xl bg-[#0D1320] border border-[#263247] text-center space-y-6 animate-in fade-in zoom-in-95 duration-300">
+        <div className="max-w-lg w-full mx-auto p-8 rounded-3xl bg-[#0D1320] border border-[#263247] text-center space-y-6 shadow-2xl animate-in fade-in zoom-in-95 duration-300">
           <div className="w-16 h-16 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 flex items-center justify-center mx-auto shadow-[0_0_30px_rgba(16,185,129,0.2)]">
             <CheckCircle2 className="w-8 h-8" />
           </div>
 
           <div className="space-y-2">
             <h1 className="text-2xl font-heading font-bold text-[#F5F7FA]">
-              Réponse bien envoyée !
+              Réponse enregistrée !
             </h1>
-            <p className="text-xs sm:text-sm text-[#94A3B8]">
+            <p className="text-xs sm:text-sm text-[#94A3B8] leading-relaxed">
               {submitted.message}
             </p>
           </div>
 
           {submitted.redirectUrl && (
-            <div className="p-3 rounded-xl bg-[#111827] text-xs text-[#64748B] flex items-center justify-center gap-2">
+            <div className="p-3 rounded-xl bg-[#111827] border border-[#263247] text-xs text-[#94A3B8] flex items-center justify-center gap-2">
               <Loader2 className="w-3.5 h-3.5 animate-spin text-neon-lime" />
               <span>Redirection automatique en cours...</span>
             </div>
@@ -179,7 +255,11 @@ export default function PublicFormSubmissionPage() {
         </div>
 
         <footer className="text-center text-xs text-[#64748B] py-4">
-          Propulsé par <Link href="/" className="text-neon-lime hover:underline">Blipzy</Link> • Formulaires sans code
+          Propulsé par{" "}
+          <Link href="/" className="text-neon-lime hover:underline font-semibold">
+            Blipzy
+          </Link>{" "}
+          • Formulaires sans code
         </footer>
       </div>
     );
@@ -188,10 +268,10 @@ export default function PublicFormSubmissionPage() {
   // FORM FILLING SCREEN
   return (
     <div className="min-h-screen bg-[#080B12] text-[#F5F7FA] flex flex-col justify-between p-4 sm:p-8">
-      {/* Top Bar */}
+      {/* Top Header */}
       <header className="max-w-2xl mx-auto w-full flex items-center justify-between pb-6">
         <Link href="/" className="flex items-center gap-2.5 group">
-          <div className="w-8 h-8 rounded-xl bg-neon-lime/10 border border-neon-lime/20 flex items-center justify-center text-neon-lime">
+          <div className="w-8 h-8 rounded-xl bg-neon-lime/10 border border-neon-lime/20 flex items-center justify-center text-neon-lime group-hover:scale-105 transition-transform">
             <FileSpreadsheet className="w-4 h-4" />
           </div>
           <span className="font-heading font-bold text-base text-[#F5F7FA]">
@@ -199,19 +279,28 @@ export default function PublicFormSubmissionPage() {
           </span>
         </Link>
 
-        <span className="text-[11px] text-[#64748B] font-mono">
-          Formulaire sécurisé
+        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#111827] border border-[#263247] text-[11px] text-[#64748B] font-mono">
+          <Lock className="w-3 h-3 text-emerald-400" />
+          <span>Formulaire sécurisé</span>
         </span>
       </header>
 
-      {/* Main Form Container */}
-      <main className="max-w-2xl w-full mx-auto">
+      {/* Main Form Box */}
+      <main className="max-w-2xl w-full mx-auto my-auto">
         <div className="p-6 sm:p-8 rounded-3xl bg-[#0D1320] border border-[#263247] shadow-[0_20px_60px_rgba(0,0,0,0.6)] space-y-6">
-          {/* Header info */}
+          {/* Header Info */}
           <div className="space-y-2 pb-5 border-b border-[#1B2535]">
-            <h1 className="text-xl sm:text-2xl font-heading font-bold text-[#F5F7FA]">
-              {form.title}
-            </h1>
+            <div className="flex items-start justify-between gap-3">
+              <h1 className="text-xl sm:text-2xl font-heading font-bold text-[#F5F7FA]">
+                {form.title}
+              </h1>
+              {form.creatorName && (
+                <span className="text-[10px] text-[#64748B] px-2 py-0.5 rounded-md bg-[#111827] border border-[#263247] shrink-0">
+                  par {form.creatorName}
+                </span>
+              )}
+            </div>
+
             {form.description && (
               <p className="text-xs sm:text-sm text-[#94A3B8] whitespace-pre-line leading-relaxed">
                 {form.description}
@@ -220,7 +309,7 @@ export default function PublicFormSubmissionPage() {
           </div>
 
           {submissionError && (
-            <div className="p-3.5 rounded-xl bg-rose-500/10 border border-rose-500/20 text-xs text-rose-300 flex items-center gap-2">
+            <div className="p-3.5 rounded-xl bg-rose-500/10 border border-rose-500/20 text-xs text-rose-300 flex items-center gap-2.5 animate-in fade-in duration-200">
               <AlertCircle className="w-4 h-4 text-rose-400 shrink-0" />
               <span>{submissionError}</span>
             </div>
@@ -228,169 +317,223 @@ export default function PublicFormSubmissionPage() {
 
           {/* Form Fields */}
           <form onSubmit={handleSubmit} className="space-y-5">
-            {form.fieldsConfig.map((field) => {
-              return (
-                <div key={field.id} className="space-y-1.5">
-                  <label className="block text-xs font-semibold text-[#F5F7FA]">
-                    {field.label} {field.required && <span className="text-neon-lime">*</span>}
-                  </label>
+            {fields.length === 0 ? (
+              <div className="p-8 text-center text-[#64748B] text-xs bg-[#111827] rounded-2xl border border-[#263247]">
+                Ce formulaire ne contient aucune question pour le moment.
+              </div>
+            ) : (
+              fields.map((field) => {
+                return (
+                  <div key={field.id} className="space-y-1.5">
+                    <label className="block text-xs font-semibold text-[#F5F7FA]">
+                      {field.label}{" "}
+                      {field.required && (
+                        <span className="text-neon-lime" title="Obligatoire">
+                          *
+                        </span>
+                      )}
+                    </label>
 
-                  {/* Field Rendering by Type */}
-                  {field.type === "text" && (
-                    <input
-                      type="text"
-                      required={field.required}
-                      placeholder={field.placeholder || "Votre réponse..."}
-                      value={formData[field.id] || ""}
-                      onChange={(e) => handleInputChange(field.id, e.target.value)}
-                      className="w-full px-3.5 py-2.5 rounded-xl bg-[#111827] border border-[#263247] text-xs text-[#F5F7FA] placeholder-[#64748B] focus:outline-none focus:border-neon-lime"
-                    />
-                  )}
-
-                  {field.type === "textarea" && (
-                    <textarea
-                      rows={3}
-                      required={field.required}
-                      placeholder={field.placeholder || "Votre message..."}
-                      value={formData[field.id] || ""}
-                      onChange={(e) => handleInputChange(field.id, e.target.value)}
-                      className="w-full px-3.5 py-2.5 rounded-xl bg-[#111827] border border-[#263247] text-xs text-[#F5F7FA] placeholder-[#64748B] focus:outline-none focus:border-neon-lime leading-relaxed"
-                    />
-                  )}
-
-                  {field.type === "email" && (
-                    <input
-                      type="email"
-                      required={field.required}
-                      placeholder={field.placeholder || "exemple@domaine.com"}
-                      value={formData[field.id] || ""}
-                      onChange={(e) => handleInputChange(field.id, e.target.value)}
-                      className="w-full px-3.5 py-2.5 rounded-xl bg-[#111827] border border-[#263247] text-xs text-[#F5F7FA] placeholder-[#64748B] focus:outline-none focus:border-neon-lime"
-                    />
-                  )}
-
-                  {field.type === "phone" && (
-                    <input
-                      type="tel"
-                      required={field.required}
-                      placeholder={field.placeholder || "+229 97 00 00 00"}
-                      value={formData[field.id] || ""}
-                      onChange={(e) => handleInputChange(field.id, e.target.value)}
-                      className="w-full px-3.5 py-2.5 rounded-xl bg-[#111827] border border-[#263247] text-xs text-[#F5F7FA] placeholder-[#64748B] focus:outline-none focus:border-neon-lime font-mono"
-                    />
-                  )}
-
-                  {field.type === "select" && (
-                    <select
-                      required={field.required}
-                      value={formData[field.id] || ""}
-                      onChange={(e) => handleInputChange(field.id, e.target.value)}
-                      className="w-full px-3.5 py-2.5 rounded-xl bg-[#111827] border border-[#263247] text-xs text-[#F5F7FA] focus:outline-none focus:border-neon-lime"
-                    >
-                      <option value="">Sélectionnez une option...</option>
-                      {field.options?.map((opt, i) => (
-                        <option key={i} value={opt}>
-                          {opt}
-                        </option>
-                      ))}
-                    </select>
-                  )}
-
-                  {field.type === "radio" && (
-                    <div className="space-y-2 pt-1">
-                      {field.options?.map((opt, i) => (
-                        <label
-                          key={i}
-                          className="flex items-center gap-3 p-3 rounded-xl bg-[#111827] border border-[#263247] hover:border-neon-lime/40 cursor-pointer transition-colors"
-                        >
-                          <input
-                            type="radio"
-                            name={field.id}
-                            value={opt}
-                            required={field.required}
-                            checked={formData[field.id] === opt}
-                            onChange={(e) => handleInputChange(field.id, e.target.value)}
-                            className="w-4 h-4 text-neon-lime border-[#263247] bg-[#0D1320] focus:ring-0"
-                          />
-                          <span className="text-xs text-[#F5F7FA]">{opt}</span>
-                        </label>
-                      ))}
-                    </div>
-                  )}
-
-                  {field.type === "checkbox" && (
-                    <div className="space-y-2 pt-1">
-                      {field.options?.map((opt, i) => {
-                        const isChecked = Array.isArray(formData[field.id])
-                          ? formData[field.id].includes(opt)
-                          : false;
-
-                        return (
-                          <label
-                            key={i}
-                            className="flex items-center gap-3 p-3 rounded-xl bg-[#111827] border border-[#263247] hover:border-neon-lime/40 cursor-pointer transition-colors"
-                          >
-                            <input
-                              type="checkbox"
-                              checked={isChecked}
-                              onChange={(e) =>
-                                handleCheckboxChange(field.id, opt, e.target.checked)
-                              }
-                              className="w-4 h-4 text-neon-lime rounded border-[#263247] bg-[#0D1320] focus:ring-0"
-                            />
-                            <span className="text-xs text-[#F5F7FA]">{opt}</span>
-                          </label>
-                        );
-                      })}
-                    </div>
-                  )}
-
-                  {field.type === "file" && (
-                    <div className="p-4 rounded-xl bg-[#111827] border border-dashed border-[#263247] text-center space-y-2">
-                      <UploadCloud className="w-6 h-6 text-neon-lime mx-auto" />
+                    {(field.type === "text" ||
+                      field.type === "number" ||
+                      field.type === "date" ||
+                      field.type === "url" ||
+                      !["textarea", "email", "phone", "select", "radio", "checkbox", "file"].includes(
+                        field.type as any
+                      )) && (
                       <input
-                        type="file"
-                        onChange={(e) => {
-                          const file = e.target.files?.[0];
-                          if (file) {
-                            handleInputChange(field.id, file.name);
-                          }
-                        }}
-                        className="text-xs text-[#94A3B8] file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-neon-lime file:text-obsidian hover:file:bg-lime-hover"
+                        type={["number", "date", "url"].includes(field.type) ? field.type : "text"}
+                        required={field.required}
+                        placeholder={field.placeholder || "Votre réponse..."}
+                        value={formData[field.id] || ""}
+                        onChange={(e) => handleInputChange(field.id, e.target.value)}
+                        className="w-full px-3.5 py-2.5 rounded-xl bg-[#111827] border border-[#263247] text-xs text-[#F5F7FA] placeholder-[#64748B] focus:outline-none focus:border-neon-lime transition-colors"
                       />
-                    </div>
-                  )}
-                </div>
-              );
-            })}
+                    )}
+
+                    {field.type === "textarea" && (
+                      <textarea
+                        rows={3}
+                        required={field.required}
+                        placeholder={field.placeholder || "Votre message..."}
+                        value={formData[field.id] || ""}
+                        onChange={(e) => handleInputChange(field.id, e.target.value)}
+                        className="w-full px-3.5 py-2.5 rounded-xl bg-[#111827] border border-[#263247] text-xs text-[#F5F7FA] placeholder-[#64748B] focus:outline-none focus:border-neon-lime leading-relaxed transition-colors"
+                      />
+                    )}
+
+                    {field.type === "email" && (
+                      <input
+                        type="email"
+                        required={field.required}
+                        placeholder={field.placeholder || "exemple@domaine.com"}
+                        value={formData[field.id] || ""}
+                        onChange={(e) => handleInputChange(field.id, e.target.value)}
+                        className="w-full px-3.5 py-2.5 rounded-xl bg-[#111827] border border-[#263247] text-xs text-[#F5F7FA] placeholder-[#64748B] focus:outline-none focus:border-neon-lime transition-colors"
+                      />
+                    )}
+
+                    {field.type === "phone" && (
+                      <input
+                        type="tel"
+                        required={field.required}
+                        placeholder={field.placeholder || "+229 97 00 00 00"}
+                        value={formData[field.id] || ""}
+                        onChange={(e) => handleInputChange(field.id, e.target.value)}
+                        className="w-full px-3.5 py-2.5 rounded-xl bg-[#111827] border border-[#263247] text-xs text-[#F5F7FA] placeholder-[#64748B] focus:outline-none focus:border-neon-lime font-mono transition-colors"
+                      />
+                    )}
+
+                    {field.type === "select" && (
+                      <select
+                        required={field.required}
+                        value={formData[field.id] || ""}
+                        onChange={(e) => handleInputChange(field.id, e.target.value)}
+                        className="w-full px-3.5 py-2.5 rounded-xl bg-[#111827] border border-[#263247] text-xs text-[#F5F7FA] focus:outline-none focus:border-neon-lime transition-colors"
+                      >
+                        <option value="">Sélectionnez une option...</option>
+                        {field.options?.map((opt, i) => (
+                          <option key={i} value={opt}>
+                            {opt}
+                          </option>
+                        ))}
+                      </select>
+                    )}
+
+                    {field.type === "radio" && (
+                      <div className="space-y-2 pt-1">
+                        {field.options?.map((opt, i) => {
+                          const isSelected = formData[field.id] === opt;
+                          return (
+                            <label
+                              key={i}
+                              className={`flex items-center gap-3 p-3 rounded-xl border cursor-pointer transition-all ${
+                                isSelected
+                                  ? "bg-neon-lime/10 border-neon-lime text-[#F5F7FA]"
+                                  : "bg-[#111827] border-[#263247] hover:border-neon-lime/40 text-[#94A3B8]"
+                              }`}
+                            >
+                              <input
+                                type="radio"
+                                name={field.id}
+                                value={opt}
+                                required={field.required}
+                                checked={isSelected}
+                                onChange={(e) => handleInputChange(field.id, e.target.value)}
+                                className="w-4 h-4 text-neon-lime border-[#263247] bg-[#0D1320] focus:ring-0"
+                              />
+                              <span className="text-xs">{opt}</span>
+                            </label>
+                          );
+                        })}
+                      </div>
+                    )}
+
+                    {field.type === "checkbox" && (
+                      <div className="space-y-2 pt-1">
+                        {field.options?.map((opt, i) => {
+                          const isChecked = Array.isArray(formData[field.id])
+                            ? formData[field.id].includes(opt)
+                            : false;
+
+                          return (
+                            <label
+                              key={i}
+                              className={`flex items-center gap-3 p-3 rounded-xl border cursor-pointer transition-all ${
+                                isChecked
+                                  ? "bg-neon-lime/10 border-neon-lime text-[#F5F7FA]"
+                                  : "bg-[#111827] border-[#263247] hover:border-neon-lime/40 text-[#94A3B8]"
+                              }`}
+                            >
+                              <input
+                                type="checkbox"
+                                checked={isChecked}
+                                onChange={(e) =>
+                                  handleCheckboxChange(field.id, opt, e.target.checked)
+                                }
+                                className="w-4 h-4 text-neon-lime rounded border-[#263247] bg-[#0D1320] focus:ring-0"
+                              />
+                              <span className="text-xs">{opt}</span>
+                            </label>
+                          );
+                        })}
+                      </div>
+                    )}
+
+                    {field.type === "file" && (
+                      <div className="p-4 rounded-xl bg-[#111827] border border-dashed border-[#263247] text-center space-y-2">
+                        {formData[field.id] ? (
+                          <div className="flex items-center justify-between p-2.5 rounded-lg bg-[#0D1320] border border-[#263247]">
+                            <div className="flex items-center gap-2 min-w-0">
+                              <FileText className="w-4 h-4 text-neon-lime shrink-0" />
+                              <span className="text-xs text-[#F5F7FA] truncate">
+                                {formData[field.id]}
+                              </span>
+                            </div>
+                            <button
+                              type="button"
+                              onClick={() => handleInputChange(field.id, "")}
+                              className="p-1 rounded text-[#64748B] hover:text-rose-400 transition-colors"
+                              title="Supprimer le fichier"
+                            >
+                              <X className="w-3.5 h-3.5" />
+                            </button>
+                          </div>
+                        ) : (
+                          <>
+                            <UploadCloud className="w-6 h-6 text-neon-lime mx-auto" />
+                            <input
+                              type="file"
+                              onChange={(e) => {
+                                const file = e.target.files?.[0];
+                                if (file) {
+                                  handleInputChange(field.id, file.name);
+                                }
+                              }}
+                              className="text-xs text-[#94A3B8] file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-neon-lime file:text-white hover:file:bg-lime-hover cursor-pointer"
+                            />
+                          </>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                );
+              })
+            )}
 
             {/* Submit Button */}
-            <div className="pt-4">
-              <button
-                type="submit"
-                disabled={submitting}
-                className="w-full py-3.5 rounded-2xl bg-neon-lime text-obsidian font-heading font-bold text-sm hover:bg-lime-hover transition-all shadow-[0_0_30px_rgba(199,255,0,0.25)] flex items-center justify-center gap-2 disabled:opacity-50"
-              >
-                {submitting ? (
-                  <>
-                    <Loader2 className="w-4 h-4 animate-spin" />
-                    <span>Envoi de votre réponse...</span>
-                  </>
-                ) : (
-                  <>
-                    <Send className="w-4 h-4" />
-                    <span>{form.submitButtonText || "Envoyer"}</span>
-                  </>
-                )}
-              </button>
-            </div>
+            {fields.length > 0 && (
+              <div className="pt-4">
+                <button
+                  type="submit"
+                  disabled={submitting}
+                  className="w-full py-3.5 rounded-2xl bg-neon-lime text-white font-heading font-bold text-sm hover:bg-lime-hover transition-all shadow-[0_0_30px_rgba(47,111,255,0.25)] flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer"
+                >
+                  {submitting ? (
+                    <>
+                      <Loader2 className="w-4 h-4 animate-spin" />
+                      <span>Envoi de votre réponse...</span>
+                    </>
+                  ) : (
+                    <>
+                      <Send className="w-4 h-4" />
+                      <span>{form.submitButtonText || "Envoyer ma réponse"}</span>
+                    </>
+                  )}
+                </button>
+              </div>
+            )}
           </form>
         </div>
       </main>
 
       {/* Footer */}
       <footer className="max-w-2xl mx-auto w-full pt-8 text-center text-xs text-[#64748B]">
-        Propulsé par <Link href="/" className="text-neon-lime font-semibold hover:underline">Blipzy</Link> • Formulaires sans code pour WhatsApp et le web
+        Propulsé par{" "}
+        <Link href="/" className="text-neon-lime font-semibold hover:underline">
+          Blipzy
+        </Link>{" "}
+        • Formulaires sans code pour WhatsApp et le web
       </footer>
     </div>
   );
