@@ -275,7 +275,7 @@ export const qrCodesApi = {
   },
 
   getScanUrl(slug: string): string {
-    return `${API_URL}/qr-codes/scan/${slug}`;
+    return `${getBaseUrl()}/qr/${slug}`;
   },
 
   getRenderUrl(id: string, format: 'png' | 'svg' = 'png', size = 512): string {

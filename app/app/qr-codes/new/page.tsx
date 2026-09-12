@@ -231,8 +231,6 @@ export default function NewQRCodePage() {
     let destinationUrl: string | undefined = undefined;
     if (selectedType === "URL") {
       destinationUrl = url.trim().startsWith("http") ? url.trim() : `https://${url.trim()}`;
-    } else if (selectedType === "WHATSAPP") {
-      destinationUrl = rawPayload;
     }
 
     const mappedDotStyle = (() => {

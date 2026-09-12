@@ -2,9 +2,9 @@
 
 import React, { useState, useEffect } from "react";
 import { useParams } from "next/navigation";
+import Image from "next/image";
 import {
   Wifi,
-  Contact,
   FileText,
   Copy,
   CheckCircle2,
@@ -16,6 +16,14 @@ import {
   Loader2,
   AlertCircle,
   Share2,
+  MessageCircle,
+  MessageSquare,
+  Eye,
+  EyeOff,
+  UserCheck,
+  Sparkles,
+  Info,
+  Check,
 } from "lucide-react";
 
 interface PublicQrData {
@@ -27,6 +35,8 @@ interface PublicQrData {
   destinationUrl: string | null;
   foreground: string;
   background: string;
+  logoUrl?: string | null;
+  createdAt?: string;
 }
 
 export default function QrPublicViewPage() {
@@ -36,7 +46,8 @@ export default function QrPublicViewPage() {
   const [data, setData] = useState<PublicQrData | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [copied, setCopied] = useState(false);
+  const [copiedKey, setCopiedKey] = useState<string | null>(null);
+  const [showPassword, setShowPassword] = useState(false);
 
   useEffect(() => {
     async function loadData() {
@@ -61,38 +72,42 @@ export default function QrPublicViewPage() {
     }
   }, [slug]);
 
-  const handleCopyText = (text: string) => {
+  const copyToClipboard = (text: string, key = "default") => {
+    if (!text) return;
     navigator.clipboard.writeText(text);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2200);
+    setCopiedKey(key);
+    setTimeout(() => setCopiedKey(null), 2500);
   };
 
-  const handleDownloadVcard = () => {
-    if (!data) return;
-    const blob = new Blob([data.content], { type: "text/vcard;charset=utf-8" });
-    const url = window.URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `${data.title.toLowerCase().replace(/[^a-z0-9]/g, "-")}.vcf`;
-    document.body.appendChild(a);
-    a.click();
-    window.URL.revokeObjectURL(url);
-    document.body.removeChild(a);
+  const handleShare = async (title: string, text: string, url: string) => {
+    if (typeof navigator !== "undefined" && navigator.share) {
+      try {
+        await navigator.share({ title, text, url });
+        return;
+      } catch {
+        // Fallback to copy URL
+      }
+    }
+    copyToClipboard(url, "share");
   };
 
-  // Parse Wi-Fi content string: WIFI:T:WPA;S:MySSID;P:MyPassword;;
+  // --- PARSERS ---
+
+  // 1. Wi-Fi
   const parseWifi = (raw: string) => {
     const ssidMatch = raw.match(/S:([^;]+)/);
     const passMatch = raw.match(/P:([^;]*)/);
     const encMatch = raw.match(/T:([^;]+)/);
+    const hiddenMatch = raw.match(/H:([^;]+)/);
     return {
       ssid: ssidMatch ? ssidMatch[1] : "Réseau Inconnu",
       password: passMatch ? passMatch[1] : "",
       encryption: encMatch ? encMatch[1] : "WPA",
+      hidden: hiddenMatch ? hiddenMatch[1] === "true" : false,
     };
   };
 
-  // Parse vCard
+  // 2. vCard
   const parseVcard = (raw: string) => {
     const fnMatch = raw.match(/FN:([^\n\r]+)/);
     const orgMatch = raw.match(/ORG:([^\n\r]+)/);
@@ -111,12 +126,132 @@ export default function QrPublicViewPage() {
     };
   };
 
+  // 3. WhatsApp
+  const parseWhatsApp = (raw: string) => {
+    try {
+      if (raw.startsWith("http")) {
+        const urlObj = new URL(raw);
+        const phone = urlObj.pathname.replace(/^\//, "").replace(/[^0-9]/g, "");
+        const message = urlObj.searchParams.get("text") || "";
+        return {
+          phone,
+          message,
+          waUrl: raw,
+        };
+      }
+    } catch {
+      // Fallback
+    }
+    const clean = raw.replace(/[^0-9]/g, "");
+    return {
+      phone: clean,
+      message: "",
+      waUrl: `https://wa.me/${clean}`,
+    };
+  };
+
+  // 4. Email
+  const parseEmail = (raw: string) => {
+    let email = "";
+    let subject = "";
+    let body = "";
+
+    if (raw.startsWith("mailto:")) {
+      const parts = raw.substring(7).split("?");
+      email = parts[0] || "";
+      if (parts[1]) {
+        const params = new URLSearchParams(parts[1]);
+        subject = params.get("subject") || "";
+        body = params.get("body") || "";
+      }
+    } else {
+      email = raw.trim();
+    }
+
+    const params = new URLSearchParams();
+    if (subject) params.set("subject", subject);
+    if (body) params.set("body", body);
+    const query = params.toString();
+
+    return {
+      email,
+      subject,
+      body,
+      mailtoUrl: `mailto:${email}${query ? `?${query}` : ""}`,
+    };
+  };
+
+  // 5. Phone
+  const parsePhone = (raw: string) => {
+    const phone = raw.replace(/^tel:/i, "").trim();
+    return {
+      phone,
+      telUrl: `tel:${phone}`,
+    };
+  };
+
+  // 6. SMS
+  const parseSms = (raw: string) => {
+    let phone = "";
+    let message = "";
+
+    if (raw.startsWith("smsto:")) {
+      const parts = raw.substring(6).split(":");
+      phone = parts[0] || "";
+      message = parts.slice(1).join(":") || "";
+    } else if (raw.startsWith("sms:")) {
+      const parts = raw.substring(4).split("?");
+      phone = parts[0] || "";
+      if (parts[1]) {
+        const params = new URLSearchParams(parts[1]);
+        message = params.get("body") || "";
+      }
+    } else {
+      phone = raw.trim();
+    }
+
+    return {
+      phone,
+      message,
+      smsUrl: `sms:${phone}${message ? `?body=${encodeURIComponent(message)}` : ""}`,
+    };
+  };
+
+  // 7. URL
+  const parseUrl = (dest: string | null, raw: string) => {
+    const target = (dest || raw || "").trim();
+    const finalUrl = target.startsWith("http") ? target : `https://${target}`;
+    let hostname = "";
+    try {
+      hostname = new URL(finalUrl).hostname;
+    } catch {
+      hostname = finalUrl;
+    }
+    return {
+      url: finalUrl,
+      hostname,
+    };
+  };
+
+  const handleDownloadVcard = () => {
+    if (!data) return;
+    const blob = new Blob([data.content], { type: "text/vcard;charset=utf-8" });
+    const url = window.URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `${data.title.toLowerCase().replace(/[^a-z0-9]/g, "-")}.vcf`;
+    document.body.appendChild(a);
+    a.click();
+    window.URL.revokeObjectURL(url);
+    document.body.removeChild(a);
+  };
+
   if (loading) {
     return (
       <div className="min-h-screen bg-[#080B12] flex items-center justify-center p-4">
         <div className="text-center space-y-3">
           <Loader2 className="w-8 h-8 animate-spin text-neon-lime mx-auto" />
-          <p className="text-xs text-[#94A3B8]">Chargement du contenu...</p>
+          <p className="text-xs text-[#94A3B8]">Chargement du contenu sécurisé...</p>
         </div>
       </div>
     );
@@ -128,73 +263,123 @@ export default function QrPublicViewPage() {
         <div className="max-w-md w-full p-8 rounded-3xl bg-[#0D1320] border border-[#263247] text-center space-y-4 shadow-2xl">
           <AlertCircle className="w-10 h-10 text-rose-400 mx-auto" />
           <h1 className="text-lg font-heading font-bold text-[#F5F7FA]">Contenu inaccessible</h1>
-          <p className="text-xs text-[#94A3B8]">{error || "Ce QR Code n'est plus disponible."}</p>
+          <p className="text-xs text-[#94A3B8]">{error || "Ce QR Code n'est plus disponible ou a été désactivé."}</p>
         </div>
       </div>
     );
   }
 
+  const currentUrl = typeof window !== "undefined" ? window.location.href : "";
+
   return (
     <div className="min-h-screen bg-[#080B12] text-[#F5F7FA] flex flex-col justify-between p-4 sm:p-8">
-      <div className="max-w-md w-full mx-auto my-auto space-y-6">
+      {/* Toast Feedback */}
+      {copiedKey && (
+        <div className="fixed top-5 left-1/2 -translate-x-1/2 z-50 bg-[#111827] text-neon-lime border border-neon-lime/40 px-4 py-2 rounded-2xl shadow-2xl text-xs font-semibold flex items-center gap-2 animate-in fade-in slide-in-from-top-3">
+          <CheckCircle2 className="w-4 h-4" />
+          <span>Copié dans le presse-papiers !</span>
+        </div>
+      )}
+
+      <div className="max-w-md w-full mx-auto my-auto space-y-6 pt-2 pb-6">
         {/* Brand Top Header */}
-        <div className="text-center space-y-1">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-neon-lime/10 border border-neon-lime/20 text-neon-lime text-[11px] font-semibold">
-            <span>Propulsé par Blipzy</span>
-          </div>
-          <h1 className="text-xl sm:text-2xl font-heading font-bold pt-2">{data.title}</h1>
+        <div className="text-center space-y-2">
+          {data.logoUrl ? (
+            <div className="w-14 h-14 mx-auto rounded-2xl bg-[#0D1320] border border-[#263247] p-2 flex items-center justify-center shadow-lg">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={data.logoUrl}
+                alt="Logo"
+                className="max-w-full max-h-full object-contain rounded-lg"
+              />
+            </div>
+          ) : (
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-neon-lime/10 border border-neon-lime/20 text-neon-lime text-[11px] font-semibold">
+              <Sparkles className="w-3.5 h-3.5" />
+              <span>Propulsé par Blipzy</span>
+            </div>
+          )}
+          <h1 className="text-xl sm:text-2xl font-heading font-bold text-[#F5F7FA]">{data.title}</h1>
         </div>
 
         {/* Content Card by Type */}
         <div className="p-6 sm:p-8 rounded-3xl bg-[#0D1320] border border-[#263247] shadow-2xl space-y-6">
-          {/* WIFI TYPE */}
+
+          {/* ==================== 1. WIFI ==================== */}
           {data.type === "WIFI" && (() => {
             const wifi = parseWifi(data.content);
             return (
               <div className="space-y-5 text-center">
-                <div className="w-16 h-16 rounded-2xl bg-emerald-500/10 text-emerald-400 flex items-center justify-center mx-auto shadow-lg">
+                <div className="w-16 h-16 rounded-2xl bg-emerald-500/15 text-emerald-400 border border-emerald-500/20 flex items-center justify-center mx-auto shadow-lg">
                   <Wifi className="w-8 h-8" />
                 </div>
 
                 <div>
                   <div className="text-xs text-[#94A3B8]">Nom du réseau Wi-Fi</div>
-                  <div className="text-xl font-heading font-bold text-[#F5F7FA] mt-1">{wifi.ssid}</div>
-                  <div className="text-[11px] text-[#64748B] font-mono mt-0.5">Sécurité : {wifi.encryption}</div>
+                  <div className="text-2xl font-heading font-bold text-[#F5F7FA] mt-1">{wifi.ssid}</div>
+                  <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 mt-2 rounded-full bg-[#111827] border border-[#263247] text-[10px] text-[#64748B] font-mono">
+                    <span>Sécurité : {wifi.encryption}</span>
+                    {wifi.hidden && <span>• Réseau masqué</span>}
+                  </div>
                 </div>
 
                 {wifi.password ? (
-                  <div className="p-4 rounded-2xl bg-[#111827] border border-[#263247] space-y-2">
-                    <div className="text-[10px] uppercase font-semibold text-[#64748B]">Mot de passe</div>
-                    <div className="font-mono text-sm text-neon-lime font-bold tracking-wider select-all">
-                      {wifi.password}
+                  <div className="p-4 rounded-2xl bg-[#111827] border border-[#263247] space-y-3 text-left">
+                    <div className="flex items-center justify-between text-[10px] uppercase font-semibold text-[#64748B]">
+                      <span>Mot de passe</span>
+                      <button
+                        type="button"
+                        onClick={() => setShowPassword(!showPassword)}
+                        className="text-xs text-[#94A3B8] hover:text-[#F5F7FA] flex items-center gap-1"
+                      >
+                        {showPassword ? <EyeOff className="w-3 h-3" /> : <Eye className="w-3 h-3" />}
+                        <span>{showPassword ? "Masquer" : "Afficher"}</span>
+                      </button>
                     </div>
+
+                    <div className="font-mono text-base text-neon-lime font-bold tracking-wider select-all break-all">
+                      {showPassword ? wifi.password : "••••••••••••"}
+                    </div>
+
                     <button
-                      onClick={() => handleCopyText(wifi.password)}
+                      onClick={() => copyToClipboard(wifi.password, "wifi-pass")}
                       className="w-full py-2.5 px-4 rounded-xl bg-neon-lime text-obsidian text-xs font-semibold hover:bg-lime-hover transition-colors flex items-center justify-center gap-2 shadow-[0_0_15px_rgba(199,255,0,0.15)]"
                     >
-                      {copied ? <CheckCircle2 className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
-                      <span>{copied ? "Mot de passe copié !" : "Copier le mot de passe"}</span>
+                      {copiedKey === "wifi-pass" ? <CheckCircle2 className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
+                      <span>{copiedKey === "wifi-pass" ? "Mot de passe copié !" : "Copier le mot de passe"}</span>
                     </button>
                   </div>
                 ) : (
                   <div className="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs font-medium">
-                    Réseau ouvert sans mot de passe
+                    Réseau ouvert — aucun mot de passe requis
                   </div>
                 )}
+
+                {/* Guide instructions */}
+                <div className="p-4 rounded-2xl bg-[#090D16] border border-[#1E293B] text-left text-xs space-y-2">
+                  <div className="font-semibold text-[#F5F7FA] flex items-center gap-1.5 text-[11px]">
+                    <Info className="w-3.5 h-3.5 text-neon-lime" /> Comment se connecter ?
+                  </div>
+                  <ol className="list-decimal list-inside text-[11px] text-[#94A3B8] space-y-1">
+                    <li>Copiez le mot de passe ci-dessus</li>
+                    <li>Ouvrez les réglages Wi-Fi de votre téléphone</li>
+                    <li>Sélectionnez le réseau <strong className="text-[#F5F7FA]">{wifi.ssid}</strong> et collez le mot de passe</li>
+                  </ol>
+                </div>
               </div>
             );
           })()}
 
-          {/* VCARD TYPE */}
+          {/* ==================== 2. VCARD ==================== */}
           {data.type === "VCARD" && (() => {
             const card = parseVcard(data.content);
             return (
               <div className="space-y-6">
                 <div className="text-center space-y-2">
                   <div className="w-20 h-20 rounded-2xl bg-gradient-to-tr from-neon-lime to-blue-500 text-obsidian flex items-center justify-center mx-auto text-2xl font-bold font-heading shadow-xl">
-                    {card.fullName.charAt(0)}
+                    {card.fullName.charAt(0) || "C"}
                   </div>
-                  <h2 className="text-xl font-heading font-bold">{card.fullName}</h2>
+                  <h2 className="text-xl font-heading font-bold text-[#F5F7FA]">{card.fullName}</h2>
                   {(card.title || card.org) && (
                     <p className="text-xs text-[#94A3B8]">
                       {card.title} {card.title && card.org ? "•" : ""} {card.org}
@@ -245,56 +430,322 @@ export default function QrPublicViewPage() {
                   )}
                 </div>
 
-                <button
-                  onClick={handleDownloadVcard}
-                  className="w-full py-3 px-4 rounded-xl bg-neon-lime text-obsidian text-xs font-semibold hover:bg-lime-hover transition-colors flex items-center justify-center gap-2 shadow-[0_0_20px_rgba(199,255,0,0.2)]"
-                >
-                  <Download className="w-4 h-4" />
-                  <span>Enregistrer dans mes contacts</span>
-                </button>
+                <div className="space-y-2 pt-2">
+                  <button
+                    onClick={handleDownloadVcard}
+                    className="w-full py-3 px-4 rounded-xl bg-neon-lime text-obsidian text-xs font-semibold hover:bg-lime-hover transition-colors flex items-center justify-center gap-2 shadow-[0_0_20px_rgba(199,255,0,0.2)]"
+                  >
+                    <UserCheck className="w-4 h-4" />
+                    <span>Ajouter aux contacts (.vcf)</span>
+                  </button>
+
+                  <button
+                    onClick={() => handleShare(card.fullName, `Fiche contact de ${card.fullName}`, currentUrl)}
+                    className="w-full py-2.5 px-4 rounded-xl bg-[#111827] border border-[#263247] hover:border-[#384860] text-xs font-medium text-[#94A3B8] hover:text-[#F5F7FA] flex items-center justify-center gap-2 transition-colors"
+                  >
+                    <Share2 className="w-3.5 h-3.5" />
+                    <span>Partager ce contact</span>
+                  </button>
+                </div>
               </div>
             );
           })()}
 
-          {/* TEXT TYPE */}
-          {data.type === "TEXT" && (
-            <div className="space-y-5">
-              <div className="w-14 h-14 rounded-2xl bg-amber-500/10 text-amber-400 flex items-center justify-center mx-auto">
-                <FileText className="w-7 h-7" />
+          {/* ==================== 3. WHATSAPP ==================== */}
+          {data.type === "WHATSAPP" && (() => {
+            const wa = parseWhatsApp(data.content);
+            return (
+              <div className="space-y-6 text-center">
+                <div className="w-16 h-16 rounded-2xl bg-green-500/15 text-green-400 border border-green-500/20 flex items-center justify-center mx-auto shadow-lg">
+                  <MessageCircle className="w-8 h-8" />
+                </div>
+
+                <div>
+                  <div className="text-xs text-[#94A3B8]">Discussion WhatsApp</div>
+                  <div className="text-xl font-heading font-bold text-[#F5F7FA] mt-1 font-mono">
+                    {wa.phone ? `+${wa.phone}` : "Numéro configuré"}
+                  </div>
+                </div>
+
+                {wa.message && (
+                  <div className="p-4 rounded-2xl bg-[#111827] border border-[#263247] text-left space-y-1.5">
+                    <div className="text-[10px] uppercase font-semibold text-[#64748B]">Message pré-rempli</div>
+                    <div className="text-xs text-[#F5F7FA] italic bg-[#090D16] p-3 rounded-xl border border-[#1E293B]">
+                      « {wa.message} »
+                    </div>
+                  </div>
+                )}
+
+                <div className="space-y-2 pt-2">
+                  <a
+                    href={wa.waUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="w-full py-3 px-4 rounded-xl bg-green-500 hover:bg-green-400 text-obsidian text-xs font-bold transition-colors flex items-center justify-center gap-2 shadow-[0_0_20px_rgba(34,197,94,0.3)]"
+                  >
+                    <MessageCircle className="w-4 h-4 fill-current" />
+                    <span>Ouvrir dans WhatsApp</span>
+                  </a>
+
+                  <div className="grid grid-cols-2 gap-2">
+                    {wa.message && (
+                      <button
+                        onClick={() => copyToClipboard(wa.message, "wa-msg")}
+                        className="py-2.5 px-3 rounded-xl bg-[#111827] border border-[#263247] text-[11px] font-medium text-[#94A3B8] hover:text-[#F5F7FA] flex items-center justify-center gap-1.5 transition-colors"
+                      >
+                        {copiedKey === "wa-msg" ? <Check className="w-3.5 h-3.5 text-green-400" /> : <Copy className="w-3.5 h-3.5" />}
+                        <span>{copiedKey === "wa-msg" ? "Copié !" : "Copier le message"}</span>
+                      </button>
+                    )}
+                    <button
+                      onClick={() => copyToClipboard(wa.phone, "wa-phone")}
+                      className={`py-2.5 px-3 rounded-xl bg-[#111827] border border-[#263247] text-[11px] font-medium text-[#94A3B8] hover:text-[#F5F7FA] flex items-center justify-center gap-1.5 transition-colors ${!wa.message ? "col-span-2" : ""}`}
+                    >
+                      {copiedKey === "wa-phone" ? <Check className="w-3.5 h-3.5 text-green-400" /> : <Copy className="w-3.5 h-3.5" />}
+                      <span>{copiedKey === "wa-phone" ? "Copié !" : "Copier le numéro"}</span>
+                    </button>
+                  </div>
+                </div>
               </div>
+            );
+          })()}
 
-              <div className="p-4 rounded-2xl bg-[#111827] border border-[#263247] text-xs text-[#F5F7FA] leading-relaxed whitespace-pre-wrap select-all">
-                {data.content}
+          {/* ==================== 4. EMAIL ==================== */}
+          {data.type === "EMAIL" && (() => {
+            const mail = parseEmail(data.content);
+            return (
+              <div className="space-y-6 text-center">
+                <div className="w-16 h-16 rounded-2xl bg-blue-500/15 text-blue-400 border border-blue-500/20 flex items-center justify-center mx-auto shadow-lg">
+                  <Mail className="w-8 h-8" />
+                </div>
+
+                <div>
+                  <div className="text-xs text-[#94A3B8]">Adresse E-mail</div>
+                  <div className="text-lg font-heading font-bold text-[#F5F7FA] mt-1 font-mono break-all">
+                    {mail.email}
+                  </div>
+                </div>
+
+                {(mail.subject || mail.body) && (
+                  <div className="p-4 rounded-2xl bg-[#111827] border border-[#263247] text-left space-y-2">
+                    {mail.subject && (
+                      <div>
+                        <div className="text-[10px] uppercase font-semibold text-[#64748B]">Objet</div>
+                        <div className="text-xs font-semibold text-[#F5F7FA] mt-0.5">{mail.subject}</div>
+                      </div>
+                    )}
+                    {mail.body && (
+                      <div className="pt-2 border-t border-[#1E293B]">
+                        <div className="text-[10px] uppercase font-semibold text-[#64748B]">Message</div>
+                        <div className="text-xs text-[#94A3B8] mt-0.5 whitespace-pre-wrap">{mail.body}</div>
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                <div className="space-y-2 pt-2">
+                  <a
+                    href={mail.mailtoUrl}
+                    className="w-full py-3 px-4 rounded-xl bg-blue-500 hover:bg-blue-400 text-obsidian text-xs font-bold transition-colors flex items-center justify-center gap-2 shadow-[0_0_20px_rgba(59,130,246,0.3)]"
+                  >
+                    <Mail className="w-4 h-4" />
+                    <span>Ouvrir l&apos;application Mail</span>
+                  </a>
+
+                  <button
+                    onClick={() => copyToClipboard(mail.email, "email-addr")}
+                    className="w-full py-2.5 px-3 rounded-xl bg-[#111827] border border-[#263247] text-xs font-medium text-[#94A3B8] hover:text-[#F5F7FA] flex items-center justify-center gap-1.5 transition-colors"
+                  >
+                    {copiedKey === "email-addr" ? <Check className="w-3.5 h-3.5 text-blue-400" /> : <Copy className="w-3.5 h-3.5" />}
+                    <span>{copiedKey === "email-addr" ? "Adresse copiée !" : "Copier l'adresse e-mail"}</span>
+                  </button>
+                </div>
               </div>
+            );
+          })()}
 
-              <button
-                onClick={() => handleCopyText(data.content)}
-                className="w-full py-2.5 px-4 rounded-xl bg-neon-lime text-obsidian text-xs font-semibold hover:bg-lime-hover transition-colors flex items-center justify-center gap-2"
-              >
-                {copied ? <CheckCircle2 className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
-                <span>{copied ? "Texte copié !" : "Copier le texte"}</span>
-              </button>
-            </div>
-          )}
+          {/* ==================== 5. PHONE ==================== */}
+          {data.type === "PHONE" && (() => {
+            const phoneData = parsePhone(data.content);
+            return (
+              <div className="space-y-6 text-center">
+                <div className="w-16 h-16 rounded-2xl bg-cyan-500/15 text-cyan-400 border border-cyan-500/20 flex items-center justify-center mx-auto shadow-lg">
+                  <Phone className="w-8 h-8" />
+                </div>
 
-          {/* URL / Fallback */}
-          {data.destinationUrl && data.type !== "VCARD" && data.type !== "WIFI" && (
-            <div className="space-y-4 text-center">
-              <a
-                href={data.destinationUrl}
-                className="w-full py-3 px-4 rounded-xl bg-neon-lime text-obsidian text-xs font-semibold hover:bg-lime-hover transition-colors flex items-center justify-center gap-2"
-              >
-                <span>Accéder au site web</span>
-                <ExternalLink className="w-4 h-4" />
-              </a>
-            </div>
-          )}
+                <div>
+                  <div className="text-xs text-[#94A3B8]">Numéro de téléphone</div>
+                  <div className="text-2xl font-heading font-bold text-[#F5F7FA] mt-1 font-mono">
+                    {phoneData.phone}
+                  </div>
+                </div>
+
+                <div className="space-y-2 pt-2">
+                  <a
+                    href={phoneData.telUrl}
+                    className="w-full py-3 px-4 rounded-xl bg-cyan-400 hover:bg-cyan-300 text-obsidian text-xs font-bold transition-colors flex items-center justify-center gap-2 shadow-[0_0_20px_rgba(34,211,238,0.3)]"
+                  >
+                    <Phone className="w-4 h-4 fill-current" />
+                    <span>Lancer l&apos;appel</span>
+                  </a>
+
+                  <button
+                    onClick={() => copyToClipboard(phoneData.phone, "phone-num")}
+                    className="w-full py-2.5 px-3 rounded-xl bg-[#111827] border border-[#263247] text-xs font-medium text-[#94A3B8] hover:text-[#F5F7FA] flex items-center justify-center gap-1.5 transition-colors"
+                  >
+                    {copiedKey === "phone-num" ? <Check className="w-3.5 h-3.5 text-cyan-400" /> : <Copy className="w-3.5 h-3.5" />}
+                    <span>{copiedKey === "phone-num" ? "Numéro copié !" : "Copier le numéro"}</span>
+                  </button>
+                </div>
+              </div>
+            );
+          })()}
+
+          {/* ==================== 6. SMS ==================== */}
+          {data.type === "SMS" && (() => {
+            const sms = parseSms(data.content);
+            return (
+              <div className="space-y-6 text-center">
+                <div className="w-16 h-16 rounded-2xl bg-purple-500/15 text-purple-400 border border-purple-500/20 flex items-center justify-center mx-auto shadow-lg">
+                  <MessageSquare className="w-8 h-8" />
+                </div>
+
+                <div>
+                  <div className="text-xs text-[#94A3B8]">Envoyer un SMS à</div>
+                  <div className="text-xl font-heading font-bold text-[#F5F7FA] mt-1 font-mono">
+                    {sms.phone}
+                  </div>
+                </div>
+
+                {sms.message && (
+                  <div className="p-4 rounded-2xl bg-[#111827] border border-[#263247] text-left space-y-1.5">
+                    <div className="text-[10px] uppercase font-semibold text-[#64748B]">Texte du SMS</div>
+                    <div className="text-xs text-[#F5F7FA] bg-[#090D16] p-3 rounded-xl border border-[#1E293B] whitespace-pre-wrap">
+                      {sms.message}
+                    </div>
+                  </div>
+                )}
+
+                <div className="space-y-2 pt-2">
+                  <a
+                    href={sms.smsUrl}
+                    className="w-full py-3 px-4 rounded-xl bg-purple-500 hover:bg-purple-400 text-obsidian text-xs font-bold transition-colors flex items-center justify-center gap-2 shadow-[0_0_20px_rgba(168,85,247,0.3)]"
+                  >
+                    <MessageSquare className="w-4 h-4" />
+                    <span>Rédiger le SMS</span>
+                  </a>
+
+                  <button
+                    onClick={() => copyToClipboard(sms.message || sms.phone, "sms-text")}
+                    className="w-full py-2.5 px-3 rounded-xl bg-[#111827] border border-[#263247] text-xs font-medium text-[#94A3B8] hover:text-[#F5F7FA] flex items-center justify-center gap-1.5 transition-colors"
+                  >
+                    {copiedKey === "sms-text" ? <Check className="w-3.5 h-3.5 text-purple-400" /> : <Copy className="w-3.5 h-3.5" />}
+                    <span>{copiedKey === "sms-text" ? "Copié !" : "Copier le message"}</span>
+                  </button>
+                </div>
+              </div>
+            );
+          })()}
+
+          {/* ==================== 7. TEXT ==================== */}
+          {data.type === "TEXT" && (() => {
+            const charCount = data.content.length;
+            const wordCount = data.content.trim().split(/\s+/).filter(Boolean).length;
+            return (
+              <div className="space-y-5">
+                <div className="w-16 h-16 rounded-2xl bg-amber-500/15 text-amber-400 border border-amber-500/20 flex items-center justify-center mx-auto shadow-lg">
+                  <FileText className="w-8 h-8" />
+                </div>
+
+                <div className="flex items-center justify-between text-[11px] text-[#64748B]">
+                  <span>Note textuelle</span>
+                  <span>{wordCount} mots • {charCount} caractères</span>
+                </div>
+
+                <div className="p-4 rounded-2xl bg-[#111827] border border-[#263247] text-xs text-[#F5F7FA] leading-relaxed whitespace-pre-wrap select-all max-h-72 overflow-y-auto">
+                  {data.content}
+                </div>
+
+                <div className="space-y-2 pt-2">
+                  <button
+                    onClick={() => copyToClipboard(data.content, "text-content")}
+                    className="w-full py-3 px-4 rounded-xl bg-neon-lime text-obsidian text-xs font-semibold hover:bg-lime-hover transition-colors flex items-center justify-center gap-2 shadow-[0_0_15px_rgba(199,255,0,0.15)]"
+                  >
+                    {copiedKey === "text-content" ? <CheckCircle2 className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
+                    <span>{copiedKey === "text-content" ? "Texte copié !" : "Copier le texte intégral"}</span>
+                  </button>
+
+                  <button
+                    onClick={() => handleShare(data.title, data.content, currentUrl)}
+                    className="w-full py-2.5 px-3 rounded-xl bg-[#111827] border border-[#263247] text-xs font-medium text-[#94A3B8] hover:text-[#F5F7FA] flex items-center justify-center gap-1.5 transition-colors"
+                  >
+                    <Share2 className="w-3.5 h-3.5" />
+                    <span>Partager ce texte</span>
+                  </button>
+                </div>
+              </div>
+            );
+          })()}
+
+          {/* ==================== 8. URL ==================== */}
+          {data.type === "URL" && (() => {
+            const parsed = parseUrl(data.destinationUrl, data.content);
+            return (
+              <div className="space-y-6 text-center">
+                <div className="w-16 h-16 rounded-2xl bg-blue-500/15 text-blue-400 border border-blue-500/20 flex items-center justify-center mx-auto shadow-lg">
+                  <Globe className="w-8 h-8" />
+                </div>
+
+                <div>
+                  <div className="text-xs text-[#94A3B8]">Lien de destination</div>
+                  <div className="text-lg font-heading font-bold text-[#F5F7FA] mt-1 break-all">
+                    {parsed.hostname}
+                  </div>
+                  <p className="text-[11px] text-[#64748B] font-mono mt-1 break-all">
+                    {parsed.url}
+                  </p>
+                </div>
+
+                <div className="space-y-2 pt-2">
+                  <a
+                    href={parsed.url}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="w-full py-3 px-4 rounded-xl bg-neon-lime text-obsidian text-xs font-semibold hover:bg-lime-hover transition-colors flex items-center justify-center gap-2 shadow-[0_0_15px_rgba(199,255,0,0.2)]"
+                  >
+                    <span>Accéder au site web</span>
+                    <ExternalLink className="w-4 h-4" />
+                  </a>
+
+                  <button
+                    onClick={() => copyToClipboard(parsed.url, "url-target")}
+                    className="w-full py-2.5 px-3 rounded-xl bg-[#111827] border border-[#263247] text-xs font-medium text-[#94A3B8] hover:text-[#F5F7FA] flex items-center justify-center gap-1.5 transition-colors"
+                  >
+                    {copiedKey === "url-target" ? <Check className="w-3.5 h-3.5 text-neon-lime" /> : <Copy className="w-3.5 h-3.5" />}
+                    <span>{copiedKey === "url-target" ? "Lien copié !" : "Copier le lien"}</span>
+                  </button>
+                </div>
+              </div>
+            );
+          })()}
+
+        </div>
+
+        {/* Global Share button */}
+        <div className="text-center">
+          <button
+            onClick={() => handleShare(data.title, `Consultez ce QR code sur Blipzy`, currentUrl)}
+            className="inline-flex items-center gap-2 text-xs text-[#64748B] hover:text-[#94A3B8] transition-colors"
+          >
+            <Share2 className="w-3.5 h-3.5" />
+            <span>Partager cette page</span>
+          </button>
         </div>
       </div>
 
       {/* Footer */}
-      <footer className="text-center pt-8 text-[11px] text-[#64748B]">
-        Blipzy • La plateforme de liens courts et QR codes intelligents
+      <footer className="text-center pt-6 text-[11px] text-[#64748B]">
+        Blipzy • Plateforme de liens courts et QR codes intelligents
       </footer>
     </div>
   );
