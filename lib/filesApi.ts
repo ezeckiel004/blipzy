@@ -201,7 +201,15 @@ export const filesApi = {
         try {
           const res = JSON.parse(xhr.responseText);
           if (xhr.status >= 200 && xhr.status < 300) {
-            resolve(res);
+            const data = res?.data || res;
+            const fileItem = data?.file || data;
+            const slug = data?.slug || fileItem?.slug || '';
+            const id = data?.id || fileItem?.id || '';
+            resolve({
+              file: fileItem,
+              id,
+              slug,
+            });
           } else {
             reject(new Error(res?.message || 'Erreur lors de l’upload du fichier.'));
           }

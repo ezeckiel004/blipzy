@@ -137,9 +137,12 @@ export default function UploadFilePage() {
         },
       );
 
+      const finalSlug = res?.slug || res?.file?.slug || customSlug;
+      const finalTitle = res?.file?.title || title || selectedFile.name;
+
       setUploadSuccess({
-        slug: res.slug || res.file.slug,
-        title: res.file?.title || title,
+        slug: finalSlug,
+        title: finalTitle,
         originalName: selectedFile.name,
       });
     } catch (err: any) {
