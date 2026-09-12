@@ -179,20 +179,30 @@ export const qrContentBuilders = {
 
 export const qrCodesApi = {
   async getAll(): Promise<QrCodeItem[]> {
-    const res = await fetch(`${API_URL}/qr-codes`, {
-      method: 'GET',
-      headers: {
-        'Content-Type': 'application/json',
-        ...getAuthHeader(),
-      },
-      credentials: 'include',
-    });
+    try {
+      const res = await fetch(`${API_URL}/qr-codes`, {
+        method: 'GET',
+        headers: {
+          'Content-Type': 'application/json',
+          ...getAuthHeader(),
+        },
+        credentials: 'include',
+      });
 
-    const body = await res.json();
-    if (!res.ok) {
-      throw new Error(body?.message || 'Erreur lors de la récupération des QR codes.');
+      if (!res.ok) {
+        return [];
+      }
+
+      const body = await res.json();
+      if (Array.isArray(body)) return body;
+      if (Array.isArray(body?.qrCodes)) return body.qrCodes;
+      if (Array.isArray(body?.data?.qrCodes)) return body.data.qrCodes;
+      if (Array.isArray(body?.data)) return body.data;
+      return [];
+    } catch (err) {
+      console.warn('Erreur chargement QR codes:', err);
+      return [];
     }
-    return body.qrCodes || body.data || [];
   },
 
   async getOne(id: string): Promise<QrCodeDetailResponse> {

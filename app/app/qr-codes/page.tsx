@@ -40,9 +40,10 @@ export default function QRCodesPage() {
     try {
       setLoading(true);
       const data = await qrCodesApi.getAll();
-      setQrCodes(data);
-    } catch {
-      // Non-bloquant si backend indisponible temporairement
+      setQrCodes(Array.isArray(data) ? data : []);
+    } catch (err) {
+      console.warn("fetchQrCodes error:", err);
+      setQrCodes([]);
     } finally {
       setLoading(false);
     }
@@ -56,7 +57,7 @@ export default function QRCodesPage() {
     if (!confirm(`Supprimer définitivement le QR Code « ${title} » ?`)) return;
     try {
       await qrCodesApi.delete(id);
-      setQrCodes((prev) => prev.filter((q) => q.id !== id));
+      setQrCodes((prev) => (Array.isArray(prev) ? prev.filter((q) => q.id !== id) : []));
       showToast("QR code supprimé avec succès.", "success");
     } catch {
       showToast("Erreur lors de la suppression.", "error");
@@ -116,11 +117,16 @@ export default function QRCodesPage() {
     }
   };
 
-  const filteredQRs = qrCodes.filter((qr) => {
+  const safeList = Array.isArray(qrCodes) ? qrCodes : [];
+  const filteredQRs = safeList.filter((qr) => {
+    if (!qr || typeof qr !== "object") return false;
+    const title = qr.title || "";
+    const content = qr.content || "";
+    const slug = qr.slug || "";
     const matchesSearch =
-      qr.title.toLowerCase().includes(search.toLowerCase()) ||
-      qr.content.toLowerCase().includes(search.toLowerCase()) ||
-      qr.slug.toLowerCase().includes(search.toLowerCase());
+      title.toLowerCase().includes(search.toLowerCase()) ||
+      content.toLowerCase().includes(search.toLowerCase()) ||
+      slug.toLowerCase().includes(search.toLowerCase());
 
     const matchesType = typeFilter === "ALL" || qr.type === typeFilter;
     return matchesSearch && matchesType;
