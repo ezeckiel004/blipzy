@@ -37,10 +37,12 @@ export function Sidebar() {
   } = useDashboard();
   const { user, logout } = useAuth();
 
-  const userPlan = (user?.plan || "FREE").toUpperCase(); // FREE, STARTER, PRO
+  const userPlan = (user?.plan || "FREE").toUpperCase(); // FREE, STARTER, PRO, BUSINESS
   const isFreePlan = userPlan === "FREE";
   const isStarterPlan = userPlan === "STARTER";
   const isProPlan = userPlan === "PRO";
+  const isBusinessPlan = userPlan === "BUSINESS";
+  const hasTeamAccess = isProPlan || isBusinessPlan;
 
   const mainNav = [
     { label: "Overview", href: "/app/dashboard", icon: LayoutDashboard },
@@ -56,14 +58,14 @@ export function Sidebar() {
     },
   ];
 
-  // La gestion des membres d'équipe est réservée aux plans Starter et Pro
+  // La gestion des membres d'équipe est accessible dès le forfait Pro (2 sièges) et Business (3+ sièges)
   const workspaceNav = [
     {
       label: "Team members",
       href: "/app/team",
       icon: Users,
       minPlan: "PRO",
-      planBadge: !isProPlan ? "Pro" : undefined,
+      planBadge: !hasTeamAccess ? "Pro" : undefined,
     },
     { label: "Workspace settings", href: "/app/settings/workspace", icon: Settings },
   ];
@@ -140,12 +142,14 @@ export function Sidebar() {
                     {user?.name ? `Espace ${user.name.split(" ")[0]}` : activeWorkspace}
                   </p>
                   <p className="text-[10px] text-[#64748B] truncate">
-                    Plan {userPlan} • {isProPlan ? "Multi-membres" : isStarterPlan ? "Starter" : "Solo"}
+                    Plan {userPlan} • {isBusinessPlan ? "Équipe (3 sièges)" : isProPlan ? "Duo Pro (2 sièges)" : isStarterPlan ? "Starter Solo" : "Solo Gratuit"}
                   </p>
                 </div>
               </div>
               <span className={`px-1.5 py-0.5 rounded text-[9px] font-bold uppercase tracking-wider ${
-                isProPlan
+                isBusinessPlan
+                  ? "bg-purple-500/10 text-purple-400 border border-purple-500/30"
+                  : isProPlan
                   ? "bg-neon-lime/10 text-neon-lime border border-neon-lime/30"
                   : isStarterPlan
                   ? "bg-signal-cyan/10 text-signal-cyan border border-signal-cyan/30"
@@ -307,7 +311,7 @@ export function Sidebar() {
         </div>
 
         {/* Upgrade Card (inspiration style) */}
-        {!isProPlan && (
+        {!isBusinessPlan && (
           !sidebarCollapsed ? (
             <div className="p-3">
               <div className="p-3.5 rounded-2xl bg-[#111827] border border-[#263247] relative overflow-hidden">
@@ -316,11 +320,17 @@ export function Sidebar() {
                     <Sparkles className="w-3 h-3" />
                   </span>
                   <span className="text-xs font-heading font-bold text-[#F5F7FA]">
-                    {isStarterPlan ? "Passez à Pro" : "Passez à Starter ou Pro"}
+                    {isProPlan
+                      ? "Passez à Business"
+                      : isStarterPlan
+                      ? "Passez à Pro"
+                      : "Passez à Starter ou Pro"}
                   </span>
                 </div>
                 <p className="text-[11px] text-[#94A3B8] mb-3 leading-relaxed">
-                  {isStarterPlan
+                  {isProPlan
+                    ? "Débloquez le nom de domaine personnalisé et 3 sièges d'équipe."
+                    : isStarterPlan
                     ? "Accédez aux membres d'équipe, analytics illimités et QR sans branding."
                     : "Débloquez plus de liens, QR dynamiques et la collaboration d'équipe."}
                 </p>
