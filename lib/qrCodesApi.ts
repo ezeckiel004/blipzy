@@ -219,7 +219,7 @@ export const qrCodesApi = {
     if (!res.ok) {
       throw new Error(body?.message || 'QR code introuvable.');
     }
-    return body;
+    return body.data || body;
   },
 
   async create(payload: CreateQrCodePayload): Promise<QrCodeItem> {
@@ -237,7 +237,7 @@ export const qrCodesApi = {
     if (!res.ok) {
       throw new Error(body?.message || 'Erreur lors de la création du QR code.');
     }
-    return body.qr || body.data;
+    return body.data?.qr || body.qr || body.data || body;
   },
 
   async update(id: string, payload: UpdateQrCodePayload): Promise<QrCodeItem> {

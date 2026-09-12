@@ -255,8 +255,13 @@ export default function NewQRCodePage() {
     try {
       setIsSubmitting(true);
       const created = await qrCodesApi.create(payload);
+      const createdId = created?.id || (created as any)?.qr?.id;
       showToast("QR Code créé avec succès !", "success");
-      router.push(`/app/qr-codes/${created.id}`);
+      if (createdId) {
+        router.push(`/app/qr-codes/${createdId}`);
+      } else {
+        router.push("/app/qr-codes");
+      }
     } catch (err: any) {
       setErrorMessage(err?.message || "Impossible de générer le QR Code.");
       showToast(err?.message || "Erreur de création.", "error");
