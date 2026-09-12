@@ -35,6 +35,7 @@ import {
   CreateQrCodePayload,
 } from "@/lib/qrCodesApi";
 import { QrCodeCanvas, QrCodeCanvasHandle } from "@/components/dashboard/QrCodeCanvas";
+import { downloadStyledQr } from "@/lib/styledQrDownload";
 
 interface ColorPreset {
   name: string;
@@ -200,11 +201,24 @@ export default function NewQRCodePage() {
     smsMessage,
   ]);
 
-  const handleDownloadPreview = (format: "png" | "svg") => {
-    if (qrRef.current) {
-      const name = (title.trim() || "blipzy-qr").toLowerCase().replace(/[^a-z0-9]/g, "-");
-      qrRef.current.download(format, name);
-      showToast(`Téléchargement ${format.toUpperCase()} démarré !`, "success");
+  const handleDownloadPreview = async (format: "png" | "svg") => {
+    try {
+      const name = title.trim() || `blipzy-${selectedType.toLowerCase()}`;
+      await downloadStyledQr({
+        title: name,
+        data: rawPayload || "https://blipzy-ecru.vercel.app",
+        foreground,
+        background,
+        dotStyle,
+        cornerStyle,
+        logoUrl,
+        errorCorrection,
+        format,
+        size: 1024,
+      });
+      showToast(`Téléchargement ${format.toUpperCase()} (HD 1024px) démarré !`, "success");
+    } catch {
+      showToast("Erreur lors du téléchargement.", "error");
     }
   };
 

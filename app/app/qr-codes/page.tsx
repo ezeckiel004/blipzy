@@ -27,6 +27,8 @@ import {
 } from "lucide-react";
 import { useDashboard } from "@/lib/DashboardContext";
 import { qrCodesApi, QrCodeItem, QrCodeType, getBaseUrl } from "@/lib/qrCodesApi";
+import { QrCodeCanvas } from "@/components/dashboard/QrCodeCanvas";
+import { downloadStyledQr } from "@/lib/styledQrDownload";
 
 export default function QRCodesPage() {
   const { showToast } = useDashboard();
@@ -77,18 +79,23 @@ export default function QRCodesPage() {
 
   const handleDownload = async (qr: QrCodeItem, format: "png" | "svg" = "png") => {
     try {
-      const renderUrl = qrCodesApi.getRenderUrl(qr.id, format, 1024);
-      const res = await fetch(renderUrl);
-      const blob = await res.blob();
-      const url = window.URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `qrcode-${qr.title.toLowerCase().replace(/[^a-z0-9]/g, "-")}.${format}`;
-      document.body.appendChild(a);
-      a.click();
-      window.URL.revokeObjectURL(url);
-      document.body.removeChild(a);
-      showToast(`Téléchargement ${format.toUpperCase()} réussi !`, "success");
+      const scanTarget = qr.isDynamic
+        ? qrCodesApi.getScanUrl(qr.slug)
+        : qr.destinationUrl || qr.content;
+
+      await downloadStyledQr({
+        title: qr.title,
+        data: scanTarget,
+        foreground: qr.foreground,
+        background: qr.background,
+        dotStyle: qr.dotStyle,
+        cornerStyle: qr.cornerStyle,
+        logoUrl: qr.logoUrl,
+        errorCorrection: qr.errorCorrection,
+        format,
+        size: 1024,
+      });
+      showToast(`Téléchargement ${format.toUpperCase()} (HD 1024px) réussi !`, "success");
     } catch {
       showToast("Erreur lors du téléchargement.", "error");
     }
@@ -257,28 +264,20 @@ export default function QRCodesPage() {
                     className="p-5 rounded-2xl bg-[#111827] border border-[#263247] flex flex-col items-center justify-center relative overflow-hidden mb-4 group-hover:border-neon-lime/30 transition-colors"
                   >
                     <div
-                      className="relative p-3 rounded-xl shadow-lg flex items-center justify-center transition-transform group-hover:scale-105"
+                      className="p-3 rounded-xl shadow-lg flex items-center justify-center transition-transform group-hover:scale-105"
                       style={{ backgroundColor: qr.background || "#FFFFFF" }}
                     >
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img
-                        src={qrCodesApi.getRenderUrl(qr.id, "svg", 256)}
-                        alt={qr.title}
-                        className="w-28 h-28 object-contain"
-                        loading="lazy"
+                      <QrCodeCanvas
+                        data={scanTarget}
+                        size={120}
+                        foreground={qr.foreground || "#080B12"}
+                        background={qr.background || "#FFFFFF"}
+                        dotStyle={qr.dotStyle || "square"}
+                        cornerSquareStyle={qr.cornerStyle || "square"}
+                        cornerDotStyle={qr.cornerStyle === "DOT" ? "dot" : "square"}
+                        logoUrl={qr.logoUrl || undefined}
+                        errorCorrection={(qr.errorCorrection as any) || (qr.logoUrl ? "H" : "M")}
                       />
-                      {qr.logoUrl && (
-                        <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-                          <div className="w-7 h-7 rounded-lg bg-white p-1 shadow-md border border-gray-200/50 flex items-center justify-center overflow-hidden">
-                            {/* eslint-disable-next-line @next/next/no-img-element */}
-                            <img
-                              src={qr.logoUrl}
-                              alt="Logo"
-                              className="w-full h-full object-contain"
-                            />
-                          </div>
-                        </div>
-                      )}
                     </div>
                     <p className="mt-3 font-mono text-[10px] text-[#64748B] truncate max-w-[220px]">
                       {qr.content}

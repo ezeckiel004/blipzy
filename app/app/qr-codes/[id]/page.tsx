@@ -28,6 +28,7 @@ import {
 import { qrCodesApi, QrCodeDetailResponse, QrCodeItem } from "@/lib/qrCodesApi";
 import { useDashboard } from "@/lib/DashboardContext";
 import { QrCodeCanvas, QrCodeCanvasHandle } from "@/components/dashboard/QrCodeCanvas";
+import { downloadStyledQr } from "@/lib/styledQrDownload";
 
 export default function QrCodeDetailPage() {
   const params = useParams();
@@ -83,17 +84,18 @@ export default function QrCodeDetailPage() {
   const handleDownload = async (format: "png" | "svg" = "png", size = 1024) => {
     if (!data) return;
     try {
-      const renderUrl = qrCodesApi.getRenderUrl(data.qr.id, format, size);
-      const res = await fetch(renderUrl);
-      const blob = await res.blob();
-      const url = window.URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `qrcode-${data.qr.title.toLowerCase().replace(/[^a-z0-9]/g, "-")}-${size}px.${format}`;
-      document.body.appendChild(a);
-      a.click();
-      window.URL.revokeObjectURL(url);
-      document.body.removeChild(a);
+      await downloadStyledQr({
+        title: data.qr.title,
+        data: scanUrl,
+        foreground: data.qr.foreground,
+        background: data.qr.background,
+        dotStyle: data.qr.dotStyle,
+        cornerStyle: data.qr.cornerStyle,
+        logoUrl: data.qr.logoUrl,
+        errorCorrection: data.qr.errorCorrection,
+        format,
+        size,
+      });
       showToast(`Téléchargement ${format.toUpperCase()} (${size}px) réussi !`, "success");
     } catch {
       showToast("Erreur lors du téléchargement.", "error");

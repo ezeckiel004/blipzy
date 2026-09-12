@@ -56,16 +56,20 @@ export const QrCodeCanvas = forwardRef<QrCodeCanvasHandle, QrCodeCanvasProps>(
 
     const mappedCornerSquare: CornerSquareType = (() => {
       const lower = (cornerSquareStyle || "square").toLowerCase().replace(/_/g, "-");
-      if (["square", "dot", "extra-rounded"].includes(lower)) {
-        return lower as CornerSquareType;
-      }
+      if (lower === "extra-rounded" || lower === "rounded") return "extra-rounded";
+      if (lower === "dot" || lower === "dots") return "dot";
       return "square";
     })();
 
     const mappedCornerDot: CornerDotType = (() => {
       const lower = (cornerDotStyle || "square").toLowerCase().replace(/_/g, "-");
-      if (["square", "dot"].includes(lower)) {
-        return lower as CornerDotType;
+      if (
+        lower === "dot" ||
+        lower === "dots" ||
+        lower === "rounded" ||
+        lower === "extra-rounded"
+      ) {
+        return "dot";
       }
       return "square";
     })();
