@@ -2,7 +2,6 @@
 
 import React, { useState, useEffect } from "react";
 import { useParams } from "next/navigation";
-import Image from "next/image";
 import {
   Wifi,
   FileText,
@@ -30,7 +29,7 @@ interface PublicQrData {
   id: string;
   title: string;
   slug: string;
-  type: "URL" | "TEXT" | "WIFI" | "VCARD" | "EMAIL" | "PHONE" | "SMS" | "WHATSAPP";
+  type: "URL" | "TEXT" | "WIFI" | "VCARD" | "EMAIL" | "PHONE" | "SMS" | "WHATSAPP" | string;
   content: string;
   destinationUrl: string | null;
   foreground: string;
@@ -54,11 +53,18 @@ export default function QrPublicViewPage() {
       try {
         setLoading(true);
         const apiUrl = process.env.NEXT_PUBLIC_API_URL || "https://blipzy-api.onrender.com/api/v1";
-        const res = await fetch(`${apiUrl}/qr-codes/public/${slug}`);
+        const res = await fetch(`${apiUrl}/qr-codes/public/${slug}`, {
+          cache: "no-store",
+        });
         if (!res.ok) {
           throw new Error("Ce QR Code est introuvable ou a été désactivé.");
         }
-        const qr = await res.json();
+        const json = await res.json();
+        // Unpack NestJS standard response wrapper: { success: true, statusCode: 200, data: { ... } }
+        const qr = json?.data?.qr || json?.data || json?.qr || json;
+        if (!qr || (!qr.id && !qr.type && !qr.content)) {
+          throw new Error("Impossible de charger les données de ce QR Code.");
+        }
         setData(qr);
       } catch (err: any) {
         setError(err?.message || "Erreur de chargement du QR code.");
@@ -91,33 +97,43 @@ export default function QrPublicViewPage() {
     copyToClipboard(url, "share");
   };
 
-  // --- PARSERS ---
+  // --- ROBUST PARSERS ---
 
   // 1. Wi-Fi
   const parseWifi = (raw: string) => {
-    const ssidMatch = raw.match(/S:([^;]+)/);
-    const passMatch = raw.match(/P:([^;]*)/);
-    const encMatch = raw.match(/T:([^;]+)/);
-    const hiddenMatch = raw.match(/H:([^;]+)/);
+    if (!raw) return { ssid: "Réseau Inconnu", password: "", encryption: "WPA", hidden: false };
+    const ssidMatch = raw.match(/S:([^;]+)/i);
+    const passMatch = raw.match(/P:([^;]*)/i);
+    const encMatch = raw.match(/T:([^;]+)/i);
+    const hiddenMatch = raw.match(/H:([^;]+)/i);
     return {
-      ssid: ssidMatch ? ssidMatch[1] : "Réseau Inconnu",
+      ssid: ssidMatch ? ssidMatch[1] : "Réseau Wi-Fi",
       password: passMatch ? passMatch[1] : "",
       encryption: encMatch ? encMatch[1] : "WPA",
-      hidden: hiddenMatch ? hiddenMatch[1] === "true" : false,
+      hidden: hiddenMatch ? hiddenMatch[1].toLowerCase() === "true" : false,
     };
   };
 
   // 2. vCard
   const parseVcard = (raw: string) => {
-    const fnMatch = raw.match(/FN:([^\n\r]+)/);
-    const orgMatch = raw.match(/ORG:([^\n\r]+)/);
-    const titleMatch = raw.match(/TITLE:([^\n\r]+)/);
-    const telMatch = raw.match(/TEL[^:]*:([^\n\r]+)/);
-    const emailMatch = raw.match(/EMAIL[^:]*:([^\n\r]+)/);
-    const urlMatch = raw.match(/URL[^:]*:([^\n\r]+)/);
+    if (!raw) return { fullName: "Contact", org: "", title: "", phone: "", email: "", website: "" };
+    const fnMatch = raw.match(/FN:([^\n\r]+)/i);
+    const nMatch = raw.match(/N:([^\n\r]+)/i);
+    const orgMatch = raw.match(/ORG:([^\n\r]+)/i);
+    const titleMatch = raw.match(/TITLE:([^\n\r]+)/i);
+    const telMatch = raw.match(/TEL[^:]*:([^\n\r]+)/i);
+    const emailMatch = raw.match(/EMAIL[^:]*:([^\n\r]+)/i);
+    const urlMatch = raw.match(/URL[^:]*:([^\n\r]+)/i);
+
+    let fullName = fnMatch ? fnMatch[1].trim() : "";
+    if (!fullName && nMatch) {
+      const parts = nMatch[1].split(";").filter(Boolean);
+      fullName = parts.reverse().join(" ").trim();
+    }
+    if (!fullName) fullName = "Contact";
 
     return {
-      fullName: fnMatch ? fnMatch[1].trim() : "Contact",
+      fullName,
       org: orgMatch ? orgMatch[1].trim() : "",
       title: titleMatch ? titleMatch[1].trim() : "",
       phone: telMatch ? telMatch[1].trim() : "",
@@ -128,6 +144,7 @@ export default function QrPublicViewPage() {
 
   // 3. WhatsApp
   const parseWhatsApp = (raw: string) => {
+    if (!raw) return { phone: "", message: "", waUrl: "https://wa.me" };
     try {
       if (raw.startsWith("http")) {
         const urlObj = new URL(raw);
@@ -156,7 +173,9 @@ export default function QrPublicViewPage() {
     let subject = "";
     let body = "";
 
-    if (raw.startsWith("mailto:")) {
+    if (!raw) return { email: "", subject: "", body: "", mailtoUrl: "mailto:" };
+
+    if (raw.toLowerCase().startsWith("mailto:")) {
       const parts = raw.substring(7).split("?");
       email = parts[0] || "";
       if (parts[1]) {
@@ -183,6 +202,7 @@ export default function QrPublicViewPage() {
 
   // 5. Phone
   const parsePhone = (raw: string) => {
+    if (!raw) return { phone: "", telUrl: "tel:" };
     const phone = raw.replace(/^tel:/i, "").trim();
     return {
       phone,
@@ -195,11 +215,13 @@ export default function QrPublicViewPage() {
     let phone = "";
     let message = "";
 
-    if (raw.startsWith("smsto:")) {
+    if (!raw) return { phone: "", message: "", smsUrl: "sms:" };
+
+    if (raw.toLowerCase().startsWith("smsto:")) {
       const parts = raw.substring(6).split(":");
       phone = parts[0] || "";
       message = parts.slice(1).join(":") || "";
-    } else if (raw.startsWith("sms:")) {
+    } else if (raw.toLowerCase().startsWith("sms:")) {
       const parts = raw.substring(4).split("?");
       phone = parts[0] || "";
       if (parts[1]) {
@@ -239,7 +261,7 @@ export default function QrPublicViewPage() {
     const url = window.URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `${data.title.toLowerCase().replace(/[^a-z0-9]/g, "-")}.vcf`;
+    a.download = `${(data.title || "contact").toLowerCase().replace(/[^a-z0-9]/g, "-")}.vcf`;
     document.body.appendChild(a);
     a.click();
     window.URL.revokeObjectURL(url);
@@ -251,7 +273,7 @@ export default function QrPublicViewPage() {
       <div className="min-h-screen bg-[#080B12] flex items-center justify-center p-4">
         <div className="text-center space-y-3">
           <Loader2 className="w-8 h-8 animate-spin text-neon-lime mx-auto" />
-          <p className="text-xs text-[#94A3B8]">Chargement du contenu sécurisé...</p>
+          <p className="text-xs text-[#94A3B8]">Chargement du contenu...</p>
         </div>
       </div>
     );
@@ -270,6 +292,7 @@ export default function QrPublicViewPage() {
   }
 
   const currentUrl = typeof window !== "undefined" ? window.location.href : "";
+  const qrType = (data.type || "TEXT").toUpperCase();
 
   return (
     <div className="min-h-screen bg-[#080B12] text-[#F5F7FA] flex flex-col justify-between p-4 sm:p-8">
@@ -299,14 +322,16 @@ export default function QrPublicViewPage() {
               <span>Propulsé par Blipzy</span>
             </div>
           )}
-          <h1 className="text-xl sm:text-2xl font-heading font-bold text-[#F5F7FA]">{data.title}</h1>
+          <h1 className="text-xl sm:text-2xl font-heading font-bold text-[#F5F7FA]">
+            {data.title || "QR Code Blipzy"}
+          </h1>
         </div>
 
         {/* Content Card by Type */}
         <div className="p-6 sm:p-8 rounded-3xl bg-[#0D1320] border border-[#263247] shadow-2xl space-y-6">
 
           {/* ==================== 1. WIFI ==================== */}
-          {data.type === "WIFI" && (() => {
+          {qrType === "WIFI" && (() => {
             const wifi = parseWifi(data.content);
             return (
               <div className="space-y-5 text-center">
@@ -371,7 +396,7 @@ export default function QrPublicViewPage() {
           })()}
 
           {/* ==================== 2. VCARD ==================== */}
-          {data.type === "VCARD" && (() => {
+          {qrType === "VCARD" && (() => {
             const card = parseVcard(data.content);
             return (
               <div className="space-y-6">
@@ -452,7 +477,7 @@ export default function QrPublicViewPage() {
           })()}
 
           {/* ==================== 3. WHATSAPP ==================== */}
-          {data.type === "WHATSAPP" && (() => {
+          {qrType === "WHATSAPP" && (() => {
             const wa = parseWhatsApp(data.content);
             return (
               <div className="space-y-6 text-center">
@@ -511,7 +536,7 @@ export default function QrPublicViewPage() {
           })()}
 
           {/* ==================== 4. EMAIL ==================== */}
-          {data.type === "EMAIL" && (() => {
+          {qrType === "EMAIL" && (() => {
             const mail = parseEmail(data.content);
             return (
               <div className="space-y-6 text-center">
@@ -565,7 +590,7 @@ export default function QrPublicViewPage() {
           })()}
 
           {/* ==================== 5. PHONE ==================== */}
-          {data.type === "PHONE" && (() => {
+          {qrType === "PHONE" && (() => {
             const phoneData = parsePhone(data.content);
             return (
               <div className="space-y-6 text-center">
@@ -602,7 +627,7 @@ export default function QrPublicViewPage() {
           })()}
 
           {/* ==================== 6. SMS ==================== */}
-          {data.type === "SMS" && (() => {
+          {qrType === "SMS" && (() => {
             const sms = parseSms(data.content);
             return (
               <div className="space-y-6 text-center">
@@ -648,9 +673,10 @@ export default function QrPublicViewPage() {
           })()}
 
           {/* ==================== 7. TEXT ==================== */}
-          {data.type === "TEXT" && (() => {
-            const charCount = data.content.length;
-            const wordCount = data.content.trim().split(/\s+/).filter(Boolean).length;
+          {qrType === "TEXT" && (() => {
+            const textContent = data.content || "";
+            const charCount = textContent.length;
+            const wordCount = textContent.trim().split(/\s+/).filter(Boolean).length;
             return (
               <div className="space-y-5">
                 <div className="w-16 h-16 rounded-2xl bg-amber-500/15 text-amber-400 border border-amber-500/20 flex items-center justify-center mx-auto shadow-lg">
@@ -663,12 +689,12 @@ export default function QrPublicViewPage() {
                 </div>
 
                 <div className="p-4 rounded-2xl bg-[#111827] border border-[#263247] text-xs text-[#F5F7FA] leading-relaxed whitespace-pre-wrap select-all max-h-72 overflow-y-auto">
-                  {data.content}
+                  {textContent}
                 </div>
 
                 <div className="space-y-2 pt-2">
                   <button
-                    onClick={() => copyToClipboard(data.content, "text-content")}
+                    onClick={() => copyToClipboard(textContent, "text-content")}
                     className="w-full py-3 px-4 rounded-xl bg-neon-lime text-obsidian text-xs font-semibold hover:bg-lime-hover transition-colors flex items-center justify-center gap-2 shadow-[0_0_15px_rgba(199,255,0,0.15)]"
                   >
                     {copiedKey === "text-content" ? <CheckCircle2 className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
@@ -676,7 +702,7 @@ export default function QrPublicViewPage() {
                   </button>
 
                   <button
-                    onClick={() => handleShare(data.title, data.content, currentUrl)}
+                    onClick={() => handleShare(data.title || "Note Blipzy", textContent, currentUrl)}
                     className="w-full py-2.5 px-3 rounded-xl bg-[#111827] border border-[#263247] text-xs font-medium text-[#94A3B8] hover:text-[#F5F7FA] flex items-center justify-center gap-1.5 transition-colors"
                   >
                     <Share2 className="w-3.5 h-3.5" />
@@ -688,7 +714,7 @@ export default function QrPublicViewPage() {
           })()}
 
           {/* ==================== 8. URL ==================== */}
-          {data.type === "URL" && (() => {
+          {qrType === "URL" && (() => {
             const parsed = parseUrl(data.destinationUrl, data.content);
             return (
               <div className="space-y-6 text-center">
@@ -729,12 +755,28 @@ export default function QrPublicViewPage() {
             );
           })()}
 
+          {/* ==================== FALLBACK (if any unknown type) ==================== */}
+          {!["WIFI", "VCARD", "WHATSAPP", "EMAIL", "PHONE", "SMS", "TEXT", "URL"].includes(qrType) && (
+            <div className="space-y-4 text-center">
+              <div className="p-4 rounded-2xl bg-[#111827] border border-[#263247] text-xs text-[#F5F7FA] whitespace-pre-wrap select-all">
+                {data.content}
+              </div>
+              <button
+                onClick={() => copyToClipboard(data.content, "generic-content")}
+                className="w-full py-2.5 px-4 rounded-xl bg-neon-lime text-obsidian text-xs font-semibold hover:bg-lime-hover transition-colors flex items-center justify-center gap-2"
+              >
+                <Copy className="w-4 h-4" />
+                <span>Copier le contenu</span>
+              </button>
+            </div>
+          )}
+
         </div>
 
         {/* Global Share button */}
         <div className="text-center">
           <button
-            onClick={() => handleShare(data.title, `Consultez ce QR code sur Blipzy`, currentUrl)}
+            onClick={() => handleShare(data.title || "QR Code Blipzy", `Consultez ce QR code sur Blipzy`, currentUrl)}
             className="inline-flex items-center gap-2 text-xs text-[#64748B] hover:text-[#94A3B8] transition-colors"
           >
             <Share2 className="w-3.5 h-3.5" />
