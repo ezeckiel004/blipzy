@@ -196,6 +196,7 @@ export default function QrCodeDetailPage() {
               dotStyle={qr.dotStyle || "square"}
               cornerSquareStyle={qr.cornerStyle || "square"}
               cornerDotStyle={qr.cornerStyle === "DOT" ? "dot" : "square"}
+              logoUrl={qr.logoUrl || undefined}
               errorCorrection={qr.errorCorrection as any}
             />
           </div>

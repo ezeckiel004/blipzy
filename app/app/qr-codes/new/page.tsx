@@ -23,6 +23,9 @@ import {
   AlertCircle,
   RefreshCw,
   Copy,
+  Image as ImageIcon,
+  Upload,
+  X,
 } from "lucide-react";
 import { useDashboard } from "@/lib/DashboardContext";
 import {
@@ -98,6 +101,31 @@ export default function NewQRCodePage() {
   const [dotStyle, setDotStyle] = useState("square");
   const [cornerStyle, setCornerStyle] = useState("square");
   const [errorCorrection, setErrorCorrection] = useState<"L" | "M" | "Q" | "H">("M");
+  const [logoUrl, setLogoUrl] = useState<string | null>(null);
+
+  const PRESET_LOGOS = [
+    { name: "Blipzy", url: "/blipzy-icon.png" },
+    { name: "WhatsApp", url: "https://upload.wikimedia.org/wikipedia/commons/6/6b/WhatsApp.svg" },
+    { name: "Instagram", url: "https://upload.wikimedia.org/wikipedia/commons/e/e7/Instagram_logo_2016.svg" },
+    { name: "LinkedIn", url: "https://upload.wikimedia.org/wikipedia/commons/c/ca/LinkedIn_logo_initials.png" },
+  ];
+
+  const handleLogoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (file.size > 2 * 1024 * 1024) {
+      showToast("L'image ne doit pas dépasser 2 Mo.", "error");
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = (event) => {
+      const res = event.target?.result as string;
+      setLogoUrl(res);
+      setErrorCorrection("H"); // Upgrade error correction for readability
+      showToast("Logo ajouté ! Tolérance réglée sur Haute (30%)", "success");
+    };
+    reader.readAsDataURL(file);
+  };
 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -203,6 +231,7 @@ export default function NewQRCodePage() {
       background,
       dotStyle: dotStyle.toUpperCase(),
       cornerStyle: cornerStyle.toUpperCase(),
+      logoUrl: logoUrl || undefined,
       errorCorrection,
     };
 
@@ -781,6 +810,84 @@ export default function NewQRCodePage() {
             </div>
           </div>
 
+          {/* Section 4: Logo central & Branding */}
+          <div className="p-6 rounded-3xl bg-[#0D1320] border border-[#263247] space-y-4">
+            <div className="flex items-center justify-between">
+              <h2 className="text-sm font-heading font-bold text-[#F5F7FA] flex items-center gap-2">
+                <span className="w-6 h-6 rounded-lg bg-neon-lime/10 text-neon-lime flex items-center justify-center text-xs font-bold">4</span>
+                Logo central & Branding (Optionnel)
+              </h2>
+              {logoUrl && (
+                <button
+                  type="button"
+                  onClick={() => setLogoUrl(null)}
+                  className="text-xs text-rose-400 hover:underline flex items-center gap-1 cursor-pointer"
+                >
+                  <X className="w-3.5 h-3.5" /> Retirer le logo
+                </button>
+              )}
+            </div>
+
+            <p className="text-xs text-[#94A3B8]">
+              Insérez le logo de votre entreprise ou une icône reconnaissable au cœur du QR Code.
+            </p>
+
+            {/* Custom file upload */}
+            <div className="flex flex-col sm:flex-row items-center gap-4 p-4 rounded-2xl bg-[#111827] border border-[#263247]">
+              {logoUrl ? (
+                <div className="relative w-16 h-16 rounded-xl bg-white p-2 flex items-center justify-center shadow-lg border border-white/20 shrink-0">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={logoUrl} alt="Logo" className="w-full h-full object-contain" />
+                </div>
+              ) : (
+                <div className="w-16 h-16 rounded-xl bg-[#0D1320] border border-dashed border-[#374763] flex items-center justify-center text-[#64748B] shrink-0">
+                  <ImageIcon className="w-6 h-6" />
+                </div>
+              )}
+
+              <div className="flex-1 space-y-2 text-center sm:text-left">
+                <label className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#0D1320] border border-[#263247] hover:border-neon-lime/40 text-xs font-semibold text-[#F5F7FA] cursor-pointer transition-colors shadow-sm">
+                  <Upload className="w-3.5 h-3.5 text-neon-lime" />
+                  <span>{logoUrl ? "Changer le logo" : "Importer une image (PNG, SVG, JPG)"}</span>
+                  <input
+                    type="file"
+                    accept="image/png,image/jpeg,image/svg+xml,image/webp"
+                    onChange={handleLogoUpload}
+                    className="hidden"
+                  />
+                </label>
+                <p className="text-[10px] text-[#64748B]">Taille recommandée : format carré, max 2 Mo.</p>
+              </div>
+            </div>
+
+            {/* Preset logos */}
+            <div>
+              <label className="block text-xs font-semibold text-[#94A3B8] mb-2">Icônes rapides</label>
+              <div className="flex flex-wrap gap-2">
+                {PRESET_LOGOS.map((p) => (
+                  <button
+                    key={p.name}
+                    type="button"
+                    onClick={() => {
+                      setLogoUrl(p.url);
+                      setErrorCorrection("H");
+                      showToast(`Logo ${p.name} sélectionné !`, "success");
+                    }}
+                    className={`px-3 py-1.5 rounded-xl border text-xs font-medium flex items-center gap-2 transition-colors cursor-pointer ${
+                      logoUrl === p.url
+                        ? "bg-neon-lime/15 border-neon-lime text-[#F5F7FA]"
+                        : "bg-[#111827] border-[#263247] text-[#94A3B8] hover:text-[#F5F7FA]"
+                    }`}
+                  >
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={p.url} alt={p.name} className="w-4 h-4 object-contain" />
+                    <span>{p.name}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+
           {/* Submit Actions */}
           <div className="flex items-center justify-end gap-3 pt-2">
             <Link
@@ -841,6 +948,7 @@ export default function NewQRCodePage() {
                 dotStyle={dotStyle}
                 cornerSquareStyle={cornerStyle}
                 cornerDotStyle={cornerStyle === "dot" ? "dot" : "square"}
+                logoUrl={logoUrl || undefined}
                 errorCorrection={errorCorrection}
               />
             </div>

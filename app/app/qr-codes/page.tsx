@@ -257,7 +257,7 @@ export default function QRCodesPage() {
                     className="p-5 rounded-2xl bg-[#111827] border border-[#263247] flex flex-col items-center justify-center relative overflow-hidden mb-4 group-hover:border-neon-lime/30 transition-colors"
                   >
                     <div
-                      className="p-3 rounded-xl shadow-lg flex items-center justify-center transition-transform group-hover:scale-105"
+                      className="relative p-3 rounded-xl shadow-lg flex items-center justify-center transition-transform group-hover:scale-105"
                       style={{ backgroundColor: qr.background || "#FFFFFF" }}
                     >
                       {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -267,6 +267,18 @@ export default function QRCodesPage() {
                         className="w-28 h-28 object-contain"
                         loading="lazy"
                       />
+                      {qr.logoUrl && (
+                        <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+                          <div className="w-7 h-7 rounded-lg bg-white p-1 shadow-md border border-gray-200/50 flex items-center justify-center overflow-hidden">
+                            {/* eslint-disable-next-line @next/next/no-img-element */}
+                            <img
+                              src={qr.logoUrl}
+                              alt="Logo"
+                              className="w-full h-full object-contain"
+                            />
+                          </div>
+                        </div>
+                      )}
                     </div>
                     <p className="mt-3 font-mono text-[10px] text-[#64748B] truncate max-w-[220px]">
                       {qr.content}
