@@ -24,6 +24,7 @@ import {
   Eye,
   Sliders,
   Sparkles,
+  Lock,
 } from "lucide-react";
 import { qrCodesApi, QrCodeDetailResponse, QrCodeItem } from "@/lib/qrCodesApi";
 import { useDashboard } from "@/lib/DashboardContext";
@@ -234,6 +235,11 @@ export default function QrCodeDetailPage() {
             <span className="px-2.5 py-0.5 rounded-full bg-[#111827] border border-[#263247] text-[10px] font-mono text-[#94A3B8]">
               Type: {qr.type}
             </span>
+            {qr.hasPassword && (
+              <span className="px-2.5 py-0.5 rounded-full bg-amber-500/15 border border-amber-500/30 text-[10px] text-amber-400 font-medium flex items-center gap-1">
+                <Lock className="w-3 h-3" /> Protégé par mot de passe
+              </span>
+            )}
             <span className="text-xs text-[#64748B]">
               Créé le {new Date(qr.createdAt).toLocaleDateString("fr-FR")}
             </span>

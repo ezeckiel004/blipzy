@@ -43,6 +43,8 @@ export interface QrCodeItem {
   errorCorrection: string;
   scans: number;
   isActive: boolean;
+  hasPassword?: boolean;
+  isProtected?: boolean;
   createdAt: string;
   updatedAt: string;
   _count?: {
@@ -83,6 +85,7 @@ export interface CreateQrCodePayload {
   cornerStyle?: string;
   logoUrl?: string;
   errorCorrection?: string;
+  password?: string;
 }
 
 export interface UpdateQrCodePayload {
@@ -97,6 +100,7 @@ export interface UpdateQrCodePayload {
   logoUrl?: string;
   errorCorrection?: string;
   isActive?: boolean;
+  password?: string;
 }
 
 function getAuthHeader(): Record<string, string> {
@@ -280,5 +284,21 @@ export const qrCodesApi = {
 
   getRenderUrl(id: string, format: 'png' | 'svg' = 'png', size = 512): string {
     return `${API_URL}/qr-codes/${id}/render?format=${format}&size=${size}`;
+  },
+
+  async verifyPassword(slug: string, password: string): Promise<any> {
+    const res = await fetch(`${API_URL}/qr-codes/public/${slug}/verify-password`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ password }),
+    });
+
+    const body = await res.json();
+    if (!res.ok) {
+      throw new Error(body?.message || 'Mot de passe incorrect.');
+    }
+    return body?.data?.qr || body?.data || body?.qr || body;
   },
 };

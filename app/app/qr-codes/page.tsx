@@ -24,6 +24,7 @@ import {
   Loader2,
   AlertCircle,
   Eye,
+  Lock,
 } from "lucide-react";
 import { useDashboard } from "@/lib/DashboardContext";
 import { qrCodesApi, QrCodeItem, QrCodeType, getBaseUrl } from "@/lib/qrCodesApi";
@@ -252,9 +253,16 @@ export default function QRCodesPage() {
                       </span>
                     </div>
 
-                    <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#111827] border border-[#263247] text-[10px] font-medium text-[#F5F7FA]">
-                      {getTypeIcon(qr.type)}
-                      <span>{qr.type}</span>
+                    <div className="flex items-center gap-1.5">
+                      {qr.hasPassword && (
+                        <span className="px-2 py-0.5 rounded-lg bg-amber-500/15 border border-amber-500/30 text-[10px] text-amber-400 font-medium flex items-center gap-1">
+                          <Lock className="w-3 h-3" /> Protégé
+                        </span>
+                      )}
+                      <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#111827] border border-[#263247] text-[10px] font-medium text-[#F5F7FA]">
+                        {getTypeIcon(qr.type)}
+                        <span>{qr.type}</span>
+                      </div>
                     </div>
                   </div>
 

@@ -26,6 +26,9 @@ import {
   Image as ImageIcon,
   Upload,
   X,
+  Lock,
+  Eye,
+  EyeOff,
 } from "lucide-react";
 import { useDashboard } from "@/lib/DashboardContext";
 import {
@@ -103,6 +106,9 @@ export default function NewQRCodePage() {
   const [cornerStyle, setCornerStyle] = useState("square");
   const [errorCorrection, setErrorCorrection] = useState<"L" | "M" | "Q" | "H">("M");
   const [logoUrl, setLogoUrl] = useState<string | null>(null);
+  const [hasPassword, setHasPassword] = useState(false);
+  const [password, setPassword] = useState("");
+  const [showPasswordField, setShowPasswordField] = useState(false);
 
   const PRESET_LOGOS = [
     { name: "Blipzy", url: "/blipzy-icon.png" },
@@ -262,6 +268,7 @@ export default function NewQRCodePage() {
       cornerStyle: mappedCornerStyle,
       logoUrl: logoUrl || undefined,
       errorCorrection,
+      password: selectedType !== "URL" && hasPassword && password.trim() ? password.trim() : undefined,
     };
 
     try {
@@ -921,6 +928,65 @@ export default function NewQRCodePage() {
               </div>
             </div>
           </div>
+
+          {/* 5. Sécurité & Mot de passe (Uniquement pour les QR codes non-URL) */}
+          {selectedType !== "URL" && (
+            <div className="p-6 rounded-3xl bg-[#0D1320] border border-[#263247] space-y-4">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-3">
+                  <span className="w-6 h-6 rounded-lg bg-neon-lime/10 text-neon-lime flex items-center justify-center text-xs font-bold">5</span>
+                  <div>
+                    <h2 className="text-sm font-heading font-bold text-[#F5F7FA] flex items-center gap-2">
+                      <Lock className="w-4 h-4 text-neon-lime" /> Protection par mot de passe (Optionnel)
+                    </h2>
+                    <p className="text-[11px] text-[#94A3B8]">
+                      Restreignez l&apos;accès au contenu aux seules personnes possédant le mot de passe secret.
+                    </p>
+                  </div>
+                </div>
+
+                <label className="relative inline-flex items-center cursor-pointer shrink-0">
+                  <input
+                    type="checkbox"
+                    checked={hasPassword}
+                    onChange={(e) => {
+                      setHasPassword(e.target.checked);
+                      if (!e.target.checked) setPassword("");
+                    }}
+                    className="sr-only peer"
+                  />
+                  <div className="w-10 h-5 bg-[#1B2535] peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-neon-lime"></div>
+                </label>
+              </div>
+
+              {hasPassword && (
+                <div className="pt-3 border-t border-[#1E293B] space-y-2 animate-in fade-in duration-200">
+                  <label className="block text-xs font-semibold text-[#94A3B8]">
+                    Définir le mot de passe secret
+                  </label>
+                  <div className="relative">
+                    <input
+                      type={showPasswordField ? "text" : "password"}
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
+                      placeholder="Ex: Secret2026@"
+                      className="w-full px-4 py-2.5 rounded-xl bg-[#111827] border border-[#263247] text-xs text-[#F5F7FA] focus:outline-none focus:border-neon-lime pr-10 font-mono"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowPasswordField(!showPasswordField)}
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-[#94A3B8] hover:text-[#F5F7FA] cursor-pointer"
+                    >
+                      {showPasswordField ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                    </button>
+                  </div>
+                  <p className="text-[10px] text-[#64748B]">
+                    Au scan du QR Code, les visiteurs devront impérativement saisir ce mot de passe pour afficher les données.
+                  </p>
+                </div>
+              )}
+            </div>
+          )}
 
           {/* Submit Actions */}
           <div className="flex items-center justify-end gap-3 pt-2">
