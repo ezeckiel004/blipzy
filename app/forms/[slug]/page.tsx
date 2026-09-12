@@ -76,20 +76,35 @@ export default function PublicFormSubmissionPage(props: {
       });
   }, [slug, retryKey]);
 
-  // Safely extract fieldsConfig as a guaranteed array
+  // Safely extract and sanitize fieldsConfig as a guaranteed array with valid labels
   const fields: FormFieldDefinition[] = React.useMemo(() => {
     if (!form) return [];
-    if (Array.isArray(form.fieldsConfig)) return form.fieldsConfig;
-    if (typeof (form as any).fieldsConfig === "string") {
+    let rawList: any[] = [];
+    if (Array.isArray(form.fieldsConfig)) {
+      rawList = form.fieldsConfig;
+    } else if (typeof (form as any).fieldsConfig === "string") {
       try {
         const parsed = JSON.parse((form as any).fieldsConfig);
-        if (Array.isArray(parsed)) return parsed;
+        if (Array.isArray(parsed)) rawList = parsed;
       } catch {
-        return [];
+        rawList = [];
       }
+    } else if (Array.isArray((form as any).fields)) {
+      rawList = (form as any).fields;
     }
-    if (Array.isArray((form as any).fields)) return (form as any).fields;
-    return [];
+
+    // Filter out invalid items (such as empty arrays []) and guarantee complete objects
+    return rawList
+      .filter((item) => item && typeof item === "object" && !Array.isArray(item))
+      .map((item, idx) => ({
+        id: String(item.id || `field-${idx + 1}`),
+        label: String(item.label || item.title || item.name || item.question || `Question ${idx + 1}`).trim(),
+        type: (item.type || "text") as FormFieldDefinition["type"],
+        required: Boolean(item.required),
+        placeholder: item.placeholder ? String(item.placeholder) : "",
+        options: Array.isArray(item.options) ? item.options.map(String) : undefined,
+        helpText: item.helpText ? String(item.helpText) : undefined,
+      }));
   }, [form]);
 
   const handleInputChange = (fieldId: string, value: any) => {
@@ -333,6 +348,10 @@ export default function PublicFormSubmissionPage(props: {
                         </span>
                       )}
                     </label>
+
+                    {field.helpText && (
+                      <p className="text-[11px] text-[#94A3B8]">{field.helpText}</p>
+                    )}
 
                     {(field.type === "text" ||
                       field.type === "number" ||
