@@ -26,6 +26,7 @@ import {
   Loader2,
   RefreshCw,
   Eye,
+  EyeOff,
   BarChart3,
   Layers,
   ChevronDown,
@@ -60,11 +61,14 @@ export default function FilesPage() {
     id: string;
     title: string;
     description?: string;
-    password?: string;
+    hasPassword: boolean;
     expiresAt?: string;
     maxDownloads?: string;
     isActive: boolean;
   } | null>(null);
+  const [enablePasswordProtection, setEnablePasswordProtection] = useState(false);
+  const [newPassword, setNewPassword] = useState("");
+  const [showPasswordInput, setShowPasswordInput] = useState(false);
   const [isSavingEdit, setIsSavingEdit] = useState(false);
 
   const toggleAlbumExpanded = (id: string) => {
@@ -82,23 +86,37 @@ export default function FilesPage() {
       id: item.id,
       title: item.title,
       description: "description" in item ? (item.description || "") : "",
-      password: "",
+      hasPassword: Boolean(item.hasPassword),
       expiresAt: item.expiresAt ? new Date(item.expiresAt).toISOString().split("T")[0] : "",
       maxDownloads: item.maxDownloads ? String(item.maxDownloads) : "",
       isActive: item.isActive,
     });
+    setEnablePasswordProtection(Boolean(item.hasPassword));
+    setNewPassword("");
+    setShowPasswordInput(false);
   };
 
   const handleSaveEdit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!editingItem) return;
 
+    let passwordPayload: string | undefined = undefined;
+    if (!enablePasswordProtection && editingItem.hasPassword) {
+      passwordPayload = "";
+    } else if (enablePasswordProtection && newPassword.trim()) {
+      passwordPayload = newPassword.trim();
+    }
+
+    const updatedHasPassword = enablePasswordProtection
+      ? (newPassword.trim() ? true : editingItem.hasPassword)
+      : false;
+
     setIsSavingEdit(true);
     try {
       if (editingItem.type === "file") {
         const updated = await filesApi.update(editingItem.id, {
           title: editingItem.title.trim(),
-          password: editingItem.password ? editingItem.password.trim() : undefined,
+          password: passwordPayload,
           expiresAt: editingItem.expiresAt ? new Date(editingItem.expiresAt).toISOString() : undefined,
           maxDownloads: editingItem.maxDownloads ? parseInt(editingItem.maxDownloads, 10) : undefined,
           isActive: editingItem.isActive,
@@ -111,6 +129,7 @@ export default function FilesPage() {
                   ...updated,
                   title: editingItem.title.trim(),
                   isActive: editingItem.isActive,
+                  hasPassword: updatedHasPassword,
                 }
               : f
           )
@@ -120,7 +139,7 @@ export default function FilesPage() {
         const updated = await filesApi.updateAlbum(editingItem.id, {
           title: editingItem.title.trim(),
           description: editingItem.description?.trim(),
-          password: editingItem.password ? editingItem.password.trim() : undefined,
+          password: passwordPayload,
           expiresAt: editingItem.expiresAt ? new Date(editingItem.expiresAt).toISOString() : undefined,
           maxDownloads: editingItem.maxDownloads ? parseInt(editingItem.maxDownloads, 10) : undefined,
           isActive: editingItem.isActive,
@@ -134,6 +153,7 @@ export default function FilesPage() {
                   title: editingItem.title.trim(),
                   description: editingItem.description?.trim() || null,
                   isActive: editingItem.isActive,
+                  hasPassword: updatedHasPassword,
                 }
               : a
           )
@@ -903,17 +923,77 @@ export default function FilesPage() {
                 </div>
               )}
 
-              <div>
-                <label className="block text-xs font-semibold text-[#94A3B8] mb-1.5">
-                  Nouveau code PIN / mot de passe
-                </label>
-                <input
-                  type="password"
-                  value={editingItem.password || ""}
-                  onChange={(e) => setEditingItem({ ...editingItem, password: e.target.value })}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#111827] border border-[#263247] text-xs text-[#F5F7FA] focus:outline-none focus:border-neon-lime/40"
-                  placeholder="Laisser vide pour ne pas modifier"
-                />
+              {/* Protection par mot de passe / code PIN */}
+              <div className="p-3.5 rounded-2xl bg-[#0B101B] border border-[#1E293B] space-y-3">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-2">
+                    <Lock className="w-4 h-4 text-neon-lime shrink-0" />
+                    <div>
+                      <div className="text-xs font-semibold text-[#F5F7FA] flex items-center gap-2">
+                        <span>Protection par mot de passe</span>
+                        {editingItem.hasPassword && (
+                          <span className="px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-500/30 text-[10px] text-amber-400 font-medium">
+                            Actif
+                          </span>
+                        )}
+                      </div>
+                      <p className="text-[11px] text-[#64748B]">
+                        {editingItem.type === "album"
+                          ? "Exiger un code pour déverrouiller l'accès à l'album"
+                          : "Exiger un code pour télécharger le fichier"}
+                      </p>
+                    </div>
+                  </div>
+
+                  <label className="relative inline-flex items-center cursor-pointer shrink-0">
+                    <input
+                      type="checkbox"
+                      checked={enablePasswordProtection}
+                      onChange={(e) => {
+                        setEnablePasswordProtection(e.target.checked);
+                        if (!e.target.checked) setNewPassword("");
+                      }}
+                      className="sr-only peer"
+                    />
+                    <div className="w-9 h-5 bg-[#1B2535] peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-neon-lime"></div>
+                  </label>
+                </div>
+
+                {enablePasswordProtection && (
+                  <div className="pt-2 border-t border-[#1E293B] space-y-1.5 animate-in fade-in duration-200">
+                    <label className="block text-xs font-semibold text-[#94A3B8]">
+                      {editingItem.hasPassword
+                        ? "Nouveau mot de passe (laisser vide pour conserver l'actuel)"
+                        : "Définir le mot de passe secret *"}
+                    </label>
+                    <div className="relative">
+                      <input
+                        type={showPasswordInput ? "text" : "password"}
+                        value={newPassword}
+                        onChange={(e) => setNewPassword(e.target.value)}
+                        placeholder={
+                          editingItem.hasPassword
+                            ? "•••••••••••• (Inchangé)"
+                            : "Ex: Secret2026@"
+                        }
+                        className="w-full px-3.5 py-2.5 rounded-xl bg-[#111827] border border-[#263247] text-xs text-[#F5F7FA] focus:outline-none focus:border-neon-lime pr-10 font-mono placeholder-[#64748B]"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setShowPasswordInput(!showPasswordInput)}
+                        className="absolute right-3 top-1/2 -translate-y-1/2 text-[#94A3B8] hover:text-[#F5F7FA] transition-colors cursor-pointer"
+                        title={showPasswordInput ? "Masquer" : "Afficher"}
+                      >
+                        {showPasswordInput ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                      </button>
+                    </div>
+                    {editingItem.hasPassword && (
+                      <p className="text-[10px] text-[#64748B]">
+                        Cet élément est actuellement protégé. Pour supprimer la protection, désactivez l&apos;interrupteur ci-dessus.
+                      </p>
+                    )}
+                  </div>
+                )}
               </div>
 
               <div className="grid grid-cols-2 gap-3">

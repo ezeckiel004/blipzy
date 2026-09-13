@@ -15,6 +15,7 @@ import {
   QrCode as QrIcon,
   HardDrive,
   Eye,
+  EyeOff,
   Smartphone,
   Globe,
   Compass,
@@ -57,9 +58,11 @@ export default function FileDetailPage() {
   // Edit Modal State
   const [isEditing, setIsEditing] = useState(false);
   const [editTitle, setEditTitle] = useState("");
-  const [editPassword, setEditPassword] = useState("");
   const [editExpiresAt, setEditExpiresAt] = useState("");
   const [editMaxDownloads, setEditMaxDownloads] = useState<string>("");
+  const [enablePasswordProtection, setEnablePasswordProtection] = useState(false);
+  const [newPassword, setNewPassword] = useState("");
+  const [showPasswordInput, setShowPasswordInput] = useState(false);
   const [isSavingEdit, setIsSavingEdit] = useState(false);
 
   const loadFileDetail = async () => {
@@ -77,6 +80,19 @@ export default function FileDetailPage() {
     } finally {
       setLoading(false);
     }
+  };
+
+  const handleOpenEdit = () => {
+    if (!data) return;
+    setEditTitle(data.file.title);
+    setEditExpiresAt(
+      data.file.expiresAt ? new Date(data.file.expiresAt).toISOString().split("T")[0] : ""
+    );
+    setEditMaxDownloads(data.file.maxDownloads ? String(data.file.maxDownloads) : "");
+    setEnablePasswordProtection(Boolean(data.file.hasPassword));
+    setNewPassword("");
+    setShowPasswordInput(false);
+    setIsEditing(true);
   };
 
   useEffect(() => {
@@ -130,17 +146,38 @@ export default function FileDetailPage() {
     e.preventDefault();
     if (!data) return;
 
+    let passwordPayload: string | undefined = undefined;
+    if (!enablePasswordProtection && data.file.hasPassword) {
+      passwordPayload = "";
+    } else if (enablePasswordProtection && newPassword.trim()) {
+      passwordPayload = newPassword.trim();
+    }
+
+    const updatedHasPassword = enablePasswordProtection
+      ? (newPassword.trim() ? true : data.file.hasPassword)
+      : false;
+
     setIsSavingEdit(true);
     try {
       const updated = await filesApi.update(fileId, {
         title: editTitle.trim(),
-        password: editPassword ? editPassword.trim() : undefined,
+        password: passwordPayload,
         expiresAt: editExpiresAt ? new Date(editExpiresAt).toISOString() : undefined,
         maxDownloads: editMaxDownloads ? parseInt(editMaxDownloads, 10) : undefined,
       });
-      setData((prev) => (prev ? { ...prev, file: updated } : null));
+      setData((prev) =>
+        prev
+          ? {
+              ...prev,
+              file: {
+                ...updated,
+                hasPassword: updatedHasPassword,
+              },
+            }
+          : null
+      );
       setIsEditing(false);
-      setEditPassword("");
+      setNewPassword("");
     } catch (err: any) {
       alert(err?.message || "Erreur lors de la mise à jour.");
     } finally {
@@ -292,7 +329,7 @@ export default function FileDetailPage() {
           </Link>
 
           <button
-            onClick={() => setIsEditing(true)}
+            onClick={handleOpenEdit}
             className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#111827] hover:bg-[#151C2B] border border-[#263247] text-xs font-semibold text-[#94A3B8] hover:text-[#F5F7FA] transition-colors"
           >
             <Edit3 className="w-3.5 h-3.5" />
@@ -616,17 +653,75 @@ export default function FileDetailPage() {
                 />
               </div>
 
-              <div>
-                <label className="block text-xs font-semibold text-[#F5F7FA] mb-1">
-                  Nouveau mot de passe (laisser vide pour ne pas changer)
-                </label>
-                <input
-                  type="password"
-                  placeholder="Laisser vide pour conserver"
-                  value={editPassword}
-                  onChange={(e) => setEditPassword(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#111827] border border-[#263247] text-xs text-[#F5F7FA] focus:outline-none focus:border-neon-lime"
-                />
+              {/* Protection par mot de passe */}
+              <div className="p-3.5 rounded-2xl bg-[#0B101B] border border-[#1E293B] space-y-3">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-2">
+                    <Lock className="w-4 h-4 text-neon-lime shrink-0" />
+                    <div>
+                      <div className="text-xs font-semibold text-[#F5F7FA] flex items-center gap-2">
+                        <span>Protection par mot de passe</span>
+                        {data.file.hasPassword && (
+                          <span className="px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-500/30 text-[10px] text-amber-400 font-medium">
+                            Actif
+                          </span>
+                        )}
+                      </div>
+                      <p className="text-[11px] text-[#64748B]">
+                        Exiger un mot de passe pour télécharger le fichier
+                      </p>
+                    </div>
+                  </div>
+
+                  <label className="relative inline-flex items-center cursor-pointer shrink-0">
+                    <input
+                      type="checkbox"
+                      checked={enablePasswordProtection}
+                      onChange={(e) => {
+                        setEnablePasswordProtection(e.target.checked);
+                        if (!e.target.checked) setNewPassword("");
+                      }}
+                      className="sr-only peer"
+                    />
+                    <div className="w-9 h-5 bg-[#1B2535] peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-neon-lime"></div>
+                  </label>
+                </div>
+
+                {enablePasswordProtection && (
+                  <div className="pt-2 border-t border-[#1E293B] space-y-1.5 animate-in fade-in duration-200">
+                    <label className="block text-xs font-semibold text-[#94A3B8]">
+                      {data.file.hasPassword
+                        ? "Nouveau mot de passe (laisser vide pour conserver l'actuel)"
+                        : "Définir le mot de passe secret *"}
+                    </label>
+                    <div className="relative">
+                      <input
+                        type={showPasswordInput ? "text" : "password"}
+                        value={newPassword}
+                        onChange={(e) => setNewPassword(e.target.value)}
+                        placeholder={
+                          data.file.hasPassword
+                            ? "•••••••••••• (Inchangé)"
+                            : "Ex: Secret2026@"
+                        }
+                        className="w-full px-3.5 py-2.5 rounded-xl bg-[#111827] border border-[#263247] text-xs text-[#F5F7FA] focus:outline-none focus:border-neon-lime pr-10 font-mono placeholder-[#64748B]"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setShowPasswordInput(!showPasswordInput)}
+                        className="absolute right-3 top-1/2 -translate-y-1/2 text-[#94A3B8] hover:text-[#F5F7FA] transition-colors cursor-pointer"
+                        title={showPasswordInput ? "Masquer" : "Afficher"}
+                      >
+                        {showPasswordInput ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                      </button>
+                    </div>
+                    {data.file.hasPassword && (
+                      <p className="text-[10px] text-[#64748B]">
+                        Ce fichier est actuellement protégé. Pour supprimer la protection, désactivez l&apos;interrupteur ci-dessus.
+                      </p>
+                    )}
+                  </div>
+                )}
               </div>
 
               <div className="grid grid-cols-2 gap-3">

@@ -19,6 +19,7 @@ export interface LinkItem {
   shortUrl: string;
   clicks: number;
   isActive: boolean;
+  hasPassword?: boolean;
   expiresAt: string | null;
   maxClicks: number | null;
   createdAt: string;
@@ -130,7 +131,7 @@ export const linksApi = {
     };
   },
 
-  async update(id: string, data: Partial<LinkItem>): Promise<LinkItem> {
+  async update(id: string, data: Partial<LinkItem> & { password?: string }): Promise<LinkItem> {
     const res = await fetch(`${API_URL}/links/${id}`, {
       method: 'PATCH',
       headers: {
