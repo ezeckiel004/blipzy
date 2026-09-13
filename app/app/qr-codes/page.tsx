@@ -24,6 +24,7 @@ import {
   Loader2,
   AlertCircle,
   Eye,
+  EyeOff,
   Lock,
   Edit3,
   X,
@@ -60,7 +61,11 @@ export default function QRCodesPage() {
     cornerStyle: string;
     errorCorrection: string;
     isActive: boolean;
+    hasPassword: boolean;
   } | null>(null);
+  const [enablePasswordProtection, setEnablePasswordProtection] = useState(false);
+  const [newPassword, setNewPassword] = useState("");
+  const [showPasswordInput, setShowPasswordInput] = useState(false);
   const [isSavingEdit, setIsSavingEdit] = useState(false);
 
   const handleOpenEdit = (qr: QrCodeItem) => {
@@ -80,7 +85,11 @@ export default function QRCodesPage() {
       cornerStyle: qr.cornerStyle || "square",
       errorCorrection: qr.errorCorrection || "M",
       isActive: qr.isActive,
+      hasPassword: Boolean(qr.hasPassword),
     });
+    setEnablePasswordProtection(Boolean(qr.hasPassword));
+    setNewPassword("");
+    setShowPasswordInput(false);
   };
 
   const handleFieldsChange = (newFields: ParsedQrFields) => {
@@ -113,6 +122,13 @@ export default function QRCodesPage() {
         finalDest = editingQr.destinationUrl || undefined;
       }
 
+      let passwordPayload: string | undefined = undefined;
+      if (!enablePasswordProtection && editingQr.hasPassword) {
+        passwordPayload = "";
+      } else if (enablePasswordProtection && newPassword.trim()) {
+        passwordPayload = newPassword.trim();
+      }
+
       const updated = await qrCodesApi.update(editingQr.id, {
         title: editingQr.title.trim(),
         destinationUrl: finalDest,
@@ -123,7 +139,12 @@ export default function QRCodesPage() {
         cornerStyle: editingQr.cornerStyle,
         errorCorrection: editingQr.errorCorrection,
         isActive: editingQr.isActive,
+        password: passwordPayload,
       });
+
+      const updatedHasPassword = enablePasswordProtection
+        ? (newPassword.trim() ? true : editingQr.hasPassword)
+        : false;
 
       setQrCodes((prev) =>
         (Array.isArray(prev) ? prev : []).map((q) =>
@@ -140,6 +161,7 @@ export default function QRCodesPage() {
                 cornerStyle: editingQr.cornerStyle,
                 errorCorrection: editingQr.errorCorrection,
                 isActive: editingQr.isActive,
+                hasPassword: updatedHasPassword,
               }
             : q
         )
@@ -631,6 +653,77 @@ export default function QRCodesPage() {
                               <option value="extra-rounded">Extra Arrondi</option>
                             </select>
                           </div>
+                        </div>
+
+                        {/* Password Protection */}
+                        <div className="p-3.5 rounded-2xl bg-[#0B101B] border border-[#1E293B] space-y-3">
+                          <div className="flex items-center justify-between">
+                            <div className="flex items-center gap-2">
+                              <Lock className="w-4 h-4 text-neon-lime shrink-0" />
+                              <div>
+                                <div className="text-xs font-semibold text-[#F5F7FA] flex items-center gap-2">
+                                  <span>Protection par mot de passe</span>
+                                  {editingQr.hasPassword && (
+                                    <span className="px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-500/30 text-[10px] text-amber-400 font-medium">
+                                      Actif
+                                    </span>
+                                  )}
+                                </div>
+                                <p className="text-[11px] text-[#64748B]">
+                                  Exiger un code secret pour déverrouiller le contenu lors du scan
+                                </p>
+                              </div>
+                            </div>
+
+                            <label className="relative inline-flex items-center cursor-pointer shrink-0">
+                              <input
+                                type="checkbox"
+                                checked={enablePasswordProtection}
+                                onChange={(e) => {
+                                  setEnablePasswordProtection(e.target.checked);
+                                  if (!e.target.checked) setNewPassword("");
+                                }}
+                                className="sr-only peer"
+                              />
+                              <div className="w-9 h-5 bg-[#1B2535] peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-neon-lime"></div>
+                            </label>
+                          </div>
+
+                          {enablePasswordProtection && (
+                            <div className="pt-2 border-t border-[#1E293B] space-y-1.5 animate-in fade-in duration-200">
+                              <label className="block text-xs font-semibold text-[#94A3B8]">
+                                {editingQr.hasPassword
+                                  ? "Nouveau mot de passe (laisser vide pour conserver l'actuel)"
+                                  : "Définir le mot de passe secret *"}
+                              </label>
+                              <div className="relative">
+                                <input
+                                  type={showPasswordInput ? "text" : "password"}
+                                  value={newPassword}
+                                  onChange={(e) => setNewPassword(e.target.value)}
+                                  placeholder={
+                                    editingQr.hasPassword
+                                      ? "•••••••••••• (Inchangé)"
+                                      : "Ex: Secret2026@"
+                                  }
+                                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#111827] border border-[#263247] text-xs text-[#F5F7FA] focus:outline-none focus:border-neon-lime pr-10 font-mono placeholder-[#64748B]"
+                                />
+                                <button
+                                  type="button"
+                                  onClick={() => setShowPasswordInput(!showPasswordInput)}
+                                  className="absolute right-3 top-1/2 -translate-y-1/2 text-[#94A3B8] hover:text-[#F5F7FA] transition-colors cursor-pointer"
+                                  title={showPasswordInput ? "Masquer" : "Afficher"}
+                                >
+                                  {showPasswordInput ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                                </button>
+                              </div>
+                              {editingQr.hasPassword && (
+                                <p className="text-[10px] text-[#64748B]">
+                                  Le QR Code est actuellement protégé. Pour supprimer la protection, désactivez l&apos;interrupteur ci-dessus.
+                                </p>
+                              )}
+                            </div>
+                          )}
                         </div>
 
                         <div>

@@ -10,6 +10,9 @@ import {
   Mail,
   Phone,
   MessageSquare,
+  Eye,
+  EyeOff,
+  Lock,
 } from "lucide-react";
 import { QrCodeType } from "@/lib/qrCodesApi";
 import { ParsedQrFields } from "@/lib/qrParsers";
@@ -90,6 +93,8 @@ export function getQrTypeMeta(type: QrCodeType) {
 }
 
 export function QrTypeFields({ type, fields, onChange, disabled }: QrTypeFieldsProps) {
+  const [showWifiPass, setShowWifiPass] = React.useState(false);
+
   const update = (patch: Partial<ParsedQrFields>) => {
     onChange({ ...fields, ...patch });
   };
@@ -154,16 +159,28 @@ export function QrTypeFields({ type, fields, onChange, disabled }: QrTypeFieldsP
             </div>
             <div>
               <label className="block text-xs font-semibold text-[#F5F7FA] mb-1.5">
-                Mot de passe
+                Mot de passe du Wi-Fi
               </label>
-              <input
-                type="text"
-                disabled={disabled || fields.wifiEncryption === "nopass"}
-                placeholder={fields.wifiEncryption === "nopass" ? "Aucun (réseau ouvert)" : "Clé de sécurité"}
-                value={fields.wifiPassword}
-                onChange={(e) => update({ wifiPassword: e.target.value })}
-                className="w-full px-3.5 py-2.5 rounded-xl bg-[#111827] border border-[#263247] text-xs text-[#F5F7FA] placeholder-[#64748B] focus:outline-none focus:border-neon-lime disabled:opacity-50"
-              />
+              <div className="relative">
+                <input
+                  type={showWifiPass ? "text" : "password"}
+                  disabled={disabled || fields.wifiEncryption === "nopass"}
+                  placeholder={fields.wifiEncryption === "nopass" ? "Aucun (réseau ouvert)" : "Clé de sécurité Wi-Fi"}
+                  value={fields.wifiPassword}
+                  onChange={(e) => update({ wifiPassword: e.target.value })}
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#111827] border border-[#263247] text-xs text-[#F5F7FA] placeholder-[#64748B] focus:outline-none focus:border-neon-lime disabled:opacity-50 pr-10 font-mono"
+                />
+                {fields.wifiEncryption !== "nopass" && (
+                  <button
+                    type="button"
+                    onClick={() => setShowWifiPass(!showWifiPass)}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-[#94A3B8] hover:text-[#F5F7FA] transition-colors cursor-pointer"
+                    title={showWifiPass ? "Masquer" : "Afficher"}
+                  >
+                    {showWifiPass ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                  </button>
+                )}
+              </div>
             </div>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 items-center">
