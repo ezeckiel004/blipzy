@@ -25,6 +25,9 @@ import {
   AlertCircle,
   Eye,
   Lock,
+  Edit3,
+  X,
+  Palette,
 } from "lucide-react";
 import { useDashboard } from "@/lib/DashboardContext";
 import { qrCodesApi, QrCodeItem, QrCodeType, getBaseUrl } from "@/lib/qrCodesApi";
@@ -38,6 +41,84 @@ export default function QRCodesPage() {
   const [search, setSearch] = useState("");
   const [typeFilter, setTypeFilter] = useState<string>("ALL");
   const [copiedId, setCopiedId] = useState<string | null>(null);
+
+  // Edit QR Code Modal State
+  const [editingQr, setEditingQr] = useState<{
+    id: string;
+    title: string;
+    destinationUrl: string;
+    content: string;
+    isDynamic: boolean;
+    foreground: string;
+    background: string;
+    dotStyle: string;
+    cornerStyle: string;
+    errorCorrection: string;
+    isActive: boolean;
+  } | null>(null);
+  const [isSavingEdit, setIsSavingEdit] = useState(false);
+
+  const handleOpenEdit = (qr: QrCodeItem) => {
+    setEditingQr({
+      id: qr.id,
+      title: qr.title,
+      destinationUrl: qr.destinationUrl || "",
+      content: qr.content || "",
+      isDynamic: qr.isDynamic,
+      foreground: qr.foreground || "#080B12",
+      background: qr.background || "#FFFFFF",
+      dotStyle: qr.dotStyle || "square",
+      cornerStyle: qr.cornerStyle || "square",
+      errorCorrection: qr.errorCorrection || "M",
+      isActive: qr.isActive,
+    });
+  };
+
+  const handleSaveEdit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editingQr) return;
+
+    setIsSavingEdit(true);
+    try {
+      const updated = await qrCodesApi.update(editingQr.id, {
+        title: editingQr.title.trim(),
+        destinationUrl: editingQr.isDynamic ? editingQr.destinationUrl.trim() : undefined,
+        content: !editingQr.isDynamic ? editingQr.content.trim() : undefined,
+        foreground: editingQr.foreground,
+        background: editingQr.background,
+        dotStyle: editingQr.dotStyle,
+        cornerStyle: editingQr.cornerStyle,
+        errorCorrection: editingQr.errorCorrection,
+        isActive: editingQr.isActive,
+      });
+
+      setQrCodes((prev) =>
+        (Array.isArray(prev) ? prev : []).map((q) =>
+          q.id === editingQr.id
+            ? {
+                ...q,
+                ...updated,
+                title: editingQr.title.trim(),
+                destinationUrl: editingQr.destinationUrl.trim() || null,
+                content: editingQr.content.trim(),
+                foreground: editingQr.foreground,
+                background: editingQr.background,
+                dotStyle: editingQr.dotStyle,
+                cornerStyle: editingQr.cornerStyle,
+                errorCorrection: editingQr.errorCorrection,
+                isActive: editingQr.isActive,
+              }
+            : q
+        )
+      );
+      showToast("QR Code mis à jour avec succès !", "success");
+      setEditingQr(null);
+    } catch (err: any) {
+      showToast(err.message || "Erreur lors de la mise à jour du QR code.", "error");
+    } finally {
+      setIsSavingEdit(false);
+    }
+  };
 
   const fetchQrCodes = async () => {
     try {
@@ -340,10 +421,18 @@ export default function QRCodesPage() {
                   <Link
                     href={`/app/qr-codes/${qr.id}`}
                     className="p-2 rounded-xl bg-[#111827] border border-[#263247] hover:border-neon-lime/40 text-xs text-[#94A3B8] hover:text-[#F5F7FA] transition-colors"
-                    title="Statistiques & Édition"
+                    title="Statistiques"
                   >
                     <BarChart2 className="w-3.5 h-3.5" />
                   </Link>
+
+                  <button
+                    onClick={() => handleOpenEdit(qr)}
+                    className="p-2 rounded-xl bg-[#111827] border border-[#263247] hover:border-neon-lime/40 text-xs text-[#94A3B8] hover:text-neon-lime transition-colors cursor-pointer"
+                    title="Modifier le QR Code"
+                  >
+                    <Edit3 className="w-3.5 h-3.5" />
+                  </button>
 
                   <button
                     onClick={() => handleDelete(qr.id, qr.title)}
@@ -356,6 +445,201 @@ export default function QRCodesPage() {
               </div>
             );
           })}
+        </div>
+      )}
+
+      {/* Edit QR Code Modal */}
+      {editingQr && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm animate-in fade-in duration-200 overflow-y-auto">
+          <div className="w-full max-w-2xl rounded-3xl bg-[#0D1320] border border-[#263247] p-6 shadow-2xl space-y-5 animate-in zoom-in-95 duration-200 my-8">
+            <div className="flex items-center justify-between border-b border-[#1B2535] pb-4">
+              <div className="flex items-center gap-2.5">
+                <div className="w-9 h-9 rounded-xl bg-neon-lime/10 border border-neon-lime/20 flex items-center justify-center text-neon-lime">
+                  <Edit3 className="w-4 h-4" />
+                </div>
+                <div>
+                  <h3 className="font-heading font-bold text-base text-[#F5F7FA]">
+                    Modifier le QR Code
+                  </h3>
+                  <p className="text-[11px] text-[#64748B]">
+                    Personnalisation du style, de la destination et du statut
+                  </p>
+                </div>
+              </div>
+              <button
+                onClick={() => setEditingQr(null)}
+                className="p-1.5 rounded-lg text-[#64748B] hover:text-[#F5F7FA] hover:bg-[#151C2B] transition-colors"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <form onSubmit={handleSaveEdit} className="space-y-4">
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+                {/* Form fields */}
+                <div className="md:col-span-2 space-y-3.5">
+                  <div>
+                    <label className="block text-xs font-semibold text-[#94A3B8] mb-1">
+                      Titre du QR Code <span className="text-neon-lime">*</span>
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      value={editingQr.title}
+                      onChange={(e) => setEditingQr({ ...editingQr, title: e.target.value })}
+                      className="w-full px-3.5 py-2 rounded-xl bg-[#111827] border border-[#263247] text-xs text-[#F5F7FA] focus:outline-none focus:border-neon-lime/40"
+                      placeholder="Nom du QR Code"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-semibold text-[#94A3B8] mb-1">
+                      {editingQr.isDynamic ? "URL de destination (Dynamique)" : "Contenu du QR Code"} <span className="text-neon-lime">*</span>
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      value={editingQr.isDynamic ? editingQr.destinationUrl : editingQr.content}
+                      onChange={(e) =>
+                        editingQr.isDynamic
+                          ? setEditingQr({ ...editingQr, destinationUrl: e.target.value })
+                          : setEditingQr({ ...editingQr, content: e.target.value })
+                      }
+                      className="w-full px-3.5 py-2 rounded-xl bg-[#111827] border border-[#263247] text-xs text-[#F5F7FA] focus:outline-none focus:border-neon-lime/40"
+                      placeholder="https://..."
+                    />
+                  </div>
+
+                  {/* Colors */}
+                  <div className="grid grid-cols-2 gap-3">
+                    <div>
+                      <label className="block text-xs font-semibold text-[#94A3B8] mb-1">
+                        Couleur Premier plan
+                      </label>
+                      <div className="flex items-center gap-2 p-1.5 rounded-xl bg-[#111827] border border-[#263247]">
+                        <input
+                          type="color"
+                          value={editingQr.foreground}
+                          onChange={(e) => setEditingQr({ ...editingQr, foreground: e.target.value })}
+                          className="w-7 h-7 rounded-lg bg-transparent border-0 cursor-pointer"
+                        />
+                        <span className="text-xs font-mono text-[#F5F7FA]">{editingQr.foreground}</span>
+                      </div>
+                    </div>
+
+                    <div>
+                      <label className="block text-xs font-semibold text-[#94A3B8] mb-1">
+                        Couleur d'arrière-plan
+                      </label>
+                      <div className="flex items-center gap-2 p-1.5 rounded-xl bg-[#111827] border border-[#263247]">
+                        <input
+                          type="color"
+                          value={editingQr.background}
+                          onChange={(e) => setEditingQr({ ...editingQr, background: e.target.value })}
+                          className="w-7 h-7 rounded-lg bg-transparent border-0 cursor-pointer"
+                        />
+                        <span className="text-xs font-mono text-[#F5F7FA]">{editingQr.background}</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Styles */}
+                  <div className="grid grid-cols-2 gap-3">
+                    <div>
+                      <label className="block text-xs font-semibold text-[#94A3B8] mb-1">
+                        Style des points
+                      </label>
+                      <select
+                        value={editingQr.dotStyle}
+                        onChange={(e) => setEditingQr({ ...editingQr, dotStyle: e.target.value })}
+                        className="w-full px-3 py-2 rounded-xl bg-[#111827] border border-[#263247] text-xs text-[#F5F7FA] focus:outline-none focus:border-neon-lime/40"
+                      >
+                        <option value="square">Carré (Classique)</option>
+                        <option value="dots">Points ronds</option>
+                        <option value="rounded">Coins arrondis</option>
+                        <option value="classy">Élégant (Classy)</option>
+                        <option value="classy-rounded">Classy Arrondi</option>
+                        <option value="extra-rounded">Extra Arrondi</option>
+                      </select>
+                    </div>
+
+                    <div>
+                      <label className="block text-xs font-semibold text-[#94A3B8] mb-1">
+                        Style des coins
+                      </label>
+                      <select
+                        value={editingQr.cornerStyle}
+                        onChange={(e) => setEditingQr({ ...editingQr, cornerStyle: e.target.value })}
+                        className="w-full px-3 py-2 rounded-xl bg-[#111827] border border-[#263247] text-xs text-[#F5F7FA] focus:outline-none focus:border-neon-lime/40"
+                      >
+                        <option value="square">Carré</option>
+                        <option value="dot">Point circulaire</option>
+                        <option value="extra-rounded">Extra Arrondi</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="flex items-center gap-2 text-xs text-[#94A3B8] cursor-pointer pt-1">
+                      <input
+                        type="checkbox"
+                        checked={editingQr.isActive}
+                        onChange={(e) => setEditingQr({ ...editingQr, isActive: e.target.checked })}
+                        className="w-4 h-4 rounded bg-[#111827] border-[#263247] text-neon-lime focus:ring-0 cursor-pointer"
+                      />
+                      <span>QR Code actif (décocher pour désactiver temporairement)</span>
+                    </label>
+                  </div>
+                </div>
+
+                {/* Live Preview */}
+                <div className="flex flex-col items-center justify-center p-4 rounded-2xl bg-[#111827] border border-[#263247]/70 text-center space-y-3">
+                  <span className="text-[10px] font-mono text-[#64748B] uppercase tracking-wider">
+                    Aperçu en direct
+                  </span>
+                  <div
+                    className="p-3 rounded-2xl flex items-center justify-center shadow-inner"
+                    style={{ backgroundColor: editingQr.background }}
+                  >
+                    <QrCodeCanvas
+                      data={editingQr.isDynamic ? editingQr.destinationUrl || "https://blipzy.com" : editingQr.content || "https://blipzy.com"}
+                      size={130}
+                      foreground={editingQr.foreground}
+                      background={editingQr.background}
+                      dotStyle={editingQr.dotStyle}
+                      cornerSquareStyle={editingQr.cornerStyle}
+                      cornerDotStyle={editingQr.cornerStyle === "dot" ? "dot" : "square"}
+                      errorCorrection={(editingQr.errorCorrection as any) || "M"}
+                    />
+                  </div>
+                  <span className="text-[10px] text-[#64748B]">
+                    {editingQr.isDynamic ? "QR Code Dynamique" : "QR Code Statique"}
+                  </span>
+                </div>
+              </div>
+
+              <div className="flex items-center justify-end gap-2.5 pt-4 border-t border-[#1B2535]">
+                <button
+                  type="button"
+                  onClick={() => setEditingQr(null)}
+                  disabled={isSavingEdit}
+                  className="px-4 py-2 rounded-xl bg-[#111827] hover:bg-[#151C2B] text-xs font-semibold text-[#94A3B8] hover:text-[#F5F7FA] transition-colors"
+                >
+                  Annuler
+                </button>
+                <button
+                  type="submit"
+                  disabled={isSavingEdit}
+                  className="inline-flex items-center gap-2 px-5 py-2 rounded-xl bg-neon-lime text-obsidian text-xs font-heading font-semibold hover:bg-lime-hover transition-colors disabled:opacity-50"
+                >
+                  {isSavingEdit ? (
+                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                  ) : null}
+                  <span>Enregistrer les modifications</span>
+                </button>
+              </div>
+            </form>
+          </div>
         </div>
       )}
     </div>

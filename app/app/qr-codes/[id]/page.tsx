@@ -251,15 +251,13 @@ export default function QrCodeDetailPage() {
                 <h1 className="text-2xl sm:text-3xl font-heading font-bold text-[#F5F7FA]">
                   {qr.title}
                 </h1>
-                {qr.isDynamic && (
-                  <button
-                    onClick={() => setIsEditing(true)}
-                    className="p-1.5 rounded-lg text-[#94A3B8] hover:text-[#F5F7FA] hover:bg-[#111827] transition-colors"
-                    title="Modifier la destination"
-                  >
-                    <Edit3 className="w-4 h-4" />
-                  </button>
-                )}
+                <button
+                  onClick={() => setIsEditing(true)}
+                  className="p-1.5 rounded-lg text-[#94A3B8] hover:text-neon-lime hover:bg-[#111827] transition-colors cursor-pointer"
+                  title="Modifier le QR Code"
+                >
+                  <Edit3 className="w-4 h-4" />
+                </button>
               </div>
 
               {/* Dynamic Scan URL */}

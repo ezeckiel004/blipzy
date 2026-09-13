@@ -20,6 +20,8 @@ import {
   ShieldCheck,
   TrendingUp,
   AlertCircle,
+  Edit3,
+  X,
 } from "lucide-react";
 import { linksApi, LinkDetailResponse } from "@/lib/linksApi";
 import { useDashboard } from "@/lib/DashboardContext";
@@ -34,6 +36,66 @@ export default function LinkDetailPage() {
   const [loading, setLoading] = useState(true);
   const [copied, setCopied] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  // Edit State
+  const [isEditing, setIsEditing] = useState(false);
+  const [editTitle, setEditTitle] = useState("");
+  const [editOriginalUrl, setEditOriginalUrl] = useState("");
+  const [editSlug, setEditSlug] = useState("");
+  const [editIsActive, setEditIsActive] = useState(true);
+  const [editExpiresAt, setEditExpiresAt] = useState("");
+  const [editMaxClicks, setEditMaxClicks] = useState("");
+  const [isSavingEdit, setIsSavingEdit] = useState(false);
+
+  const handleOpenEdit = () => {
+    if (!data) return;
+    setEditTitle(data.link.title || "");
+    setEditOriginalUrl(data.link.originalUrl);
+    setEditSlug(data.link.slug);
+    setEditIsActive(data.link.isActive);
+    setEditExpiresAt(data.link.expiresAt ? new Date(data.link.expiresAt).toISOString().split("T")[0] : "");
+    setEditMaxClicks(data.link.maxClicks ? String(data.link.maxClicks) : "");
+    setIsEditing(true);
+  };
+
+  const handleSaveEdit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!data) return;
+
+    setIsSavingEdit(true);
+    try {
+      const updated = await linksApi.update(linkId, {
+        title: editTitle.trim(),
+        originalUrl: editOriginalUrl.trim(),
+        slug: editSlug.trim(),
+        isActive: editIsActive,
+        expiresAt: editExpiresAt ? new Date(editExpiresAt).toISOString() : null,
+        maxClicks: editMaxClicks ? parseInt(editMaxClicks, 10) : null,
+      });
+
+      setData((prev) =>
+        prev
+          ? {
+              ...prev,
+              link: {
+                ...prev.link,
+                ...updated,
+                title: editTitle.trim(),
+                originalUrl: editOriginalUrl.trim(),
+                slug: editSlug.trim(),
+                isActive: editIsActive,
+              },
+            }
+          : null
+      );
+      showToast("Lien mis à jour avec succès !", "success");
+      setIsEditing(false);
+    } catch (err: any) {
+      showToast(err.message || "Erreur lors de la mise à jour.", "error");
+    } finally {
+      setIsSavingEdit(false);
+    }
+  };
 
   useEffect(() => {
     async function loadLink() {
@@ -121,6 +183,13 @@ export default function LinkDetailPage() {
         </div>
 
         <div className="flex items-center gap-2">
+          <button
+            onClick={handleOpenEdit}
+            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-neon-lime text-obsidian text-xs font-semibold hover:bg-lime-hover transition-colors cursor-pointer"
+          >
+            <Edit3 className="w-3.5 h-3.5" />
+            <span>Modifier</span>
+          </button>
           <button
             onClick={handleCopy}
             className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[#111827] border border-[#263247] text-xs font-semibold text-[#F5F7FA] hover:border-neon-lime/40 transition-colors cursor-pointer"
@@ -476,6 +545,142 @@ export default function LinkDetailPage() {
           </div>
         )}
       </div>
+
+      {/* Edit Link Modal */}
+      {isEditing && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm animate-in fade-in duration-200">
+          <div className="w-full max-w-md rounded-3xl bg-[#0D1320] border border-[#263247] p-6 shadow-2xl space-y-5 animate-in zoom-in-95 duration-200">
+            <div className="flex items-center justify-between border-b border-[#1B2535] pb-4">
+              <div className="flex items-center gap-2.5">
+                <div className="w-9 h-9 rounded-xl bg-neon-lime/10 border border-neon-lime/20 flex items-center justify-center text-neon-lime">
+                  <Edit3 className="w-4 h-4" />
+                </div>
+                <div>
+                  <h3 className="font-heading font-bold text-base text-[#F5F7FA]">
+                    Modifier le lien court
+                  </h3>
+                  <p className="text-[11px] text-[#64748B]">
+                    Mise à jour de la destination et options du lien
+                  </p>
+                </div>
+              </div>
+              <button
+                onClick={() => setIsEditing(false)}
+                className="p-1.5 rounded-lg text-[#64748B] hover:text-[#F5F7FA] hover:bg-[#151C2B] transition-colors"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <form onSubmit={handleSaveEdit} className="space-y-4">
+              <div>
+                <label className="block text-xs font-semibold text-[#94A3B8] mb-1.5">
+                  Titre du lien
+                </label>
+                <input
+                  type="text"
+                  value={editTitle}
+                  onChange={(e) => setEditTitle(e.target.value)}
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#111827] border border-[#263247] text-xs text-[#F5F7FA] focus:outline-none focus:border-neon-lime/40"
+                  placeholder="Ex: Mon portfolio, Promo été..."
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-[#94A3B8] mb-1.5">
+                  URL de destination <span className="text-neon-lime">*</span>
+                </label>
+                <input
+                  type="url"
+                  required
+                  value={editOriginalUrl}
+                  onChange={(e) => setEditOriginalUrl(e.target.value)}
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#111827] border border-[#263247] text-xs text-[#F5F7FA] focus:outline-none focus:border-neon-lime/40"
+                  placeholder="https://monsite.com/page"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-[#94A3B8] mb-1.5">
+                  Slug personnalisé <span className="text-neon-lime">*</span>
+                </label>
+                <div className="flex items-center rounded-xl bg-[#111827] border border-[#263247] px-3 focus-within:border-neon-lime/40">
+                  <span className="text-[11px] text-[#64748B] font-mono shrink-0">/r/</span>
+                  <input
+                    type="text"
+                    required
+                    value={editSlug}
+                    onChange={(e) => setEditSlug(e.target.value)}
+                    className="w-full py-2.5 pl-1 rounded-r-xl bg-transparent text-xs text-[#F5F7FA] font-mono focus:outline-none"
+                    placeholder="mon-lien"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs font-semibold text-[#94A3B8] mb-1.5">
+                    Date d'expiration
+                  </label>
+                  <input
+                    type="date"
+                    value={editExpiresAt}
+                    onChange={(e) => setEditExpiresAt(e.target.value)}
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#111827] border border-[#263247] text-xs text-[#F5F7FA] focus:outline-none focus:border-neon-lime/40"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold text-[#94A3B8] mb-1.5">
+                    Clics maximum
+                  </label>
+                  <input
+                    type="number"
+                    min="1"
+                    value={editMaxClicks}
+                    onChange={(e) => setEditMaxClicks(e.target.value)}
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#111827] border border-[#263247] text-xs text-[#F5F7FA] focus:outline-none focus:border-neon-lime/40"
+                    placeholder="Illimité"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="flex items-center gap-2.5 text-xs text-[#94A3B8] cursor-pointer pt-1">
+                  <input
+                    type="checkbox"
+                    checked={editIsActive}
+                    onChange={(e) => setEditIsActive(e.target.checked)}
+                    className="w-4 h-4 rounded bg-[#111827] border-[#263247] text-neon-lime focus:ring-0 cursor-pointer"
+                  />
+                  <span>Lien actif (décocher pour mettre en pause la redirection)</span>
+                </label>
+              </div>
+
+              <div className="flex items-center justify-end gap-2.5 pt-4 border-t border-[#1B2535]">
+                <button
+                  type="button"
+                  onClick={() => setIsEditing(false)}
+                  disabled={isSavingEdit}
+                  className="px-4 py-2 rounded-xl bg-[#111827] hover:bg-[#151C2B] text-xs font-semibold text-[#94A3B8] hover:text-[#F5F7FA] transition-colors"
+                >
+                  Annuler
+                </button>
+                <button
+                  type="submit"
+                  disabled={isSavingEdit}
+                  className="inline-flex items-center gap-2 px-5 py-2 rounded-xl bg-neon-lime text-obsidian text-xs font-heading font-semibold hover:bg-lime-hover transition-colors disabled:opacity-50"
+                >
+                  {isSavingEdit ? (
+                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                  ) : null}
+                  <span>Enregistrer</span>
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

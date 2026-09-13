@@ -431,7 +431,40 @@ export const filesApi = {
     if (!res.ok) {
       throw new Error(body?.message || 'Erreur lors de la mise à jour.');
     }
-    return body.file || body.data || body;
+    const data = body?.data !== undefined ? body.data : body;
+    return data.file || data;
+  },
+
+  /**
+   * Mettre à jour un album partagé
+   */
+  async updateAlbum(
+    id: string,
+    payload: {
+      title?: string;
+      description?: string;
+      password?: string;
+      expiresAt?: string;
+      maxDownloads?: number;
+      isActive?: boolean;
+    },
+  ): Promise<SharedAlbumItem> {
+    const res = await fetch(`${API_URL}/files/album/${id}`, {
+      method: 'PATCH',
+      headers: {
+        'Content-Type': 'application/json',
+        ...getAuthHeader(),
+      },
+      credentials: 'include',
+      body: JSON.stringify(payload),
+    });
+
+    const body = await res.json();
+    if (!res.ok) {
+      throw new Error(body?.message || 'Erreur lors de la mise à jour de l’album.');
+    }
+    const data = body?.data !== undefined ? body.data : body;
+    return data.album || data;
   },
 
   /**

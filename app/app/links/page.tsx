@@ -17,6 +17,8 @@ import {
   Calendar,
   AlertCircle,
   Eye,
+  Edit3,
+  X,
 } from "lucide-react";
 import { linksApi, LinkItem } from "@/lib/linksApi";
 import { useDashboard } from "@/lib/DashboardContext";
@@ -28,6 +30,68 @@ export default function LinksPage() {
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState<"all" | "active" | "paused">("all");
   const [copiedId, setCopiedId] = useState<string | null>(null);
+
+  // Edit Modal State
+  const [editingLink, setEditingLink] = useState<{
+    id: string;
+    title: string;
+    originalUrl: string;
+    slug: string;
+    isActive: boolean;
+    expiresAt?: string;
+    maxClicks?: string;
+  } | null>(null);
+  const [isSavingEdit, setIsSavingEdit] = useState(false);
+
+  const handleOpenEdit = (link: LinkItem) => {
+    setEditingLink({
+      id: link.id,
+      title: link.title || "",
+      originalUrl: link.originalUrl,
+      slug: link.slug,
+      isActive: link.isActive,
+      expiresAt: link.expiresAt ? new Date(link.expiresAt).toISOString().split("T")[0] : "",
+      maxClicks: link.maxClicks ? String(link.maxClicks) : "",
+    });
+  };
+
+  const handleSaveEdit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editingLink) return;
+
+    setIsSavingEdit(true);
+    try {
+      const updated = await linksApi.update(editingLink.id, {
+        title: editingLink.title.trim(),
+        originalUrl: editingLink.originalUrl.trim(),
+        slug: editingLink.slug.trim(),
+        isActive: editingLink.isActive,
+        expiresAt: editingLink.expiresAt ? new Date(editingLink.expiresAt).toISOString() : null,
+        maxClicks: editingLink.maxClicks ? parseInt(editingLink.maxClicks, 10) : null,
+      });
+
+      setLinks((prev) =>
+        prev.map((l) =>
+          l.id === editingLink.id
+            ? {
+                ...l,
+                ...updated,
+                title: editingLink.title.trim(),
+                originalUrl: editingLink.originalUrl.trim(),
+                slug: editingLink.slug.trim(),
+                isActive: editingLink.isActive,
+              }
+            : l
+        )
+      );
+      showToast("Lien mis à jour avec succès !", "success");
+      setEditingLink(null);
+    } catch (err: any) {
+      showToast(err.message || "Erreur lors de la mise à jour du lien.", "error");
+    } finally {
+      setIsSavingEdit(false);
+    }
+  };
 
   const fetchLinks = async () => {
     try {
@@ -283,6 +347,15 @@ export default function LinksPage() {
                             )}
                           </button>
 
+                          {/* Modifier */}
+                          <button
+                            onClick={() => handleOpenEdit(link)}
+                            className="p-1.5 rounded-lg text-[#94A3B8] hover:text-neon-lime hover:bg-[#151C2B] transition-colors cursor-pointer"
+                            title="Modifier le lien court"
+                          >
+                            <Edit3 className="w-4 h-4" />
+                          </button>
+
                           {/* Supprimer */}
                           <button
                             onClick={() => handleDelete(link.id)}
@@ -298,6 +371,142 @@ export default function LinksPage() {
                 })}
               </tbody>
             </table>
+          </div>
+        </div>
+      )}
+
+      {/* Edit Link Modal */}
+      {editingLink && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm animate-in fade-in duration-200">
+          <div className="w-full max-w-md rounded-3xl bg-[#0D1320] border border-[#263247] p-6 shadow-2xl space-y-5 animate-in zoom-in-95 duration-200">
+            <div className="flex items-center justify-between border-b border-[#1B2535] pb-4">
+              <div className="flex items-center gap-2.5">
+                <div className="w-9 h-9 rounded-xl bg-neon-lime/10 border border-neon-lime/20 flex items-center justify-center text-neon-lime">
+                  <Edit3 className="w-4 h-4" />
+                </div>
+                <div>
+                  <h3 className="font-heading font-bold text-base text-[#F5F7FA]">
+                    Modifier le lien court
+                  </h3>
+                  <p className="text-[11px] text-[#64748B]">
+                    Mise à jour de la destination et options du lien
+                  </p>
+                </div>
+              </div>
+              <button
+                onClick={() => setEditingLink(null)}
+                className="p-1.5 rounded-lg text-[#64748B] hover:text-[#F5F7FA] hover:bg-[#151C2B] transition-colors"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <form onSubmit={handleSaveEdit} className="space-y-4">
+              <div>
+                <label className="block text-xs font-semibold text-[#94A3B8] mb-1.5">
+                  Titre du lien
+                </label>
+                <input
+                  type="text"
+                  value={editingLink.title}
+                  onChange={(e) => setEditingLink({ ...editingLink, title: e.target.value })}
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#111827] border border-[#263247] text-xs text-[#F5F7FA] focus:outline-none focus:border-neon-lime/40"
+                  placeholder="Ex: Mon portfolio, Promo été..."
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-[#94A3B8] mb-1.5">
+                  URL de destination <span className="text-neon-lime">*</span>
+                </label>
+                <input
+                  type="url"
+                  required
+                  value={editingLink.originalUrl}
+                  onChange={(e) => setEditingLink({ ...editingLink, originalUrl: e.target.value })}
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#111827] border border-[#263247] text-xs text-[#F5F7FA] focus:outline-none focus:border-neon-lime/40"
+                  placeholder="https://monsite.com/page"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-[#94A3B8] mb-1.5">
+                  Slug personnalisé <span className="text-neon-lime">*</span>
+                </label>
+                <div className="flex items-center rounded-xl bg-[#111827] border border-[#263247] px-3 focus-within:border-neon-lime/40">
+                  <span className="text-[11px] text-[#64748B] font-mono shrink-0">/r/</span>
+                  <input
+                    type="text"
+                    required
+                    value={editingLink.slug}
+                    onChange={(e) => setEditingLink({ ...editingLink, slug: e.target.value })}
+                    className="w-full py-2.5 pl-1 rounded-r-xl bg-transparent text-xs text-[#F5F7FA] font-mono focus:outline-none"
+                    placeholder="mon-lien"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs font-semibold text-[#94A3B8] mb-1.5">
+                    Date d'expiration
+                  </label>
+                  <input
+                    type="date"
+                    value={editingLink.expiresAt || ""}
+                    onChange={(e) => setEditingLink({ ...editingLink, expiresAt: e.target.value })}
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#111827] border border-[#263247] text-xs text-[#F5F7FA] focus:outline-none focus:border-neon-lime/40"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold text-[#94A3B8] mb-1.5">
+                    Clics maximum
+                  </label>
+                  <input
+                    type="number"
+                    min="1"
+                    value={editingLink.maxClicks || ""}
+                    onChange={(e) => setEditingLink({ ...editingLink, maxClicks: e.target.value })}
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#111827] border border-[#263247] text-xs text-[#F5F7FA] focus:outline-none focus:border-neon-lime/40"
+                    placeholder="Illimité"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="flex items-center gap-2.5 text-xs text-[#94A3B8] cursor-pointer pt-1">
+                  <input
+                    type="checkbox"
+                    checked={editingLink.isActive}
+                    onChange={(e) => setEditingLink({ ...editingLink, isActive: e.target.checked })}
+                    className="w-4 h-4 rounded bg-[#111827] border-[#263247] text-neon-lime focus:ring-0 cursor-pointer"
+                  />
+                  <span>Lien actif (décocher pour mettre en pause la redirection)</span>
+                </label>
+              </div>
+
+              <div className="flex items-center justify-end gap-2.5 pt-4 border-t border-[#1B2535]">
+                <button
+                  type="button"
+                  onClick={() => setEditingLink(null)}
+                  disabled={isSavingEdit}
+                  className="px-4 py-2 rounded-xl bg-[#111827] hover:bg-[#151C2B] text-xs font-semibold text-[#94A3B8] hover:text-[#F5F7FA] transition-colors"
+                >
+                  Annuler
+                </button>
+                <button
+                  type="submit"
+                  disabled={isSavingEdit}
+                  className="inline-flex items-center gap-2 px-5 py-2 rounded-xl bg-neon-lime text-obsidian text-xs font-heading font-semibold hover:bg-lime-hover transition-colors disabled:opacity-50"
+                >
+                  {isSavingEdit ? (
+                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                  ) : null}
+                  <span>Enregistrer</span>
+                </button>
+              </div>
+            </form>
           </div>
         </div>
       )}

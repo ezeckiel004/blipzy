@@ -19,6 +19,7 @@ import {
   BarChart3,
   Layers,
   ArrowRight,
+  Edit3,
 } from "lucide-react";
 import { formsApi, getBaseUrl, FormItem, UserFormQuotas } from "@/lib/formsApi";
 import { downloadStyledQr } from "@/lib/styledQrDownload";
@@ -347,6 +348,14 @@ export default function FormsPage() {
                       title="Ouvrir le formulaire public"
                     >
                       <ExternalLink className="w-4 h-4" />
+                    </Link>
+
+                    <Link
+                      href={`/app/forms/${form.id}/edit`}
+                      className="p-2 rounded-lg text-[#94A3B8] hover:text-neon-lime hover:bg-[#151C2B] transition-colors"
+                      title="Modifier le formulaire"
+                    >
+                      <Edit3 className="w-4 h-4" />
                     </Link>
 
                     <button
