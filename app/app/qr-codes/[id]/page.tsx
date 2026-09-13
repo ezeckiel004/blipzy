@@ -27,6 +27,8 @@ import {
   Lock,
 } from "lucide-react";
 import { qrCodesApi, QrCodeDetailResponse, QrCodeItem } from "@/lib/qrCodesApi";
+import { parseQrContent, buildQrContent, ParsedQrFields, defaultQrFields } from "@/lib/qrParsers";
+import { QrTypeFields, getQrTypeMeta } from "@/components/dashboard/QrTypeFields";
 import { useDashboard } from "@/lib/DashboardContext";
 import { QrCodeCanvas, QrCodeCanvasHandle } from "@/components/dashboard/QrCodeCanvas";
 import { downloadStyledQr } from "@/lib/styledQrDownload";
@@ -43,10 +45,10 @@ export default function QrCodeDetailPage() {
   const [copied, setCopied] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  // In-place destination editing for dynamic QR codes
+  // In-place editing considering QR type
   const [isEditing, setIsEditing] = useState(false);
-  const [editDestination, setEditDestination] = useState("");
   const [editTitle, setEditTitle] = useState("");
+  const [editFields, setEditFields] = useState<ParsedQrFields>(defaultQrFields);
   const [isSaving, setIsSaving] = useState(false);
 
   useEffect(() => {
@@ -55,8 +57,8 @@ export default function QrCodeDetailPage() {
         setLoading(true);
         const res = await qrCodesApi.getOne(qrId);
         setData(res);
-        setEditDestination(res.qr.destinationUrl || res.qr.content || "");
         setEditTitle(res.qr.title);
+        setEditFields(parseQrContent(res.qr.type, res.qr.content, res.qr.destinationUrl));
       } catch (err: any) {
         setError(err?.message || "Impossible de charger les statistiques du QR Code.");
       } finally {
@@ -103,19 +105,48 @@ export default function QrCodeDetailPage() {
     }
   };
 
+  const handleStartEdit = () => {
+    if (!data) return;
+    setEditTitle(data.qr.title);
+    setEditFields(parseQrContent(data.qr.type, data.qr.content, data.qr.destinationUrl));
+    setIsEditing(true);
+  };
+
   const handleSaveEdit = async () => {
     if (!data) return;
     try {
       setIsSaving(true);
+      const finalContent = buildQrContent(data.qr.type, editFields);
+      let finalDest: string | undefined = undefined;
+      if (data.qr.type === "URL") {
+        const raw = editFields.url.trim();
+        finalDest = raw.startsWith("http") ? raw : `https://${raw}`;
+      } else if (data.qr.isDynamic) {
+        finalDest = data.qr.destinationUrl || undefined;
+      }
+
       const updated = await qrCodesApi.update(data.qr.id, {
         title: editTitle.trim(),
-        destinationUrl: editDestination.trim(),
-        content: data.qr.type === "URL" ? editDestination.trim() : data.qr.content,
+        destinationUrl: finalDest,
+        content: finalContent,
       });
 
-      setData((prev) => (prev ? { ...prev, qr: { ...prev.qr, ...updated } } : null));
+      setData((prev) =>
+        prev
+          ? {
+              ...prev,
+              qr: {
+                ...prev.qr,
+                ...updated,
+                title: editTitle.trim(),
+                destinationUrl: finalDest || prev.qr.destinationUrl,
+                content: finalContent,
+              },
+            }
+          : null
+      );
       setIsEditing(false);
-      showToast("Destination mise à jour avec succès !", "success");
+      showToast("QR Code mis à jour avec succès !", "success");
     } catch (err: any) {
       showToast(err?.message || "Erreur de mise à jour.", "error");
     } finally {
@@ -252,7 +283,7 @@ export default function QrCodeDetailPage() {
                   {qr.title}
                 </h1>
                 <button
-                  onClick={() => setIsEditing(true)}
+                  onClick={handleStartEdit}
                   className="p-1.5 rounded-lg text-[#94A3B8] hover:text-neon-lime hover:bg-[#111827] transition-colors cursor-pointer"
                   title="Modifier le QR Code"
                 >
@@ -278,8 +309,8 @@ export default function QrCodeDetailPage() {
                 </button>
               </div>
 
-              {/* Destination URL */}
-              {qr.destinationUrl && (
+              {/* Destination URL or Content preview */}
+              {qr.type === "URL" && qr.destinationUrl ? (
                 <div className="mt-2 text-xs text-[#94A3B8] flex items-center gap-1.5 truncate">
                   <span>Redirige vers :</span>
                   <a
@@ -291,30 +322,50 @@ export default function QrCodeDetailPage() {
                     {qr.destinationUrl} <ExternalLink className="w-3 h-3" />
                   </a>
                 </div>
+              ) : (
+                <div className="mt-2 text-xs text-[#94A3B8] flex items-center gap-1.5 truncate">
+                  <span>Contenu encodé :</span>
+                  <span className="font-mono text-[#F5F7FA] bg-[#111827] px-2 py-0.5 rounded border border-[#263247] truncate max-w-md">
+                    {qr.content}
+                  </span>
+                </div>
               )}
             </div>
           ) : (
-            /* Editing form */
-            <div className="p-4 rounded-2xl bg-[#111827] border border-neon-lime/30 space-y-3">
-              <div>
-                <label className="block text-xs font-semibold text-[#F5F7FA] mb-1">Titre</label>
-                <input
-                  type="text"
-                  value={editTitle}
-                  onChange={(e) => setEditTitle(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl bg-[#0D1320] border border-[#263247] text-xs text-[#F5F7FA] focus:outline-none focus:border-neon-lime"
-                />
+            /* Type-Aware Editing form */
+            <div className="p-4 sm:p-5 rounded-2xl bg-[#111827] border border-neon-lime/30 space-y-3.5">
+              <div className="flex items-center justify-between pb-2 border-b border-[#263247]">
+                <div className="flex items-center gap-2">
+                  <Edit3 className="w-4 h-4 text-neon-lime" />
+                  <span className="text-xs font-semibold text-[#F5F7FA]">
+                    Modifier les informations du QR Code
+                  </span>
+                </div>
+                <span className={`px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider border ${getQrTypeMeta(qr.type).color}`}>
+                  {getQrTypeMeta(qr.type).label}
+                </span>
               </div>
 
               <div>
                 <label className="block text-xs font-semibold text-[#F5F7FA] mb-1">
-                  Nouvelle cible / URL de redirection
+                  Titre du QR Code <span className="text-neon-lime">*</span>
                 </label>
                 <input
                   type="text"
-                  value={editDestination}
-                  onChange={(e) => setEditDestination(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl bg-[#0D1320] border border-[#263247] text-xs text-[#F5F7FA] font-mono focus:outline-none focus:border-neon-lime"
+                  required
+                  value={editTitle}
+                  onChange={(e) => setEditTitle(e.target.value)}
+                  className="w-full px-3.5 py-2 rounded-xl bg-[#0D1320] border border-[#263247] text-xs text-[#F5F7FA] focus:outline-none focus:border-neon-lime"
+                  placeholder="Titre"
+                />
+              </div>
+
+              <div className="p-3.5 rounded-2xl bg-[#0B101B] border border-[#1E293B]">
+                <QrTypeFields
+                  type={qr.type}
+                  fields={editFields}
+                  onChange={setEditFields}
+                  disabled={isSaving}
                 />
               </div>
 
@@ -322,7 +373,8 @@ export default function QrCodeDetailPage() {
                 <button
                   type="button"
                   onClick={() => setIsEditing(false)}
-                  className="px-3 py-1.5 rounded-lg text-xs text-[#94A3B8] hover:text-[#F5F7FA]"
+                  disabled={isSaving}
+                  className="px-3.5 py-1.5 rounded-lg text-xs font-medium text-[#94A3B8] hover:text-[#F5F7FA] hover:bg-[#1E293B] transition-colors"
                 >
                   Annuler
                 </button>
@@ -330,10 +382,10 @@ export default function QrCodeDetailPage() {
                   type="button"
                   disabled={isSaving}
                   onClick={handleSaveEdit}
-                  className="px-4 py-1.5 rounded-lg bg-neon-lime text-obsidian text-xs font-semibold hover:bg-lime-hover transition-colors flex items-center gap-1.5"
+                  className="px-4 py-2 rounded-xl bg-neon-lime text-obsidian text-xs font-heading font-semibold hover:bg-lime-hover transition-colors flex items-center gap-1.5 disabled:opacity-50"
                 >
                   {isSaving ? <RefreshCw className="w-3.5 h-3.5 animate-spin" /> : <Check className="w-3.5 h-3.5" />}
-                  <span>Enregistrer la modification</span>
+                  <span>Enregistrer les modifications</span>
                 </button>
               </div>
             </div>

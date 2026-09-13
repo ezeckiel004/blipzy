@@ -31,6 +31,8 @@ import {
 } from "lucide-react";
 import { useDashboard } from "@/lib/DashboardContext";
 import { qrCodesApi, QrCodeItem, QrCodeType, getBaseUrl } from "@/lib/qrCodesApi";
+import { parseQrContent, buildQrContent, ParsedQrFields } from "@/lib/qrParsers";
+import { QrTypeFields, getQrTypeMeta } from "@/components/dashboard/QrTypeFields";
 import { QrCodeCanvas } from "@/components/dashboard/QrCodeCanvas";
 import { downloadStyledQr } from "@/lib/styledQrDownload";
 
@@ -46,6 +48,9 @@ export default function QRCodesPage() {
   const [editingQr, setEditingQr] = useState<{
     id: string;
     title: string;
+    slug: string;
+    type: QrCodeType;
+    fields: ParsedQrFields;
     destinationUrl: string;
     content: string;
     isDynamic: boolean;
@@ -59,9 +64,13 @@ export default function QRCodesPage() {
   const [isSavingEdit, setIsSavingEdit] = useState(false);
 
   const handleOpenEdit = (qr: QrCodeItem) => {
+    const fields = parseQrContent(qr.type, qr.content, qr.destinationUrl);
     setEditingQr({
       id: qr.id,
       title: qr.title,
+      slug: qr.slug,
+      type: qr.type,
+      fields,
       destinationUrl: qr.destinationUrl || "",
       content: qr.content || "",
       isDynamic: qr.isDynamic,
@@ -74,16 +83,40 @@ export default function QRCodesPage() {
     });
   };
 
+  const handleFieldsChange = (newFields: ParsedQrFields) => {
+    if (!editingQr) return;
+    const newContent = buildQrContent(editingQr.type, newFields);
+    let newDest = editingQr.destinationUrl;
+    if (editingQr.type === "URL") {
+      newDest = newFields.url.trim();
+    }
+    setEditingQr({
+      ...editingQr,
+      fields: newFields,
+      content: newContent,
+      destinationUrl: newDest,
+    });
+  };
+
   const handleSaveEdit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!editingQr) return;
 
     setIsSavingEdit(true);
     try {
+      const finalContent = buildQrContent(editingQr.type, editingQr.fields);
+      let finalDest: string | undefined = undefined;
+      if (editingQr.type === "URL") {
+        const rawUrl = editingQr.fields.url.trim();
+        finalDest = rawUrl.startsWith("http") ? rawUrl : `https://${rawUrl}`;
+      } else if (editingQr.isDynamic) {
+        finalDest = editingQr.destinationUrl || undefined;
+      }
+
       const updated = await qrCodesApi.update(editingQr.id, {
         title: editingQr.title.trim(),
-        destinationUrl: editingQr.isDynamic ? editingQr.destinationUrl.trim() : undefined,
-        content: !editingQr.isDynamic ? editingQr.content.trim() : undefined,
+        destinationUrl: finalDest,
+        content: finalContent,
         foreground: editingQr.foreground,
         background: editingQr.background,
         dotStyle: editingQr.dotStyle,
@@ -99,8 +132,8 @@ export default function QRCodesPage() {
                 ...q,
                 ...updated,
                 title: editingQr.title.trim(),
-                destinationUrl: editingQr.destinationUrl.trim() || null,
-                content: editingQr.content.trim(),
+                destinationUrl: finalDest || q.destinationUrl,
+                content: finalContent,
                 foreground: editingQr.foreground,
                 background: editingQr.background,
                 dotStyle: editingQr.dotStyle,
@@ -452,193 +485,226 @@ export default function QRCodesPage() {
       {editingQr && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm animate-in fade-in duration-200 overflow-y-auto">
           <div className="w-full max-w-2xl rounded-3xl bg-[#0D1320] border border-[#263247] p-6 shadow-2xl space-y-5 animate-in zoom-in-95 duration-200 my-8">
-            <div className="flex items-center justify-between border-b border-[#1B2535] pb-4">
-              <div className="flex items-center gap-2.5">
-                <div className="w-9 h-9 rounded-xl bg-neon-lime/10 border border-neon-lime/20 flex items-center justify-center text-neon-lime">
-                  <Edit3 className="w-4 h-4" />
-                </div>
-                <div>
-                  <h3 className="font-heading font-bold text-base text-[#F5F7FA]">
-                    Modifier le QR Code
-                  </h3>
-                  <p className="text-[11px] text-[#64748B]">
-                    Personnalisation du style, de la destination et du statut
-                  </p>
-                </div>
-              </div>
-              <button
-                onClick={() => setEditingQr(null)}
-                className="p-1.5 rounded-lg text-[#64748B] hover:text-[#F5F7FA] hover:bg-[#151C2B] transition-colors"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
+            {(() => {
+              const typeMeta = getQrTypeMeta(editingQr.type);
+              const TypeIcon = typeMeta.icon;
 
-            <form onSubmit={handleSaveEdit} className="space-y-4">
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-                {/* Form fields */}
-                <div className="md:col-span-2 space-y-3.5">
-                  <div>
-                    <label className="block text-xs font-semibold text-[#94A3B8] mb-1">
-                      Titre du QR Code <span className="text-neon-lime">*</span>
-                    </label>
-                    <input
-                      type="text"
-                      required
-                      value={editingQr.title}
-                      onChange={(e) => setEditingQr({ ...editingQr, title: e.target.value })}
-                      className="w-full px-3.5 py-2 rounded-xl bg-[#111827] border border-[#263247] text-xs text-[#F5F7FA] focus:outline-none focus:border-neon-lime/40"
-                      placeholder="Nom du QR Code"
-                    />
+              return (
+                <>
+                  <div className="flex items-center justify-between border-b border-[#1B2535] pb-4">
+                    <div className="flex items-center gap-3">
+                      <div className={`w-10 h-10 rounded-xl flex items-center justify-center border ${typeMeta.color}`}>
+                        <TypeIcon className="w-5 h-5" />
+                      </div>
+                      <div>
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <h3 className="font-heading font-bold text-base text-[#F5F7FA]">
+                            Modifier le QR Code
+                          </h3>
+                          <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider border ${typeMeta.color}`}>
+                            {typeMeta.label}
+                          </span>
+                          <span className={`px-2 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wider ${
+                            editingQr.isDynamic
+                              ? "bg-neon-lime/15 text-neon-lime border border-neon-lime/30"
+                              : "bg-blue-500/15 text-blue-400 border border-blue-500/30"
+                          }`}>
+                            {editingQr.isDynamic ? "Dynamique" : "Statique"}
+                          </span>
+                        </div>
+                        <p className="text-[11px] text-[#64748B]">
+                          {typeMeta.description}
+                        </p>
+                      </div>
+                    </div>
+                    <button
+                      onClick={() => setEditingQr(null)}
+                      className="p-1.5 rounded-lg text-[#64748B] hover:text-[#F5F7FA] hover:bg-[#151C2B] transition-colors"
+                    >
+                      <X className="w-4 h-4" />
+                    </button>
                   </div>
 
-                  <div>
-                    <label className="block text-xs font-semibold text-[#94A3B8] mb-1">
-                      {editingQr.isDynamic ? "URL de destination (Dynamique)" : "Contenu du QR Code"} <span className="text-neon-lime">*</span>
-                    </label>
-                    <input
-                      type="text"
-                      required
-                      value={editingQr.isDynamic ? editingQr.destinationUrl : editingQr.content}
-                      onChange={(e) =>
-                        editingQr.isDynamic
-                          ? setEditingQr({ ...editingQr, destinationUrl: e.target.value })
-                          : setEditingQr({ ...editingQr, content: e.target.value })
-                      }
-                      className="w-full px-3.5 py-2 rounded-xl bg-[#111827] border border-[#263247] text-xs text-[#F5F7FA] focus:outline-none focus:border-neon-lime/40"
-                      placeholder="https://..."
-                    />
-                  </div>
+                  <form onSubmit={handleSaveEdit} className="space-y-4">
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+                      {/* Form fields */}
+                      <div className="md:col-span-2 space-y-3.5">
+                        <div>
+                          <label className="block text-xs font-semibold text-[#94A3B8] mb-1">
+                            Titre du QR Code <span className="text-neon-lime">*</span>
+                          </label>
+                          <input
+                            type="text"
+                            required
+                            value={editingQr.title}
+                            onChange={(e) => setEditingQr({ ...editingQr, title: e.target.value })}
+                            className="w-full px-3.5 py-2 rounded-xl bg-[#111827] border border-[#263247] text-xs text-[#F5F7FA] focus:outline-none focus:border-neon-lime/40"
+                            placeholder="Nom du QR Code"
+                          />
+                        </div>
 
-                  {/* Colors */}
-                  <div className="grid grid-cols-2 gap-3">
-                    <div>
-                      <label className="block text-xs font-semibold text-[#94A3B8] mb-1">
-                        Couleur Premier plan
-                      </label>
-                      <div className="flex items-center gap-2 p-1.5 rounded-xl bg-[#111827] border border-[#263247]">
-                        <input
-                          type="color"
-                          value={editingQr.foreground}
-                          onChange={(e) => setEditingQr({ ...editingQr, foreground: e.target.value })}
-                          className="w-7 h-7 rounded-lg bg-transparent border-0 cursor-pointer"
-                        />
-                        <span className="text-xs font-mono text-[#F5F7FA]">{editingQr.foreground}</span>
+                        {/* Type Specific Fields */}
+                        <div className="p-3.5 rounded-2xl bg-[#0B101B] border border-[#1E293B] space-y-3">
+                          <div className="flex items-center justify-between pb-2 border-b border-[#1E293B]">
+                            <span className="text-[11px] font-semibold text-[#94A3B8] uppercase tracking-wider flex items-center gap-1.5">
+                              <TypeIcon className="w-3.5 h-3.5 text-neon-lime" />
+                              Configuration {typeMeta.label}
+                            </span>
+                            {editingQr.isDynamic && editingQr.type === "URL" && (
+                              <span className="text-[10px] text-neon-lime">
+                                Redirection instantanée
+                              </span>
+                            )}
+                          </div>
+                          <QrTypeFields
+                            type={editingQr.type}
+                            fields={editingQr.fields}
+                            onChange={handleFieldsChange}
+                            disabled={isSavingEdit}
+                          />
+                        </div>
+
+                        {/* Colors */}
+                        <div className="grid grid-cols-2 gap-3">
+                          <div>
+                            <label className="block text-xs font-semibold text-[#94A3B8] mb-1">
+                              Couleur Premier plan
+                            </label>
+                            <div className="flex items-center gap-2 p-1.5 rounded-xl bg-[#111827] border border-[#263247]">
+                              <input
+                                type="color"
+                                value={editingQr.foreground}
+                                onChange={(e) => setEditingQr({ ...editingQr, foreground: e.target.value })}
+                                className="w-7 h-7 rounded-lg bg-transparent border-0 cursor-pointer"
+                              />
+                              <span className="text-xs font-mono text-[#F5F7FA]">{editingQr.foreground}</span>
+                            </div>
+                          </div>
+
+                          <div>
+                            <label className="block text-xs font-semibold text-[#94A3B8] mb-1">
+                              Couleur d'arrière-plan
+                            </label>
+                            <div className="flex items-center gap-2 p-1.5 rounded-xl bg-[#111827] border border-[#263247]">
+                              <input
+                                type="color"
+                                value={editingQr.background}
+                                onChange={(e) => setEditingQr({ ...editingQr, background: e.target.value })}
+                                className="w-7 h-7 rounded-lg bg-transparent border-0 cursor-pointer"
+                              />
+                              <span className="text-xs font-mono text-[#F5F7FA]">{editingQr.background}</span>
+                            </div>
+                          </div>
+                        </div>
+
+                        {/* Styles */}
+                        <div className="grid grid-cols-2 gap-3">
+                          <div>
+                            <label className="block text-xs font-semibold text-[#94A3B8] mb-1">
+                              Style des points
+                            </label>
+                            <select
+                              value={editingQr.dotStyle}
+                              onChange={(e) => setEditingQr({ ...editingQr, dotStyle: e.target.value })}
+                              className="w-full px-3 py-2 rounded-xl bg-[#111827] border border-[#263247] text-xs text-[#F5F7FA] focus:outline-none focus:border-neon-lime/40"
+                            >
+                              <option value="square">Carré (Classique)</option>
+                              <option value="dots">Points ronds</option>
+                              <option value="rounded">Coins arrondis</option>
+                              <option value="classy">Élégant (Classy)</option>
+                              <option value="classy-rounded">Classy Arrondi</option>
+                              <option value="extra-rounded">Extra Arrondi</option>
+                            </select>
+                          </div>
+
+                          <div>
+                            <label className="block text-xs font-semibold text-[#94A3B8] mb-1">
+                              Style des coins
+                            </label>
+                            <select
+                              value={editingQr.cornerStyle}
+                              onChange={(e) => setEditingQr({ ...editingQr, cornerStyle: e.target.value })}
+                              className="w-full px-3 py-2 rounded-xl bg-[#111827] border border-[#263247] text-xs text-[#F5F7FA] focus:outline-none focus:border-neon-lime/40"
+                            >
+                              <option value="square">Carré</option>
+                              <option value="dot">Point circulaire</option>
+                              <option value="extra-rounded">Extra Arrondi</option>
+                            </select>
+                          </div>
+                        </div>
+
+                        <div>
+                          <label className="flex items-center gap-2 text-xs text-[#94A3B8] cursor-pointer pt-1">
+                            <input
+                              type="checkbox"
+                              checked={editingQr.isActive}
+                              onChange={(e) => setEditingQr({ ...editingQr, isActive: e.target.checked })}
+                              className="w-4 h-4 rounded bg-[#111827] border-[#263247] text-neon-lime focus:ring-0 cursor-pointer"
+                            />
+                            <span>QR Code actif (décocher pour désactiver temporairement)</span>
+                          </label>
+                        </div>
+                      </div>
+
+                      {/* Live Preview */}
+                      <div className="flex flex-col items-center justify-center p-4 rounded-2xl bg-[#111827] border border-[#263247]/70 text-center space-y-3">
+                        <span className="text-[10px] font-mono text-[#64748B] uppercase tracking-wider">
+                          Aperçu en direct
+                        </span>
+                        <div
+                          className="p-3 rounded-2xl flex items-center justify-center shadow-inner"
+                          style={{ backgroundColor: editingQr.background }}
+                        >
+                          <QrCodeCanvas
+                            data={
+                              editingQr.content ||
+                              (editingQr.isDynamic ? editingQr.destinationUrl : "https://blipzy.com") ||
+                              "https://blipzy.com"
+                            }
+                            size={130}
+                            foreground={editingQr.foreground}
+                            background={editingQr.background}
+                            dotStyle={editingQr.dotStyle}
+                            cornerSquareStyle={editingQr.cornerStyle}
+                            cornerDotStyle={editingQr.cornerStyle === "dot" ? "dot" : "square"}
+                            errorCorrection={(editingQr.errorCorrection as any) || "M"}
+                          />
+                        </div>
+                        <div className="space-y-1 w-full">
+                          <span className="inline-block px-2 py-0.5 rounded text-[10px] font-semibold text-[#F5F7FA] bg-[#090D16] border border-[#263247]">
+                            {editingQr.isDynamic ? "QR Code Dynamique" : "QR Code Statique"}
+                          </span>
+                          <p className="text-[10px] text-[#64748B] truncate max-w-full px-2" title={editingQr.content}>
+                            {editingQr.content}
+                          </p>
+                        </div>
                       </div>
                     </div>
 
-                    <div>
-                      <label className="block text-xs font-semibold text-[#94A3B8] mb-1">
-                        Couleur d'arrière-plan
-                      </label>
-                      <div className="flex items-center gap-2 p-1.5 rounded-xl bg-[#111827] border border-[#263247]">
-                        <input
-                          type="color"
-                          value={editingQr.background}
-                          onChange={(e) => setEditingQr({ ...editingQr, background: e.target.value })}
-                          className="w-7 h-7 rounded-lg bg-transparent border-0 cursor-pointer"
-                        />
-                        <span className="text-xs font-mono text-[#F5F7FA]">{editingQr.background}</span>
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Styles */}
-                  <div className="grid grid-cols-2 gap-3">
-                    <div>
-                      <label className="block text-xs font-semibold text-[#94A3B8] mb-1">
-                        Style des points
-                      </label>
-                      <select
-                        value={editingQr.dotStyle}
-                        onChange={(e) => setEditingQr({ ...editingQr, dotStyle: e.target.value })}
-                        className="w-full px-3 py-2 rounded-xl bg-[#111827] border border-[#263247] text-xs text-[#F5F7FA] focus:outline-none focus:border-neon-lime/40"
+                    <div className="flex items-center justify-end gap-2.5 pt-4 border-t border-[#1B2535]">
+                      <button
+                        type="button"
+                        onClick={() => setEditingQr(null)}
+                        disabled={isSavingEdit}
+                        className="px-4 py-2 rounded-xl bg-[#111827] hover:bg-[#151C2B] text-xs font-semibold text-[#94A3B8] hover:text-[#F5F7FA] transition-colors"
                       >
-                        <option value="square">Carré (Classique)</option>
-                        <option value="dots">Points ronds</option>
-                        <option value="rounded">Coins arrondis</option>
-                        <option value="classy">Élégant (Classy)</option>
-                        <option value="classy-rounded">Classy Arrondi</option>
-                        <option value="extra-rounded">Extra Arrondi</option>
-                      </select>
-                    </div>
-
-                    <div>
-                      <label className="block text-xs font-semibold text-[#94A3B8] mb-1">
-                        Style des coins
-                      </label>
-                      <select
-                        value={editingQr.cornerStyle}
-                        onChange={(e) => setEditingQr({ ...editingQr, cornerStyle: e.target.value })}
-                        className="w-full px-3 py-2 rounded-xl bg-[#111827] border border-[#263247] text-xs text-[#F5F7FA] focus:outline-none focus:border-neon-lime/40"
+                        Annuler
+                      </button>
+                      <button
+                        type="submit"
+                        disabled={isSavingEdit}
+                        className="inline-flex items-center gap-2 px-5 py-2 rounded-xl bg-neon-lime text-obsidian text-xs font-heading font-semibold hover:bg-lime-hover transition-colors disabled:opacity-50"
                       >
-                        <option value="square">Carré</option>
-                        <option value="dot">Point circulaire</option>
-                        <option value="extra-rounded">Extra Arrondi</option>
-                      </select>
+                        {isSavingEdit ? (
+                          <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                        ) : null}
+                        <span>Enregistrer les modifications</span>
+                      </button>
                     </div>
-                  </div>
-
-                  <div>
-                    <label className="flex items-center gap-2 text-xs text-[#94A3B8] cursor-pointer pt-1">
-                      <input
-                        type="checkbox"
-                        checked={editingQr.isActive}
-                        onChange={(e) => setEditingQr({ ...editingQr, isActive: e.target.checked })}
-                        className="w-4 h-4 rounded bg-[#111827] border-[#263247] text-neon-lime focus:ring-0 cursor-pointer"
-                      />
-                      <span>QR Code actif (décocher pour désactiver temporairement)</span>
-                    </label>
-                  </div>
-                </div>
-
-                {/* Live Preview */}
-                <div className="flex flex-col items-center justify-center p-4 rounded-2xl bg-[#111827] border border-[#263247]/70 text-center space-y-3">
-                  <span className="text-[10px] font-mono text-[#64748B] uppercase tracking-wider">
-                    Aperçu en direct
-                  </span>
-                  <div
-                    className="p-3 rounded-2xl flex items-center justify-center shadow-inner"
-                    style={{ backgroundColor: editingQr.background }}
-                  >
-                    <QrCodeCanvas
-                      data={editingQr.isDynamic ? editingQr.destinationUrl || "https://blipzy.com" : editingQr.content || "https://blipzy.com"}
-                      size={130}
-                      foreground={editingQr.foreground}
-                      background={editingQr.background}
-                      dotStyle={editingQr.dotStyle}
-                      cornerSquareStyle={editingQr.cornerStyle}
-                      cornerDotStyle={editingQr.cornerStyle === "dot" ? "dot" : "square"}
-                      errorCorrection={(editingQr.errorCorrection as any) || "M"}
-                    />
-                  </div>
-                  <span className="text-[10px] text-[#64748B]">
-                    {editingQr.isDynamic ? "QR Code Dynamique" : "QR Code Statique"}
-                  </span>
-                </div>
-              </div>
-
-              <div className="flex items-center justify-end gap-2.5 pt-4 border-t border-[#1B2535]">
-                <button
-                  type="button"
-                  onClick={() => setEditingQr(null)}
-                  disabled={isSavingEdit}
-                  className="px-4 py-2 rounded-xl bg-[#111827] hover:bg-[#151C2B] text-xs font-semibold text-[#94A3B8] hover:text-[#F5F7FA] transition-colors"
-                >
-                  Annuler
-                </button>
-                <button
-                  type="submit"
-                  disabled={isSavingEdit}
-                  className="inline-flex items-center gap-2 px-5 py-2 rounded-xl bg-neon-lime text-obsidian text-xs font-heading font-semibold hover:bg-lime-hover transition-colors disabled:opacity-50"
-                >
-                  {isSavingEdit ? (
-                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                  ) : null}
-                  <span>Enregistrer les modifications</span>
-                </button>
-              </div>
-            </form>
+                  </form>
+                </>
+              );
+            })()}
           </div>
         </div>
       )}
