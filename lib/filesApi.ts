@@ -320,7 +320,7 @@ export const filesApi = {
   },
 
   /**
-   * Upload groupé d'un Album / Événement multi-fichiers
+   * Upload groupé d'un Album multi-fichiers
    */
   async uploadAlbum(
     files: File[],

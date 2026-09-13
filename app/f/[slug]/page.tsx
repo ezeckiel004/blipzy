@@ -400,7 +400,7 @@ export default function PublicFileDownloadPage() {
               <span className="font-heading font-bold text-base text-[#F5F7FA] block leading-none">
                 Blipzy <span className="text-neon-lime">Album</span>
               </span>
-              <span className="text-[10px] text-[#64748B] font-mono">Galerie d'événement</span>
+              <span className="text-[10px] text-[#64748B] font-mono">Galerie d'album</span>
             </div>
           </Link>
 
@@ -425,7 +425,7 @@ export default function PublicFileDownloadPage() {
             <button
               onClick={handleDownloadQr}
               className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#151C2B] hover:bg-[#1B2535] border border-[#263247] text-xs font-semibold text-neon-lime transition-colors"
-              title="Télécharger le QR code de l'événement"
+              title="Télécharger le QR code de l'album"
             >
               <QrIcon className="w-3.5 h-3.5" />
               <span className="hidden sm:inline">QR Code</span>
@@ -440,7 +440,7 @@ export default function PublicFileDownloadPage() {
             <div className="space-y-2 max-w-2xl">
               <div className="flex items-center gap-2">
                 <span className="px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-neon-lime/10 text-neon-lime border border-neon-lime/20">
-                  Album Officiel
+                  Album Multi-fichiers
                 </span>
                 {album.hasPassword && (
                   <span className="inline-flex items-center gap-1 text-[10px] text-amber-400 font-mono">
@@ -727,7 +727,7 @@ export default function PublicFileDownloadPage() {
         {/* Footer */}
         <footer className="max-w-6xl mx-auto w-full pt-8 text-center text-xs text-[#64748B] space-y-2 border-t border-[#1B2535]">
           <p>
-            Propulsé par <Link href="/" className="text-neon-lime font-semibold hover:underline">Blipzy</Link> • Partagez vos albums d'événements et fichiers sans limite.
+            Propulsé par <Link href="/" className="text-neon-lime font-semibold hover:underline">Blipzy</Link> • Partagez vos albums et fichiers sans limite.
           </p>
         </footer>
       </div>

@@ -199,7 +199,7 @@ export default function UploadFilePage() {
         const res = await filesApi.uploadAlbum(
           selectedFiles,
           {
-            title: title.trim() || `Album Événement (${selectedFiles.length} fichiers)`,
+            title: title.trim() || `Album (${selectedFiles.length} fichiers)`,
             description: description.trim() || undefined,
             slug: customSlug.trim() || undefined,
             password: hasPassword ? password.trim() : undefined,
@@ -311,7 +311,7 @@ export default function UploadFilePage() {
               {uploadSuccess.isAlbum ? "Album prêt et partagé !" : "Fichier prêt et partagé !"}
             </h2>
             <p className="text-xs sm:text-sm text-[#94A3B8] mt-1 max-w-md mx-auto">
-              <strong className="text-[#F5F7FA]">« {uploadSuccess.title} »</strong> est maintenant hébergé en ligne. Vos invités peuvent explorer la galerie, choisir leurs fichiers ou tout télécharger en ZIP !
+              <strong className="text-[#F5F7FA]">« {uploadSuccess.title} »</strong> est maintenant hébergé en ligne. Vos destinataires peuvent explorer la galerie, choisir leurs fichiers ou tout télécharger en ZIP !
             </p>
           </div>
 
@@ -351,7 +351,7 @@ export default function UploadFilePage() {
               className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#151C2B] hover:bg-[#1B2535] border border-[#263247] text-xs font-semibold text-[#F5F7FA] transition-colors"
             >
               <QrIcon className="w-4 h-4 text-neon-lime" />
-              <span>Télécharger le QR Code de l'événement</span>
+              <span>Télécharger le QR Code de l'album</span>
             </button>
 
             <Link
@@ -404,10 +404,10 @@ export default function UploadFilePage() {
 
       <div>
         <h1 className="text-2xl font-heading font-bold text-[#F5F7FA]">
-          Partager des fichiers & albums d'événements
+          Partager des fichiers & albums
         </h1>
         <p className="text-xs sm:text-sm text-[#94A3B8] mt-1">
-          Partagez un document individuel ou un album photo complet avec galerie interactive, sélection à la carte et téléchargement ZIP.
+          Partagez un document individuel ou un album photo/fichier complet avec galerie interactive, sélection à la carte et téléchargement ZIP.
         </p>
       </div>
 
@@ -441,7 +441,7 @@ export default function UploadFilePage() {
           }`}
         >
           <Layers className="w-3.5 h-3.5" />
-          <span>Album Événementiel (Multi-fichiers)</span>
+          <span>Album Multi-fichiers</span>
         </button>
       </div>
 
@@ -585,14 +585,14 @@ export default function UploadFilePage() {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label className="block text-xs font-semibold text-[#F5F7FA] mb-1.5">
-                {mode === "album" ? "Titre de l'album / événement" : "Titre d'affichage"}
+                {mode === "album" ? "Titre de l'album" : "Titre d'affichage"}
               </label>
               <input
                 type="text"
                 required
                 placeholder={
                   mode === "album"
-                    ? "ex: Mariage Marc & Sophie"
+                    ? "ex: Dossier Photos & Projets"
                     : "ex: Rapport Trimestriel 2026"
                 }
                 value={title}
@@ -611,7 +611,7 @@ export default function UploadFilePage() {
                 </span>
                 <input
                   type="text"
-                  placeholder={mode === "album" ? "mariage-marc-sophie" : "rapport-q3"}
+                  placeholder={mode === "album" ? "mon-album" : "rapport-q3"}
                   value={customSlug}
                   onChange={(e) =>
                     setCustomSlug(e.target.value.toLowerCase().replace(/[^a-z0-9_-]/g, ""))
@@ -626,11 +626,11 @@ export default function UploadFilePage() {
           {mode === "album" && (
             <div>
               <label className="block text-xs font-semibold text-[#F5F7FA] mb-1.5">
-                Description ou message aux invités (Optionnel)
+                Description ou note de partage (Optionnel)
               </label>
               <textarea
                 rows={2}
-                placeholder="ex: Retrouvez toutes les photos officielles de notre soirée ! Téléchargez vos clichés préférés ou tout l'album en ZIP."
+                placeholder="ex: Retrouvez tous les fichiers et photos de ce dossier ! Téléchargez vos éléments préférés ou tout l'album en ZIP."
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
                 className="w-full px-3.5 py-2.5 rounded-xl bg-[#111827] border border-[#263247] text-xs text-[#F5F7FA] placeholder-[#64748B] focus:outline-none focus:border-neon-lime/50 resize-none"
@@ -706,7 +706,7 @@ export default function UploadFilePage() {
                 <input
                   type={showPassword ? "text" : "password"}
                   required={hasPassword}
-                  placeholder="Définir un code secret pour les invités..."
+                  placeholder="Définir un mot de passe ou code d'accès..."
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   className="w-full pr-10 pl-3.5 py-2.5 rounded-xl bg-[#111827] border border-[#263247] text-xs text-[#F5F7FA] placeholder-[#64748B] focus:outline-none focus:border-amber-400/50"

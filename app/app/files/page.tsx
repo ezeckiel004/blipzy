@@ -205,7 +205,7 @@ export default function FilesPage() {
             </span>
           </div>
           <p className="text-xs sm:text-sm text-[#94A3B8] mt-1">
-            Hébergement sans limite de bande passante, galeries d'événements, téléchargement ZIP et QR codes automatiques.
+            Hébergement sans limite de bande passante, galeries d'albums, téléchargement ZIP et QR codes automatiques.
           </p>
         </div>
 
@@ -293,7 +293,7 @@ export default function FilesPage() {
             }`}
           >
             <Layers className="w-3.5 h-3.5" />
-            <span>Albums Événements ({albums.length})</span>
+            <span>Albums Multi-fichiers ({albums.length})</span>
           </button>
           <button
             onClick={() => setActiveTab("files")}
@@ -339,7 +339,7 @@ export default function FilesPage() {
             <p className="text-xs text-[#64748B] max-w-sm mx-auto mt-1">
               {search
                 ? "Essayez une autre recherche ou réinitialisez le filtre."
-                : "Créez votre premier album photo d'événement ou partagez des documents uniques."}
+                : "Créez votre premier album ou partagez des documents uniques."}
             </p>
           </div>
 
@@ -482,7 +482,7 @@ export default function FilesPage() {
                             <button
                               onClick={() => handleDownloadQr(album.slug, album.title)}
                               className="p-2 rounded-lg text-[#94A3B8] hover:text-neon-lime hover:bg-[#151C2B] transition-colors"
-                              title="Télécharger le QR Code de l'événement"
+                              title="Télécharger le QR Code de l'album"
                             >
                               <QrIcon className="w-4 h-4" />
                             </button>
