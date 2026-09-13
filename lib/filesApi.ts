@@ -27,21 +27,58 @@ export interface SharedFileItem {
   isLimitReached: boolean;
   createdAt: string;
   updatedAt: string;
+  albumId?: string | null;
   _count?: {
     downloads: number;
   };
+}
+
+export interface SharedAlbumItem {
+  id: string;
+  title: string;
+  description: string | null;
+  slug: string;
+  hasPassword: boolean;
+  expiresAt: string | null;
+  maxDownloads: number | null;
+  downloadsCount: number;
+  viewsCount: number;
+  isActive: boolean;
+  isExpired: boolean;
+  isLimitReached: boolean;
+  createdAt: string;
+  updatedAt: string;
+  filesCount: number;
+  totalSize: number;
+  files: SharedFileItem[];
 }
 
 export interface UserFileQuotas {
   plan: 'FREE' | 'STARTER' | 'PRO';
   role: 'USER' | 'ADMIN';
   usedFiles: number;
+  usedAlbums: number;
   maxFiles: number;
   maxFileSizeMb: number;
   maxRetentionDays: number;
+  maxAlbumFiles: number;
+  maxAlbumTotalSizeMb: number;
+}
+
+export interface PublicAlbumFileItem {
+  id: string;
+  title: string;
+  originalName: string;
+  slug: string;
+  fileSize: number;
+  mimeType: string;
+  extension: string;
+  createdAt: string;
 }
 
 export interface PublicFileInfo {
+  type: 'file';
+  id: string;
   title: string;
   originalName: string;
   slug: string;
@@ -57,7 +94,30 @@ export interface PublicFileInfo {
   isLimitReached: boolean;
   ownerName: string;
   createdAt: string;
+  album?: { id: string; title: string; slug: string } | null;
 }
+
+export interface PublicAlbumInfo {
+  type: 'album';
+  id: string;
+  title: string;
+  description: string | null;
+  slug: string;
+  hasPassword: boolean;
+  expiresAt: string | null;
+  maxDownloads: number | null;
+  downloadsCount: number;
+  viewsCount: number;
+  isExpired: boolean;
+  isLimitReached: boolean;
+  ownerName: string;
+  createdAt: string;
+  totalFiles: number;
+  totalSize: number;
+  files: PublicAlbumFileItem[];
+}
+
+export type PublicShareInfo = PublicFileInfo | PublicAlbumInfo;
 
 export interface FileDownloadRecord {
   id: string;
@@ -109,9 +169,9 @@ export interface FileDetailResponse {
 
 export const filesApi = {
   /**
-   * Récupérer tous les fichiers de l'utilisateur
+   * Récupérer tous les fichiers et albums de l'utilisateur
    */
-  async getAll(): Promise<SharedFileItem[]> {
+  async getAll(): Promise<{ files: SharedFileItem[]; albums: SharedAlbumItem[] }> {
     try {
       const res = await fetch(`${API_URL}/files`, {
         method: 'GET',
@@ -123,23 +183,21 @@ export const filesApi = {
       });
 
       if (!res.ok) {
-        return [];
+        return { files: [], albums: [] };
       }
 
       const body = await res.json();
-      if (Array.isArray(body)) return body;
-      if (Array.isArray(body?.files)) return body.files;
-      if (Array.isArray(body?.data?.files)) return body.data.files;
-      if (Array.isArray(body?.data)) return body.data;
-      return [];
+      const files = Array.isArray(body?.files) ? body.files : (Array.isArray(body) ? body : []);
+      const albums = Array.isArray(body?.albums) ? body.albums : [];
+      return { files, albums };
     } catch (err) {
       console.warn('Erreur chargement fichiers:', err);
-      return [];
+      return { files: [], albums: [] };
     }
   },
 
   /**
-   * Récupérer les quotas de fichiers selon le forfait
+   * Récupérer les quotas de fichiers et d'albums selon le forfait
    */
   async getQuotas(): Promise<UserFileQuotas> {
     const res = await fetch(`${API_URL}/files/quotas`, {
@@ -192,7 +250,7 @@ export const filesApi = {
   },
 
   /**
-   * Upload réel d'un fichier avec barre de progression XMLHttpRequest
+   * Upload réel d'un fichier unique avec barre de progression XMLHttpRequest
    */
   async upload(
     file: File,
@@ -218,13 +276,11 @@ export const filesApi = {
 
       xhr.open('POST', `${API_URL}/files/upload`, true);
 
-      // Auth headers
       const token = typeof window !== 'undefined' ? localStorage.getItem('blipzy_token') : null;
       if (token) {
         xhr.setRequestHeader('Authorization', `Bearer ${token}`);
       }
 
-      // Progress reporting
       if (xhr.upload && onProgress) {
         xhr.upload.onprogress = (event) => {
           if (event.lengthComputable) {
@@ -264,6 +320,80 @@ export const filesApi = {
   },
 
   /**
+   * Upload groupé d'un Album / Événement multi-fichiers
+   */
+  async uploadAlbum(
+    files: File[],
+    options: {
+      title: string;
+      description?: string;
+      slug?: string;
+      password?: string;
+      expiresInDays?: number;
+      maxDownloads?: number;
+    },
+    onProgress?: (percentage: number) => void,
+  ): Promise<{ album: SharedAlbumItem; id: string; slug: string }> {
+    return new Promise((resolve, reject) => {
+      const xhr = new XMLHttpRequest();
+      const formData = new FormData();
+
+      for (const f of files) {
+        formData.append('files', f);
+      }
+      formData.append('title', options.title);
+      if (options.description) formData.append('description', options.description);
+      if (options.slug) formData.append('slug', options.slug);
+      if (options.password) formData.append('password', options.password);
+      if (options.expiresInDays) formData.append('expiresInDays', String(options.expiresInDays));
+      if (options.maxDownloads) formData.append('maxDownloads', String(options.maxDownloads));
+
+      xhr.open('POST', `${API_URL}/files/album/upload`, true);
+
+      const token = typeof window !== 'undefined' ? localStorage.getItem('blipzy_token') : null;
+      if (token) {
+        xhr.setRequestHeader('Authorization', `Bearer ${token}`);
+      }
+
+      if (xhr.upload && onProgress) {
+        xhr.upload.onprogress = (event) => {
+          if (event.lengthComputable) {
+            const percent = Math.round((event.loaded / event.total) * 100);
+            onProgress(percent);
+          }
+        };
+      }
+
+      xhr.onload = () => {
+        try {
+          const res = JSON.parse(xhr.responseText);
+          if (xhr.status >= 200 && xhr.status < 300) {
+            const data = res?.data || res;
+            const albumItem = data?.album || data;
+            const slug = data?.slug || albumItem?.slug || '';
+            const id = data?.id || albumItem?.id || '';
+            resolve({
+              album: albumItem,
+              id,
+              slug,
+            });
+          } else {
+            reject(new Error(res?.message || 'Erreur lors de l’upload de l’album.'));
+          }
+        } catch {
+          reject(new Error('Réponse invalide du serveur lors de l’upload de l’album.'));
+        }
+      };
+
+      xhr.onerror = () => {
+        reject(new Error('Erreur réseau lors du téléversement de l’album.'));
+      };
+
+      xhr.send(formData);
+    });
+  },
+
+  /**
    * Mettre à jour un fichier partagé
    */
   async update(
@@ -294,7 +424,7 @@ export const filesApi = {
   },
 
   /**
-   * Supprimer un fichier
+   * Supprimer un fichier unique
    */
   async delete(id: string): Promise<void> {
     const res = await fetch(`${API_URL}/files/${id}`, {
@@ -313,9 +443,28 @@ export const filesApi = {
   },
 
   /**
-   * Informations publiques pour la page /f/[slug]
+   * Supprimer un album entier et ses fichiers
    */
-  async getPublicInfo(slug: string): Promise<PublicFileInfo> {
+  async deleteAlbum(id: string): Promise<void> {
+    const res = await fetch(`${API_URL}/files/album/${id}`, {
+      method: 'DELETE',
+      headers: {
+        'Content-Type': 'application/json',
+        ...getAuthHeader(),
+      },
+      credentials: 'include',
+    });
+
+    if (!res.ok) {
+      const body = await res.json().catch(() => ({}));
+      throw new Error(body?.message || 'Erreur lors de la suppression de l’album.');
+    }
+  },
+
+  /**
+   * Informations publiques pour la page /f/[slug] (Fichier ou Album)
+   */
+  async getPublicInfo(slug: string): Promise<PublicShareInfo> {
     const res = await fetch(`${API_URL}/files/public/${slug}`, {
       method: 'GET',
       headers: {
@@ -326,13 +475,13 @@ export const filesApi = {
 
     const body = await res.json();
     if (!res.ok) {
-      throw new Error(body?.message || 'Fichier introuvable ou indisponible.');
+      throw new Error(body?.message || 'Fichier ou album introuvable ou indisponible.');
     }
     return body.data || body;
   },
 
   /**
-   * Vérifier le mot de passe d'un fichier
+   * Vérifier le mot de passe d'un fichier ou album
    */
   async verifyPassword(slug: string, password: string): Promise<{ valid: boolean; message?: string }> {
     const res = await fetch(`${API_URL}/files/public/${slug}/verify-password`, {
@@ -351,7 +500,26 @@ export const filesApi = {
   },
 
   /**
-   * URL directe de téléchargement
+   * Vérifier le mot de passe d'un album
+   */
+  async verifyAlbumPassword(slug: string, password: string): Promise<{ valid: boolean; message?: string }> {
+    const res = await fetch(`${API_URL}/files/public/album/${slug}/verify-password`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ password }),
+    });
+
+    const body = await res.json();
+    if (!res.ok) {
+      throw new Error(body?.message || 'Erreur lors de la vérification.');
+    }
+    return body;
+  },
+
+  /**
+   * URL directe de téléchargement d'un fichier unitaire
    */
   getDownloadUrl(slug: string, password?: string): string {
     const params = new URLSearchParams();
@@ -361,7 +529,18 @@ export const filesApi = {
   },
 
   /**
-   * URL directe de prévisualisation
+   * URL directe de téléchargement ZIP pour un album (complet ou sélection d'IDs)
+   */
+  getAlbumZipDownloadUrl(slug: string, password?: string, fileIds?: string[]): string {
+    const params = new URLSearchParams();
+    if (password) params.set('password', password);
+    if (fileIds && fileIds.length > 0) params.set('fileIds', fileIds.join(','));
+    const qs = params.toString();
+    return `${API_URL}/files/public/album/${slug}/download-zip${qs ? `?${qs}` : ''}`;
+  },
+
+  /**
+   * URL directe de prévisualisation d'un fichier
    */
   getPreviewUrl(slug: string, password?: string): string {
     const params = new URLSearchParams();

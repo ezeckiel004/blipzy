@@ -24,6 +24,9 @@ import {
   Sparkles,
   QrCode as QrIcon,
   ExternalLink,
+  Layers,
+  Plus,
+  Info,
 } from "lucide-react";
 import { filesApi, formatFileSize, getBaseUrl, UserFileQuotas } from "@/lib/filesApi";
 import { downloadStyledQr } from "@/lib/styledQrDownload";
@@ -35,10 +38,16 @@ export default function UploadFilePage() {
   // User limits
   const [quotas, setQuotas] = useState<UserFileQuotas | null>(null);
 
-  // Form State
-  const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  // Mode: 'single' or 'album'
+  const [mode, setMode] = useState<"single" | "album">("single");
+
+  // Selected files
+  const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
   const [isDragging, setIsDragging] = useState(false);
+
+  // Form State
   const [title, setTitle] = useState("");
+  const [description, setDescription] = useState("");
   const [customSlug, setCustomSlug] = useState("");
   const [hasPassword, setHasPassword] = useState(false);
   const [password, setPassword] = useState("");
@@ -55,7 +64,8 @@ export default function UploadFilePage() {
   const [uploadSuccess, setUploadSuccess] = useState<{
     slug: string;
     title: string;
-    originalName: string;
+    isAlbum: boolean;
+    filesCount: number;
   } | null>(null);
   const [copiedLink, setCopiedLink] = useState(false);
 
@@ -71,20 +81,81 @@ export default function UploadFilePage() {
       .catch(() => {});
   }, []);
 
-  const handleFileSelect = (file: File) => {
-    setErrorMessage(null);
+  // Previews for images
+  const [thumbnails, setThumbnails] = useState<Record<string, string>>({});
 
-    // Validate size against quota
-    if (quotas && file.size > quotas.maxFileSizeMb * 1024 * 1024) {
-      setErrorMessage(
-        `Ce fichier (${formatFileSize(file.size)}) dépasse la limite de ${quotas.maxFileSizeMb} Mo autorisée pour votre forfait ${quotas.plan}.`,
-      );
-      return;
+  useEffect(() => {
+    const urls: Record<string, string> = {};
+    selectedFiles.forEach((file) => {
+      if (file.type.startsWith("image/")) {
+        urls[file.name] = URL.createObjectURL(file);
+      }
+    });
+    setThumbnails(urls);
+
+    return () => {
+      Object.values(urls).forEach((url) => URL.revokeObjectURL(url));
+    };
+  }, [selectedFiles]);
+
+  const handleFilesAdded = (newFiles: FileList | File[]) => {
+    setErrorMessage(null);
+    const incoming = Array.from(newFiles);
+    if (incoming.length === 0) return;
+
+    // Check if adding multiple files or already in album mode
+    const combined = [...selectedFiles, ...incoming];
+
+    if (combined.length > 1) {
+      setMode("album");
     }
 
-    setSelectedFile(file);
+    // Validate against quotas if in album mode
+    if (combined.length > 1) {
+      const maxAllowedFiles = quotas?.maxAlbumFiles || 15;
+      if (combined.length > maxAllowedFiles) {
+        setErrorMessage(
+          `Vous ne pouvez pas dépasser ${maxAllowedFiles} fichiers par album avec votre forfait ${quotas?.plan || "FREE"}.`
+        );
+        return;
+      }
+
+      const totalSizeBytes = combined.reduce((acc, f) => acc + f.size, 0);
+      const maxAllowedSize = (quotas?.maxAlbumTotalSizeMb || 50) * 1024 * 1024;
+      if (totalSizeBytes > maxAllowedSize) {
+        setErrorMessage(
+          `Le volume total sélectionné (${formatFileSize(totalSizeBytes)}) dépasse la limite de ${quotas?.maxAlbumTotalSizeMb || 50} Mo pour votre forfait ${quotas?.plan || "FREE"}.`
+        );
+        return;
+      }
+    } else if (combined.length === 1) {
+      // Validate single file size
+      const maxAllowedSize = (quotas?.maxFileSizeMb || 25) * 1024 * 1024;
+      if (combined[0].size > maxAllowedSize) {
+        setErrorMessage(
+          `Ce fichier (${formatFileSize(combined[0].size)}) dépasse la limite de ${quotas?.maxFileSizeMb || 25} Mo pour votre forfait ${quotas?.plan || "FREE"}.`
+        );
+        return;
+      }
+    }
+
+    setSelectedFiles(combined);
+
+    // Auto-set title if empty
     if (!title) {
-      setTitle(file.name.replace(/\.[^/.]+$/, ""));
+      if (combined.length === 1) {
+        setTitle(combined[0].name.replace(/\.[^/.]+$/, ""));
+      } else {
+        setTitle(`Album Photos (${combined.length} éléments)`);
+      }
+    }
+  };
+
+  const removeFileAt = (index: number) => {
+    const updated = selectedFiles.filter((_, i) => i !== index);
+    setSelectedFiles(updated);
+    if (updated.length <= 1) {
+      setMode("single");
     }
   };
 
@@ -102,19 +173,19 @@ export default function UploadFilePage() {
     e.preventDefault();
     setIsDragging(false);
     if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
-      handleFileSelect(e.dataTransfer.files[0]);
+      handleFilesAdded(e.dataTransfer.files);
     }
   };
 
   const handleUpload = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!selectedFile) {
-      setErrorMessage("Veuillez sélectionner un fichier à téléverser.");
+    if (selectedFiles.length === 0) {
+      setErrorMessage("Veuillez sélectionner au moins un fichier à téléverser.");
       return;
     }
 
     if (hasPassword && (!password || password.trim().length === 0)) {
-      setErrorMessage("Veuillez saisir un mot de passe pour protéger votre fichier.");
+      setErrorMessage("Veuillez saisir un mot de passe pour protéger votre partage.");
       return;
     }
 
@@ -123,30 +194,61 @@ export default function UploadFilePage() {
     setUploadProgress(0);
 
     try {
-      const res = await filesApi.upload(
-        selectedFile,
-        {
-          title: title.trim() || selectedFile.name,
-          slug: customSlug.trim() || undefined,
-          password: hasPassword ? password.trim() : undefined,
-          expiresInDays: expiresInDays > 0 ? expiresInDays : undefined,
-          maxDownloads: maxDownloads ? parseInt(maxDownloads, 10) : undefined,
-        },
-        (progress) => {
-          setUploadProgress(progress);
-        },
-      );
+      if (mode === "album" || selectedFiles.length > 1) {
+        // Upload Album
+        const res = await filesApi.uploadAlbum(
+          selectedFiles,
+          {
+            title: title.trim() || `Album Événement (${selectedFiles.length} fichiers)`,
+            description: description.trim() || undefined,
+            slug: customSlug.trim() || undefined,
+            password: hasPassword ? password.trim() : undefined,
+            expiresInDays: expiresInDays > 0 ? expiresInDays : undefined,
+            maxDownloads: maxDownloads ? parseInt(maxDownloads, 10) : undefined,
+          },
+          (progress) => {
+            setUploadProgress(progress);
+          }
+        );
 
-      const finalSlug = res?.slug || res?.file?.slug || customSlug;
-      const finalTitle = res?.file?.title || title || selectedFile.name;
+        const finalSlug = res?.slug || res?.album?.slug || customSlug;
+        const finalTitle = res?.album?.title || title;
 
-      setUploadSuccess({
-        slug: finalSlug,
-        title: finalTitle,
-        originalName: selectedFile.name,
-      });
+        setUploadSuccess({
+          slug: finalSlug,
+          title: finalTitle,
+          isAlbum: true,
+          filesCount: selectedFiles.length,
+        });
+      } else {
+        // Single File Upload
+        const singleFile = selectedFiles[0];
+        const res = await filesApi.upload(
+          singleFile,
+          {
+            title: title.trim() || singleFile.name,
+            slug: customSlug.trim() || undefined,
+            password: hasPassword ? password.trim() : undefined,
+            expiresInDays: expiresInDays > 0 ? expiresInDays : undefined,
+            maxDownloads: maxDownloads ? parseInt(maxDownloads, 10) : undefined,
+          },
+          (progress) => {
+            setUploadProgress(progress);
+          }
+        );
+
+        const finalSlug = res?.slug || res?.file?.slug || customSlug;
+        const finalTitle = res?.file?.title || title || singleFile.name;
+
+        setUploadSuccess({
+          slug: finalSlug,
+          title: finalTitle,
+          isAlbum: false,
+          filesCount: 1,
+        });
+      }
     } catch (err: any) {
-      setErrorMessage(err.message || "Erreur lors du téléversement du fichier.");
+      setErrorMessage(err.message || "Erreur lors du téléversement.");
       setIsSubmitting(false);
     }
   };
@@ -178,6 +280,8 @@ export default function UploadFilePage() {
     }
   };
 
+  const totalBytesSelected = selectedFiles.reduce((acc, f) => acc + f.size, 0);
+
   // SUCCESS SCREEN
   if (uploadSuccess) {
     const fullShareUrl = `${getBaseUrl()}/f/${uploadSuccess.slug}`;
@@ -190,11 +294,24 @@ export default function UploadFilePage() {
           </div>
 
           <div>
+            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-neon-lime/10 border border-neon-lime/20 text-neon-lime text-xs font-semibold mb-2">
+              {uploadSuccess.isAlbum ? (
+                <>
+                  <Layers className="w-3.5 h-3.5" />
+                  <span>Album Multi-Fichiers ({uploadSuccess.filesCount} éléments)</span>
+                </>
+              ) : (
+                <>
+                  <FileGeneric className="w-3.5 h-3.5" />
+                  <span>Fichier Individuel</span>
+                </>
+              )}
+            </div>
             <h2 className="text-2xl font-heading font-bold text-[#F5F7FA]">
-              Fichier prêt et partagé !
+              {uploadSuccess.isAlbum ? "Album prêt et partagé !" : "Fichier prêt et partagé !"}
             </h2>
             <p className="text-xs sm:text-sm text-[#94A3B8] mt-1 max-w-md mx-auto">
-              Votre fichier <strong className="text-[#F5F7FA]">« {uploadSuccess.title} »</strong> est maintenant hébergé en toute sécurité sur Blipzy Cloud et accessible via votre lien unique.
+              <strong className="text-[#F5F7FA]">« {uploadSuccess.title} »</strong> est maintenant hébergé en ligne. Vos invités peuvent explorer la galerie, choisir leurs fichiers ou tout télécharger en ZIP !
             </p>
           </div>
 
@@ -202,7 +319,7 @@ export default function UploadFilePage() {
           <div className="p-4 rounded-2xl bg-[#111827] border border-[#263247] flex items-center justify-between gap-3">
             <div className="min-w-0 text-left">
               <span className="text-[10px] uppercase font-semibold text-[#64748B] block tracking-wider">
-                Lien de téléchargement
+                Lien unique de partage
               </span>
               <span className="font-mono text-xs sm:text-sm text-neon-lime truncate block mt-0.5">
                 {fullShareUrl}
@@ -234,7 +351,7 @@ export default function UploadFilePage() {
               className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#151C2B] hover:bg-[#1B2535] border border-[#263247] text-xs font-semibold text-[#F5F7FA] transition-colors"
             >
               <QrIcon className="w-4 h-4 text-neon-lime" />
-              <span>Télécharger le QR Code</span>
+              <span>Télécharger le QR Code de l'événement</span>
             </button>
 
             <Link
@@ -243,7 +360,7 @@ export default function UploadFilePage() {
               className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#151C2B] hover:bg-[#1B2535] border border-[#263247] text-xs font-semibold text-[#F5F7FA] transition-colors"
             >
               <ExternalLink className="w-4 h-4 text-signal-cyan" />
-              <span>Tester la page de téléchargement</span>
+              <span>Tester la galerie de téléchargement</span>
             </Link>
           </div>
 
@@ -251,22 +368,24 @@ export default function UploadFilePage() {
             <button
               onClick={() => {
                 setUploadSuccess(null);
-                setSelectedFile(null);
+                setSelectedFiles([]);
                 setTitle("");
+                setDescription("");
                 setCustomSlug("");
                 setPassword("");
                 setHasPassword(false);
+                setMode("single");
               }}
               className="text-xs text-[#94A3B8] hover:text-neon-lime transition-colors"
             >
-              Transférer un autre fichier
+              Créer un autre partage
             </button>
             <span className="text-[#64748B]">•</span>
             <Link
               href="/app/files"
               className="text-xs text-[#94A3B8] hover:text-[#F5F7FA] transition-colors"
             >
-              Voir tous mes fichiers
+              Voir tous mes fichiers & albums
             </Link>
           </div>
         </div>
@@ -285,34 +404,46 @@ export default function UploadFilePage() {
 
       <div>
         <h1 className="text-2xl font-heading font-bold text-[#F5F7FA]">
-          Transférer un nouveau fichier
+          Partager des fichiers & albums d'événements
         </h1>
         <p className="text-xs sm:text-sm text-[#94A3B8] mt-1">
-          Hébergez vos fichiers volumineux à haute vitesse, sécurisez l'accès par mot de passe et limitez les téléchargements.
+          Partagez un document individuel ou un album photo complet avec galerie interactive, sélection à la carte et téléchargement ZIP.
         </p>
       </div>
 
-      {/* Quota limit warnings */}
-      {quotas && quotas.usedFiles >= quotas.maxFiles && (
-        <div className="p-4 rounded-2xl bg-rose-500/10 border border-rose-500/20 flex items-start gap-3 text-xs text-rose-300">
-          <AlertCircle className="w-5 h-5 text-rose-400 shrink-0 mt-0.5" />
-          <div className="space-y-1">
-            <p className="font-semibold text-rose-200">
-              Limite de fichiers atteinte ({quotas.usedFiles} / {quotas.maxFiles})
-            </p>
-            <p className="text-rose-300/90">
-              Vous avez atteint la limite de fichiers partagés pour votre forfait {quotas.plan}. Supprimez d'anciens fichiers ou passez à un forfait supérieur pour continuer.
-            </p>
-            <Link
-              href="/pricing"
-              className="inline-flex items-center gap-1 font-semibold text-neon-lime hover:underline pt-1"
-            >
-              <Sparkles className="w-3.5 h-3.5" />
-              <span>Découvrir les forfaits Blipzy</span>
-            </Link>
-          </div>
-        </div>
-      )}
+      {/* Mode Switcher */}
+      <div className="flex items-center gap-2 p-1.5 rounded-2xl bg-[#0D1320] border border-[#263247] w-fit">
+        <button
+          type="button"
+          onClick={() => {
+            setMode("single");
+            if (selectedFiles.length > 1) {
+              setSelectedFiles(selectedFiles.slice(0, 1));
+            }
+          }}
+          className={`flex items-center gap-2 px-3.5 py-1.5 rounded-xl text-xs font-heading font-semibold transition-all ${
+            mode === "single"
+              ? "bg-neon-lime text-obsidian shadow-sm"
+              : "text-[#94A3B8] hover:text-[#F5F7FA]"
+          }`}
+        >
+          <FileGeneric className="w-3.5 h-3.5" />
+          <span>Fichier unique</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setMode("album")}
+          className={`flex items-center gap-2 px-3.5 py-1.5 rounded-xl text-xs font-heading font-semibold transition-all ${
+            mode === "album"
+              ? "bg-neon-lime text-obsidian shadow-sm"
+              : "text-[#94A3B8] hover:text-[#F5F7FA]"
+          }`}
+        >
+          <Layers className="w-3.5 h-3.5" />
+          <span>Album Événementiel (Multi-fichiers)</span>
+        </button>
+      </div>
 
       {errorMessage && (
         <div className="p-4 rounded-2xl bg-rose-500/10 border border-rose-500/20 flex items-start gap-3 text-xs text-rose-300">
@@ -323,73 +454,130 @@ export default function UploadFilePage() {
 
       <form onSubmit={handleUpload} className="space-y-5">
         <div className="p-6 rounded-3xl bg-[#0D1320] border border-[#263247] space-y-6">
-          {/* File input (Hidden) */}
+          {/* File input (Hidden, supports multiple) */}
           <input
             ref={fileInputRef}
             type="file"
+            multiple={mode === "album"}
             className="hidden"
             onChange={(e) => {
               if (e.target.files && e.target.files.length > 0) {
-                handleFileSelect(e.target.files[0]);
+                handleFilesAdded(e.target.files);
               }
             }}
           />
 
           {/* Drag & Drop Dropzone */}
-          {!selectedFile ? (
-            <div
-              onDragOver={handleDragOver}
-              onDragLeave={handleDragLeave}
-              onDrop={handleDrop}
-              onClick={() => fileInputRef.current?.click()}
-              className={`border-2 border-dashed rounded-2xl p-8 sm:p-10 text-center cursor-pointer transition-all ${
-                isDragging
-                  ? "border-neon-lime bg-neon-lime/10 scale-[1.01]"
-                  : "border-[#263247] hover:border-neon-lime/40 bg-[#111827]/40 hover:bg-[#111827]/70"
-              }`}
-            >
-              <div className="w-14 h-14 rounded-2xl bg-neon-lime/10 border border-neon-lime/20 flex items-center justify-center mx-auto mb-3 text-neon-lime">
+          <div
+            onDragOver={handleDragOver}
+            onDragLeave={handleDragLeave}
+            onDrop={handleDrop}
+            onClick={() => fileInputRef.current?.click()}
+            className={`border-2 border-dashed rounded-2xl p-7 sm:p-9 text-center cursor-pointer transition-all ${
+              isDragging
+                ? "border-neon-lime bg-neon-lime/10 scale-[1.01]"
+                : "border-[#263247] hover:border-neon-lime/40 bg-[#111827]/40 hover:bg-[#111827]/70"
+            }`}
+          >
+            <div className="w-14 h-14 rounded-2xl bg-neon-lime/10 border border-neon-lime/20 flex items-center justify-center mx-auto mb-3 text-neon-lime">
+              {mode === "album" ? (
+                <Layers className="w-7 h-7 stroke-[1.8]" />
+              ) : (
                 <UploadCloud className="w-7 h-7 stroke-[1.8]" />
-              </div>
-              <p className="font-heading font-semibold text-sm sm:text-base text-[#F5F7FA]">
-                Glissez-déposez votre fichier ici, ou{" "}
-                <span className="text-neon-lime underline">parcourez vos documents</span>
-              </p>
-              <p className="text-xs text-[#64748B] mt-1.5">
-                PDF, ZIP, DOCX, XLSX, MP4, MP3, images... (Jusqu'à{" "}
-                <strong className="text-[#94A3B8]">
-                  {quotas ? `${quotas.maxFileSizeMb} Mo` : "25 Mo"}
-                </strong>{" "}
-                avec votre forfait {quotas?.plan || "Free"})
-              </p>
+              )}
             </div>
-          ) : (
-            <div className="p-4 rounded-2xl bg-[#111827] border border-[#263247] flex items-center justify-between gap-4">
-              <div className="flex items-center gap-3.5 min-w-0">
-                <div className="w-12 h-12 rounded-xl bg-[#151C2B] border border-[#263247] flex items-center justify-center shrink-0 text-neon-lime">
-                  <FileGeneric className="w-6 h-6" />
-                </div>
-                <div className="min-w-0">
-                  <p className="font-heading font-semibold text-sm text-[#F5F7FA] truncate">
-                    {selectedFile.name}
-                  </p>
-                  <p className="text-xs text-[#64748B] font-mono mt-0.5">
-                    {formatFileSize(selectedFile.size)} • {selectedFile.type || "Fichier binaire"}
-                  </p>
-                </div>
+            <p className="font-heading font-semibold text-sm sm:text-base text-[#F5F7FA]">
+              {mode === "album"
+                ? "Glissez-déposez plusieurs photos ou fichiers ici"
+                : "Glissez-déposez votre fichier ici, ou "}
+              <span className="text-neon-lime underline">parcourez vos dossiers</span>
+            </p>
+            <p className="text-xs text-[#64748B] mt-1.5">
+              {mode === "album" ? (
+                <>
+                  Sélectionnez jusqu'à{" "}
+                  <strong className="text-[#94A3B8]">
+                    {quotas?.maxAlbumFiles || 15} fichiers
+                  </strong>{" "}
+                  ({quotas?.maxAlbumTotalSizeMb || 50} Mo au total avec votre plan {quotas?.plan || "Free"})
+                </>
+              ) : (
+                <>
+                  PDF, DOCX, ZIP, MP4, MP3, images... (Jusqu'à{" "}
+                  <strong className="text-[#94A3B8]">
+                    {quotas ? `${quotas.maxFileSizeMb} Mo` : "25 Mo"}
+                  </strong>{" "}
+                  avec votre plan {quotas?.plan || "Free"})
+                </>
+              )}
+            </p>
+          </div>
+
+          {/* Selected Files List / Gallery */}
+          {selectedFiles.length > 0 && (
+            <div className="space-y-3 pt-2">
+              <div className="flex items-center justify-between text-xs text-[#94A3B8]">
+                <span className="font-semibold text-[#F5F7FA]">
+                  {selectedFiles.length}{" "}
+                  {selectedFiles.length > 1 ? "fichiers sélectionnés" : "fichier sélectionné"}{" "}
+                  ({formatFileSize(totalBytesSelected)})
+                </span>
+
+                <button
+                  type="button"
+                  onClick={() => fileInputRef.current?.click()}
+                  className="inline-flex items-center gap-1 text-neon-lime hover:underline text-xs"
+                >
+                  <Plus className="w-3.5 h-3.5" />
+                  <span>Ajouter d'autres fichiers</span>
+                </button>
               </div>
 
-              <button
-                type="button"
-                onClick={() => {
-                  setSelectedFile(null);
-                  if (fileInputRef.current) fileInputRef.current.value = "";
-                }}
-                className="p-2 rounded-xl text-[#64748B] hover:text-rose-400 hover:bg-rose-500/10 transition-colors shrink-0"
-                title="Retirer ce fichier"
-              >
-                <X className="w-4 h-4" />
-              </button>
+              <div className="max-h-60 overflow-y-auto space-y-2 pr-1 custom-scrollbar">
+                {selectedFiles.map((file, idx) => {
+                  const isImg = file.type.startsWith("image/");
+                  const thumb = thumbnails[file.name];
+
+                  return (
+                    <div
+                      key={`${file.name}-${idx}`}
+                      className="p-2.5 rounded-xl bg-[#111827] border border-[#263247] flex items-center justify-between gap-3"
+                    >
+                      <div className="flex items-center gap-3 min-w-0">
+                        {isImg && thumb ? (
+                          /* eslint-disable-next-line @next/next/no-img-element */
+                          <img
+                            src={thumb}
+                            alt={file.name}
+                            className="w-10 h-10 rounded-lg object-cover bg-[#080B12] border border-[#263247] shrink-0"
+                          />
+                        ) : (
+                          <div className="w-10 h-10 rounded-lg bg-[#151C2B] border border-[#263247] flex items-center justify-center shrink-0 text-neon-lime">
+                            <FileGeneric className="w-5 h-5" />
+                          </div>
+                        )}
+                        <div className="min-w-0">
+                          <p className="font-medium text-xs text-[#F5F7FA] truncate">
+                            {file.name}
+                          </p>
+                          <p className="text-[10px] text-[#64748B] font-mono">
+                            {formatFileSize(file.size)}
+                          </p>
+                        </div>
+                      </div>
+
+                      <button
+                        type="button"
+                        onClick={() => removeFileAt(idx)}
+                        className="p-1.5 rounded-lg text-[#64748B] hover:text-rose-400 hover:bg-rose-500/10 transition-colors shrink-0"
+                        title="Retirer"
+                      >
+                        <X className="w-4 h-4" />
+                      </button>
+                    </div>
+                  );
+                })}
+              </div>
             </div>
           )}
 
@@ -397,11 +585,16 @@ export default function UploadFilePage() {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label className="block text-xs font-semibold text-[#F5F7FA] mb-1.5">
-                Titre d'affichage
+                {mode === "album" ? "Titre de l'album / événement" : "Titre d'affichage"}
               </label>
               <input
                 type="text"
-                placeholder="ex: Rapport Trimestriel 2026"
+                required
+                placeholder={
+                  mode === "album"
+                    ? "ex: Mariage Marc & Sophie"
+                    : "ex: Rapport Trimestriel 2026"
+                }
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 className="w-full px-3.5 py-2.5 rounded-xl bg-[#111827] border border-[#263247] text-xs text-[#F5F7FA] placeholder-[#64748B] focus:outline-none focus:border-neon-lime/50"
@@ -418,7 +611,7 @@ export default function UploadFilePage() {
                 </span>
                 <input
                   type="text"
-                  placeholder="rapport-q3"
+                  placeholder={mode === "album" ? "mariage-marc-sophie" : "rapport-q3"}
                   value={customSlug}
                   onChange={(e) =>
                     setCustomSlug(e.target.value.toLowerCase().replace(/[^a-z0-9_-]/g, ""))
@@ -428,6 +621,22 @@ export default function UploadFilePage() {
               </div>
             </div>
           </div>
+
+          {/* Description for Album */}
+          {mode === "album" && (
+            <div>
+              <label className="block text-xs font-semibold text-[#F5F7FA] mb-1.5">
+                Description ou message aux invités (Optionnel)
+              </label>
+              <textarea
+                rows={2}
+                placeholder="ex: Retrouvez toutes les photos officielles de notre soirée ! Téléchargez vos clichés préférés ou tout l'album en ZIP."
+                value={description}
+                onChange={(e) => setDescription(e.target.value)}
+                className="w-full px-3.5 py-2.5 rounded-xl bg-[#111827] border border-[#263247] text-xs text-[#F5F7FA] placeholder-[#64748B] focus:outline-none focus:border-neon-lime/50 resize-none"
+              />
+            </div>
+          )}
 
           {/* Expiration & Download Limit */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-[#1B2535]">
@@ -448,7 +657,7 @@ export default function UploadFilePage() {
                 {(quotas?.maxRetentionDays || 7) >= 365 && <option value={365}>1 an (Illimité)</option>}
               </select>
               <p className="text-[11px] text-[#64748B] mt-1">
-                Le fichier sera automatiquement rendu inaccessible après cette période.
+                Le partage sera automatiquement désactivé après cette date.
               </p>
             </div>
 
@@ -465,7 +674,7 @@ export default function UploadFilePage() {
                 className="w-full px-3.5 py-2.5 rounded-xl bg-[#111827] border border-[#263247] text-xs text-[#F5F7FA] placeholder-[#64748B] focus:outline-none focus:border-neon-lime/50"
               />
               <p className="text-[11px] text-[#64748B] mt-1">
-                Ex: 10 pour bloquer le lien après 10 téléchargements.
+                Ex: 100 pour restreindre l'accès après 100 téléchargements.
               </p>
             </div>
           </div>
@@ -479,7 +688,7 @@ export default function UploadFilePage() {
                   htmlFor="passwordToggle"
                   className="text-xs font-semibold text-[#F5F7FA] cursor-pointer"
                 >
-                  Protéger par mot de passe
+                  Protéger par mot de passe / code PIN
                 </label>
               </div>
 
@@ -497,7 +706,7 @@ export default function UploadFilePage() {
                 <input
                   type={showPassword ? "text" : "password"}
                   required={hasPassword}
-                  placeholder="Définir un mot de passe secret..."
+                  placeholder="Définir un code secret pour les invités..."
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   className="w-full pr-10 pl-3.5 py-2.5 rounded-xl bg-[#111827] border border-[#263247] text-xs text-[#F5F7FA] placeholder-[#64748B] focus:outline-none focus:border-amber-400/50"
@@ -519,7 +728,9 @@ export default function UploadFilePage() {
               <div className="flex justify-between text-xs text-[#94A3B8]">
                 <span className="flex items-center gap-2">
                   <UploadCloud className="w-3.5 h-3.5 text-neon-lime animate-pulse" />
-                  Téléversement sécurisé en cours...
+                  {mode === "album"
+                    ? `Téléversement de l'album (${selectedFiles.length} fichiers)...`
+                    : "Téléversement sécurisé en cours..."}
                 </span>
                 <span className="font-mono text-neon-lime font-bold">{uploadProgress}%</span>
               </div>
@@ -543,11 +754,21 @@ export default function UploadFilePage() {
           </Link>
           <button
             type="submit"
-            disabled={isSubmitting || !selectedFile || (quotas ? quotas.usedFiles >= quotas.maxFiles : false)}
+            disabled={isSubmitting || selectedFiles.length === 0}
             className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-neon-lime text-obsidian text-xs font-heading font-semibold hover:bg-lime-hover transition-all disabled:opacity-50 shadow-[0_0_20px_rgba(199,255,0,0.2)]"
           >
-            <UploadCloud className="w-4 h-4 stroke-[2.5]" />
-            <span>{isSubmitting ? `Téléversement (${uploadProgress}%)...` : "Téléverser et Partager"}</span>
+            {mode === "album" ? (
+              <Layers className="w-4 h-4 stroke-[2.5]" />
+            ) : (
+              <UploadCloud className="w-4 h-4 stroke-[2.5]" />
+            )}
+            <span>
+              {isSubmitting
+                ? `Téléversement (${uploadProgress}%)...`
+                : mode === "album"
+                ? `Publier l'Album (${selectedFiles.length} fichiers)`
+                : "Téléverser et Partager"}
+            </span>
           </button>
         </div>
       </form>
