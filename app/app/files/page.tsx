@@ -28,6 +28,8 @@ import {
   Eye,
   BarChart3,
   Layers,
+  ChevronDown,
+  ChevronRight,
 } from "lucide-react";
 import {
   filesApi,
@@ -48,6 +50,16 @@ export default function FilesPage() {
   const [activeTab, setActiveTab] = useState<"all" | "albums" | "files">("all");
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [deletingId, setDeletingId] = useState<string | null>(null);
+  const [expandedAlbumIds, setExpandedAlbumIds] = useState<Set<string>>(new Set());
+
+  const toggleAlbumExpanded = (id: string) => {
+    setExpandedAlbumIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  };
 
   const fetchFilesAndQuotas = async () => {
     setLoading(true);
@@ -374,143 +386,211 @@ export default function FilesPage() {
                   filteredAlbums.map((album) => {
                     const isExpired = album.isExpired;
                     const isLimitReached = album.isLimitReached;
+                    const isExpanded = expandedAlbumIds.has(album.id);
 
                     return (
-                      <tr
-                        key={album.id}
-                        className="hover:bg-[#111827]/60 transition-colors group bg-neon-lime/[0.015]"
-                      >
-                        <td className="py-4 px-4">
-                          <div className="flex items-center gap-3">
-                            <div className="w-10 h-10 rounded-xl bg-neon-lime/10 border border-neon-lime/20 flex items-center justify-center shrink-0 text-neon-lime">
-                              <Layers className="w-5 h-5" />
-                            </div>
-                            <div className="min-w-0">
-                              <div className="flex items-center gap-2">
-                                <Link
-                                  href={`/f/${album.slug}`}
-                                  target="_blank"
-                                  className="font-heading font-bold text-sm text-[#F5F7FA] hover:text-neon-lime transition-colors truncate max-w-xs sm:max-w-md block"
-                                >
-                                  {album.title}
-                                </Link>
-                                <span className="px-1.5 py-0.5 rounded text-[9px] font-mono font-semibold bg-neon-lime/10 text-neon-lime border border-neon-lime/20 shrink-0">
-                                  ALBUM ({album.filesCount})
-                                </span>
-                                {album.hasPassword && (
-                                  <span
-                                    title="Protégé par code PIN"
-                                    className="shrink-0 text-amber-400 p-0.5 rounded bg-amber-400/10 border border-amber-400/20"
+                      <React.Fragment key={album.id}>
+                        <tr
+                          className="hover:bg-[#111827]/60 transition-colors group bg-neon-lime/[0.015]"
+                        >
+                          <td className="py-4 px-4">
+                            <div className="flex items-start gap-3">
+                              <div className="w-10 h-10 rounded-xl bg-neon-lime/10 border border-neon-lime/20 flex items-center justify-center shrink-0 text-neon-lime mt-0.5">
+                                <Layers className="w-5 h-5" />
+                              </div>
+                              <div className="min-w-0">
+                                <div className="flex items-center gap-2">
+                                  <Link
+                                    href={`/f/${album.slug}`}
+                                    target="_blank"
+                                    className="font-heading font-bold text-sm text-[#F5F7FA] hover:text-neon-lime transition-colors truncate max-w-xs sm:max-w-md block"
                                   >
-                                    <Lock className="w-3 h-3" />
+                                    {album.title}
+                                  </Link>
+                                  <span className="px-1.5 py-0.5 rounded text-[9px] font-mono font-semibold bg-neon-lime/10 text-neon-lime border border-neon-lime/20 shrink-0">
+                                    ALBUM ({album.filesCount})
                                   </span>
-                                )}
-                              </div>
-                              <div className="flex items-center gap-2 text-[11px] text-[#64748B] font-mono mt-0.5">
-                                <span className="text-neon-lime/90 truncate">/f/{album.slug}</span>
-                                {album.description && (
-                                  <>
-                                    <span>•</span>
-                                    <span className="truncate max-w-[200px]" title={album.description}>
-                                      {album.description}
+                                  {album.hasPassword && (
+                                    <span
+                                      title="Protégé par code PIN"
+                                      className="shrink-0 text-amber-400 p-0.5 rounded bg-amber-400/10 border border-amber-400/20"
+                                    >
+                                      <Lock className="w-3 h-3" />
                                     </span>
-                                  </>
-                                )}
+                                  )}
+                                </div>
+                                <div className="flex items-center gap-2 text-[11px] text-[#64748B] font-mono mt-0.5">
+                                  <span className="text-neon-lime/90 truncate">/f/{album.slug}</span>
+                                  {album.description && (
+                                    <>
+                                      <span>•</span>
+                                      <span className="truncate max-w-[200px]" title={album.description}>
+                                        {album.description}
+                                      </span>
+                                    </>
+                                  )}
+                                </div>
+                                <button
+                                  type="button"
+                                  onClick={() => toggleAlbumExpanded(album.id)}
+                                  className="inline-flex items-center gap-1.5 text-[11px] font-medium text-neon-lime hover:underline mt-1.5"
+                                >
+                                  <ChevronDown className={`w-3.5 h-3.5 transition-transform duration-200 ${isExpanded ? "rotate-180" : ""}`} />
+                                  <span>{isExpanded ? "Masquer les fichiers" : `Afficher les ${album.filesCount} fichiers`}</span>
+                                </button>
                               </div>
                             </div>
-                          </div>
-                        </td>
+                          </td>
 
-                        <td className="py-4 px-4 font-mono text-neon-lime font-medium whitespace-nowrap">
-                          {formatFileSize(album.totalSize)}
-                        </td>
+                          <td className="py-4 px-4 font-mono text-neon-lime font-medium whitespace-nowrap">
+                            {formatFileSize(album.totalSize)}
+                          </td>
 
-                        <td className="py-4 px-4 text-center font-heading font-bold text-sm text-[#F5F7FA] whitespace-nowrap">
-                          {album.downloadsCount.toLocaleString()}
-                          {album.maxDownloads && (
-                            <span className="text-[#64748B] font-normal text-xs ml-1">
-                              / {album.maxDownloads}
-                            </span>
-                          )}
-                        </td>
+                          <td className="py-4 px-4 text-center font-heading font-bold text-sm text-[#F5F7FA] whitespace-nowrap">
+                            {album.downloadsCount.toLocaleString()}
+                            {album.maxDownloads && (
+                              <span className="text-[#64748B] font-normal text-xs ml-1">
+                                / {album.maxDownloads}
+                              </span>
+                            )}
+                          </td>
 
-                        <td className="py-4 px-4 text-center text-xs text-[#94A3B8] font-mono whitespace-nowrap">
-                          {album.viewsCount.toLocaleString()}
-                        </td>
+                          <td className="py-4 px-4 text-center text-xs text-[#94A3B8] font-mono whitespace-nowrap">
+                            {album.viewsCount.toLocaleString()}
+                          </td>
 
-                        <td className="py-4 px-4 text-center text-[#94A3B8] font-mono text-[11px] whitespace-nowrap">
-                          {album.expiresAt ? (
-                            <span className={isExpired ? "text-rose-400 font-semibold" : "text-[#94A3B8]"}>
-                              {new Date(album.expiresAt).toLocaleDateString("fr-FR", {
-                                day: "2-digit",
-                                month: "short",
-                                year: "numeric",
-                              })}
-                            </span>
-                          ) : (
-                            <span className="text-[#64748B]">Sans fin</span>
-                          )}
-                        </td>
+                          <td className="py-4 px-4 text-center text-[#94A3B8] font-mono text-[11px] whitespace-nowrap">
+                            {album.expiresAt ? (
+                              <span className={isExpired ? "text-rose-400 font-semibold" : "text-[#94A3B8]"}>
+                                {new Date(album.expiresAt).toLocaleDateString("fr-FR", {
+                                  day: "2-digit",
+                                  month: "short",
+                                  year: "numeric",
+                                })}
+                              </span>
+                            ) : (
+                              <span className="text-[#64748B]">Sans fin</span>
+                            )}
+                          </td>
 
-                        <td className="py-4 px-4 text-center whitespace-nowrap">
-                          {isExpired ? (
-                            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-rose-500/10 text-rose-400 border border-rose-500/20">
-                              Expiré
-                            </span>
-                          ) : isLimitReached ? (
-                            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-amber-500/10 text-amber-400 border border-amber-500/20">
-                              Limite atteinte
-                            </span>
-                          ) : (
-                            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
-                              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
-                              Actif
-                            </span>
-                          )}
-                        </td>
+                          <td className="py-4 px-4 text-center whitespace-nowrap">
+                            {isExpired ? (
+                              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-rose-500/10 text-rose-400 border border-rose-500/20">
+                                Expiré
+                              </span>
+                            ) : isLimitReached ? (
+                              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-amber-500/10 text-amber-400 border border-amber-500/20">
+                                Limite atteinte
+                              </span>
+                            ) : (
+                              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+                                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+                                Actif
+                              </span>
+                            )}
+                          </td>
 
-                        <td className="py-4 px-4 text-right whitespace-nowrap">
-                          <div className="flex items-center justify-end gap-1">
-                            <button
-                              onClick={() => copyShareLink(album.slug)}
-                              className="p-2 rounded-lg text-[#94A3B8] hover:text-[#F5F7FA] hover:bg-[#151C2B] transition-colors"
-                              title="Copier le lien de l'album"
-                            >
-                              <Copy className="w-4 h-4" />
-                            </button>
+                          <td className="py-4 px-4 text-right whitespace-nowrap">
+                            <div className="flex items-center justify-end gap-1">
+                              <button
+                                onClick={() => copyShareLink(album.slug)}
+                                className="p-2 rounded-lg text-[#94A3B8] hover:text-[#F5F7FA] hover:bg-[#151C2B] transition-colors"
+                                title="Copier le lien de l'album"
+                              >
+                                <Copy className="w-4 h-4" />
+                              </button>
 
-                            <button
-                              onClick={() => handleDownloadQr(album.slug, album.title)}
-                              className="p-2 rounded-lg text-[#94A3B8] hover:text-neon-lime hover:bg-[#151C2B] transition-colors"
-                              title="Télécharger le QR Code de l'album"
-                            >
-                              <QrIcon className="w-4 h-4" />
-                            </button>
+                              <button
+                                onClick={() => handleDownloadQr(album.slug, album.title)}
+                                className="p-2 rounded-lg text-[#94A3B8] hover:text-neon-lime hover:bg-[#151C2B] transition-colors"
+                                title="Télécharger le QR Code de l'album"
+                              >
+                                <QrIcon className="w-4 h-4" />
+                              </button>
 
-                            <Link
-                              href={`/f/${album.slug}`}
-                              target="_blank"
-                              className="p-2 rounded-lg text-[#94A3B8] hover:text-signal-cyan hover:bg-[#151C2B] transition-colors"
-                              title="Ouvrir la galerie publique"
-                            >
-                              <ExternalLink className="w-4 h-4" />
-                            </Link>
+                              <Link
+                                href={`/f/${album.slug}`}
+                                target="_blank"
+                                className="p-2 rounded-lg text-[#94A3B8] hover:text-signal-cyan hover:bg-[#151C2B] transition-colors"
+                                title="Ouvrir la galerie publique"
+                              >
+                                <ExternalLink className="w-4 h-4" />
+                              </Link>
 
-                            <button
-                              onClick={() => handleDeleteAlbum(album.id, album.title)}
-                              disabled={deletingId === album.id}
-                              className="p-2 rounded-lg text-[#64748B] hover:text-[#EF4444] hover:bg-[#EF4444]/10 transition-colors disabled:opacity-50"
-                              title="Supprimer définitivement l'album"
-                            >
-                              {deletingId === album.id ? (
-                                <Loader2 className="w-4 h-4 animate-spin text-rose-400" />
-                              ) : (
-                                <Trash2 className="w-4 h-4" />
-                              )}
-                            </button>
-                          </div>
-                        </td>
-                      </tr>
+                              <button
+                                onClick={() => handleDeleteAlbum(album.id, album.title)}
+                                disabled={deletingId === album.id}
+                                className="p-2 rounded-lg text-[#64748B] hover:text-[#EF4444] hover:bg-[#EF4444]/10 transition-colors disabled:opacity-50"
+                                title="Supprimer définitivement l'album"
+                              >
+                                {deletingId === album.id ? (
+                                  <Loader2 className="w-4 h-4 animate-spin text-rose-400" />
+                                ) : (
+                                  <Trash2 className="w-4 h-4" />
+                                )}
+                              </button>
+                            </div>
+                          </td>
+                        </tr>
+
+                        {isExpanded && album.files && album.files.length > 0 && (
+                          <tr className="bg-[#090D16]">
+                            <td colSpan={7} className="p-0">
+                              <div className="p-4 sm:p-5 border-y border-[#1B2535] bg-[#090D16] space-y-3">
+                                <div className="flex items-center justify-between text-xs text-[#94A3B8] font-mono pb-2 border-b border-[#1B2535]/80">
+                                  <span className="font-medium text-[#F5F7FA]">
+                                    Fichiers de l'album « {album.title} » ({album.files.length})
+                                  </span>
+                                  <span>Volume total : {formatFileSize(album.totalSize)}</span>
+                                </div>
+                                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+                                  {album.files.map((subFile) => (
+                                    <div
+                                      key={subFile.id}
+                                      className="flex items-center justify-between gap-2.5 p-2.5 rounded-xl bg-[#0D1320] border border-[#263247] hover:border-[#3B4C68] transition-colors"
+                                    >
+                                      <div className="flex items-center gap-2.5 min-w-0">
+                                        <div className="w-8 h-8 rounded-lg bg-[#111827] flex items-center justify-center shrink-0">
+                                          {getFileIcon(subFile.extension)}
+                                        </div>
+                                        <div className="min-w-0">
+                                          <p
+                                            className="text-xs font-semibold text-[#F5F7FA] truncate"
+                                            title={subFile.originalName}
+                                          >
+                                            {subFile.title || subFile.originalName}
+                                          </p>
+                                          <p className="text-[10px] text-[#64748B] font-mono">
+                                            {formatFileSize(subFile.fileSize)} • .{subFile.extension}
+                                          </p>
+                                        </div>
+                                      </div>
+                                      <div className="flex items-center gap-1 shrink-0">
+                                        <button
+                                          type="button"
+                                          onClick={() => copyShareLink(subFile.slug)}
+                                          className="p-1.5 rounded-lg text-[#94A3B8] hover:text-[#F5F7FA] hover:bg-[#1B2535] transition-colors"
+                                          title="Copier le lien direct de ce fichier"
+                                        >
+                                          <Copy className="w-3.5 h-3.5" />
+                                        </button>
+                                        <Link
+                                          href={`/f/${subFile.slug}`}
+                                          target="_blank"
+                                          className="p-1.5 rounded-lg text-[#94A3B8] hover:text-signal-cyan hover:bg-[#1B2535] transition-colors"
+                                          title="Ouvrir la page du fichier"
+                                        >
+                                          <ExternalLink className="w-3.5 h-3.5" />
+                                        </Link>
+                                      </div>
+                                    </div>
+                                  ))}
+                                </div>
+                              </div>
+                            </td>
+                          </tr>
+                        )}
+                      </React.Fragment>
                     );
                   })}
 

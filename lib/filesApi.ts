@@ -187,8 +187,19 @@ export const filesApi = {
       }
 
       const body = await res.json();
-      const files = Array.isArray(body?.files) ? body.files : (Array.isArray(body) ? body : []);
-      const albums = Array.isArray(body?.albums) ? body.albums : [];
+      const data = body?.data !== undefined ? body.data : body;
+      const files = Array.isArray(data?.files)
+        ? data.files
+        : Array.isArray(data)
+        ? data
+        : Array.isArray(body?.files)
+        ? body.files
+        : [];
+      const albums = Array.isArray(data?.albums)
+        ? data.albums
+        : Array.isArray(body?.albums)
+        ? body.albums
+        : [];
       return { files, albums };
     } catch (err) {
       console.warn('Erreur chargement fichiers:', err);
@@ -496,7 +507,7 @@ export const filesApi = {
     if (!res.ok) {
       throw new Error(body?.message || 'Erreur lors de la vérification.');
     }
-    return body;
+    return body?.data !== undefined ? body.data : body;
   },
 
   /**
@@ -515,7 +526,7 @@ export const filesApi = {
     if (!res.ok) {
       throw new Error(body?.message || 'Erreur lors de la vérification.');
     }
-    return body;
+    return body?.data !== undefined ? body.data : body;
   },
 
   /**
