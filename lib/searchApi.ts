@@ -99,6 +99,16 @@ export const searchApi = {
       throw new Error(body?.message || 'Erreur lors de la recherche.');
     }
 
-    return body.data || body;
+    const payload = body?.data !== undefined ? body.data : body;
+    const cleanData = payload?.links ? payload : payload?.data?.links ? payload.data : payload;
+
+    return {
+      links: Array.isArray(cleanData?.links) ? cleanData.links : [],
+      qrCodes: Array.isArray(cleanData?.qrCodes) ? cleanData.qrCodes : [],
+      files: Array.isArray(cleanData?.files) ? cleanData.files : [],
+      albums: Array.isArray(cleanData?.albums) ? cleanData.albums : [],
+      forms: Array.isArray(cleanData?.forms) ? cleanData.forms : [],
+      total: typeof cleanData?.total === 'number' ? cleanData.total : 0,
+    };
   },
 };
