@@ -3,40 +3,42 @@
 import React, { useState } from "react";
 import { MotionReveal } from "@/components/ui/MotionReveal";
 import { PlusCircle, Share2, Inbox, LineChart } from "lucide-react";
-
-const steps = [
-  {
-    step: "01",
-    title: "Create",
-    headline: "Créez en 20 secondes",
-    desc: "Collez une URL longue, uploadez un fichier ou composez un formulaire avec nos blocs intuitifs.",
-    icon: PlusCircle,
-  },
-  {
-    step: "02",
-    title: "Share",
-    headline: "Partagez n'importe où",
-    desc: "Diffusez votre lien court sur WhatsApp, imprimez le QR code haute définition sur vos supports.",
-    icon: Share2,
-  },
-  {
-    step: "03",
-    title: "Collect",
-    headline: "Collectez les réponses",
-    desc: "Recevez les soumissions de formulaires, distribuez vos fichiers et enregistrez chaque interaction.",
-    icon: Inbox,
-  },
-  {
-    step: "04",
-    title: "Track",
-    headline: "Suivez en temps réel",
-    desc: "Mesurez vos clics, scans QR et téléchargements depuis un tableau de bord lisible et sans jargon.",
-    icon: LineChart,
-  },
-];
+import { useLanguage } from "@/lib/LanguageContext";
 
 export function WorkflowSection() {
+  const { t } = useLanguage();
   const [activeStep, setActiveStep] = useState<number | null>(null);
+
+  const steps = [
+    {
+      step: "01",
+      title: t.workflow.step1Title,
+      headline: t.workflow.step1Headline,
+      desc: t.workflow.step1Desc,
+      icon: PlusCircle,
+    },
+    {
+      step: "02",
+      title: t.workflow.step2Title,
+      headline: t.workflow.step2Headline,
+      desc: t.workflow.step2Desc,
+      icon: Share2,
+    },
+    {
+      step: "03",
+      title: t.workflow.step3Title,
+      headline: t.workflow.step3Headline,
+      desc: t.workflow.step3Desc,
+      icon: Inbox,
+    },
+    {
+      step: "04",
+      title: t.workflow.step4Title,
+      headline: t.workflow.step4Headline,
+      desc: t.workflow.step4Desc,
+      icon: LineChart,
+    },
+  ];
 
   return (
     <section className="py-20 sm:py-24 bg-[#080B12] border-t border-[#1B2535]">
@@ -44,13 +46,13 @@ export function WorkflowSection() {
         <MotionReveal direction="up" duration={0.7}>
           <div className="max-w-3xl mb-14 text-left">
             <span className="inline-flex items-center gap-2 px-3 py-1 rounded-md bg-[#0D1320] border border-[#263247] text-[#94A3B8] text-[11px] font-semibold uppercase tracking-widest mb-4">
-              Workflow Blipzy
+              {t.workflow.badge}
             </span>
             <h2 className="text-3xl sm:text-5xl font-heading font-bold tracking-tight text-[#F5F7FA] leading-tight">
-              Create. Share. Collect. Track.
+              {t.workflow.title}
             </h2>
             <p className="mt-3 text-base text-[#94A3B8]">
-              Un cheminement en 4 étapes simples pour transformer n&apos;importe quel contenu en ressource traçable.
+              {t.workflow.subtitle}
             </p>
           </div>
         </MotionReveal>
@@ -60,7 +62,7 @@ export function WorkflowSection() {
             const Icon = item.icon;
             const isHovered = activeStep === index;
             return (
-              <MotionReveal key={item.title} delay={index * 0.12} direction="up">
+              <MotionReveal key={item.step} delay={index * 0.12} direction="up">
                 <div
                   onMouseEnter={() => setActiveStep(index)}
                   onMouseLeave={() => setActiveStep(null)}
@@ -95,8 +97,8 @@ export function WorkflowSection() {
                   <div className={`mt-6 pt-4 border-t transition-colors text-xs font-mono flex items-center justify-between ${
                     isHovered ? "border-neon-lime/20 text-neon-lime" : "border-[#1B2535] text-[#64748B]"
                   }`}>
-                    <span>Étape {index + 1} sur 4</span>
-                    {isHovered && <span className="text-[10px]">● Actif</span>}
+                    <span>{t.workflow.stepIndicator(index + 1)}</span>
+                    {isHovered && <span className="text-[10px]">{t.workflow.activeBadge}</span>}
                   </div>
                 </div>
               </MotionReveal>

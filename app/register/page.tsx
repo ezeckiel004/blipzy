@@ -4,12 +4,14 @@ import React, { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, CheckCircle2, Loader2, AlertCircle } from "lucide-react";
+import { ArrowLeft, CheckCircle2, Loader2, AlertCircle, Globe } from "lucide-react";
 import { useAuth } from "@/lib/AuthContext";
+import { useLanguage } from "@/lib/LanguageContext";
 
 export default function RegisterPage() {
   const router = useRouter();
   const { register } = useAuth();
+  const { language, toggleLanguage, t } = useLanguage();
 
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -22,7 +24,7 @@ export default function RegisterPage() {
     setError(null);
 
     if (password.length < 8) {
-      setError("Le mot de passe doit contenir au moins 8 caractères.");
+      setError(t.register.passwordMinLength);
       return;
     }
 
@@ -32,7 +34,7 @@ export default function RegisterPage() {
       const res = await register(email, password, name);
       router.push(`/verify-email?email=${encodeURIComponent(res.email)}`);
     } catch (err: any) {
-      setError(err?.message || "Une erreur est survenue lors de la création du compte.");
+      setError(err?.message || t.register.errorGeneric);
     } finally {
       setLoading(false);
     }
@@ -40,13 +42,25 @@ export default function RegisterPage() {
 
   return (
     <div className="min-h-screen bg-[#080B12] flex flex-col justify-center py-12 sm:px-6 lg:px-8 text-[#F5F7FA]">
-      <div className="sm:mx-auto sm:w-full sm:max-w-md text-center">
-        <Link
-          href="/"
-          className="inline-flex items-center gap-2 mb-6 text-sm font-medium text-[#94A3B8] hover:text-[#F5F7FA] transition-colors"
-        >
-          <ArrowLeft className="w-4 h-4" /> Retour à l&apos;accueil
-        </Link>
+      <div className="sm:mx-auto sm:w-full sm:max-w-md text-center px-4">
+        <div className="flex items-center justify-between mb-6">
+          <Link
+            href="/"
+            className="inline-flex items-center gap-2 text-sm font-medium text-[#94A3B8] hover:text-[#F5F7FA] transition-colors"
+          >
+            <ArrowLeft className="w-4 h-4" /> {t.common.backToHome}
+          </Link>
+          <button
+            onClick={toggleLanguage}
+            type="button"
+            className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#0D1320] hover:bg-[#172033] border border-[#263247] text-xs font-semibold text-[#F5F7FA] transition-colors cursor-pointer"
+            title={t.nav.switchLanguage}
+          >
+            <Globe className="w-3.5 h-3.5 text-neon-lime" />
+            <span className="uppercase">{language}</span>
+          </button>
+        </div>
+
         <div className="relative w-14 h-14 mx-auto mb-4 flex items-center justify-center drop-shadow-[0_0_16px_rgba(59,130,246,0.35)]">
           <Image
             src="/blipzy-icon.png"
@@ -58,10 +72,10 @@ export default function RegisterPage() {
           />
         </div>
         <h2 className="text-3xl font-heading font-bold tracking-tight text-[#F5F7FA]">
-          Créez votre compte Blipzy
+          {t.register.title}
         </h2>
         <p className="mt-2 text-sm text-[#94A3B8]">
-          Démarrez gratuitement en 30 secondes, sans carte bancaire.
+          {t.register.subtitle}
         </p>
       </div>
 
@@ -77,13 +91,13 @@ export default function RegisterPage() {
           <form className="space-y-4" onSubmit={handleSubmit}>
             <div>
               <label className="block text-xs font-semibold uppercase tracking-wider text-[#94A3B8] mb-1.5">
-                Nom complet ou organisation
+                {t.register.nameLabel}
               </label>
               <input
                 type="text"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                placeholder="Ex: Sophie Laurent"
+                placeholder={t.register.namePlaceholder}
                 className="w-full px-4 py-3 rounded-2xl bg-[#111827] border border-[#263247] focus:outline-none focus:border-neon-lime text-sm text-[#F5F7FA] placeholder-[#64748B] transition-colors"
                 required
               />
@@ -91,13 +105,13 @@ export default function RegisterPage() {
 
             <div>
               <label className="block text-xs font-semibold uppercase tracking-wider text-[#94A3B8] mb-1.5">
-                Adresse email
+                {t.register.emailLabel}
               </label>
               <input
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="vous@exemple.com"
+                placeholder={t.register.emailPlaceholder}
                 className="w-full px-4 py-3 rounded-2xl bg-[#111827] border border-[#263247] focus:outline-none focus:border-neon-lime text-sm text-[#F5F7FA] placeholder-[#64748B] transition-colors"
                 required
               />
@@ -105,7 +119,7 @@ export default function RegisterPage() {
 
             <div>
               <label className="block text-xs font-semibold uppercase tracking-wider text-[#94A3B8] mb-1.5">
-                Mot de passe (8+ caractères)
+                {t.register.passwordLabel}
               </label>
               <input
                 type="password"
@@ -119,7 +133,7 @@ export default function RegisterPage() {
 
             <div className="py-2">
               <span className="flex items-center gap-1.5 text-xs text-[#22C55E] font-medium">
-                <CheckCircle2 className="w-3.5 h-3.5" /> Forfait gratuit à vie (10 liens &amp; QR/mois, 1 formulaire)
+                <CheckCircle2 className="w-3.5 h-3.5" /> {t.register.freeBenefit}
               </span>
             </div>
 
@@ -131,18 +145,18 @@ export default function RegisterPage() {
               {loading ? (
                 <>
                   <Loader2 className="w-4 h-4 animate-spin" />
-                  Création du compte...
+                  {t.register.submitting}
                 </>
               ) : (
-                "Créer mon compte"
+                t.register.submit
               )}
             </button>
           </form>
 
           <div className="mt-6 pt-4 border-t border-[#1B2535] text-center text-xs text-[#94A3B8]">
-            Déjà inscrit ?{" "}
+            {t.register.hasAccount}{" "}
             <Link href="/login" className="font-semibold text-neon-lime hover:underline">
-              Se connecter
+              {t.register.logIn}
             </Link>
           </div>
         </div>

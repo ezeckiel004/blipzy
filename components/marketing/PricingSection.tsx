@@ -1,98 +1,41 @@
 "use client";
 
 import React, { useState } from "react";
-import Link from "next/link";
 import { MotionReveal } from "@/components/ui/MotionReveal";
 import { DotsMorphButton } from "@/components/ui/DotsMorphButton";
 import { Check } from "lucide-react";
-
-interface PricingPlan {
-  name: string;
-  price: string;
-  period: string;
-  tagline: string;
-  popular?: boolean;
-  ctaText: string;
-  ctaVariant: "lime" | "outline" | "dark";
-  features: string[];
-}
-
-const plans: PricingPlan[] = [
-  {
-    name: "Free",
-    price: "0 FCFA",
-    period: "gratuit à vie",
-    tagline: "Idéal pour tester la plateforme sans aucun engagement ni carte bancaire.",
-    ctaText: "Commencer gratuitement",
-    ctaVariant: "outline",
-    features: [
-      "10 liens courts par mois",
-      "10 QR codes dynamiques",
-      "1 formulaire actif",
-      "5 fichiers partagés (max 25 Mo / fichier)",
-      "Rétention des fichiers 7 jours",
-      "Statistiques de base (7 jours)",
-      "Badge Blipzy discret",
-    ],
-  },
-  {
-    name: "Starter",
-    price: "2 500 FCFA",
-    period: "par mois (~4 €)",
-    tagline: "Pour les indépendants, commerçants locaux et professionnels actifs.",
-    popular: true,
-    ctaText: "Démarrer avec Starter",
-    ctaVariant: "lime",
-    features: [
-      "100 liens courts par mois",
-      "100 QR codes dynamiques modifiables",
-      "5 formulaires en ligne actifs",
-      "50 fichiers (max 100 Mo / fichier)",
-      "Rétention des fichiers 30 jours",
-      "Historique statistique 30 jours",
-      "Suppression de la marque Blipzy",
-      "Support prioritaire WhatsApp",
-    ],
-  },
-  {
-    name: "Pro",
-    price: "7 000 FCFA",
-    period: "par mois (~11 €)",
-    tagline: "Pour les organisateurs réguliers d'événements, créateurs et PME en croissance.",
-    ctaText: "Passer au plan Pro",
-    ctaVariant: "dark",
-    features: [
-      "Liens courts ILLIMITÉS",
-      "QR codes dynamiques ILLIMITÉS",
-      "Formulaires ILLIMITÉS",
-      "200 fichiers (max 500 Mo / fichier)",
-      "Rétention des fichiers 90 jours",
-      "Historique complet + Export CSV",
-      "Personnalisation du logo sur QR",
-      "Pages de téléchargement personnalisées",
-    ],
-  },
-  {
-    name: "Business",
-    price: "20 000 FCFA",
-    period: "par mois (~30 €)",
-    tagline: "Pour les agences, associations d'envergure, écoles et structures exigeantes.",
-    ctaText: "Découvrir Business",
-    ctaVariant: "outline",
-    features: [
-      "Tout ce qui est dans le plan Pro",
-      "3 sièges utilisateurs inclus",
-      "Fichiers jusqu'à 1 Go par envoi",
-      "Rétention fichiers prolongée",
-      "Domaine personnalisé inclus",
-      "Statistiques avancées & Export multi-comptes",
-      "Support dédié & Onboarding personnalisé",
-    ],
-  },
-];
+import { useLanguage } from "@/lib/LanguageContext";
 
 export function PricingSection() {
+  const { t } = useLanguage();
   const [hoveredPlan, setHoveredPlan] = useState<string | null>(null);
+
+  const plans = [
+    {
+      key: "free",
+      ...t.pricing.plans.free,
+      popular: false,
+      ctaVariant: "outline" as const,
+    },
+    {
+      key: "starter",
+      ...t.pricing.plans.starter,
+      popular: true,
+      ctaVariant: "lime" as const,
+    },
+    {
+      key: "pro",
+      ...t.pricing.plans.pro,
+      popular: false,
+      ctaVariant: "dark" as const,
+    },
+    {
+      key: "business",
+      ...t.pricing.plans.business,
+      popular: false,
+      ctaVariant: "outline" as const,
+    },
+  ];
 
   return (
     <section id="pricing" className="py-20 sm:py-28 bg-[#080B12] relative overflow-hidden text-[#F5F7FA]">
@@ -103,13 +46,13 @@ export function PricingSection() {
         <MotionReveal direction="up" duration={0.7}>
           <div className="text-center max-w-3xl mx-auto mb-16">
             <span className="inline-flex items-center gap-2 px-3 py-1 rounded-md bg-[#0D1320] border border-[#263247] text-neon-lime text-[11px] font-semibold uppercase tracking-widest mb-4">
-              Tarifs clairs en FCFA
+              {t.pricing.badge}
             </span>
             <h2 className="text-4xl sm:text-5xl font-heading font-bold tracking-tight text-[#F5F7FA] leading-tight">
-              Des tarifs adaptés, sans engagement.
+              {t.pricing.title}
             </h2>
             <p className="mt-3 text-base sm:text-lg text-[#94A3B8]">
-              Commencez gratuitement. Évoluez au rythme de votre activité.
+              {t.pricing.subtitle}
             </p>
           </div>
         </MotionReveal>
@@ -118,25 +61,33 @@ export function PricingSection() {
           {plans.map((plan, index) => {
             const isHovered = hoveredPlan === plan.name;
             return (
-              <MotionReveal key={plan.name} delay={index * 0.1} direction="up">
+              <MotionReveal key={plan.key} delay={index * 0.1} direction="up">
                 <div
                   onMouseEnter={() => setHoveredPlan(plan.name)}
                   onMouseLeave={() => setHoveredPlan(null)}
                   className={`relative rounded-3xl p-6 sm:p-7 flex flex-col justify-between transition-all duration-300 h-full ${
                     plan.popular
-                      ? `bg-[#0D1320] border-2 border-neon-lime shadow-[0_0_35px_var(--color-neon-lime)]/20 ${isHovered ? "-translate-y-2 scale-[1.03]" : "scale-[1.01]"}`
-                      : `bg-[#0D1320] border ${isHovered ? "border-[#344158] -translate-y-2 shadow-xl shadow-black/40" : "border-[#263247]"}`
+                      ? `bg-[#0D1320] border-2 border-neon-lime shadow-[0_0_35px_var(--color-neon-lime)]/20 ${
+                          isHovered ? "-translate-y-2 scale-[1.03]" : "scale-[1.01]"
+                        }`
+                      : `bg-[#0D1320] border ${
+                          isHovered
+                            ? "border-[#344158] -translate-y-2 shadow-xl shadow-black/40"
+                            : "border-[#263247]"
+                        }`
                   }`}
                 >
                   {plan.popular && (
                     <div className="absolute -top-3 left-1/2 -translate-x-1/2 px-3.5 py-0.5 rounded-full bg-neon-lime text-obsidian text-[11px] font-bold uppercase tracking-wider shadow-sm">
-                      Le plus populaire
+                      {t.pricing.popularBadge}
                     </div>
                   )}
 
                   <div>
                     <div className="flex items-center justify-between mb-4">
-                      <h3 className="text-lg font-heading font-bold text-[#F5F7FA]">{plan.name}</h3>
+                      <h3 className="text-lg font-heading font-bold text-[#F5F7FA]">
+                        {plan.name}
+                      </h3>
                     </div>
 
                     <div className="mb-4">
@@ -162,20 +113,20 @@ export function PricingSection() {
                     </div>
                   </div>
 
-                  <div className="mt-8 pt-6 border-t border-[#1B2535]">
+                  <div className="mt-8 pt-4">
                     <DotsMorphButton
                       href="/register"
-                      fullWidth
-                      size="sm"
+                      size="md"
                       variant={
                         plan.ctaVariant === "lime"
                           ? "primary"
                           : plan.ctaVariant === "dark"
                           ? "secondary"
-                          : "outline"
+                          : "secondary"
                       }
+                      className="w-full text-center"
                     >
-                      {plan.ctaText}
+                      {plan.cta}
                     </DotsMorphButton>
                   </div>
                 </div>

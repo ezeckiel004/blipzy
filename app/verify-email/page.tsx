@@ -4,13 +4,15 @@ import React, { useState, useEffect, Suspense } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { useRouter, useSearchParams } from "next/navigation";
-import { ArrowLeft, Loader2, AlertCircle, CheckCircle2, RotateCw } from "lucide-react";
+import { ArrowLeft, Loader2, AlertCircle, CheckCircle2, RotateCw, Globe } from "lucide-react";
 import { useAuth } from "@/lib/AuthContext";
+import { useLanguage } from "@/lib/LanguageContext";
 
 function VerifyEmailForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const { verifyEmail, resendCode } = useAuth();
+  const { language, toggleLanguage, t } = useLanguage();
 
   const [email, setEmail] = useState("");
   const [code, setCode] = useState("");
@@ -33,7 +35,7 @@ function VerifyEmailForm() {
 
     const cleanCode = code.trim().replace(/\s+/g, "");
     if (cleanCode.length !== 6) {
-      setError("Veuillez saisir le code complet à 6 chiffres.");
+      setError(t.verifyEmail.codeLengthError);
       return;
     }
 
@@ -41,12 +43,12 @@ function VerifyEmailForm() {
 
     try {
       await verifyEmail(email, cleanCode);
-      setSuccess("Email validé avec succès ! Redirection vers votre dashboard...");
+      setSuccess(t.verifyEmail.verifySuccess);
       setTimeout(() => {
         router.push("/app/dashboard");
       }, 1200);
     } catch (err: any) {
-      setError(err?.message || "Code de validation invalide ou expiré.");
+      setError(err?.message || t.verifyEmail.codeInvalidError);
     } finally {
       setLoading(false);
     }
@@ -54,7 +56,7 @@ function VerifyEmailForm() {
 
   const handleResend = async () => {
     if (!email) {
-      setError("Veuillez renseigner votre adresse email.");
+      setError(t.verifyEmail.emailLabel);
       return;
     }
     setError(null);
@@ -63,9 +65,9 @@ function VerifyEmailForm() {
 
     try {
       await resendCode(email);
-      setSuccess("Un nouveau code à 6 chiffres vient d'être envoyé dans votre boîte mail.");
+      setSuccess(t.verifyEmail.resendSuccess);
     } catch (err: any) {
-      setError(err?.message || "Impossible de renvoyer le code pour le moment.");
+      setError(err?.message || "Error resending code");
     } finally {
       setResending(false);
     }
@@ -73,13 +75,25 @@ function VerifyEmailForm() {
 
   return (
     <div className="min-h-screen bg-[#080B12] flex flex-col justify-center py-12 sm:px-6 lg:px-8 text-[#F5F7FA]">
-      <div className="sm:mx-auto sm:w-full sm:max-w-md text-center">
-        <Link
-          href="/login"
-          className="inline-flex items-center gap-2 mb-6 text-sm font-medium text-[#94A3B8] hover:text-[#F5F7FA] transition-colors"
-        >
-          <ArrowLeft className="w-4 h-4" /> Retour à la connexion
-        </Link>
+      <div className="sm:mx-auto sm:w-full sm:max-w-md text-center px-4">
+        <div className="flex items-center justify-between mb-6">
+          <Link
+            href="/login"
+            className="inline-flex items-center gap-2 text-sm font-medium text-[#94A3B8] hover:text-[#F5F7FA] transition-colors"
+          >
+            <ArrowLeft className="w-4 h-4" /> {t.verifyEmail.backToLogin}
+          </Link>
+          <button
+            onClick={toggleLanguage}
+            type="button"
+            className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#0D1320] hover:bg-[#172033] border border-[#263247] text-xs font-semibold text-[#F5F7FA] transition-colors cursor-pointer"
+            title={t.nav.switchLanguage}
+          >
+            <Globe className="w-3.5 h-3.5 text-neon-lime" />
+            <span className="uppercase">{language}</span>
+          </button>
+        </div>
+
         <div className="relative w-14 h-14 mx-auto mb-4 flex items-center justify-center drop-shadow-[0_0_16px_rgba(59,130,246,0.35)]">
           <Image
             src="/blipzy-icon.png"
@@ -91,11 +105,10 @@ function VerifyEmailForm() {
           />
         </div>
         <h2 className="text-3xl font-heading font-bold tracking-tight text-[#F5F7FA]">
-          Vérification de l&apos;email
+          {t.verifyEmail.title}
         </h2>
         <p className="mt-2 text-sm text-[#94A3B8]">
-          Nous avons envoyé un code de confirmation à 6 chiffres à{" "}
-          <span className="font-semibold text-white">{email || "votre adresse"}</span>.
+          {t.verifyEmail.subtitle(email)}
         </p>
       </div>
 
@@ -118,7 +131,7 @@ function VerifyEmailForm() {
           <form className="space-y-5" onSubmit={handleVerify}>
             <div>
               <label className="block text-xs font-semibold uppercase tracking-wider text-[#94A3B8] mb-1.5">
-                Adresse email
+                {t.verifyEmail.emailLabel}
               </label>
               <input
                 type="email"
@@ -132,14 +145,14 @@ function VerifyEmailForm() {
 
             <div>
               <label className="block text-xs font-semibold uppercase tracking-wider text-[#94A3B8] mb-1.5">
-                Code de vérification (6 chiffres)
+                {t.verifyEmail.codeLabel}
               </label>
               <input
                 type="text"
                 maxLength={6}
                 value={code}
                 onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))}
-                placeholder="123456"
+                placeholder={t.verifyEmail.codePlaceholder}
                 className="w-full px-4 py-3.5 rounded-2xl bg-[#111827] border-2 border-[#2F6FFF]/50 focus:border-[#2F6FFF] focus:outline-none text-2xl font-mono text-center tracking-[10px] text-[#F5F7FA] placeholder-[#64748B] transition-colors"
                 required
                 autoFocus
@@ -154,16 +167,16 @@ function VerifyEmailForm() {
               {loading ? (
                 <>
                   <Loader2 className="w-4 h-4 animate-spin" />
-                  Validation en cours...
+                  {t.verifyEmail.submitting}
                 </>
               ) : (
-                "Confirmer et accéder au dashboard"
+                t.verifyEmail.submit
               )}
             </button>
           </form>
 
           <div className="mt-6 pt-4 border-t border-[#1B2535] flex items-center justify-between text-xs">
-            <span className="text-[#64748B]">Vous n&apos;avez rien reçu ?</span>
+            <span className="text-[#64748B]">{t.verifyEmail.noCodeReceived}</span>
             <button
               type="button"
               onClick={handleResend}
@@ -173,10 +186,10 @@ function VerifyEmailForm() {
               {resending ? (
                 <>
                   <RotateCw className="w-3.5 h-3.5 animate-spin" />
-                  Envoi...
+                  {t.verifyEmail.resending}
                 </>
               ) : (
-                "Renvoyer un code"
+                t.verifyEmail.resend
               )}
             </button>
           </div>

@@ -3,8 +3,11 @@
 import React from "react";
 import { MotionReveal } from "@/components/ui/MotionReveal";
 import { DotsMorphButton } from "@/components/ui/DotsMorphButton";
+import { useLanguage } from "@/lib/LanguageContext";
 
 export function FinalCta() {
+  const { t } = useLanguage();
+
   return (
     <section className="py-20 sm:py-24 bg-[#080B12] relative overflow-hidden border-t border-[#1B2535]">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -14,16 +17,16 @@ export function FinalCta() {
             <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[250px] bg-neon-lime/10 blur-[110px] pointer-events-none animate-glow" />
 
             <span className="inline-flex items-center gap-2 px-3 py-1 rounded-md bg-[#111827] border border-[#263247] text-[11px] font-semibold uppercase tracking-widest text-neon-lime mb-6">
-              Prêt à démarrer ?
+              {t.finalCta.badge}
             </span>
 
             <h2 className="text-3xl sm:text-5xl md:text-6xl font-heading font-extrabold tracking-tight text-[#F5F7FA] leading-tight max-w-3xl mx-auto">
-              Ready to share <br />
-              <span className="text-neon-lime">smarter?</span>
+              {t.finalCta.title1} <br />
+              <span className="text-neon-lime">{t.finalCta.title2}</span>
             </h2>
 
             <p className="mt-4 text-[#94A3B8] text-base sm:text-lg max-w-xl mx-auto leading-relaxed">
-              Rejoignez des centaines de créateurs, commerçants et organisateurs qui simplifient leurs partages et collectes au quotidien.
+              {t.finalCta.subtitle}
             </p>
 
             <div className="mt-8 sm:mt-10 flex flex-col sm:flex-row items-center justify-center gap-4">
@@ -33,7 +36,7 @@ export function FinalCta() {
                 variant="primary"
                 className="w-full sm:w-auto"
               >
-                Get started — for free!
+                {t.finalCta.ctaPrimary}
               </DotsMorphButton>
               <DotsMorphButton
                 href="/pricing"
@@ -41,12 +44,12 @@ export function FinalCta() {
                 variant="secondary"
                 className="w-full sm:w-auto"
               >
-                Voir les tarifs
+                {t.finalCta.ctaSecondary}
               </DotsMorphButton>
             </div>
 
             <p className="mt-6 text-xs text-[#64748B]">
-              Aucune carte bancaire requise • Configuration en 30 secondes
+              {t.finalCta.guarantee}
             </p>
           </div>
         </MotionReveal>

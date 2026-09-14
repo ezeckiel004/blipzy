@@ -4,12 +4,14 @@ import React, { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, Loader2, AlertCircle } from "lucide-react";
+import { ArrowLeft, Loader2, AlertCircle, Globe } from "lucide-react";
 import { useAuth } from "@/lib/AuthContext";
+import { useLanguage } from "@/lib/LanguageContext";
 
 export default function LoginPage() {
   const router = useRouter();
   const { login } = useAuth();
+  const { language, toggleLanguage, t } = useLanguage();
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -29,7 +31,7 @@ export default function LoginPage() {
         router.push(`/verify-email?email=${encodeURIComponent(err.email || email)}`);
         return;
       }
-      setError(err?.message || "Identifiants de connexion invalides.");
+      setError(err?.message || t.login.invalidCredentials);
     } finally {
       setLoading(false);
     }
@@ -37,13 +39,25 @@ export default function LoginPage() {
 
   return (
     <div className="min-h-screen bg-[#080B12] flex flex-col justify-center py-12 sm:px-6 lg:px-8 text-[#F5F7FA]">
-      <div className="sm:mx-auto sm:w-full sm:max-w-md text-center">
-        <Link
-          href="/"
-          className="inline-flex items-center gap-2 mb-6 text-sm font-medium text-[#94A3B8] hover:text-[#F5F7FA] transition-colors"
-        >
-          <ArrowLeft className="w-4 h-4" /> Retour à l&apos;accueil
-        </Link>
+      <div className="sm:mx-auto sm:w-full sm:max-w-md text-center px-4">
+        <div className="flex items-center justify-between mb-6">
+          <Link
+            href="/"
+            className="inline-flex items-center gap-2 text-sm font-medium text-[#94A3B8] hover:text-[#F5F7FA] transition-colors"
+          >
+            <ArrowLeft className="w-4 h-4" /> {t.common.backToHome}
+          </Link>
+          <button
+            onClick={toggleLanguage}
+            type="button"
+            className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#0D1320] hover:bg-[#172033] border border-[#263247] text-xs font-semibold text-[#F5F7FA] transition-colors cursor-pointer"
+            title={t.nav.switchLanguage}
+          >
+            <Globe className="w-3.5 h-3.5 text-neon-lime" />
+            <span className="uppercase">{language}</span>
+          </button>
+        </div>
+
         <div className="relative w-14 h-14 mx-auto mb-4 flex items-center justify-center drop-shadow-[0_0_16px_rgba(59,130,246,0.35)]">
           <Image
             src="/blipzy-icon.png"
@@ -55,12 +69,12 @@ export default function LoginPage() {
           />
         </div>
         <h2 className="text-3xl font-heading font-bold tracking-tight text-[#F5F7FA]">
-          Connexion à Blipzy
+          {t.login.title}
         </h2>
         <p className="mt-2 text-sm text-[#94A3B8]">
-          Pas encore de compte ?{" "}
+          {t.login.noAccount}{" "}
           <Link href="/register" className="font-semibold text-neon-lime hover:underline">
-            Inscrivez-vous gratuitement
+            {t.login.signUpFree}
           </Link>
         </p>
       </div>
@@ -77,13 +91,13 @@ export default function LoginPage() {
           <form className="space-y-5" onSubmit={handleSubmit}>
             <div>
               <label className="block text-xs font-semibold uppercase tracking-wider text-[#94A3B8] mb-1.5">
-                Adresse email
+                {t.login.emailLabel}
               </label>
               <input
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="vous@exemple.com"
+                placeholder={t.login.emailPlaceholder}
                 className="w-full px-4 py-3 rounded-2xl bg-[#111827] border border-[#263247] focus:outline-none focus:border-neon-lime text-sm text-[#F5F7FA] placeholder-[#64748B] transition-colors"
                 required
               />
@@ -92,10 +106,10 @@ export default function LoginPage() {
             <div>
               <div className="flex items-center justify-between mb-1.5">
                 <label className="block text-xs font-semibold uppercase tracking-wider text-[#94A3B8]">
-                  Mot de passe
+                  {t.login.passwordLabel}
                 </label>
                 <Link href="/forgot-password" className="text-xs text-[#64748B] hover:text-[#94A3B8]">
-                  Oublié ?
+                  {t.login.forgotPassword}
                 </Link>
               </div>
               <input
@@ -116,16 +130,16 @@ export default function LoginPage() {
               {loading ? (
                 <>
                   <Loader2 className="w-4 h-4 animate-spin" />
-                  Connexion en cours...
+                  {t.login.submitting}
                 </>
               ) : (
-                "Se connecter"
+                t.login.submit
               )}
             </button>
           </form>
 
           <div className="mt-6 text-center text-xs text-[#64748B]">
-            En vous connectant, vous acceptez nos CGU et Politique de confidentialité.
+            {t.login.legalNote}
           </div>
         </div>
       </div>

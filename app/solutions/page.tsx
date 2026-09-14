@@ -1,36 +1,17 @@
+"use client";
+
+import React from "react";
 import { Navbar } from "@/components/marketing/Navbar";
 import { Footer } from "@/components/marketing/Footer";
 import Link from "next/link";
 import { Store, Calendar, Building2, GraduationCap, ArrowRight } from "lucide-react";
+import { useLanguage } from "@/lib/LanguageContext";
 
-const solutions = [
-  {
-    title: "Commerces & Restaurants",
-    desc: "Partagez votre menu via un QR code élégant sans réimpression, recevez des commandes WhatsApp et lancez des offres éphémères.",
-    icon: Store,
-    badge: "Commerce local",
-  },
-  {
-    title: "Événements & Communautés",
-    desc: "Générez des badges d'accès QR, distribuez le programme PDF et collectez les inscriptions en ligne en quelques minutes.",
-    icon: Calendar,
-    badge: "Événementiel",
-  },
-  {
-    title: "Agences & Créateurs",
-    desc: "Suivez précisément les clics de vos campagnes multi-canaux et offrez des redirections ultrarapides à vos clients.",
-    icon: Building2,
-    badge: "Marketing",
-  },
-  {
-    title: "Écoles, Formations & ONG",
-    desc: "Partagez les cours et supports de formation, recueillez les signatures de présence et organisez vos sondages sans friction.",
-    icon: GraduationCap,
-    badge: "Éducation & Associatif",
-  },
-];
+const icons = [Store, Calendar, Building2, GraduationCap];
 
 export default function SolutionsPage() {
+  const { t } = useLanguage();
+
   return (
     <div className="flex min-h-screen flex-col bg-[#080B12] text-[#F5F7FA]">
       <Navbar />
@@ -39,20 +20,20 @@ export default function SolutionsPage() {
           <div className="text-center max-w-3xl mx-auto mb-16">
             <span className="inline-flex items-center gap-2 px-3 py-1 rounded-md bg-[#0D1320] border border-[#263247] text-xs font-semibold text-[#94A3B8] mb-4">
               <span className="w-1.5 h-1.5 rounded-full bg-neon-lime" />
-              Cas d&apos;usage
+              {t.solutionsPage.badge}
             </span>
             <h1 className="text-4xl sm:text-6xl font-heading font-extrabold tracking-tight text-[#F5F7FA] mt-2">
-              Conçu pour votre activité, <br />
-              <span className="text-[#64748B]">quelle que soit votre échelle.</span>
+              {t.solutionsPage.title1} <br />
+              <span className="text-[#64748B]">{t.solutionsPage.title2}</span>
             </h1>
             <p className="mt-4 text-base sm:text-lg text-[#94A3B8]">
-              Découvrez comment des organisations de toutes tailles utilisent Blipzy pour simplifier leurs partages quotidiens.
+              {t.solutionsPage.subtitle}
             </p>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-5xl mx-auto">
-            {solutions.map((item) => {
-              const Icon = item.icon;
+            {t.solutionsPage.items.map((item, index) => {
+              const Icon = icons[index % icons.length];
               return (
                 <div
                   key={item.title}
@@ -80,7 +61,7 @@ export default function SolutionsPage() {
                       href="/register"
                       className="text-xs font-semibold text-[#F5F7FA] hover:text-neon-lime flex items-center gap-1 group transition-colors"
                     >
-                      Démarrer avec ce cas d&apos;usage
+                      {t.solutionsPage.ctaCard}
                       <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-1" />
                     </Link>
                   </div>

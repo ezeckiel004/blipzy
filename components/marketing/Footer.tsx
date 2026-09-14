@@ -1,9 +1,14 @@
+"use client";
+
 import React from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight, Globe } from "lucide-react";
+import { useLanguage } from "@/lib/LanguageContext";
 
 export function Footer() {
+  const { language, setLanguage, t } = useLanguage();
+
   return (
     <footer className="w-full bg-[#080B12] text-[#94A3B8] pt-16 pb-12 border-t border-[#1B2535]">
       <div className="max-w-7xl mx-auto px-6 lg:px-8">
@@ -25,41 +30,72 @@ export function Footer() {
               </span>
             </Link>
             <p className="text-sm text-[#94A3B8] max-w-sm leading-relaxed">
-              La plateforme intelligente pour raccourcir des liens, générer des QR codes dynamiques, partager des fichiers et collecter des formulaires en toute simplicité.
+              {t.footer.brandDesc}
             </p>
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-md bg-[#0D1320] border border-[#263247] text-xs text-[#94A3B8]">
               <span className="w-1.5 h-1.5 rounded-full bg-neon-lime" />
-              Infrastructure haute vitesse &amp; anti-fraude
+              {t.footer.tagline}
+            </div>
+
+            {/* Language Selector in Footer */}
+            <div className="flex items-center gap-2 pt-2">
+              <Globe className="w-4 h-4 text-neon-lime" />
+              <div className="inline-flex items-center rounded-lg bg-[#0D1320] p-1 border border-[#263247] text-xs">
+                <button
+                  type="button"
+                  onClick={() => setLanguage("fr")}
+                  className={`px-2.5 py-1 rounded-md transition-colors ${
+                    language === "fr"
+                      ? "bg-neon-lime text-obsidian font-bold"
+                      : "text-[#94A3B8] hover:text-[#F5F7FA]"
+                  }`}
+                >
+                  Français
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setLanguage("en")}
+                  className={`px-2.5 py-1 rounded-md transition-colors ${
+                    language === "en"
+                      ? "bg-neon-lime text-obsidian font-bold"
+                      : "text-[#94A3B8] hover:text-[#F5F7FA]"
+                  }`}
+                >
+                  English
+                </button>
+              </div>
             </div>
           </div>
 
           {/* Col 1: Produit */}
           <div className="space-y-3">
-            <h4 className="text-xs font-semibold uppercase tracking-wider text-[#F5F7FA]">Produit</h4>
+            <h4 className="text-xs font-semibold uppercase tracking-wider text-[#F5F7FA]">
+              {t.footer.colProduct}
+            </h4>
             <ul className="space-y-2 text-sm">
               <li>
                 <Link href="/features" className="hover:text-[#F5F7FA] transition-colors">
-                  Liens courts
+                  {t.footer.shortLinks}
                 </Link>
               </li>
               <li>
                 <Link href="/features" className="hover:text-[#F5F7FA] transition-colors">
-                  QR codes dynamiques
+                  {t.footer.qrCodes}
                 </Link>
               </li>
               <li>
                 <Link href="/features" className="hover:text-[#F5F7FA] transition-colors">
-                  Partage de fichiers
+                  {t.footer.fileSharing}
                 </Link>
               </li>
               <li>
                 <Link href="/features" className="hover:text-[#F5F7FA] transition-colors">
-                  Formulaires en ligne
+                  {t.footer.onlineForms}
                 </Link>
               </li>
               <li>
                 <Link href="/pricing" className="hover:text-[#F5F7FA] transition-colors">
-                  Tarifs &amp; Plans
+                  {t.footer.pricingPlans}
                 </Link>
               </li>
             </ul>
@@ -67,26 +103,28 @@ export function Footer() {
 
           {/* Col 2: Solutions */}
           <div className="space-y-3">
-            <h4 className="text-xs font-semibold uppercase tracking-wider text-[#F5F7FA]">Solutions</h4>
+            <h4 className="text-xs font-semibold uppercase tracking-wider text-[#F5F7FA]">
+              {t.footer.colSolutions}
+            </h4>
             <ul className="space-y-2 text-sm">
               <li>
                 <Link href="/solutions" className="hover:text-[#F5F7FA] transition-colors">
-                  Commerces &amp; PME
+                  {t.footer.localBusiness}
                 </Link>
               </li>
               <li>
                 <Link href="/solutions" className="hover:text-[#F5F7FA] transition-colors">
-                  Événements &amp; Églises
+                  {t.footer.eventsCommunities}
                 </Link>
               </li>
               <li>
                 <Link href="/solutions" className="hover:text-[#F5F7FA] transition-colors">
-                  Agences &amp; Créateurs
+                  {t.footer.agenciesCreators}
                 </Link>
               </li>
               <li>
                 <Link href="/solutions" className="hover:text-[#F5F7FA] transition-colors">
-                  Écoles &amp; ONG
+                  {t.footer.schoolsNGOs}
                 </Link>
               </li>
             </ul>
@@ -94,26 +132,28 @@ export function Footer() {
 
           {/* Col 3: Entreprise & Légal */}
           <div className="space-y-3">
-            <h4 className="text-xs font-semibold uppercase tracking-wider text-[#F5F7FA]">Compagnie</h4>
+            <h4 className="text-xs font-semibold uppercase tracking-wider text-[#F5F7FA]">
+              {t.footer.colCompany}
+            </h4>
             <ul className="space-y-2 text-sm">
               <li>
                 <Link href="/about" className="hover:text-[#F5F7FA] transition-colors">
-                  À propos
+                  {t.footer.about}
                 </Link>
               </li>
               <li>
                 <Link href="/contact" className="hover:text-[#F5F7FA] transition-colors">
-                  Contact &amp; Support
+                  {t.footer.contactSupport}
                 </Link>
               </li>
               <li>
                 <Link href="/privacy" className="hover:text-[#F5F7FA] transition-colors">
-                  Confidentialité
+                  {t.footer.privacy}
                 </Link>
               </li>
               <li>
                 <Link href="/terms" className="hover:text-[#F5F7FA] transition-colors">
-                  Conditions générales
+                  {t.footer.terms}
                 </Link>
               </li>
             </ul>
@@ -122,16 +162,16 @@ export function Footer() {
 
         {/* Bottom Bar */}
         <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#64748B]">
-          <p>© {new Date().getFullYear()} Blipzy Inc. Tous droits réservés.</p>
+          <p>© {new Date().getFullYear()} {t.footer.allRightsReserved}</p>
           <div className="flex items-center gap-6">
             <span className="inline-flex items-center gap-1.5">
-              Conçu pour l&apos;Afrique &amp; le monde
+              {t.footer.designedFor}
             </span>
             <Link
               href="/app/dashboard"
               className="text-neon-lime hover:underline font-semibold inline-flex items-center gap-1"
             >
-              Accéder à l&apos;App
+              {t.footer.goToApp}
               <ArrowUpRight className="w-3.5 h-3.5" />
             </Link>
           </div>

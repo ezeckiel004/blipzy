@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useState } from "react";
-import Link from "next/link";
 import { MotionReveal } from "@/components/ui/MotionReveal";
 import {
   Link2,
@@ -10,9 +9,12 @@ import {
   FormInput,
   ArrowRight,
 } from "lucide-react";
+import { useLanguage } from "@/lib/LanguageContext";
 
 export function FeaturesPillars() {
+  const { t } = useLanguage();
   const [hoveredCard, setHoveredCard] = useState<number | null>(null);
+  const fp = t.featuresPillars;
 
   return (
     <section id="features" className="py-20 sm:py-28 bg-[#0D1320] border-t border-[#1B2535]">
@@ -21,14 +23,14 @@ export function FeaturesPillars() {
         <MotionReveal direction="up" duration={0.7}>
           <div className="max-w-3xl mb-14 text-left">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-md bg-[#111827] border border-[#263247] text-neon-lime text-[11px] font-semibold uppercase tracking-widest mb-4">
-              Fonctionnalités clés
+              {fp.badge}
             </div>
             <h2 className="text-3xl sm:text-5xl font-heading font-bold tracking-tight text-[#F5F7FA] leading-tight">
-              Quatre capacités fondamentales. <br />
-              <span className="text-[#64748B]">Un seul abonnement.</span>
+              {fp.title} <br />
+              <span className="text-[#64748B]">{fp.titleHighlight}</span>
             </h2>
             <p className="mt-3 text-base sm:text-lg text-[#94A3B8] font-normal">
-              Raccourcisseur d&apos;URL, QR codes dynamiques, partage de fichiers volumineux et création de formulaires sans code.
+              {fp.subtitle}
             </p>
           </div>
         </MotionReveal>
@@ -51,29 +53,25 @@ export function FeaturesPillars() {
                   <Link2 className="w-5 h-5 stroke-[2.2]" />
                 </div>
                 <span className="text-xs font-semibold uppercase tracking-wider text-[#94A3B8]">
-                  Raccourcisseur Intelligent
+                  {fp.card1Badge}
                 </span>
                 <h3 className="text-2xl font-heading font-bold text-[#F5F7FA] mt-1 mb-3">
-                  Des liens mémorables et ultra-rapides
+                  {fp.card1Title}
                 </h3>
                 <p className="text-sm text-[#94A3B8] leading-relaxed mb-6">
-                  Transformez vos URL à rallonge en liens courts personnalisés (ex:{" "}
-                  <code className="bg-[#080B12] border border-[#263247] px-2 py-0.5 rounded text-neon-lime font-mono text-xs">
-                    blipzy.co/mon-offre
-                  </code>
-                  ). Redirection instantanée garantie en moins de 200 ms, sans page intermédiaire publicitaire.
+                  {fp.card1Desc}
                 </p>
 
                 {/* Visual preview box */}
                 <div className="bg-[#0D1320] rounded-2xl p-4 border border-[#1B2535] space-y-2 group-hover:border-[#263247] transition-colors">
                   <div className="flex items-center justify-between text-xs">
                     <span className="text-[#64748B] font-mono truncate max-w-[200px]">https://docs.google.com/forms/d/e/1FAIpQL...</span>
-                    <span className="text-[#EF4444] text-[11px] font-semibold">URL Longue</span>
+                    <span className="text-[#EF4444] text-[11px] font-semibold">{fp.card1LongUrl}</span>
                   </div>
                   <div className="flex items-center justify-between text-xs bg-[#111827] p-2.5 rounded-xl border border-[#263247]">
-                    <span className="text-[#F5F7FA] font-mono font-semibold">blipzy.co/promo-ete</span>
+                    <span className="text-[#F5F7FA] font-mono font-semibold">blipzy.co/promo-launch</span>
                     <span className="px-2 py-0.5 rounded-full bg-[#22C55E]/10 border border-[#22C55E]/20 text-[#22C55E] text-[10px] font-semibold">
-                      Prêt à partager
+                      {fp.card1Ready}
                     </span>
                   </div>
                 </div>
@@ -81,10 +79,10 @@ export function FeaturesPillars() {
 
               <div className="mt-8 pt-4 border-t border-[#1B2535] flex items-center justify-between">
                 <span className="text-xs text-[#64748B]">
-                  Aperçus soignés sur WhatsApp &amp; SMS
+                  {fp.card1Footer}
                 </span>
                 <span className="inline-flex items-center text-xs font-semibold text-[#F5F7FA] group-hover:text-neon-lime transition-colors">
-                  En savoir plus <ArrowRight className="w-3.5 h-3.5 ml-1 transition-transform group-hover:translate-x-1.5" />
+                  {fp.learnMore} <ArrowRight className="w-3.5 h-3.5 ml-1 transition-transform group-hover:translate-x-1.5" />
                 </span>
               </div>
             </div>
@@ -106,13 +104,13 @@ export function FeaturesPillars() {
                   <QrCode className="w-5 h-5 stroke-[2.2]" />
                 </div>
                 <span className="text-xs font-semibold uppercase tracking-wider text-[#94A3B8]">
-                  QR Codes Dynamiques
+                  {fp.card2Badge}
                 </span>
                 <h3 className="text-2xl font-heading font-bold text-[#F5F7FA] mt-1 mb-3">
-                  Reliez le monde physique et le digital
+                  {fp.card2Title}
                 </h3>
                 <p className="text-sm text-[#94A3B8] leading-relaxed mb-6">
-                  Imprimez vos flyers, cartes de visite, affiches ou menus de restaurant en toute sérénité. Modifiez la destination du QR code à tout moment sans jamais réimprimer vos supports.
+                  {fp.card2Desc}
                 </p>
 
                 {/* Visual preview box */}
@@ -128,10 +126,10 @@ export function FeaturesPillars() {
                     </div>
                   </div>
                   <div className="text-xs space-y-1">
-                    <p className="font-semibold text-[#F5F7FA]">Menu Restaurant Le Terroir</p>
+                    <p className="font-semibold text-[#F5F7FA]">{fp.card2DemoName}</p>
                     <p className="text-[#64748B] font-mono">blipzy.co/menu-midi</p>
                     <p className="text-[#22C55E] text-[11px] font-medium">
-                      ✓ Modifiable 24/7 en 1 clic
+                      {fp.card2DemoSub}
                     </p>
                   </div>
                 </div>
@@ -139,10 +137,10 @@ export function FeaturesPillars() {
 
               <div className="mt-8 pt-4 border-t border-[#1B2535] flex items-center justify-between">
                 <span className="text-xs text-[#64748B]">
-                  Export haute résolution SVG &amp; PNG
+                  {fp.card2Footer}
                 </span>
                 <span className="inline-flex items-center text-xs font-semibold text-[#F5F7FA] group-hover:text-neon-lime transition-colors">
-                  En savoir plus <ArrowRight className="w-3.5 h-3.5 ml-1 transition-transform group-hover:translate-x-1.5" />
+                  {fp.learnMore} <ArrowRight className="w-3.5 h-3.5 ml-1 transition-transform group-hover:translate-x-1.5" />
                 </span>
               </div>
             </div>
@@ -164,13 +162,13 @@ export function FeaturesPillars() {
                   <FileUp className="w-5 h-5 stroke-[2.2]" />
                 </div>
                 <span className="text-xs font-semibold uppercase tracking-wider text-[#94A3B8]">
-                  Partage de Fichiers Pro
+                  {fp.card3Badge}
                 </span>
                 <h3 className="text-2xl font-heading font-bold text-[#F5F7FA] mt-1 mb-3">
-                  Partagez catalogues et PDF en toute clarté
+                  {fp.card3Title}
                 </h3>
                 <p className="text-sm text-[#94A3B8] leading-relaxed mb-6">
-                  Uploadez vos PDF, présentations, menus ou visuels. Vos destinataires accèdent à une page épurée, rapide, protégée par mot de passe si vous le souhaitez, sans pub ni pop-up intrusif.
+                  {fp.card3Desc}
                 </p>
 
                 {/* Visual preview box */}
@@ -180,22 +178,22 @@ export function FeaturesPillars() {
                       PDF
                     </div>
                     <div>
-                      <p className="font-semibold text-[#F5F7FA]">Catalogue_Collection_2026.pdf</p>
-                      <p className="text-[#64748B]">18.4 Mo • Expire dans 14 jours</p>
+                      <p className="font-semibold text-[#F5F7FA]">{fp.card3DemoName}</p>
+                      <p className="text-[#64748B]">{fp.card3DemoSub}</p>
                     </div>
                   </div>
                   <span className="px-2.5 py-1 rounded-full bg-[#172033] border border-[#263247] font-medium text-[#94A3B8]">
-                    Protégé
+                    {fp.card3Protected}
                   </span>
                 </div>
               </div>
 
               <div className="mt-8 pt-4 border-t border-[#1B2535] flex items-center justify-between">
                 <span className="text-xs text-[#64748B]">
-                  Lien de téléchargement direct &amp; traçable
+                  {fp.card3Footer}
                 </span>
                 <span className="inline-flex items-center text-xs font-semibold text-[#F5F7FA] group-hover:text-neon-lime transition-colors">
-                  En savoir plus <ArrowRight className="w-3.5 h-3.5 ml-1 transition-transform group-hover:translate-x-1.5" />
+                  {fp.learnMore} <ArrowRight className="w-3.5 h-3.5 ml-1 transition-transform group-hover:translate-x-1.5" />
                 </span>
               </div>
             </div>
@@ -217,23 +215,23 @@ export function FeaturesPillars() {
                   <FormInput className="w-5 h-5 stroke-[2.2]" />
                 </div>
                 <span className="text-xs font-semibold uppercase tracking-wider text-[#94A3B8]">
-                  Formulaires Sans Code
+                  {fp.card4Badge}
                 </span>
                 <h3 className="text-2xl font-heading font-bold text-[#F5F7FA] mt-1 mb-3">
-                  Collectez des informations sans complexité
+                  {fp.card4Title}
                 </h3>
                 <p className="text-sm text-[#94A3B8] leading-relaxed mb-6">
-                  Créez des fiches d&apos;inscription, formulaires de commande ou sondages en quelques clics. Collectez les réponses en temps réel et exportez-les facilement en CSV/Excel.
+                  {fp.card4Desc}
                 </p>
 
                 {/* Visual preview box */}
                 <div className="bg-[#0D1320] rounded-2xl p-4 border border-[#1B2535] space-y-2 text-xs group-hover:border-[#263247] transition-colors">
                   <div className="flex items-center justify-between bg-[#111827] p-2.5 rounded-xl border border-[#263247]">
-                    <span className="font-medium text-[#F5F7FA]">Nom &amp; Prénom</span>
-                    <span className="text-[#64748B]">Champ texte</span>
+                    <span className="font-medium text-[#F5F7FA]">{fp.card4DemoField1}</span>
+                    <span className="text-[#64748B]">{fp.card4DemoType1}</span>
                   </div>
                   <div className="flex items-center justify-between bg-[#111827] p-2.5 rounded-xl border border-[#263247]">
-                    <span className="font-medium text-[#F5F7FA]">Numéro WhatsApp</span>
+                    <span className="font-medium text-[#F5F7FA]">{fp.card4DemoField2}</span>
                     <span className="text-[#64748B] font-mono">+229 / +225...</span>
                   </div>
                 </div>
@@ -241,10 +239,10 @@ export function FeaturesPillars() {
 
               <div className="mt-8 pt-4 border-t border-[#1B2535] flex items-center justify-between">
                 <span className="text-xs text-[#64748B]">
-                  Export CSV instantané en 1 clic
+                  {fp.card4Footer}
                 </span>
                 <span className="inline-flex items-center text-xs font-semibold text-[#F5F7FA] group-hover:text-neon-lime transition-colors">
-                  En savoir plus <ArrowRight className="w-3.5 h-3.5 ml-1 transition-transform group-hover:translate-x-1.5" />
+                  {fp.learnMore} <ArrowRight className="w-3.5 h-3.5 ml-1 transition-transform group-hover:translate-x-1.5" />
                 </span>
               </div>
             </div>

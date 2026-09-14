@@ -4,24 +4,21 @@ import React, { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
-import { Menu, X } from "lucide-react";
+import { Menu, X, Globe } from "lucide-react";
 import { RollingTextButton } from "@/components/ui/RollingTextButton";
-
-interface NavItem {
-  label: string;
-  href: string;
-}
-
-const navItems: NavItem[] = [
-  { label: "Home", href: "/" },
-  { label: "Features", href: "/features" },
-  { label: "Solutions", href: "/solutions" },
-  { label: "Pricing", href: "/pricing" },
-];
+import { useLanguage } from "@/lib/LanguageContext";
 
 export function Navbar() {
   const pathname = usePathname();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const { language, setLanguage, toggleLanguage, t } = useLanguage();
+
+  const navItems = [
+    { label: t.nav.home, href: "/" },
+    { label: t.nav.features, href: "/features" },
+    { label: t.nav.solutions, href: "/solutions" },
+    { label: t.nav.pricing, href: "/pricing" },
+  ];
 
   return (
     <header className="sticky top-0 z-50 w-full pt-4 px-4 sm:px-6 md:px-8">
@@ -49,7 +46,7 @@ export function Navbar() {
             const isActive = pathname === item.href;
             return (
               <Link
-                key={item.label}
+                key={item.href}
                 href={item.href}
                 className={`px-4 py-1.5 rounded-full text-xs font-medium tracking-wide transition-all duration-200 ${
                   isActive
@@ -64,31 +61,56 @@ export function Navbar() {
         </nav>
 
         {/* Right CTA Actions */}
-        <div className="hidden md:flex items-center gap-2 pr-1">
+        <div className="hidden md:flex items-center gap-2.5 pr-1">
+          {/* Language Toggle Button */}
+          <button
+            onClick={toggleLanguage}
+            type="button"
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#111827]/80 hover:bg-[#172033] border border-[#1B2535] text-xs font-semibold text-[#F5F7FA] transition-all hover:border-[#344158] cursor-pointer"
+            title={t.nav.switchLanguage}
+            aria-label={t.nav.switchLanguage}
+          >
+            <Globe className="w-3.5 h-3.5 text-neon-lime" />
+            <span className="uppercase tracking-wider">{language}</span>
+          </button>
+
           <RollingTextButton
             href="/login"
             size="sm"
             variant="ghost"
           >
-            Log in
+            {t.nav.login}
           </RollingTextButton>
           <RollingTextButton
             href="/register"
             size="sm"
             variant="primary"
           >
-            Sign up
+            {t.nav.signup}
           </RollingTextButton>
         </div>
 
         {/* Mobile menu toggle */}
-        <button
-          onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-          className="md:hidden p-2 rounded-full text-[#94A3B8] hover:text-[#F5F7FA] hover:bg-[#111827] transition"
-          aria-label="Toggle Menu"
-        >
-          {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
-        </button>
+        <div className="md:hidden flex items-center gap-2">
+          {/* Language Toggle Mobile Quick Button */}
+          <button
+            onClick={toggleLanguage}
+            type="button"
+            className="flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-[#111827] border border-[#263247] text-xs font-bold text-neon-lime"
+            aria-label={t.nav.switchLanguage}
+          >
+            <Globe className="w-3.5 h-3.5" />
+            <span className="uppercase">{language}</span>
+          </button>
+
+          <button
+            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+            className="p-2 rounded-full text-[#94A3B8] hover:text-[#F5F7FA] hover:bg-[#111827] transition"
+            aria-label="Toggle Menu"
+          >
+            {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+          </button>
+        </div>
       </div>
 
       {/* Mobile Drawer */}
@@ -99,7 +121,7 @@ export function Navbar() {
               const isActive = pathname === item.href;
               return (
                 <Link
-                  key={item.label}
+                  key={item.href}
                   href={item.href}
                   onClick={() => setMobileMenuOpen(false)}
                   className={`px-4 py-2.5 rounded-2xl text-sm font-medium transition-all ${
@@ -113,6 +135,39 @@ export function Navbar() {
               );
             })}
           </div>
+
+          {/* Mobile Language Switcher */}
+          <div className="flex items-center justify-between px-2 pt-3 border-t border-[#1B2535]">
+            <span className="text-xs text-[#94A3B8] flex items-center gap-1.5 font-medium">
+              <Globe className="w-3.5 h-3.5 text-neon-lime" />
+              {t.nav.language}
+            </span>
+            <div className="flex items-center gap-1 bg-[#111827] p-1 rounded-full border border-[#263247]">
+              <button
+                type="button"
+                onClick={() => setLanguage("fr")}
+                className={`px-3 py-1 rounded-full text-xs font-bold transition-all ${
+                  language === "fr"
+                    ? "bg-neon-lime text-obsidian shadow-sm"
+                    : "text-[#94A3B8] hover:text-[#F5F7FA]"
+                }`}
+              >
+                FR
+              </button>
+              <button
+                type="button"
+                onClick={() => setLanguage("en")}
+                className={`px-3 py-1 rounded-full text-xs font-bold transition-all ${
+                  language === "en"
+                    ? "bg-neon-lime text-obsidian shadow-sm"
+                    : "text-[#94A3B8] hover:text-[#F5F7FA]"
+                }`}
+              >
+                EN
+              </button>
+            </div>
+          </div>
+
           <div className="pt-3 border-t border-[#1B2535] flex flex-col gap-2.5">
             <RollingTextButton
               href="/login"
@@ -121,7 +176,7 @@ export function Navbar() {
               size="md"
               variant="secondary"
             >
-              Log in
+              {t.nav.login}
             </RollingTextButton>
             <RollingTextButton
               href="/register"
@@ -130,7 +185,7 @@ export function Navbar() {
               size="md"
               variant="primary"
             >
-              Sign up
+              {t.nav.signup}
             </RollingTextButton>
           </div>
         </div>
