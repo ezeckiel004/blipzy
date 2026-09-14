@@ -397,21 +397,21 @@ export default function NewFormPage() {
 
       {/* Quota limit warnings */}
       {quotas && quotas.usedForms >= quotas.maxForms && (
-        <div className="p-4 rounded-2xl bg-rose-500/10 border border-rose-500/20 flex items-start gap-3 text-xs text-rose-300">
-          <AlertCircle className="w-5 h-5 text-rose-400 shrink-0 mt-0.5" />
+        <div className="p-4 rounded-2xl bg-rose-500/10 border border-rose-500/20 flex items-start gap-3 text-xs text-rose-700 dark:text-rose-300">
+          <AlertCircle className="w-5 h-5 text-rose-500 dark:text-rose-400 shrink-0 mt-0.5" />
           <div className="space-y-1">
-            <p className="font-semibold text-rose-200">
+            <p className="font-semibold text-rose-800 dark:text-rose-200">
               {language === "fr"
                 ? `Limite de formulaires atteinte (${quotas.usedForms} / ${quotas.maxForms})`
                 : `Forms limit reached (${quotas.usedForms} / ${quotas.maxForms})`}
             </p>
-            <p className="text-rose-300/90">
+            <p className="text-rose-700/90 dark:text-rose-300/90">
               {language === "fr"
                 ? `Vous avez atteint la limite de formulaires pour votre forfait ${quotas.plan}. Supprimez un formulaire ou passez à Starter ou Pro pour en créer davantage.`
                 : `You have reached the form limit for your ${quotas.plan} plan. Delete a form or upgrade to Starter or Pro to create more.`}
             </p>
             <Link
-              href="/pricing"
+              href="/app/billing"
               className="inline-flex items-center gap-1 font-semibold text-neon-lime hover:underline pt-1"
             >
               <Sparkles className="w-3.5 h-3.5" />

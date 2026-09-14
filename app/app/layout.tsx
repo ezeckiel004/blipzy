@@ -22,9 +22,9 @@ function ShellContent({ children }: { children: React.ReactNode }) {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-[#080B12] flex flex-col items-center justify-center gap-3">
+      <div className="min-h-screen bg-[#F8FAFC] dark:bg-[#080B12] flex flex-col items-center justify-center gap-3">
         <Loader2 className="w-8 h-8 text-neon-lime animate-spin" />
-        <p className="text-xs font-heading font-medium text-[#94A3B8]">
+        <p className="text-xs font-heading font-medium text-[#64748B] dark:text-[#94A3B8]">
           Vérification de votre session sécurisée...
         </p>
       </div>
@@ -36,7 +36,7 @@ function ShellContent({ children }: { children: React.ReactNode }) {
   }
 
   return (
-    <div className="min-h-screen bg-[#080B12] text-[#F5F7FA] flex">
+    <div className="min-h-screen bg-[#F8FAFC] dark:bg-[#080B12] text-slate-900 dark:text-[#F5F7FA] flex transition-colors duration-200">
       {/* Dynamic Sidebar */}
       <Sidebar />
 

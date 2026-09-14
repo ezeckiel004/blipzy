@@ -366,33 +366,33 @@ export default function FilesPage() {
 
       {/* Quotas & Usage Banner */}
       {quotas && (
-        <div className="p-5 rounded-2xl bg-gradient-to-r from-[#0D1320] via-[#111827] to-[#0D1320] border border-[#263247] flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div className="p-5 rounded-2xl bg-white dark:bg-[#0D1320] border border-slate-200 dark:border-[#263247] shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="flex items-center gap-4">
             <div className="w-12 h-12 rounded-xl bg-neon-lime/10 border border-neon-lime/20 flex items-center justify-center shrink-0">
               <HardDrive className="w-6 h-6 text-neon-lime" />
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <span className="font-heading font-bold text-sm text-[#F5F7FA]">
+                <span className="font-heading font-bold text-sm text-slate-900 dark:text-[#F5F7FA]">
                   {language === "fr" ? `Forfait ${quotas.plan}` : `${quotas.plan} Plan`}
                 </span>
-                <span className="text-xs text-[#64748B]">•</span>
-                <span className="text-xs text-[#94A3B8]">
+                <span className="text-xs text-slate-400 dark:text-[#64748B]">•</span>
+                <span className="text-xs text-slate-600 dark:text-[#94A3B8]">
                   {quotas.usedFiles} {language === "fr" ? "fichiers" : "files"}{" "}
                   {quotas.usedAlbums ? `+ ${quotas.usedAlbums} ${language === "fr" ? "albums" : "albums"}` : ""}
                 </span>
               </div>
-              <div className="flex items-center gap-4 mt-1.5 text-xs text-[#64748B]">
+              <div className="flex items-center gap-4 mt-1.5 text-xs text-slate-500 dark:text-[#64748B] flex-wrap">
                 <span>
                   {language === "fr" ? "Fichier max :" : "Max file:"}{" "}
-                  <strong className="text-[#F5F7FA]">
+                  <strong className="text-slate-900 dark:text-[#F5F7FA]">
                     {quotas.maxFileSizeMb} {language === "fr" ? "Mo" : "MB"}
                   </strong>
                 </span>
                 <span>•</span>
                 <span>
                   {language === "fr" ? "Album max :" : "Max album:"}{" "}
-                  <strong className="text-[#F5F7FA]">
+                  <strong className="text-slate-900 dark:text-[#F5F7FA]">
                     {quotas.maxAlbumTotalSizeMb || 50} {language === "fr" ? "Mo" : "MB"}
                   </strong>{" "}
                   ({quotas.maxAlbumFiles || 15} photos)
@@ -400,7 +400,7 @@ export default function FilesPage() {
                 <span>•</span>
                 <span>
                   {language === "fr" ? "Rétention :" : "Retention:"}{" "}
-                  <strong className="text-[#F5F7FA]">
+                  <strong className="text-slate-900 dark:text-[#F5F7FA]">
                     {quotas.maxRetentionDays} {language === "fr" ? "jours" : "days"}
                   </strong>
                 </span>
@@ -411,8 +411,8 @@ export default function FilesPage() {
           <div className="flex items-center gap-4">
             {quotas.plan !== "PRO" && (
               <Link
-                href="/pricing"
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#1B2535] hover:bg-[#263247] border border-[#3B4C68] text-[11px] font-semibold text-neon-lime transition-colors shrink-0"
+                href="/app/billing"
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-neon-lime hover:bg-lime-hover text-white text-xs font-heading font-semibold transition-all shadow-sm shrink-0"
               >
                 <Sparkles className="w-3.5 h-3.5" />
                 <span>{language === "fr" ? "Augmenter mes quotas" : "Upgrade Quotas"}</span>
