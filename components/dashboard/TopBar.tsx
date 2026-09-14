@@ -80,20 +80,20 @@ export function TopBar() {
 
   const QUICK_SHORTCUTS: NavShortcut[] = useMemo(
     () => [
-      { id: "p-dash", title: dn.overview, subtitle: "blipzy.co/app/dashboard", url: "/app/dashboard", type: "page", icon: Layers },
-      { id: "p-links", title: dn.links, subtitle: "blipzy.co/app/links", url: "/app/links", type: "page", icon: Link2 },
-      { id: "p-qr", title: dn.qrCodes, subtitle: "blipzy.co/app/qr-codes", url: "/app/qr-codes", type: "page", icon: QrCode },
-      { id: "p-files", title: dn.files, subtitle: "blipzy.co/app/files", url: "/app/files", type: "page", icon: Files },
-      { id: "p-forms", title: dn.forms, subtitle: "blipzy.co/app/forms", url: "/app/forms", type: "page", icon: FileSpreadsheet },
-      { id: "p-analytics", title: dn.analytics, subtitle: "blipzy.co/app/analytics", url: "/app/analytics", type: "page", icon: BarChart3 },
+      { id: "p-dash", title: dn.overview, subtitle: "/app/dashboard", url: "/app/dashboard", type: "page", icon: Layers },
+      { id: "p-links", title: dn.links, subtitle: "/app/links", url: "/app/links", type: "page", icon: Link2 },
+      { id: "p-qr", title: dn.qrCodes, subtitle: "/app/qr-codes", url: "/app/qr-codes", type: "page", icon: QrCode },
+      { id: "p-files", title: dn.files, subtitle: "/app/files", url: "/app/files", type: "page", icon: Files },
+      { id: "p-forms", title: dn.forms, subtitle: "/app/forms", url: "/app/forms", type: "page", icon: FileSpreadsheet },
+      { id: "p-analytics", title: dn.analytics, subtitle: "/app/analytics", url: "/app/analytics", type: "page", icon: BarChart3 },
       { id: "a-new-link", title: dn.newLink, subtitle: dn.createAction, url: "/app/links/new", type: "action", icon: Plus, badge: dn.createAction },
       { id: "a-new-qr", title: dn.newQr, subtitle: dn.createAction, url: "/app/qr-codes/new", type: "action", icon: Plus, badge: dn.createAction },
       { id: "a-upload-file", title: dn.uploadFile, subtitle: dn.createAction, url: "/app/files/upload", type: "action", icon: Plus, badge: dn.createAction },
       { id: "a-new-form", title: dn.newForm, subtitle: dn.createAction, url: "/app/forms/new", type: "action", icon: Plus, badge: dn.createAction },
-      { id: "p-profile", title: dn.profile, subtitle: "blipzy.co/app/settings/profile", url: "/app/settings/profile", type: "page", icon: User },
-      { id: "p-workspace", title: dn.workspaceSettings, subtitle: "blipzy.co/app/settings/workspace", url: "/app/settings/workspace", type: "page", icon: Settings },
-      { id: "p-billing", title: dn.billing, subtitle: "blipzy.co/app/billing", url: "/app/billing", type: "page", icon: CreditCard },
-      { id: "p-help", title: dn.help, subtitle: "blipzy.co/app/help", url: "/app/help", type: "page", icon: HelpCircle },
+      { id: "p-profile", title: dn.profile, subtitle: "/app/settings/profile", url: "/app/settings/profile", type: "page", icon: User },
+      { id: "p-workspace", title: dn.workspaceSettings, subtitle: "/app/settings/workspace", url: "/app/settings/workspace", type: "page", icon: Settings },
+      { id: "p-billing", title: dn.billing, subtitle: "/app/billing", url: "/app/billing", type: "page", icon: CreditCard },
+      { id: "p-help", title: dn.help, subtitle: "/app/help", url: "/app/help", type: "page", icon: HelpCircle },
     ],
     [dn]
   );

@@ -69,7 +69,7 @@ export function FeaturesPillars() {
                     <span className="text-[#EF4444] text-[11px] font-semibold">{fp.card1LongUrl}</span>
                   </div>
                   <div className="flex items-center justify-between text-xs bg-[#111827] p-2.5 rounded-xl border border-[#263247]">
-                    <span className="text-[#F5F7FA] font-mono font-semibold">blipzy.co/promo-launch</span>
+                    <span className="text-[#F5F7FA] font-mono font-semibold">blipzy.com/promo-launch</span>
                     <span className="px-2 py-0.5 rounded-full bg-[#22C55E]/10 border border-[#22C55E]/20 text-[#22C55E] text-[10px] font-semibold">
                       {fp.card1Ready}
                     </span>
@@ -127,7 +127,7 @@ export function FeaturesPillars() {
                   </div>
                   <div className="text-xs space-y-1">
                     <p className="font-semibold text-[#F5F7FA]">{fp.card2DemoName}</p>
-                    <p className="text-[#64748B] font-mono">blipzy.co/menu-midi</p>
+                    <p className="text-[#64748B] font-mono">blipzy.com/menu-midi</p>
                     <p className="text-[#22C55E] text-[11px] font-medium">
                       {fp.card2DemoSub}
                     </p>

@@ -115,11 +115,11 @@ export function Hero() {
                       />
                     </div>
                     <span className="text-xs font-mono text-[#64748B]">
-                      blipzy.co/app/dashboard
+                      blipzy.com/app/dashboard
                     </span>
                   </div>
                   <span className="sm:hidden ml-3 text-xs font-mono text-[#64748B]">
-                    blipzy.co
+                    blipzy.com
                   </span>
                 </div>
                 <div className="flex items-center gap-2">
@@ -199,7 +199,7 @@ export function Hero() {
                           {t.hero.mockupDemoEvent}
                         </h4>
                         <p className="text-center text-[11px] text-[#64748B] mb-4 font-mono">
-                          blipzy.co/afrobeat26
+                          blipzy.com/afrobeat26
                         </p>
 
                         {/* Interactive auto-cycling buttons */}

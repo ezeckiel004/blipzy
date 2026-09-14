@@ -17,6 +17,7 @@ import {
 import { useAuth } from "@/lib/AuthContext";
 import { useLanguage } from "@/lib/LanguageContext";
 import { analyticsApi, OverviewAnalyticsData } from "@/lib/analyticsApi";
+import { getBaseDomain } from "@/lib/workspaceApi";
 
 export default function DashboardOverviewPage() {
   const { user } = useAuth();
@@ -29,6 +30,11 @@ export default function DashboardOverviewPage() {
   const [data, setData] = useState<OverviewAnalyticsData | null>(null);
   const [loading, setLoading] = useState(true);
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
+  const [baseDomain, setBaseDomain] = useState("blipzy-ecru.vercel.app");
+
+  useEffect(() => {
+    setBaseDomain(getBaseDomain());
+  }, []);
 
   useEffect(() => {
     setLoading(true);
@@ -376,7 +382,7 @@ export default function DashboardOverviewPage() {
                     {dn.newLink}
                   </span>
                   <span className="text-[11px] text-[#64748B]">
-                    blipzy.co/r/...
+                    {baseDomain}/r/...
                   </span>
                 </div>
               </div>

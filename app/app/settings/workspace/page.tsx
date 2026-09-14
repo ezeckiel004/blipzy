@@ -23,7 +23,7 @@ import {
 import { useAuth } from "@/lib/AuthContext";
 import { useDashboard } from "@/lib/DashboardContext";
 import { useLanguage } from "@/lib/LanguageContext";
-import { workspaceApi } from "@/lib/workspaceApi";
+import { workspaceApi, getBaseDomain, getBaseUrl } from "@/lib/workspaceApi";
 
 export default function WorkspaceSettingsPage() {
   const { user } = useAuth();
@@ -38,6 +38,15 @@ export default function WorkspaceSettingsPage() {
 
   // Navigation interne par onglets
   const [activeTab, setActiveTab] = useState<"general" | "branding" | "domain" | "quotas" | "security">("general");
+
+  // Base domain & URL de l'application
+  const [baseDomain, setBaseDomain] = useState("blipzy-ecru.vercel.app");
+  const [baseUrl, setBaseUrl] = useState("https://blipzy-ecru.vercel.app");
+
+  useEffect(() => {
+    setBaseDomain(getBaseDomain());
+    setBaseUrl(getBaseUrl());
+  }, []);
 
   // Formulaire général
   const [workspaceName, setWorkspaceName] = useState(activeWorkspace || "Mon Espace Blipzy");
@@ -405,7 +414,7 @@ export default function WorkspaceSettingsPage() {
                 </label>
                 <div className="flex items-center rounded-xl bg-[#111827] border border-[#263247] overflow-hidden focus-within:border-neon-lime">
                   <span className="px-3 py-2.5 text-xs text-[#64748B] bg-[#151C2B] border-r border-[#263247] font-mono select-none">
-                    blipzy.co/
+                    {baseDomain}/
                   </span>
                   <input
                     type="text"
@@ -418,6 +427,27 @@ export default function WorkspaceSettingsPage() {
                     }
                     className="w-full px-3.5 py-2.5 bg-transparent text-xs text-[#F5F7FA] focus:outline-none font-mono"
                   />
+                </div>
+                <div className="mt-2 flex items-center justify-between text-[11px] text-[#64748B] bg-[#111827] px-3 py-2 rounded-xl border border-[#263247]/60">
+                  <span className="truncate">
+                    {language === "fr" ? "Lien de base de l'espace : " : "Workspace base URL: "}
+                    <span className="text-neon-lime font-mono font-medium">{baseUrl}/{workspaceSlug}</span>
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      navigator.clipboard.writeText(`${baseUrl}/${workspaceSlug}`);
+                      showToast(
+                        language === "fr"
+                          ? "Lien copié dans le presse-papier !"
+                          : "Link copied to clipboard!"
+                      );
+                    }}
+                    className="ml-2 inline-flex items-center gap-1 text-[#94A3B8] hover:text-[#F5F7FA] transition-colors shrink-0 font-medium"
+                  >
+                    <Copy className="w-3 h-3" />
+                    <span>{language === "fr" ? "Copier" : "Copy"}</span>
+                  </button>
                 </div>
                 <p className="text-[11px] text-[#64748B] mt-1">
                   {language === "fr"
@@ -637,8 +667,8 @@ export default function WorkspaceSettingsPage() {
                 </h2>
                 <p className="text-xs sm:text-sm text-[#94A3B8] leading-relaxed">
                   {language === "fr"
-                    ? "Transformez vos liens courts pour qu'ils s'affichent avec votre propre marque (ex: links.votre-entreprise.com/campagne) au lieu de blipzy.co/..."
-                    : "Transform your short links so they appear under your own domain (e.g. links.your-company.com/campaign) instead of blipzy.co/..."}
+                    ? `Transformez vos liens courts pour qu'ils s'affichent avec votre propre marque (ex: links.votre-entreprise.com/campagne) au lieu de ${baseDomain}/...`
+                    : `Transform your short links so they appear under your own domain (e.g. links.your-company.com/campaign) instead of ${baseDomain}/...`}
                 </p>
               </div>
 
@@ -698,8 +728,8 @@ export default function WorkspaceSettingsPage() {
                   </h2>
                   <p className="text-xs text-[#94A3B8] mt-0.5">
                     {language === "fr"
-                      ? "Connectez votre sous-domaine pour masquer l'adresse blipzy.co."
-                      : "Connect your subdomain to mask the blipzy.co address."}
+                      ? `Connectez votre sous-domaine pour masquer l'adresse ${baseDomain}.`
+                      : `Connect your subdomain to mask the ${baseDomain} address.`}
                   </p>
                 </div>
                 <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-purple-500/10 text-purple-400 border border-purple-500/20">
@@ -756,7 +786,7 @@ export default function WorkspaceSettingsPage() {
                         <tr>
                           <td className="py-2.5 text-neon-lime font-bold">CNAME</td>
                           <td className="py-2.5">links</td>
-                          <td className="py-2.5 text-signal-cyan">cname.blipzy.co</td>
+                          <td className="py-2.5 text-signal-cyan">cname.{baseDomain}</td>
                           <td className="py-2.5 text-[#94A3B8]">{language === "fr" ? "Automatique (3600)" : "Automatic (3600)"}</td>
                         </tr>
                       </tbody>

@@ -12,7 +12,7 @@ import {
 import { useDashboard } from "@/lib/DashboardContext";
 import { useAuth } from "@/lib/AuthContext";
 import { useLanguage } from "@/lib/LanguageContext";
-import { workspaceApi } from "@/lib/workspaceApi";
+import { workspaceApi, getBaseDomain } from "@/lib/workspaceApi";
 
 export default function SettingsPage() {
   const { user } = useAuth();
@@ -26,6 +26,11 @@ export default function SettingsPage() {
   const [name, setName] = useState(user?.name || "");
   const [email, setEmail] = useState(user?.email || "");
   const [wsName, setWsName] = useState(activeWorkspace);
+  const [baseDomain, setBaseDomain] = useState("blipzy-ecru.vercel.app");
+
+  useEffect(() => {
+    setBaseDomain(getBaseDomain());
+  }, []);
 
   useEffect(() => {
     if (user?.name) setName(user.name);
@@ -224,7 +229,7 @@ export default function SettingsPage() {
             <input
               type="text"
               readOnly
-              value="blipzy.co"
+              value={baseDomain}
               className="w-full px-3.5 py-2 rounded-xl bg-[#111827] border border-[#263247] text-xs text-[#64748B] font-mono"
             />
           </div>

@@ -1,5 +1,28 @@
 const API_URL = process.env.NEXT_PUBLIC_API_URL || 'https://blipzy-api.onrender.com/api/v1';
 
+export function getBaseUrl(): string {
+  if (typeof window !== 'undefined') {
+    return window.location.origin;
+  }
+  return process.env.NEXT_PUBLIC_APP_URL || 'https://blipzy-ecru.vercel.app';
+}
+
+export function getBaseDomain(): string {
+  if (typeof window !== 'undefined' && window.location.host) {
+    return window.location.host;
+  }
+  const appUrl = process.env.NEXT_PUBLIC_APP_URL;
+  if (appUrl) {
+    try {
+      return new URL(appUrl).host;
+    } catch {
+      return appUrl.replace(/^https?:\/\//, '');
+    }
+  }
+  return 'blipzy-ecru.vercel.app';
+}
+
+
 export interface WorkspaceMemberData {
   id: string;
   userId: string;

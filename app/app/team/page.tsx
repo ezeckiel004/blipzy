@@ -75,7 +75,7 @@ export default function TeamPage() {
           id: "member-owner",
           userId: user?.id || "user-owner",
           name: user?.name || (user?.email ? user.email.split("@")[0] : (language === "fr" ? "Propriétaire" : "Owner")),
-          email: user?.email || "compte@blipzy.co",
+          email: user?.email || "contact@blipzy.com",
           role: "OWNER",
           status: "active",
           avatar: (user?.name?.[0] || user?.email?.[0] || "B").toUpperCase(),

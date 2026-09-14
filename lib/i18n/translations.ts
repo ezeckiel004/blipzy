@@ -417,7 +417,7 @@ export const translations: Record<Language, TranslationSchema> = {
       card1Badge: "Raccourcisseur Intelligent",
       card1Title: "Des liens mémorables et ultra-rapides",
       card1Desc:
-        "Transformez vos URL à rallonge en liens courts personnalisés (ex: blipzy.co/mon-offre). Redirection instantanée garantie en moins de 200 ms, sans page intermédiaire publicitaire.",
+        "Transformez vos URL à rallonge en liens courts personnalisés (ex: blipzy.com/mon-offre). Redirection instantanée garantie en moins de 200 ms, sans page intermédiaire publicitaire.",
       card1LongUrl: "URL Longue",
       card1Ready: "Prêt à partager",
       card1Footer: "Aperçus soignés sur WhatsApp & SMS",
@@ -871,7 +871,7 @@ export const translations: Record<Language, TranslationSchema> = {
       card1Badge: "Intelligent Short Links",
       card1Title: "Memorable, lightning-fast links",
       card1Desc:
-        "Turn lengthy URLs into clean, branded links (e.g. blipzy.co/my-offer). Guaranteed sub-200ms redirects without intrusive intermediate ad screens.",
+        "Turn lengthy URLs into clean, branded links (e.g. blipzy.com/my-offer). Guaranteed sub-200ms redirects without intrusive intermediate ad screens.",
       card1LongUrl: "Long URL",
       card1Ready: "Ready to share",
       card1Footer: "Polished rich previews on WhatsApp & SMS",
