@@ -251,19 +251,19 @@ export function TopBar() {
       searchResults.forms.length > 0);
 
   return (
-    <header className="sticky top-0 z-30 h-16 bg-white/95 dark:bg-[#080B12]/95 backdrop-blur-md border-b border-slate-200 dark:border-[#263247] px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4 transition-colors">
+    <header className="sticky top-0 z-30 h-16 bg-[#080B12]/80 backdrop-blur-md border-b border-[#263247] px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4 transition-colors">
       {/* Left: Mobile Hamburger & Breadcrumb */}
       <div className="flex items-center gap-3 min-w-0">
         <button
           onClick={() => setSidebarOpen(!sidebarOpen)}
-          className="lg:hidden p-2 rounded-xl bg-slate-100 dark:bg-[#111827] border border-slate-200 dark:border-[#263247] text-slate-600 dark:text-[#94A3B8] hover:text-slate-900 dark:hover:text-[#F5F7FA] cursor-pointer"
+          className="lg:hidden p-2 rounded-xl bg-[#111827] border border-[#263247] text-[#94A3B8] hover:text-[#F5F7FA] cursor-pointer transition-colors"
           aria-label="Toggle menu"
         >
           <Menu className="w-4 h-4" />
         </button>
 
-        <div className="flex items-center gap-2 text-xs text-slate-500 dark:text-[#64748B] truncate">
-          <span className="hidden sm:inline-block font-medium text-slate-600 dark:text-[#94A3B8]">
+        <div className="flex items-center gap-2 text-xs text-[#64748B] truncate">
+          <span className="hidden sm:inline-block font-medium text-[#94A3B8]">
             {user?.name ? dn.workspace(user.name.split(" ")[0]) : activeWorkspace}
           </span>
           <span
@@ -272,13 +272,13 @@ export function TopBar() {
                 ? "bg-neon-lime/10 text-neon-lime border border-neon-lime/30"
                 : (user?.plan || "FREE").toUpperCase() === "STARTER"
                 ? "bg-signal-cyan/10 text-signal-cyan border border-signal-cyan/30"
-                : "bg-slate-100 dark:bg-[#1B2535] text-slate-600 dark:text-[#94A3B8] border border-slate-200 dark:border-[#263247]"
+                : "bg-[#1B2535] text-[#94A3B8] border border-[#263247]"
             }`}
           >
             {(user?.plan || "FREE").toUpperCase()}
           </span>
-          <span className="hidden sm:inline-block text-slate-400 dark:text-[#64748B]">/</span>
-          <span className="font-heading font-semibold text-sm text-slate-900 dark:text-[#F5F7FA]">
+          <span className="hidden sm:inline-block text-[#64748B]">/</span>
+          <span className="font-heading font-semibold text-sm text-[#F5F7FA]">
             {getPageTitle()}
           </span>
         </div>
@@ -287,7 +287,7 @@ export function TopBar() {
       {/* Center: Global Functional Search Bar */}
       <div className="hidden md:flex flex-1 max-w-lg mx-4 relative" ref={searchContainerRef}>
         <div className="relative w-full">
-          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 dark:text-[#64748B] pointer-events-none" />
+          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#64748B] pointer-events-none" />
           <input
             ref={searchInputRef}
             type="text"
@@ -296,7 +296,7 @@ export function TopBar() {
             onChange={(e) => setSearchQuery(e.target.value)}
             onFocus={() => setIsSearchFocused(true)}
             onKeyDown={handleInputKeyDown}
-            className="w-full pl-10 pr-16 py-2 rounded-xl bg-slate-100/90 dark:bg-[#0D1320] border border-slate-200 dark:border-[#263247] text-xs text-slate-900 dark:text-[#F5F7FA] placeholder-slate-400 dark:placeholder-[#64748B] focus:outline-none focus:border-neon-lime/60 focus:ring-1 focus:ring-neon-lime/20 transition-all shadow-inner"
+            className="w-full pl-10 pr-16 py-2 rounded-xl bg-[#111827] border border-[#263247] text-xs text-[#F5F7FA] placeholder-[#64748B] focus:outline-none focus:border-neon-lime/60 focus:ring-1 focus:ring-neon-lime/20 transition-all shadow-inner"
           />
 
           <div className="absolute right-2.5 top-1/2 -translate-y-1/2 flex items-center gap-1.5">
@@ -309,14 +309,14 @@ export function TopBar() {
                   setSearchQuery("");
                   searchInputRef.current?.focus();
                 }}
-                className="p-1 rounded-md text-slate-400 dark:text-[#64748B] hover:text-slate-900 dark:hover:text-[#F5F7FA] hover:bg-slate-200 dark:hover:bg-[#151C2B] transition-colors cursor-pointer"
+                className="p-1 rounded-md text-[#64748B] hover:text-[#F5F7FA] hover:bg-[#151C2B] transition-colors cursor-pointer"
                 title="Clear"
               >
                 <X className="w-3 h-3" />
               </button>
             ) : null}
 
-            <kbd className="hidden lg:inline-flex items-center gap-0.5 px-1.5 py-0.5 text-[10px] font-mono text-slate-500 dark:text-[#64748B] bg-white dark:bg-[#111827] rounded border border-slate-200 dark:border-[#263247] select-none pointer-events-none">
+            <kbd className="hidden lg:inline-flex items-center gap-0.5 px-1.5 py-0.5 text-[10px] font-mono text-[#64748B] bg-[#111827] rounded border border-[#263247] select-none pointer-events-none">
               ⌘K
             </kbd>
           </div>
@@ -324,7 +324,7 @@ export function TopBar() {
 
         {/* Search Results Dropdown Popover */}
         {isSearchFocused && (
-          <div className="absolute left-0 right-0 top-full mt-2 rounded-2xl bg-white dark:bg-[#0D1320] border border-slate-200 dark:border-[#263247] shadow-2xl backdrop-blur-xl z-50 max-h-[75vh] overflow-y-auto divide-y divide-slate-100 dark:divide-[#1B2535] animate-in fade-in zoom-in-95 duration-150">
+          <div className="absolute left-0 right-0 top-full mt-2 rounded-2xl bg-[#0D1320] border border-[#263247] shadow-2xl backdrop-blur-xl z-50 max-h-[75vh] overflow-y-auto divide-y divide-[#1B2535] animate-in fade-in zoom-in-95 duration-150">
             {/* 1. Results Loading State */}
             {isSearching && !searchResults && (
               <div className="p-6 text-center text-xs text-[#94A3B8] flex items-center justify-center gap-2">
@@ -568,7 +568,7 @@ export function TopBar() {
             setMobileSearchOpen(true);
             setTimeout(() => mobileSearchInputRef.current?.focus(), 50);
           }}
-          className="md:hidden w-8 h-8 rounded-xl bg-slate-100 dark:bg-[#111827] border border-slate-200 dark:border-[#263247] text-slate-600 dark:text-[#94A3B8] hover:text-slate-900 dark:hover:text-[#F5F7FA] flex items-center justify-center transition-colors cursor-pointer"
+          className="md:hidden w-8 h-8 rounded-xl bg-[#111827] border border-[#263247] text-[#94A3B8] hover:text-[#F5F7FA] flex items-center justify-center transition-colors cursor-pointer"
           title={dn.searchPlaceholder}
           aria-label={dn.searchPlaceholder}
         >
@@ -579,7 +579,7 @@ export function TopBar() {
         <button
           onClick={toggleLanguage}
           type="button"
-          className="flex items-center gap-1.5 py-1.5 px-2.5 sm:px-3 rounded-xl bg-slate-100 dark:bg-[#111827] border border-slate-200 dark:border-[#263247] hover:border-slate-300 dark:hover:border-[#344158] text-xs font-semibold text-slate-800 dark:text-[#F5F7FA] transition-colors cursor-pointer"
+          className="flex items-center gap-1.5 py-1.5 px-2.5 sm:px-3 rounded-xl bg-[#111827] border border-[#263247] hover:border-[#344158] text-xs font-semibold text-[#F5F7FA] transition-colors cursor-pointer"
           title={t.nav.switchLanguage}
           aria-label={t.nav.switchLanguage}
         >
@@ -591,7 +591,7 @@ export function TopBar() {
         <button
           onClick={toggleTheme}
           type="button"
-          className="w-8 h-8 rounded-xl bg-slate-100 dark:bg-[#111827] border border-slate-200 dark:border-[#263247] hover:border-slate-300 dark:hover:border-[#344158] text-slate-700 dark:text-[#F5F7FA] flex items-center justify-center transition-colors cursor-pointer"
+          className="w-8 h-8 rounded-xl bg-[#111827] border border-[#263247] hover:border-[#344158] text-[#F5F7FA] flex items-center justify-center transition-colors cursor-pointer"
           title={
             theme === "dark"
               ? (language === "fr" ? "Passer en mode clair" : "Switch to light mode")
@@ -602,14 +602,14 @@ export function TopBar() {
           {theme === "dark" ? (
             <Sun className="w-4 h-4 text-amber-400" />
           ) : (
-            <Moon className="w-4 h-4 text-indigo-500" />
+            <Moon className="w-4 h-4 text-indigo-400" />
           )}
         </button>
 
         {/* Help Center Link */}
         <Link
           href="/app/help"
-          className="w-8 h-8 rounded-xl bg-slate-100 dark:bg-[#111827] border border-slate-200 dark:border-[#263247] text-slate-600 dark:text-[#94A3B8] hover:text-slate-900 dark:hover:text-[#F5F7FA] flex items-center justify-center transition-colors hidden sm:flex"
+          className="w-8 h-8 rounded-xl bg-[#111827] border border-[#263247] text-[#94A3B8] hover:text-[#F5F7FA] flex items-center justify-center transition-colors hidden sm:flex"
           title={dn.help}
         >
           <HelpCircle className="w-4 h-4" />
@@ -619,24 +619,24 @@ export function TopBar() {
         <div className="relative" ref={notifRef}>
           <button
             onClick={() => setNotifMenuOpen(!notifMenuOpen)}
-            className="relative w-8 h-8 rounded-xl bg-slate-100 dark:bg-[#111827] border border-slate-200 dark:border-[#263247] text-slate-600 dark:text-[#94A3B8] hover:text-slate-900 dark:hover:text-[#F5F7FA] flex items-center justify-center transition-colors cursor-pointer"
+            className="relative w-8 h-8 rounded-xl bg-[#111827] border border-[#263247] text-[#94A3B8] hover:text-[#F5F7FA] flex items-center justify-center transition-colors cursor-pointer"
             title={dn.notifications}
           >
             <Bell className="w-4 h-4" />
-            <span className="absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full bg-neon-lime ring-2 ring-white dark:ring-[#080B12]" />
+            <span className="absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full bg-neon-lime ring-2 ring-[#080B12]" />
           </button>
 
           {notifMenuOpen && (
-            <div className="absolute right-0 mt-2 w-80 rounded-2xl bg-white dark:bg-[#111827] border border-slate-200 dark:border-[#263247] shadow-2xl p-3 z-50 text-xs animate-in fade-in zoom-in-95">
-              <div className="flex items-center justify-between pb-2 border-b border-slate-100 dark:border-[#1B2535] mb-2">
-                <span className="font-heading font-semibold text-slate-900 dark:text-[#F5F7FA]">
+            <div className="absolute right-0 mt-2 w-80 rounded-2xl bg-[#0D1320] border border-[#263247] shadow-2xl p-3 z-50 text-xs animate-in fade-in zoom-in-95">
+              <div className="flex items-center justify-between pb-2 border-b border-[#1B2535] mb-2">
+                <span className="font-heading font-semibold text-[#F5F7FA]">
                   {dn.notifications}
                 </span>
               </div>
               <div className="space-y-2">
-                <div className="p-2 rounded-lg bg-slate-50 dark:bg-[#0D1320] border border-slate-200 dark:border-[#263247]">
-                  <p className="font-medium text-slate-900 dark:text-[#F5F7FA]">Blipzy Updates</p>
-                  <p className="text-[11px] text-slate-600 dark:text-[#94A3B8] mt-0.5">
+                <div className="p-2 rounded-lg bg-[#111827] border border-[#263247]">
+                  <p className="font-medium text-[#F5F7FA]">Blipzy Updates</p>
+                  <p className="text-[11px] text-[#94A3B8] mt-0.5">
                     {dn.noNotifications}
                   </p>
                 </div>
@@ -657,11 +657,11 @@ export function TopBar() {
           </button>
 
           {createMenuOpen && (
-            <div className="absolute right-0 mt-2 w-52 rounded-2xl bg-white dark:bg-[#111827] border border-slate-200 dark:border-[#263247] shadow-2xl p-1.5 z-50 animate-in fade-in zoom-in-95">
+            <div className="absolute right-0 mt-2 w-52 rounded-2xl bg-[#0D1320] border border-[#263247] shadow-2xl p-1.5 z-50 animate-in fade-in zoom-in-95">
               <Link
                 href="/app/links/new"
                 onClick={() => setCreateMenuOpen(false)}
-                className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-slate-700 dark:text-[#94A3B8] hover:text-slate-900 dark:hover:text-[#F5F7FA] hover:bg-slate-100 dark:hover:bg-[#151C2B] transition-colors"
+                className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-[#94A3B8] hover:text-[#F5F7FA] hover:bg-[#151C2B] transition-colors"
               >
                 <Link2 className="w-4 h-4 text-neon-lime" />
                 <span>{dn.newLink}</span>
@@ -669,7 +669,7 @@ export function TopBar() {
               <Link
                 href="/app/qr-codes/new"
                 onClick={() => setCreateMenuOpen(false)}
-                className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-slate-700 dark:text-[#94A3B8] hover:text-slate-900 dark:hover:text-[#F5F7FA] hover:bg-slate-100 dark:hover:bg-[#151C2B] transition-colors"
+                className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-[#94A3B8] hover:text-[#F5F7FA] hover:bg-[#151C2B] transition-colors"
               >
                 <QrCode className="w-4 h-4 text-signal-cyan" />
                 <span>{dn.newQr}</span>
@@ -677,7 +677,7 @@ export function TopBar() {
               <Link
                 href="/app/files/upload"
                 onClick={() => setCreateMenuOpen(false)}
-                className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-slate-700 dark:text-[#94A3B8] hover:text-slate-900 dark:hover:text-[#F5F7FA] hover:bg-slate-100 dark:hover:bg-[#151C2B] transition-colors"
+                className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-[#94A3B8] hover:text-[#F5F7FA] hover:bg-[#151C2B] transition-colors"
               >
                 <Files className="w-4 h-4 text-[#8B5CF6]" />
                 <span>{dn.uploadFile}</span>
@@ -685,7 +685,7 @@ export function TopBar() {
               <Link
                 href="/app/forms/new"
                 onClick={() => setCreateMenuOpen(false)}
-                className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-slate-700 dark:text-[#94A3B8] hover:text-slate-900 dark:hover:text-[#F5F7FA] hover:bg-slate-100 dark:hover:bg-[#151C2B] transition-colors"
+                className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-[#94A3B8] hover:text-[#F5F7FA] hover:bg-[#151C2B] transition-colors"
               >
                 <FileSpreadsheet className="w-4 h-4 text-[#F59E0B]" />
                 <span>{dn.newForm}</span>
@@ -698,17 +698,17 @@ export function TopBar() {
         <div className="relative" ref={userRef}>
           <button
             onClick={() => setUserMenuOpen(!userMenuOpen)}
-            className="w-8 h-8 rounded-full bg-blue-50 dark:bg-[#151C2B] border border-blue-200 dark:border-[#263247] flex items-center justify-center text-xs font-bold text-neon-lime hover:border-neon-lime/40 transition-colors uppercase cursor-pointer"
+            className="w-8 h-8 rounded-full bg-[#151C2B] border border-[#263247] flex items-center justify-center text-xs font-bold text-neon-lime hover:border-neon-lime/40 transition-colors uppercase cursor-pointer"
             aria-label="Menu utilisateur"
           >
             {user?.name ? user.name.substring(0, 2) : user?.email ? user.email.substring(0, 2) : "BZ"}
           </button>
 
           {userMenuOpen && (
-            <div className="absolute right-0 mt-2 w-56 rounded-2xl bg-white dark:bg-[#111827] border border-slate-200 dark:border-[#263247] shadow-2xl p-1.5 z-50 animate-in fade-in zoom-in-95">
-              <div className="px-3 py-2 border-b border-slate-100 dark:border-[#1B2535] mb-1">
+            <div className="absolute right-0 mt-2 w-56 rounded-2xl bg-[#0D1320] border border-[#263247] shadow-2xl p-1.5 z-50 animate-in fade-in zoom-in-95">
+              <div className="px-3 py-2 border-b border-[#1B2535] mb-1">
                 <div className="flex items-center justify-between gap-2">
-                  <p className="text-xs font-semibold text-slate-900 dark:text-[#F5F7FA] truncate">
+                  <p className="text-xs font-semibold text-[#F5F7FA] truncate">
                     {user?.name || "Membre Blipzy"}
                   </p>
                   <span
@@ -717,20 +717,20 @@ export function TopBar() {
                         ? "bg-neon-lime/10 text-neon-lime border border-neon-lime/30"
                         : (user?.plan || "FREE").toUpperCase() === "STARTER"
                         ? "bg-signal-cyan/10 text-signal-cyan border border-signal-cyan/30"
-                        : "bg-slate-100 dark:bg-[#1B2535] text-slate-600 dark:text-[#94A3B8] border border-slate-200 dark:border-[#263247]"
+                        : "bg-[#1B2535] text-[#94A3B8] border border-[#263247]"
                     }`}
                   >
                     {(user?.plan || "FREE").toUpperCase()}
                   </span>
                 </div>
-                <p className="text-[10px] text-slate-500 dark:text-[#64748B] truncate mt-0.5">
+                <p className="text-[10px] text-[#64748B] truncate mt-0.5">
                   {user?.email || dn.userGreeting}
                 </p>
               </div>
 
               {/* Language toggle row in dropdown */}
-              <div className="flex items-center justify-between px-3 py-1.5 my-1 bg-slate-50 dark:bg-[#0D1320] rounded-xl border border-slate-200 dark:border-[#1B2535]">
-                <span className="text-xs text-slate-700 dark:text-[#94A3B8] flex items-center gap-1.5 font-medium">
+              <div className="flex items-center justify-between px-3 py-1.5 my-1 bg-[#111827] rounded-xl border border-[#1B2535]">
+                <span className="text-xs text-[#94A3B8] flex items-center gap-1.5 font-medium">
                   <Globe className="w-3.5 h-3.5 text-neon-lime" />
                   {t.nav.language}
                 </span>
@@ -741,7 +741,7 @@ export function TopBar() {
                     className={`px-2 py-0.5 rounded text-[10px] font-bold transition-all cursor-pointer ${
                       language === "fr"
                         ? "bg-neon-lime text-white shadow-sm"
-                        : "text-slate-600 dark:text-[#94A3B8] hover:text-slate-900 dark:hover:text-white"
+                        : "text-[#94A3B8] hover:text-[#F5F7FA]"
                     }`}
                   >
                     FR
@@ -752,7 +752,7 @@ export function TopBar() {
                     className={`px-2 py-0.5 rounded text-[10px] font-bold transition-all cursor-pointer ${
                       language === "en"
                         ? "bg-neon-lime text-white shadow-sm"
-                        : "text-slate-600 dark:text-[#94A3B8] hover:text-slate-900 dark:hover:text-white"
+                        : "text-[#94A3B8] hover:text-[#F5F7FA]"
                     }`}
                   >
                     EN
@@ -761,12 +761,12 @@ export function TopBar() {
               </div>
 
               {/* Theme toggle row in dropdown */}
-              <div className="flex items-center justify-between px-3 py-1.5 my-1 bg-slate-50 dark:bg-[#0D1320] rounded-xl border border-slate-200 dark:border-[#1B2535]">
-                <span className="text-xs text-slate-700 dark:text-[#94A3B8] flex items-center gap-1.5 font-medium">
+              <div className="flex items-center justify-between px-3 py-1.5 my-1 bg-[#111827] rounded-xl border border-[#1B2535]">
+                <span className="text-xs text-[#94A3B8] flex items-center gap-1.5 font-medium">
                   {theme === "dark" ? (
                     <Moon className="w-3.5 h-3.5 text-indigo-400" />
                   ) : (
-                    <Sun className="w-3.5 h-3.5 text-amber-500" />
+                    <Sun className="w-3.5 h-3.5 text-amber-400" />
                   )}
                   {language === "fr" ? "Thème" : "Theme"}
                 </span>
@@ -777,7 +777,7 @@ export function TopBar() {
                     className={`px-2 py-0.5 rounded text-[10px] font-bold transition-all cursor-pointer flex items-center gap-1 ${
                       theme === "light"
                         ? "bg-neon-lime text-white shadow-sm"
-                        : "text-slate-600 dark:text-[#94A3B8] hover:text-slate-900 dark:hover:text-white"
+                        : "text-[#94A3B8] hover:text-[#F5F7FA]"
                     }`}
                   >
                     <Sun className="w-2.5 h-2.5" />
@@ -789,7 +789,7 @@ export function TopBar() {
                     className={`px-2 py-0.5 rounded text-[10px] font-bold transition-all cursor-pointer flex items-center gap-1 ${
                       theme === "dark"
                         ? "bg-neon-lime text-white shadow-sm"
-                        : "text-slate-600 dark:text-[#94A3B8] hover:text-slate-900 dark:hover:text-white"
+                        : "text-[#94A3B8] hover:text-[#F5F7FA]"
                     }`}
                   >
                     <Moon className="w-2.5 h-2.5" />
@@ -801,7 +801,7 @@ export function TopBar() {
               <Link
                 href="/app/settings/profile"
                 onClick={() => setUserMenuOpen(false)}
-                className="flex items-center gap-2.5 px-3 py-1.5 rounded-xl text-xs text-slate-700 dark:text-[#94A3B8] hover:text-slate-900 dark:hover:text-[#F5F7FA] hover:bg-slate-100 dark:hover:bg-[#151C2B] transition-colors"
+                className="flex items-center gap-2.5 px-3 py-1.5 rounded-xl text-xs text-[#94A3B8] hover:text-[#F5F7FA] hover:bg-[#151C2B] transition-colors"
               >
                 <User className="w-3.5 h-3.5 text-neon-lime" />
                 {dn.profile}
@@ -809,7 +809,7 @@ export function TopBar() {
               <Link
                 href="/app/settings/workspace"
                 onClick={() => setUserMenuOpen(false)}
-                className="flex items-center gap-2.5 px-3 py-1.5 rounded-xl text-xs text-slate-700 dark:text-[#94A3B8] hover:text-slate-900 dark:hover:text-[#F5F7FA] hover:bg-slate-100 dark:hover:bg-[#151C2B] transition-colors"
+                className="flex items-center gap-2.5 px-3 py-1.5 rounded-xl text-xs text-[#94A3B8] hover:text-[#F5F7FA] hover:bg-[#151C2B] transition-colors"
               >
                 <Settings className="w-3.5 h-3.5 text-signal-cyan" />
                 {dn.workspaceSettings}
@@ -817,13 +817,13 @@ export function TopBar() {
               <Link
                 href="/app/billing"
                 onClick={() => setUserMenuOpen(false)}
-                className="flex items-center gap-2.5 px-3 py-1.5 rounded-xl text-xs text-slate-700 dark:text-[#94A3B8] hover:text-slate-900 dark:hover:text-[#F5F7FA] hover:bg-slate-100 dark:hover:bg-[#151C2B] transition-colors"
+                className="flex items-center gap-2.5 px-3 py-1.5 rounded-xl text-xs text-[#94A3B8] hover:text-[#F5F7FA] hover:bg-[#151C2B] transition-colors"
               >
                 <CreditCard className="w-3.5 h-3.5 text-[#8B5CF6]" />
                 {dn.billing}
               </Link>
 
-              <div className="my-1 border-t border-slate-100 dark:border-[#1B2535]" />
+              <div className="my-1 border-t border-[#1B2535]" />
 
               <button
                 type="button"
@@ -832,7 +832,7 @@ export function TopBar() {
                   showToast(dn.logout + "...", "info");
                   await logout();
                 }}
-                className="w-full flex items-center gap-2.5 px-3 py-1.5 rounded-xl text-xs text-rose-600 dark:text-[#EF4444] hover:bg-rose-50 dark:hover:bg-[#EF4444]/10 transition-colors text-left cursor-pointer"
+                className="w-full flex items-center gap-2.5 px-3 py-1.5 rounded-xl text-xs text-rose-400 hover:bg-rose-500/10 transition-colors text-left cursor-pointer"
               >
                 <LogOut className="w-3.5 h-3.5" />
                 {dn.logout}
@@ -844,22 +844,22 @@ export function TopBar() {
 
       {/* Mobile Search Overlay Modal */}
       {mobileSearchOpen && (
-        <div className="fixed inset-0 z-50 bg-white/95 dark:bg-[#080B12]/95 backdrop-blur-xl p-4 flex flex-col md:hidden animate-in fade-in duration-200">
-          <div className="flex items-center gap-3 pb-3 border-b border-slate-200 dark:border-[#1B2535]">
+        <div className="fixed inset-0 z-50 bg-[#080B12]/95 backdrop-blur-xl p-4 flex flex-col md:hidden animate-in fade-in duration-200">
+          <div className="flex items-center gap-3 pb-3 border-b border-[#1B2535]">
             <div className="relative flex-1">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 dark:text-[#64748B]" />
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#64748B]" />
               <input
                 ref={mobileSearchInputRef}
                 type="text"
                 placeholder={dn.searchPlaceholder}
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full pl-9 pr-8 py-2 rounded-xl bg-slate-100 dark:bg-[#0D1320] border border-slate-200 dark:border-[#263247] text-xs text-slate-900 dark:text-[#F5F7FA] placeholder-slate-400 dark:placeholder-[#64748B] focus:outline-none focus:border-neon-lime"
+                className="w-full pl-9 pr-8 py-2 rounded-xl bg-[#111827] border border-[#263247] text-xs text-[#F5F7FA] placeholder-[#64748B] focus:outline-none focus:border-neon-lime"
               />
               {searchQuery && (
                 <button
                   onClick={() => setSearchQuery("")}
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 dark:text-[#64748B]"
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#64748B]"
                 >
                   <X className="w-3.5 h-3.5" />
                 </button>
@@ -870,7 +870,7 @@ export function TopBar() {
                 setMobileSearchOpen(false);
                 setSearchQuery("");
               }}
-              className="px-3 py-2 rounded-xl text-xs font-semibold text-slate-600 dark:text-[#94A3B8] hover:text-slate-900 dark:hover:text-[#F5F7FA]"
+              className="px-3 py-2 rounded-xl text-xs font-semibold text-[#94A3B8] hover:text-[#F5F7FA]"
             >
               Fermer
             </button>
@@ -892,9 +892,9 @@ export function TopBar() {
                   <button
                     key={l.id}
                     onClick={() => handleNavigate(l.url)}
-                    className="w-full flex items-center justify-between p-2.5 rounded-xl bg-slate-50 dark:bg-[#0D1320] border border-slate-200 dark:border-[#263247] text-left text-xs"
+                    className="w-full flex items-center justify-between p-2.5 rounded-xl bg-[#0D1320] border border-[#263247] text-left text-xs cursor-pointer"
                   >
-                    <span className="font-semibold text-slate-900 dark:text-[#F5F7FA] truncate">{l.title}</span>
+                    <span className="font-semibold text-[#F5F7FA] truncate">{l.title}</span>
                     <span className="text-[10px] font-mono text-neon-lime shrink-0">{l.badge}</span>
                   </button>
                 ))}
@@ -908,9 +908,9 @@ export function TopBar() {
                   <button
                     key={q.id}
                     onClick={() => handleNavigate(q.url)}
-                    className="w-full flex items-center justify-between p-2.5 rounded-xl bg-slate-50 dark:bg-[#0D1320] border border-slate-200 dark:border-[#263247] text-left text-xs"
+                    className="w-full flex items-center justify-between p-2.5 rounded-xl bg-[#0D1320] border border-[#263247] text-left text-xs cursor-pointer"
                   >
-                    <span className="font-semibold text-slate-900 dark:text-[#F5F7FA] truncate">{q.title}</span>
+                    <span className="font-semibold text-[#F5F7FA] truncate">{q.title}</span>
                     <span className="text-[10px] font-mono text-signal-cyan shrink-0">{q.badge}</span>
                   </button>
                 ))}
@@ -924,9 +924,9 @@ export function TopBar() {
                   <button
                     key={f.id}
                     onClick={() => handleNavigate(f.url)}
-                    className="w-full flex items-center justify-between p-2.5 rounded-xl bg-slate-50 dark:bg-[#0D1320] border border-slate-200 dark:border-[#263247] text-left text-xs"
+                    className="w-full flex items-center justify-between p-2.5 rounded-xl bg-[#0D1320] border border-[#263247] text-left text-xs cursor-pointer"
                   >
-                    <span className="font-semibold text-slate-900 dark:text-[#F5F7FA] truncate">{f.title}</span>
+                    <span className="font-semibold text-[#F5F7FA] truncate">{f.title}</span>
                     <span className="text-[10px] font-mono text-[#8B5CF6] shrink-0">{f.badge}</span>
                   </button>
                 ))}
@@ -940,9 +940,9 @@ export function TopBar() {
                   <button
                     key={fm.id}
                     onClick={() => handleNavigate(fm.url)}
-                    className="w-full flex items-center justify-between p-2.5 rounded-xl bg-slate-50 dark:bg-[#0D1320] border border-slate-200 dark:border-[#263247] text-left text-xs"
+                    className="w-full flex items-center justify-between p-2.5 rounded-xl bg-[#0D1320] border border-[#263247] text-left text-xs cursor-pointer"
                   >
-                    <span className="font-semibold text-slate-900 dark:text-[#F5F7FA] truncate">{fm.title}</span>
+                    <span className="font-semibold text-[#F5F7FA] truncate">{fm.title}</span>
                     <span className="text-[10px] font-mono text-[#F59E0B] shrink-0">{fm.badge}</span>
                   </button>
                 ))}
@@ -956,10 +956,10 @@ export function TopBar() {
                 <button
                   key={s.id}
                   onClick={() => handleNavigate(s.url)}
-                  className="w-full flex items-center justify-between p-2.5 rounded-xl bg-slate-50 dark:bg-[#0D1320] border border-slate-200 dark:border-[#263247] text-left text-xs text-slate-900 dark:text-[#F5F7FA]"
+                  className="w-full flex items-center justify-between p-2.5 rounded-xl bg-[#0D1320] border border-[#263247] text-left text-xs text-[#F5F7FA] cursor-pointer"
                 >
                   <span>{s.title}</span>
-                  <ArrowRight className="w-3.5 h-3.5 text-slate-400 dark:text-[#64748B]" />
+                  <ArrowRight className="w-3.5 h-3.5 text-[#64748B]" />
                 </button>
               ))}
             </div>

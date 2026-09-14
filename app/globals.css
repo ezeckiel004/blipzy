@@ -1,5 +1,8 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+@custom-variant light (&:where(.light, .light *));
+
 @theme {
   --font-heading: var(--font-heading), "Sora", sans-serif;
   --font-sans: var(--font-sans), "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
@@ -167,34 +170,40 @@ html.light .bg-\[\#080B12\] {
   background-color: #F8FAFC !important;
 }
 
-html.light .bg-\[\#080B12\]\/80 {
-  background-color: rgba(248, 250, 252, 0.85) !important;
+html.light .bg-\[\#080B12\]\/95,
+html.light .bg-\[\#080B12\]\/90,
+html.light .bg-\[\#080B12\]\/80,
+html.light .bg-\[\#080B12\]\/70,
+html.light .bg-\[\#080B12\]\/60,
+html.light .bg-\[\#080B12\]\/50 {
+  background-color: rgba(255, 255, 255, 0.95) !important;
 }
 
-html.light .bg-\[\#0D1320\] {
+html.light .bg-\[\#0D1320\],
+html.light .bg-\[\#0D1320\]\/95,
+html.light .bg-\[\#0D1320\]\/90,
+html.light .bg-\[\#0D1320\]\/80 {
   background-color: #FFFFFF !important;
-}
-
-html.light .bg-\[\#0D1320\]\/90 {
-  background-color: rgba(255, 255, 255, 0.92) !important;
 }
 
 html.light .bg-\[\#111827\] {
   background-color: #F1F5F9 !important;
 }
 
-html.light .bg-\[\#111827\]\/80 {
+html.light .bg-\[\#111827\]\/90,
+html.light .bg-\[\#111827\]\/80,
+html.light .bg-\[\#111827\]\/70,
+html.light .bg-\[\#111827\]\/60,
+html.light .bg-\[\#111827\]\/50,
+html.light .bg-\[\#111827\]\/40,
+html.light .bg-\[\#111827\]\/30,
+html.light .bg-\[\#111827\]\/20 {
   background-color: rgba(241, 245, 249, 0.85) !important;
 }
 
-html.light .bg-\[\#111827\]\/60,
-html.light .bg-\[\#111827\]\/50,
-html.light .bg-\[\#111827\]\/40 {
-  background-color: rgba(241, 245, 249, 0.6) !important;
-}
-
 html.light .bg-\[\#151C2B\],
-html.light .bg-\[\#172033\] {
+html.light .bg-\[\#172033\],
+html.light .bg-\[\#1B2535\] {
   background-color: #E2E8F0 !important;
 }
 
@@ -206,13 +215,37 @@ html.light .isolate {
   background-color: #F8FAFC !important;
 }
 
-/* Borders & Dividers */
+/* Gradients on cards - soften in light mode */
+html.light .from-\[\#111827\] {
+  --tw-gradient-from: #FFFFFF !important;
+}
+html.light .via-\[\#0D1320\] {
+  --tw-gradient-via: #F8FAFC !important;
+}
+html.light .to-\[\#151C2B\] {
+  --tw-gradient-to: #FFFFFF !important;
+}
+
+/* Borders & Dividers - with opacity variations */
 html.light .border-\[\#263247\],
-html.light .border-\[\#1B2535\] {
+html.light .border-\[\#263247\]\/90,
+html.light .border-\[\#263247\]\/80,
+html.light .border-\[\#263247\]\/60,
+html.light .border-\[\#263247\]\/50,
+html.light .border-\[\#263247\]\/40,
+html.light .border-\[\#263247\]\/30,
+html.light .border-\[\#263247\]\/20,
+html.light .border-\[\#1B2535\],
+html.light .border-\[\#1B2535\]\/80,
+html.light .border-\[\#1B2535\]\/60,
+html.light .border-\[\#1B2535\]\/50,
+html.light .border-\[\#1B2535\]\/40 {
   border-color: #E2E8F0 !important;
 }
 
-html.light .border-\[\#344158\] {
+html.light .border-\[\#344158\],
+html.light .border-\[\#3B4C68\],
+html.light .border-\[\#2A364A\] {
   border-color: #CBD5E1 !important;
 }
 
@@ -235,6 +268,35 @@ html.light .text-slate-subtle {
 html.light .text-\[\#64748B\],
 html.light .text-muted-slate {
   color: #64748B !important;
+}
+
+/* Status colors in light mode (emerald, amber, rose) */
+html.light .text-emerald-400,
+html.light .text-emerald-300 {
+  color: #047857 !important;
+}
+
+html.light .text-amber-400,
+html.light .text-amber-300 {
+  color: #B45309 !important;
+}
+
+html.light .text-rose-400 {
+  color: #BE123C !important;
+}
+
+html.light .text-rose-300,
+html.light .text-rose-200 {
+  color: #9F1239 !important;
+}
+
+/* SVG Chart lines and dots */
+html.light svg line[stroke="#1B2535"] {
+  stroke: #E2E8F0 !important;
+}
+
+html.light circle.fill-\[\#080B12\] {
+  fill: #FFFFFF !important;
 }
 
 /* Inputs, Selects, Textareas */
@@ -266,18 +328,32 @@ html.light textarea::placeholder {
   color: #94A3B8 !important;
 }
 
+/* Kbd elements */
+html.light kbd {
+  background-color: #F1F5F9 !important;
+  color: #64748B !important;
+  border-color: #E2E8F0 !important;
+}
+
 /* Tables */
 html.light table tbody tr:hover {
   background-color: rgba(241, 245, 249, 0.7) !important;
 }
 
 /* Buttons with neon-lime (#2F6FFF electric blue) background */
-html.light .bg-neon-lime {
+html.light .bg-neon-lime,
+html.light .bg-neon-lime.text-obsidian,
+html.light .bg-neon-lime .text-obsidian {
   color: #FFFFFF !important;
 }
 
 html.light .bg-neon-lime:hover {
   color: #FFFFFF !important;
+}
+
+/* Subtle border and shadow for cards in light mode */
+html.light .bg-\[\#0D1320\] {
+  box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.04), 0 1px 2px -1px rgba(0, 0, 0, 0.04);
 }
 
 /* Shadow adjustments */
