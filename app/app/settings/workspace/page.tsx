@@ -428,31 +428,43 @@ export default function WorkspaceSettingsPage() {
                     className="w-full px-3.5 py-2.5 bg-transparent text-xs text-[#F5F7FA] focus:outline-none font-mono"
                   />
                 </div>
-                <div className="mt-2 flex items-center justify-between text-[11px] text-[#64748B] bg-[#111827] px-3 py-2 rounded-xl border border-[#263247]/60">
-                  <span className="truncate">
-                    {language === "fr" ? "Lien de base de l'espace : " : "Workspace base URL: "}
+                <div className="mt-2 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-[11px] text-[#64748B] bg-[#111827] px-3.5 py-2.5 rounded-xl border border-[#263247]/60">
+                  <div className="truncate flex items-center gap-1.5">
+                    <span>{language === "fr" ? "Portail public de l'espace : " : "Public workspace portal: "}</span>
                     <span className="text-neon-lime font-mono font-medium">{baseUrl}/{workspaceSlug}</span>
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      navigator.clipboard.writeText(`${baseUrl}/${workspaceSlug}`);
-                      showToast(
-                        language === "fr"
-                          ? "Lien copié dans le presse-papier !"
-                          : "Link copied to clipboard!"
-                      );
-                    }}
-                    className="ml-2 inline-flex items-center gap-1 text-[#94A3B8] hover:text-[#F5F7FA] transition-colors shrink-0 font-medium"
-                  >
-                    <Copy className="w-3 h-3" />
-                    <span>{language === "fr" ? "Copier" : "Copy"}</span>
-                  </button>
+                  </div>
+                  <div className="flex items-center gap-2 shrink-0">
+                    <a
+                      href={`${baseUrl}/${workspaceSlug}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 text-neon-lime hover:underline font-medium"
+                    >
+                      <ExternalLink className="w-3 h-3" />
+                      <span>{language === "fr" ? "Ouvrir" : "Open"}</span>
+                    </a>
+                    <span className="text-[#263247]">|</span>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        navigator.clipboard.writeText(`${baseUrl}/${workspaceSlug}`);
+                        showToast(
+                          language === "fr"
+                            ? "Lien copié dans le presse-papier !"
+                            : "Link copied to clipboard!"
+                        );
+                      }}
+                      className="inline-flex items-center gap-1 text-[#94A3B8] hover:text-[#F5F7FA] transition-colors font-medium"
+                    >
+                      <Copy className="w-3 h-3" />
+                      <span>{language === "fr" ? "Copier" : "Copy"}</span>
+                    </button>
+                  </div>
                 </div>
                 <p className="text-[11px] text-[#64748B] mt-1">
                   {language === "fr"
-                    ? "Utilisé comme préfixe pour vos formulaires et pages de téléchargement."
-                    : "Used as prefix for your forms and download pages."}
+                    ? "Ce lien mène vers le portail public de votre espace où sont regroupés vos liens, formulaires et partages publics."
+                    : "This link leads to your workspace public portal where your public links, forms, and shared resources are displayed."}
                 </p>
               </div>
 

@@ -69,6 +69,28 @@ function getAuthHeader(): Record<string, string> {
 
 export const workspaceApi = {
   /**
+   * Récupère un espace de travail public via son slug
+   */
+  async getPublicWorkspace(slug: string): Promise<{
+    workspace: { id: string; name: string; slug: string; createdAt: string };
+    links: Array<{ id: string; title: string; slug: string; clicks: number }>;
+    forms: Array<{ id: string; title: string; slug: string; submissionsCount: number }>;
+    files: Array<{ id: string; title: string; slug: string; fileSize: number; downloadsCount: number }>;
+  } | null> {
+    try {
+      const res = await fetch(`${API_URL}/workspaces/public/${slug}`, {
+        method: 'GET',
+        headers: { 'Content-Type': 'application/json' },
+        cache: 'no-store',
+      });
+      if (!res.ok) return null;
+      return await res.json();
+    } catch {
+      return null;
+    }
+  },
+
+  /**
    * Récupère l'espace de travail courant avec ses membres et quotas selon le plan
    */
   async getCurrentWorkspace(): Promise<WorkspaceDetails> {
