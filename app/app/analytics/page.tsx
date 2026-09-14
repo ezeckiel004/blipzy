@@ -22,8 +22,10 @@ import {
   RefreshCw,
 } from "lucide-react";
 import { analyticsApi, OverviewAnalyticsData } from "@/lib/analyticsApi";
+import { useLanguage } from "@/lib/LanguageContext";
 
 export default function AnalyticsPage() {
+  const { language } = useLanguage();
   const [period, setPeriod] = useState<"7d" | "30d" | "90d">("30d");
   const [data, setData] = useState<OverviewAnalyticsData | null>(null);
   const [loading, setLoading] = useState(true);
@@ -49,28 +51,28 @@ export default function AnalyticsPage() {
   const totalInteractions = summary?.totalInteractions || 1;
   const moduleBreakdown = [
     {
-      name: "Liens courts (Clics)",
+      name: language === "fr" ? "Liens courts (Clics)" : "Short Links (Clicks)",
       count: summary?.totalClicks || 0,
       percentage: Math.round(((summary?.totalClicks || 0) / totalInteractions) * 100),
       color: "#2F6FFF",
       icon: Link2,
     },
     {
-      name: "QR Codes (Scans)",
+      name: language === "fr" ? "QR Codes (Scans)" : "QR Codes (Scans)",
       count: summary?.totalScans || 0,
       percentage: Math.round(((summary?.totalScans || 0) / totalInteractions) * 100),
       color: "#38BDF8",
       icon: QrCode,
     },
     {
-      name: "Fichiers (Téléchargements)",
+      name: language === "fr" ? "Fichiers (Téléchargements)" : "Files (Downloads)",
       count: summary?.totalDownloads || 0,
       percentage: Math.round(((summary?.totalDownloads || 0) / totalInteractions) * 100),
       color: "#8B5CF6",
       icon: Files,
     },
     {
-      name: "Formulaires (Réponses)",
+      name: language === "fr" ? "Formulaires (Réponses)" : "Forms (Responses)",
       count: summary?.totalSubmissions || 0,
       percentage: Math.round(((summary?.totalSubmissions || 0) / totalInteractions) * 100),
       color: "#22C55E",
@@ -84,10 +86,14 @@ export default function AnalyticsPage() {
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-6 border-b border-[#1B2535]">
         <div>
           <h1 className="text-2xl sm:text-3xl font-heading font-bold text-[#F5F7FA]">
-            Analytics &amp; Statistiques détaillées
+            {language === "fr"
+              ? "Analytics & Statistiques détaillées"
+              : "Analytics & Detailed Statistics"}
           </h1>
           <p className="text-xs sm:text-sm text-[#94A3B8] mt-1">
-            Visualisez les sources de trafic, les appareils et la répartition géographique de votre audience.
+            {language === "fr"
+              ? "Visualisez les sources de trafic, les appareils et la répartition géographique de votre audience."
+              : "Visualize traffic sources, devices, and geographic breakdown of your audience."}
           </p>
         </div>
 
@@ -103,7 +109,11 @@ export default function AnalyticsPage() {
                     : "text-[#64748B] hover:text-[#94A3B8]"
                 }`}
               >
-                {p === "7d" ? "7 jours" : p === "30d" ? "30 jours" : "90 jours"}
+                {p === "7d"
+                  ? (language === "fr" ? "7 jours" : "7 days")
+                  : p === "30d"
+                  ? (language === "fr" ? "30 jours" : "30 days")
+                  : (language === "fr" ? "90 jours" : "90 days")}
               </button>
             ))}
           </div>
@@ -111,7 +121,7 @@ export default function AnalyticsPage() {
           <button
             onClick={fetchAnalytics}
             className="p-2 rounded-xl bg-[#0D1320] border border-[#263247] text-[#94A3B8] hover:text-[#F5F7FA] transition-colors"
-            title="Rafraîchir les statistiques"
+            title={language === "fr" ? "Rafraîchir les statistiques" : "Refresh statistics"}
           >
             <RefreshCw className={`w-4 h-4 ${loading ? "animate-spin text-neon-lime" : ""}`} />
           </button>
@@ -122,7 +132,7 @@ export default function AnalyticsPage() {
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <div className="p-5 rounded-2xl bg-[#0D1320] border border-[#263247] space-y-2">
           <div className="flex items-center justify-between text-xs text-[#94A3B8]">
-            <span>Total Interactions</span>
+            <span>{language === "fr" ? "Total Interactions" : "Total Interactions"}</span>
             <span className="p-1.5 rounded-lg bg-neon-lime/10 text-neon-lime">
               <TrendingUp className="w-3.5 h-3.5" />
             </span>
@@ -131,13 +141,14 @@ export default function AnalyticsPage() {
             {(summary?.totalInteractions || 0).toLocaleString()}
           </h2>
           <span className="text-[11px] text-emerald-400 font-semibold inline-flex items-center gap-1">
-            <ArrowUpRight className="w-3 h-3" />+{summary?.interactionsGrowth || 14.8}% vs période précédente
+            <ArrowUpRight className="w-3 h-3" />+{summary?.interactionsGrowth || 14.8}%{" "}
+            {language === "fr" ? "vs période précédente" : "vs previous period"}
           </span>
         </div>
 
         <div className="p-5 rounded-2xl bg-[#0D1320] border border-[#263247] space-y-2">
           <div className="flex items-center justify-between text-xs text-[#94A3B8]">
-            <span>Total Clics Liens</span>
+            <span>{language === "fr" ? "Total Clics Liens" : "Total Link Clicks"}</span>
             <span className="p-1.5 rounded-lg bg-signal-cyan/10 text-signal-cyan">
               <Link2 className="w-3.5 h-3.5" />
             </span>
@@ -146,13 +157,15 @@ export default function AnalyticsPage() {
             {(summary?.totalClicks || 0).toLocaleString()}
           </h2>
           <span className="text-[11px] text-[#64748B]">
-            Sur {summary?.totalLinks || 0} lien(s) actif(s)
+            {language === "fr"
+              ? `Sur ${summary?.totalLinks || 0} lien(s) actif(s)`
+              : `Across ${summary?.totalLinks || 0} active link(s)`}
           </span>
         </div>
 
         <div className="p-5 rounded-2xl bg-[#0D1320] border border-[#263247] space-y-2">
           <div className="flex items-center justify-between text-xs text-[#94A3B8]">
-            <span>Total Scans QR</span>
+            <span>{language === "fr" ? "Total Scans QR" : "Total QR Scans"}</span>
             <span className="p-1.5 rounded-lg bg-purple-500/10 text-purple-400">
               <QrCode className="w-3.5 h-3.5" />
             </span>
@@ -161,13 +174,15 @@ export default function AnalyticsPage() {
             {(summary?.totalScans || 0).toLocaleString()}
           </h2>
           <span className="text-[11px] text-[#64748B]">
-            Sur {summary?.totalQrs || 0} QR code(s) actif(s)
+            {language === "fr"
+              ? `Sur ${summary?.totalQrs || 0} QR code(s) actif(s)`
+              : `Across ${summary?.totalQrs || 0} active QR code(s)`}
           </span>
         </div>
 
         <div className="p-5 rounded-2xl bg-[#0D1320] border border-[#263247] space-y-2">
           <div className="flex items-center justify-between text-xs text-[#94A3B8]">
-            <span>Réponses &amp; Leads</span>
+            <span>{language === "fr" ? "Réponses & Leads" : "Responses & Leads"}</span>
             <span className="p-1.5 rounded-lg bg-emerald-500/10 text-emerald-400">
               <FileSpreadsheet className="w-3.5 h-3.5" />
             </span>
@@ -176,7 +191,9 @@ export default function AnalyticsPage() {
             {(summary?.totalSubmissions || 0).toLocaleString()}
           </h2>
           <span className="text-[11px] text-[#64748B]">
-            Sur {summary?.totalForms || 0} formulaire(s) actif(s)
+            {language === "fr"
+              ? `Sur ${summary?.totalForms || 0} formulaire(s) actif(s)`
+              : `Across ${summary?.totalForms || 0} active form(s)`}
           </span>
         </div>
       </div>
@@ -187,10 +204,16 @@ export default function AnalyticsPage() {
           <div>
             <h3 className="font-heading font-bold text-base text-[#F5F7FA] flex items-center gap-2">
               <Layers className="w-4 h-4 text-neon-lime" />
-              <span>Volume d'engagement par outil Blipzy</span>
+              <span>
+                {language === "fr"
+                  ? "Volume d'engagement par outil Blipzy"
+                  : "Engagement volume by Blipzy tool"}
+              </span>
             </h3>
             <p className="text-xs text-[#94A3B8] mt-0.5">
-              Part de chaque fonctionnalité dans les interactions globales générées.
+              {language === "fr"
+                ? "Part de chaque fonctionnalité dans les interactions globales générées."
+                : "Share of each feature in total generated interactions."}
             </p>
           </div>
         </div>
@@ -226,7 +249,7 @@ export default function AnalyticsPage() {
                       {m.name}
                     </span>
                     <span className="text-[10px] text-[#64748B] font-mono">
-                      {m.count.toLocaleString()} actions
+                      {m.count.toLocaleString()} {language === "fr" ? "actions" : "actions"}
                     </span>
                   </div>
                 </div>
@@ -246,9 +269,11 @@ export default function AnalyticsPage() {
           <div className="flex items-center justify-between">
             <h3 className="font-heading font-bold text-base text-[#F5F7FA] flex items-center gap-2">
               <Smartphone className="w-4 h-4 text-neon-lime" />
-              <span>Répartition par appareil</span>
+              <span>{language === "fr" ? "Répartition par appareil" : "Device breakdown"}</span>
             </h3>
-            <span className="text-xs text-[#64748B]">Audience cible</span>
+            <span className="text-xs text-[#64748B]">
+              {language === "fr" ? "Audience cible" : "Target audience"}
+            </span>
           </div>
 
           <div className="space-y-3.5 pt-2">
@@ -276,9 +301,11 @@ export default function AnalyticsPage() {
           <div className="flex items-center justify-between">
             <h3 className="font-heading font-bold text-base text-[#F5F7FA] flex items-center gap-2">
               <Globe className="w-4 h-4 text-signal-cyan" />
-              <span>Top Pays &amp; Régions</span>
+              <span>{language === "fr" ? "Top Pays & Régions" : "Top Countries & Regions"}</span>
             </h3>
-            <span className="text-xs text-[#64748B]">Origine géographique</span>
+            <span className="text-xs text-[#64748B]">
+              {language === "fr" ? "Origine géographique" : "Geographic origin"}
+            </span>
           </div>
 
           <div className="space-y-3.5 pt-2">
@@ -314,7 +341,11 @@ export default function AnalyticsPage() {
           <div className="flex items-center justify-between">
             <h3 className="font-heading font-bold text-base text-[#F5F7FA] flex items-center gap-2">
               <Compass className="w-4 h-4 text-emerald-400" />
-              <span>Canaux d'acquisition et référents</span>
+              <span>
+                {language === "fr"
+                  ? "Canaux d'acquisition et référents"
+                  : "Acquisition channels & referrers"}
+              </span>
             </h3>
           </div>
 
@@ -322,9 +353,9 @@ export default function AnalyticsPage() {
             <table className="w-full text-left text-xs">
               <thead>
                 <tr className="border-b border-[#1B2535] text-[#64748B] font-semibold uppercase tracking-wider text-[10px]">
-                  <th className="pb-3 pl-2">Canal</th>
-                  <th className="pb-3 text-right">Part</th>
-                  <th className="pb-3 text-right pr-2">Volume</th>
+                  <th className="pb-3 pl-2">{language === "fr" ? "Canal" : "Channel"}</th>
+                  <th className="pb-3 text-right">{language === "fr" ? "Part" : "Share"}</th>
+                  <th className="pb-3 text-right pr-2">{language === "fr" ? "Volume" : "Volume"}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#1B2535]">
@@ -347,7 +378,7 @@ export default function AnalyticsPage() {
           <div className="flex items-center justify-between">
             <h3 className="font-heading font-bold text-base text-[#F5F7FA] flex items-center gap-2">
               <Monitor className="w-4 h-4 text-purple-400" />
-              <span>Navigateurs web utilisés</span>
+              <span>{language === "fr" ? "Navigateurs web utilisés" : "Web browsers used"}</span>
             </h3>
           </div>
 
@@ -376,14 +407,18 @@ export default function AnalyticsPage() {
       <div className="p-6 rounded-3xl bg-[#0D1320] border border-[#263247] space-y-5">
         <h3 className="font-heading font-bold text-base text-[#F5F7FA] flex items-center gap-2">
           <BarChart3 className="w-4 h-4 text-neon-lime" />
-          <span>Palmarès des actifs les plus actifs</span>
+          <span>
+            {language === "fr"
+              ? "Palmarès des actifs les plus actifs"
+              : "Top performing assets"}
+          </span>
         </h3>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           {/* Top Links */}
           <div className="p-4 rounded-2xl bg-[#111827] border border-[#263247] space-y-3">
             <span className="text-xs font-semibold text-neon-lime flex items-center gap-1.5">
-              <Link2 className="w-3.5 h-3.5" /> Liens courts
+              <Link2 className="w-3.5 h-3.5" /> {language === "fr" ? "Liens courts" : "Short links"}
             </span>
             <div className="space-y-2">
               {(topAssets?.links || []).map((l, idx) => (
@@ -391,7 +426,9 @@ export default function AnalyticsPage() {
                   <span className="text-[#F5F7FA] truncate max-w-[140px]" title={l.title}>
                     {idx + 1}. {l.title}
                   </span>
-                  <span className="font-mono text-neon-lime shrink-0">{l.clicks} clics</span>
+                  <span className="font-mono text-neon-lime shrink-0">
+                    {l.clicks} {language === "fr" ? "clics" : "clicks"}
+                  </span>
                 </div>
               ))}
             </div>
@@ -408,7 +445,9 @@ export default function AnalyticsPage() {
                   <span className="text-[#F5F7FA] truncate max-w-[140px]" title={q.title}>
                     {idx + 1}. {q.title}
                   </span>
-                  <span className="font-mono text-signal-cyan shrink-0">{q.scans} scans</span>
+                  <span className="font-mono text-signal-cyan shrink-0">
+                    {q.scans} scans
+                  </span>
                 </div>
               ))}
             </div>
@@ -417,7 +456,7 @@ export default function AnalyticsPage() {
           {/* Top Files */}
           <div className="p-4 rounded-2xl bg-[#111827] border border-[#263247] space-y-3">
             <span className="text-xs font-semibold text-purple-400 flex items-center gap-1.5">
-              <Files className="w-3.5 h-3.5" /> Fichiers
+              <Files className="w-3.5 h-3.5" /> {language === "fr" ? "Fichiers" : "Files"}
             </span>
             <div className="space-y-2">
               {(topAssets?.files || []).map((f, idx) => (
@@ -425,7 +464,9 @@ export default function AnalyticsPage() {
                   <span className="text-[#F5F7FA] truncate max-w-[140px]" title={f.title}>
                     {idx + 1}. {f.title}
                   </span>
-                  <span className="font-mono text-purple-400 shrink-0">{f.downloads} dl</span>
+                  <span className="font-mono text-purple-400 shrink-0">
+                    {f.downloads} dl
+                  </span>
                 </div>
               ))}
             </div>
@@ -434,7 +475,7 @@ export default function AnalyticsPage() {
           {/* Top Forms */}
           <div className="p-4 rounded-2xl bg-[#111827] border border-[#263247] space-y-3">
             <span className="text-xs font-semibold text-emerald-400 flex items-center gap-1.5">
-              <FileSpreadsheet className="w-3.5 h-3.5" /> Formulaires
+              <FileSpreadsheet className="w-3.5 h-3.5" /> {language === "fr" ? "Formulaires" : "Forms"}
             </span>
             <div className="space-y-2">
               {(topAssets?.forms || []).map((f, idx) => (
@@ -442,7 +483,9 @@ export default function AnalyticsPage() {
                   <span className="text-[#F5F7FA] truncate max-w-[140px]" title={f.title}>
                     {idx + 1}. {f.title}
                   </span>
-                  <span className="font-mono text-emerald-400 shrink-0">{f.submissions} rép.</span>
+                  <span className="font-mono text-emerald-400 shrink-0">
+                    {f.submissions} {language === "fr" ? "rép." : "resp."}
+                  </span>
                 </div>
               ))}
             </div>

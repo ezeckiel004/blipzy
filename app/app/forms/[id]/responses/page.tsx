@@ -21,10 +21,12 @@ import {
 } from "lucide-react";
 import { formsApi, FormDetailResponse, getBaseUrl } from "@/lib/formsApi";
 import { downloadStyledQr } from "@/lib/styledQrDownload";
+import { useLanguage } from "@/lib/LanguageContext";
 
 export default function FormResponsesPage() {
   const params = useParams();
   const formId = params.id as string;
+  const { language } = useLanguage();
 
   const [data, setData] = useState<FormDetailResponse | null>(null);
   const [loading, setLoading] = useState(true);
@@ -42,12 +44,17 @@ export default function FormResponsesPage() {
         setData(res);
       })
       .catch((err) => {
-        setError(err.message || "Impossible de charger les réponses.");
+        setError(
+          err.message ||
+            (language === "fr"
+              ? "Impossible de charger les réponses."
+              : "Failed to load responses.")
+        );
       })
       .finally(() => {
         setLoading(false);
       });
-  }, [formId]);
+  }, [formId, language]);
 
   const copyFormLink = () => {
     if (!data) return;
@@ -89,20 +96,29 @@ export default function FormResponsesPage() {
       });
 
       if (!res.ok) {
-        throw new Error("Erreur lors du téléchargement du fichier CSV.");
+        throw new Error(
+          language === "fr"
+            ? "Erreur lors du téléchargement du fichier CSV."
+            : "Error downloading CSV file."
+        );
       }
 
       const blob = await res.blob();
       const url = window.URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = `reponses-${data.form.slug}.csv`;
+      a.download = `responses-${data.form.slug}.csv`;
       document.body.appendChild(a);
       a.click();
       a.remove();
       window.URL.revokeObjectURL(url);
     } catch (err: any) {
-      alert(err.message || "Impossible d'exporter les réponses.");
+      alert(
+        err.message ||
+          (language === "fr"
+            ? "Impossible d'exporter les réponses."
+            : "Failed to export responses.")
+      );
     } finally {
       setIsExporting(false);
     }
@@ -112,7 +128,11 @@ export default function FormResponsesPage() {
     return (
       <div className="p-20 text-center space-y-3">
         <Loader2 className="w-8 h-8 text-neon-lime animate-spin mx-auto" />
-        <p className="text-xs text-[#94A3B8]">Chargement des réponses et statistiques...</p>
+        <p className="text-xs text-[#94A3B8]">
+          {language === "fr"
+            ? "Chargement des réponses et statistiques..."
+            : "Loading responses and statistics..."}
+        </p>
       </div>
     );
   }
@@ -121,13 +141,21 @@ export default function FormResponsesPage() {
     return (
       <div className="max-w-xl mx-auto p-8 rounded-3xl bg-[#0D1320] border border-[#263247] text-center space-y-4">
         <AlertCircle className="w-10 h-10 text-rose-400 mx-auto" />
-        <h2 className="text-lg font-heading font-bold text-[#F5F7FA]">Formulaire introuvable</h2>
-        <p className="text-xs text-[#94A3B8]">{error || "Ce formulaire n'existe pas ou a été supprimé."}</p>
+        <h2 className="text-lg font-heading font-bold text-[#F5F7FA]">
+          {language === "fr" ? "Formulaire introuvable" : "Form not found"}
+        </h2>
+        <p className="text-xs text-[#94A3B8]">
+          {error ||
+            (language === "fr"
+              ? "Ce formulaire n'existe pas ou a été supprimé."
+              : "This form does not exist or has been deleted.")}
+        </p>
         <Link
           href="/app/forms"
           className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#111827] border border-[#263247] text-xs font-semibold text-[#F5F7FA] hover:bg-[#151C2B] transition-colors"
         >
-          <ArrowLeft className="w-3.5 h-3.5" /> Retour aux formulaires
+          <ArrowLeft className="w-3.5 h-3.5" />{" "}
+          {language === "fr" ? "Retour aux formulaires" : "Back to forms"}
         </Link>
       </div>
     );
@@ -150,7 +178,8 @@ export default function FormResponsesPage() {
         href="/app/forms"
         className="inline-flex items-center gap-2 text-xs font-medium text-[#94A3B8] hover:text-[#F5F7FA] transition-colors"
       >
-        <ArrowLeft className="w-3.5 h-3.5" /> Retour aux formulaires
+        <ArrowLeft className="w-3.5 h-3.5" />{" "}
+        {language === "fr" ? "Retour aux formulaires" : "Back to forms"}
       </Link>
 
       {/* Header */}
@@ -158,14 +187,16 @@ export default function FormResponsesPage() {
         <div>
           <div className="flex items-center gap-2.5">
             <h1 className="text-xl sm:text-2xl font-heading font-bold text-[#F5F7FA]">
-              Réponses : {form.title}
+              {language === "fr" ? `Réponses : ${form.title}` : `Responses: ${form.title}`}
             </h1>
             <span className="px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-neon-lime/10 text-neon-lime border border-neon-lime/20 font-mono">
               /forms/{form.slug}
             </span>
           </div>
           <p className="text-xs sm:text-sm text-[#94A3B8] mt-1">
-            {stats.totalSubmissions} réponses collectées • Taux de complétion de {stats.completionRate}%
+            {language === "fr"
+              ? `${stats.totalSubmissions} réponses collectées • Taux de complétion de ${stats.completionRate}%`
+              : `${stats.totalSubmissions} responses collected • Completion rate ${stats.completionRate}%`}
           </p>
         </div>
 
@@ -177,12 +208,12 @@ export default function FormResponsesPage() {
             {copied ? (
               <>
                 <CheckCircle2 className="w-3.5 h-3.5 text-neon-lime" />
-                <span className="text-neon-lime">Lien copié !</span>
+                <span className="text-neon-lime">{language === "fr" ? "Lien copié !" : "Link copied!"}</span>
               </>
             ) : (
               <>
                 <Copy className="w-3.5 h-3.5 text-[#94A3B8]" />
-                <span>Copier le lien</span>
+                <span>{language === "fr" ? "Copier le lien" : "Copy link"}</span>
               </>
             )}
           </button>
@@ -190,6 +221,7 @@ export default function FormResponsesPage() {
           <button
             onClick={handleDownloadQr}
             className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#111827] hover:bg-[#151C2B] border border-[#263247] text-xs font-semibold text-[#F5F7FA] transition-colors"
+            title={language === "fr" ? "Télécharger le QR Code" : "Download QR Code"}
           >
             <QrIcon className="w-3.5 h-3.5 text-neon-lime" />
             <span>QR Code</span>
@@ -201,7 +233,7 @@ export default function FormResponsesPage() {
             className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#111827] hover:bg-[#151C2B] border border-[#263247] text-xs font-semibold text-signal-cyan transition-colors"
           >
             <ExternalLink className="w-3.5 h-3.5" />
-            <span>Formulaire public</span>
+            <span>{language === "fr" ? "Formulaire public" : "Public form"}</span>
           </Link>
 
           <button
@@ -214,7 +246,7 @@ export default function FormResponsesPage() {
             ) : (
               <Download className="w-4 h-4 stroke-[2.5]" />
             )}
-            <span>Exporter en CSV</span>
+            <span>{language === "fr" ? "Exporter en CSV" : "Export to CSV"}</span>
           </button>
         </div>
       </div>
@@ -223,35 +255,41 @@ export default function FormResponsesPage() {
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <div className="p-5 rounded-2xl bg-[#0D1320] border border-[#263247] space-y-1">
           <div className="flex items-center justify-between text-xs text-[#64748B]">
-            <span>Total Réponses</span>
+            <span>{language === "fr" ? "Total Réponses" : "Total Responses"}</span>
             <Users className="w-4 h-4 text-neon-lime" />
           </div>
           <p className="font-heading font-bold text-2xl text-[#F5F7FA]">
             {stats.totalSubmissions.toLocaleString()}
           </p>
-          <p className="text-[11px] text-[#64748B]">Soumissions enregistrées</p>
+          <p className="text-[11px] text-[#64748B]">
+            {language === "fr" ? "Soumissions enregistrées" : "Recorded submissions"}
+          </p>
         </div>
 
         <div className="p-5 rounded-2xl bg-[#0D1320] border border-[#263247] space-y-1">
           <div className="flex items-center justify-between text-xs text-[#64748B]">
-            <span>Vues du formulaire</span>
+            <span>{language === "fr" ? "Vues du formulaire" : "Form views"}</span>
             <Eye className="w-4 h-4 text-signal-cyan" />
           </div>
           <p className="font-heading font-bold text-2xl text-[#F5F7FA]">
             {stats.totalViews.toLocaleString()}
           </p>
-          <p className="text-[11px] text-[#64748B]">Visiteurs uniques sur le lien</p>
+          <p className="text-[11px] text-[#64748B]">
+            {language === "fr" ? "Visiteurs uniques sur le lien" : "Unique link visitors"}
+          </p>
         </div>
 
         <div className="p-5 rounded-2xl bg-[#0D1320] border border-[#263247] space-y-1">
           <div className="flex items-center justify-between text-xs text-[#64748B]">
-            <span>Taux de complétion</span>
+            <span>{language === "fr" ? "Taux de complétion" : "Completion rate"}</span>
             <Percent className="w-4 h-4 text-purple-400" />
           </div>
           <p className="font-heading font-bold text-2xl text-[#F5F7FA]">
             {stats.completionRate}%
           </p>
-          <p className="text-[11px] text-[#64748B]">Rapport réponses / vues</p>
+          <p className="text-[11px] text-[#64748B]">
+            {language === "fr" ? "Rapport réponses / vues" : "Responses / views ratio"}
+          </p>
         </div>
       </div>
 
@@ -261,7 +299,11 @@ export default function FormResponsesPage() {
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#64748B]" />
           <input
             type="text"
-            placeholder="Filtrer parmi les réponses..."
+            placeholder={
+              language === "fr"
+                ? "Filtrer parmi les réponses..."
+                : "Filter among responses..."
+            }
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             className="w-full pl-9 pr-4 py-2 rounded-xl bg-[#0D1320] border border-[#263247] text-xs text-[#F5F7FA] placeholder-[#64748B] focus:outline-none focus:border-neon-lime/40"
@@ -269,7 +311,10 @@ export default function FormResponsesPage() {
         </div>
 
         <div className="text-xs text-[#64748B] font-mono">
-          {filteredSubmissions.length} réponse{filteredSubmissions.length > 1 ? "s" : ""}
+          {filteredSubmissions.length}{" "}
+          {filteredSubmissions.length > 1
+            ? (language === "fr" ? "réponses" : "responses")
+            : (language === "fr" ? "réponse" : "response")}
         </div>
       </div>
 
@@ -282,12 +327,16 @@ export default function FormResponsesPage() {
             </div>
             <div>
               <h3 className="font-heading font-semibold text-base text-[#F5F7FA]">
-                {search ? "Aucune réponse correspondante" : "Aucune réponse pour le moment"}
+                {search
+                  ? (language === "fr" ? "Aucune réponse correspondante" : "No matching responses")
+                  : (language === "fr" ? "Aucune réponse pour le moment" : "No responses yet")}
               </h3>
               <p className="text-xs text-[#64748B] max-w-sm mx-auto mt-1">
                 {search
-                  ? "Modifiez votre mot-clé de recherche."
-                  : "Partagez votre lien de formulaire ou votre QR code pour commencer à collecter des réponses en direct."}
+                  ? (language === "fr" ? "Modifiez votre mot-clé de recherche." : "Change your search keyword.")
+                  : (language === "fr"
+                      ? "Partagez votre lien de formulaire ou votre QR code pour commencer à collecter des réponses en direct."
+                      : "Share your form link or QR code to start collecting live responses.")}
               </p>
             </div>
           </div>
@@ -296,13 +345,17 @@ export default function FormResponsesPage() {
             <table className="w-full text-left text-xs">
               <thead>
                 <tr className="border-b border-[#1B2535] text-[#64748B] font-semibold uppercase tracking-wider text-[10px] bg-[#111827]/60">
-                  <th className="py-3.5 px-4 whitespace-nowrap">Date & Heure</th>
+                  <th className="py-3.5 px-4 whitespace-nowrap">
+                    {language === "fr" ? "Date & Heure" : "Date & Time"}
+                  </th>
                   {fields.map((f) => (
                     <th key={f.id} className="py-3.5 px-4 whitespace-nowrap">
                       {f.label}
                     </th>
                   ))}
-                  <th className="py-3.5 px-4 text-right whitespace-nowrap">Adresse IP</th>
+                  <th className="py-3.5 px-4 text-right whitespace-nowrap">
+                    {language === "fr" ? "Adresse IP" : "IP Address"}
+                  </th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#1B2535]">
@@ -315,13 +368,16 @@ export default function FormResponsesPage() {
                       className="hover:bg-[#111827]/50 transition-colors group"
                     >
                       <td className="py-3.5 px-4 font-mono text-[#F5F7FA] whitespace-nowrap">
-                        {new Date(sub.createdAt).toLocaleString("fr-FR", {
-                          day: "2-digit",
-                          month: "2-digit",
-                          year: "numeric",
-                          hour: "2-digit",
-                          minute: "2-digit",
-                        })}
+                        {new Date(sub.createdAt).toLocaleString(
+                          language === "fr" ? "fr-FR" : "en-US",
+                          {
+                            day: "2-digit",
+                            month: "2-digit",
+                            year: "numeric",
+                            hour: "2-digit",
+                            minute: "2-digit",
+                          }
+                        )}
                       </td>
 
                       {fields.map((f) => {
@@ -332,7 +388,9 @@ export default function FormResponsesPage() {
                           if (Array.isArray(val)) {
                             displayValue = val.join(", ");
                           } else if (typeof val === "boolean") {
-                            displayValue = val ? "Oui" : "Non";
+                            displayValue = val
+                              ? (language === "fr" ? "Oui" : "Yes")
+                              : (language === "fr" ? "Non" : "No");
                           } else {
                             displayValue = String(val);
                           }
@@ -350,7 +408,9 @@ export default function FormResponsesPage() {
                       })}
 
                       <td className="py-3.5 px-4 text-right font-mono text-[#64748B] whitespace-nowrap">
-                        {sub.ipAddress ? `${sub.ipAddress.slice(0, 7)}***` : "Anonyme"}
+                        {sub.ipAddress
+                          ? `${sub.ipAddress.slice(0, 7)}***`
+                          : (language === "fr" ? "Anonyme" : "Anonymous")}
                       </td>
                     </tr>
                   );

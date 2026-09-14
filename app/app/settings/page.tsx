@@ -11,11 +11,13 @@ import {
 } from "lucide-react";
 import { useDashboard } from "@/lib/DashboardContext";
 import { useAuth } from "@/lib/AuthContext";
+import { useLanguage } from "@/lib/LanguageContext";
 import { workspaceApi } from "@/lib/workspaceApi";
 
 export default function SettingsPage() {
   const { user } = useAuth();
   const { activeWorkspace, setActiveWorkspace, showToast } = useDashboard();
+  const { language } = useLanguage();
   const [tab, setTab] = useState<"profile" | "workspace" | "security">("profile");
 
   const userPlan = (user?.plan || "FREE").toUpperCase();
@@ -33,7 +35,11 @@ export default function SettingsPage() {
 
   const handleSaveProfile = (e: React.FormEvent) => {
     e.preventDefault();
-    showToast("Profil mis à jour avec succès !");
+    showToast(
+      language === "fr"
+        ? "Profil mis à jour avec succès !"
+        : "Profile updated successfully!"
+    );
   };
 
   const handleSaveWorkspace = async (e: React.FormEvent) => {
@@ -41,10 +47,18 @@ export default function SettingsPage() {
     try {
       await workspaceApi.updateWorkspace({ name: wsName });
       setActiveWorkspace(wsName);
-      showToast("Espace de travail actualisé !");
+      showToast(
+        language === "fr"
+          ? "Espace de travail actualisé !"
+          : "Workspace updated!"
+      );
     } catch {
       setActiveWorkspace(wsName);
-      showToast("Espace de travail actualisé !");
+      showToast(
+        language === "fr"
+          ? "Espace de travail actualisé !"
+          : "Workspace updated!"
+      );
     }
   };
 
@@ -57,14 +71,16 @@ export default function SettingsPage() {
         <div>
           <div className="flex items-center gap-3">
             <h1 className="text-2xl sm:text-3xl font-heading font-bold text-[#F5F7FA]">
-              Paramètres du compte
+              {language === "fr" ? "Paramètres du compte" : "Account Settings"}
             </h1>
             <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-neon-lime/10 text-neon-lime border border-neon-lime/30">
-              Plan {userPlan}
+              {language === "fr" ? `Plan ${userPlan}` : `${userPlan} Plan`}
             </span>
           </div>
           <p className="text-xs sm:text-sm text-[#94A3B8] mt-1">
-            Gérez votre profil personnel, la sécurité et la configuration de l'espace de travail.
+            {language === "fr"
+              ? "Gérez votre profil personnel, la sécurité et la configuration de l'espace de travail."
+              : "Manage your personal profile, security, and workspace configuration."}
           </p>
         </div>
 
@@ -73,7 +89,7 @@ export default function SettingsPage() {
           className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#111827] border border-[#263247] hover:border-neon-lime/40 text-xs font-semibold text-[#F5F7FA] transition-colors self-start sm:self-auto"
         >
           <Building className="w-3.5 h-3.5 text-signal-cyan" />
-          <span>Paramètres avancés de l'espace</span>
+          <span>{language === "fr" ? "Paramètres avancés de l'espace" : "Advanced Workspace Settings"}</span>
           <ExternalLink className="w-3 h-3 text-[#64748B]" />
         </Link>
       </div>
@@ -88,7 +104,7 @@ export default function SettingsPage() {
               : "text-[#94A3B8] hover:text-[#F5F7FA]"
           }`}
         >
-          <User className="w-3.5 h-3.5 text-neon-lime" /> Mon Profil
+          <User className="w-3.5 h-3.5 text-neon-lime" /> {language === "fr" ? "Mon Profil" : "My Profile"}
         </button>
         <button
           onClick={() => setTab("workspace")}
@@ -98,7 +114,7 @@ export default function SettingsPage() {
               : "text-[#94A3B8] hover:text-[#F5F7FA]"
           }`}
         >
-          <Building className="w-3.5 h-3.5 text-signal-cyan" /> Espace de travail
+          <Building className="w-3.5 h-3.5 text-signal-cyan" /> {language === "fr" ? "Espace de travail" : "Workspace"}
         </button>
         <button
           onClick={() => setTab("security")}
@@ -108,7 +124,7 @@ export default function SettingsPage() {
               : "text-[#94A3B8] hover:text-[#F5F7FA]"
           }`}
         >
-          <Shield className="w-3.5 h-3.5 text-[#8B5CF6]" /> Sécurité &amp; Mot de passe
+          <Shield className="w-3.5 h-3.5 text-[#8B5CF6]" /> {language === "fr" ? "Sécurité & Mot de passe" : "Security & Password"}
         </button>
       </div>
 
@@ -121,10 +137,12 @@ export default function SettingsPage() {
             </div>
             <div>
               <p className="font-heading font-semibold text-sm text-[#F5F7FA]">
-                Photo de profil
+                {language === "fr" ? "Photo de profil" : "Profile Picture"}
               </p>
               <p className="text-xs text-[#64748B]">
-                Initiales générées automatiquement à partir de votre nom
+                {language === "fr"
+                  ? "Initiales générées automatiquement à partir de votre nom"
+                  : "Initials automatically generated from your name"}
               </p>
             </div>
           </div>
@@ -132,19 +150,19 @@ export default function SettingsPage() {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
             <div>
               <label className="block text-xs font-semibold text-[#F5F7FA] mb-1.5">
-                Nom complet
+                {language === "fr" ? "Nom complet" : "Full Name"}
               </label>
               <input
                 type="text"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                placeholder="Votre nom complet"
+                placeholder={language === "fr" ? "Votre nom complet" : "Your full name"}
                 className="w-full px-3.5 py-2 rounded-xl bg-[#111827] border border-[#263247] text-xs text-[#F5F7FA] focus:outline-none focus:border-neon-lime"
               />
             </div>
             <div>
               <label className="block text-xs font-semibold text-[#F5F7FA] mb-1.5">
-                Adresse email de connexion
+                {language === "fr" ? "Adresse email de connexion" : "Login Email Address"}
               </label>
               <input
                 type="email"
@@ -153,7 +171,9 @@ export default function SettingsPage() {
                 className="w-full px-3.5 py-2 rounded-xl bg-[#151C2B] border border-[#263247] text-xs text-[#94A3B8] focus:outline-none font-mono cursor-not-allowed"
               />
               <p className="text-[10px] text-[#64748B] mt-1">
-                L'email de compte principal ne peut pas être modifié sans vérification.
+                {language === "fr"
+                  ? "L'email de compte principal ne peut pas être modifié sans vérification."
+                  : "Primary account email cannot be changed without verification."}
               </p>
             </div>
           </div>
@@ -163,7 +183,7 @@ export default function SettingsPage() {
               type="submit"
               className="px-5 py-2 rounded-xl bg-neon-lime text-obsidian text-xs font-heading font-semibold hover:bg-lime-hover transition-colors shadow-sm"
             >
-              Enregistrer les modifications
+              {language === "fr" ? "Enregistrer les modifications" : "Save Changes"}
             </button>
           </div>
         </form>
@@ -174,20 +194,20 @@ export default function SettingsPage() {
         <form onSubmit={handleSaveWorkspace} className="p-6 rounded-3xl bg-[#0D1320] border border-[#263247] space-y-5">
           <div className="flex items-center justify-between pb-2 border-b border-[#1B2535]">
             <h3 className="font-heading font-bold text-sm text-[#F5F7FA]">
-              Configuration générale de l'espace
+              {language === "fr" ? "Configuration générale de l'espace" : "General Workspace Configuration"}
             </h3>
             <Link
               href="/app/settings/workspace"
               className="text-xs text-neon-lime hover:underline flex items-center gap-1 font-semibold"
             >
-              <span>Accéder aux réglages complets</span>
+              <span>{language === "fr" ? "Accéder aux réglages complets" : "Access Full Settings"}</span>
               <ExternalLink className="w-3 h-3" />
             </Link>
           </div>
 
           <div>
             <label className="block text-xs font-semibold text-[#F5F7FA] mb-1.5">
-              Nom de l'organisation
+              {language === "fr" ? "Nom de l'organisation" : "Organization Name"}
             </label>
             <input
               type="text"
@@ -199,7 +219,7 @@ export default function SettingsPage() {
 
           <div>
             <label className="block text-xs font-semibold text-[#F5F7FA] mb-1.5">
-              Domaine par défaut
+              {language === "fr" ? "Domaine par défaut" : "Default Domain"}
             </label>
             <input
               type="text"
@@ -214,7 +234,7 @@ export default function SettingsPage() {
               type="submit"
               className="px-5 py-2 rounded-xl bg-neon-lime text-obsidian text-xs font-heading font-semibold hover:bg-lime-hover transition-colors shadow-sm"
             >
-              Mettre à jour l'espace
+              {language === "fr" ? "Mettre à jour l'espace" : "Update Workspace"}
             </button>
           </div>
         </form>
@@ -224,18 +244,28 @@ export default function SettingsPage() {
       {tab === "security" && (
         <div className="p-6 rounded-3xl bg-[#0D1320] border border-[#263247] space-y-5">
           <h3 className="font-heading font-bold text-sm text-[#F5F7FA]">
-            Authentification à deux facteurs (2FA)
+            {language === "fr"
+              ? "Authentification à deux facteurs (2FA)"
+              : "Two-Factor Authentication (2FA)"}
           </h3>
           <p className="text-xs text-[#94A3B8] leading-relaxed">
-            Sécurisez l'accès à vos liens, données de formulaires et fichiers sensibles à l'aide d'une application d'authentification (Google Authenticator, Microsoft Authenticator).
+            {language === "fr"
+              ? "Sécurisez l'accès à vos liens, données de formulaires et fichiers sensibles à l'aide d'une application d'authentification (Google Authenticator, Microsoft Authenticator)."
+              : "Secure access to your links, form data, and sensitive files using an authenticator application (Google Authenticator, Microsoft Authenticator)."}
           </p>
 
           <button
             type="button"
-            onClick={() => showToast("Configuration 2FA initiée avec succès !")}
+            onClick={() =>
+              showToast(
+                language === "fr"
+                  ? "Configuration 2FA initiée avec succès !"
+                  : "2FA setup initiated successfully!"
+              )
+            }
             className="px-4 py-2 rounded-xl bg-[#111827] border border-[#263247] hover:border-neon-lime/40 text-xs font-medium text-[#F5F7FA] transition-colors"
           >
-            Activer la double authentification
+            {language === "fr" ? "Activer la double authentification" : "Enable Two-Factor Authentication"}
           </button>
         </div>
       )}

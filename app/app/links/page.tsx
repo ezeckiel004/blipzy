@@ -23,9 +23,11 @@ import {
 } from "lucide-react";
 import { linksApi, LinkItem } from "@/lib/linksApi";
 import { useDashboard } from "@/lib/DashboardContext";
+import { useLanguage } from "@/lib/LanguageContext";
 
 export default function LinksPage() {
   const { showToast } = useDashboard();
+  const { dt, language } = useLanguage();
   const [links, setLinks] = useState<LinkItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
@@ -106,10 +108,10 @@ export default function LinksPage() {
             : l
         )
       );
-      showToast("Lien mis à jour avec succès !", "success");
+      showToast(dt.links.saveSuccess, "success");
       setEditingLink(null);
     } catch (err: any) {
-      showToast(err.message || "Erreur lors de la mise à jour du lien.", "error");
+      showToast(err.message || dt.common.error, "error");
     } finally {
       setIsSavingEdit(false);
     }
@@ -132,20 +134,20 @@ export default function LinksPage() {
   }, []);
 
   const handleDelete = async (id: string) => {
-    if (!confirm("Voulez-vous vraiment supprimer ce lien court ?")) return;
+    if (!confirm(dt.common.deleteConfirm)) return;
     try {
       await linksApi.delete(id);
       setLinks((prev) => prev.filter((l) => l.id !== id));
-      showToast("Lien supprimé avec succès.", "success");
+      showToast(dt.links.deleteSuccess, "success");
     } catch {
-      showToast("Erreur lors de la suppression.", "error");
+      showToast(dt.common.error, "error");
     }
   };
 
   const handleCopy = (id: string, shortUrl: string) => {
     navigator.clipboard.writeText(shortUrl);
     setCopiedId(id);
-    showToast("Lien copié dans le presse-papiers !", "success");
+    showToast(dt.common.copied, "success");
     setTimeout(() => setCopiedId(null), 2000);
   };
 
@@ -167,10 +169,10 @@ export default function LinksPage() {
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-6 border-b border-[#1B2535]">
         <div>
           <h1 className="text-2xl sm:text-3xl font-heading font-bold text-[#F5F7FA]">
-            Liens courts
+            {dt.links.title}
           </h1>
           <p className="text-xs sm:text-sm text-[#94A3B8] mt-1">
-            Générez, personnalisez et analysez les statistiques de chaque lien court en temps réel.
+            {dt.links.subtitle}
           </p>
         </div>
 
@@ -179,7 +181,7 @@ export default function LinksPage() {
           className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-neon-lime text-obsidian text-xs font-heading font-semibold hover:bg-lime-hover transition-colors shadow-[0_0_20px_rgba(47,111,255,0.25)]"
         >
           <Plus className="w-4 h-4 stroke-[2.5]" />
-          <span>Créer un lien court</span>
+          <span>{dt.links.newLinkBtn}</span>
         </Link>
       </div>
 
@@ -189,7 +191,7 @@ export default function LinksPage() {
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#64748B]" />
           <input
             type="text"
-            placeholder="Rechercher par titre, slug ou URL..."
+            placeholder={dt.links.searchPlaceholder}
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             className="w-full pl-9 pr-4 py-2 rounded-xl bg-[#0D1320] border border-[#263247] text-xs text-[#F5F7FA] placeholder-[#64748B] focus:outline-none focus:border-neon-lime/40"
@@ -206,7 +208,7 @@ export default function LinksPage() {
                   : "text-[#94A3B8] hover:text-[#F5F7FA]"
               }`}
             >
-              Tous
+              {dt.common.filterAll}
             </button>
             <button
               onClick={() => setStatusFilter("active")}
@@ -216,7 +218,7 @@ export default function LinksPage() {
                   : "text-[#94A3B8] hover:text-[#F5F7FA]"
               }`}
             >
-              Actifs
+              {dt.common.filterActive}
             </button>
             <button
               onClick={() => setStatusFilter("paused")}
@@ -226,7 +228,7 @@ export default function LinksPage() {
                   : "text-[#94A3B8] hover:text-[#F5F7FA]"
               }`}
             >
-              En pause
+              {dt.common.filterPaused}
             </button>
           </div>
         </div>
@@ -236,7 +238,7 @@ export default function LinksPage() {
       {loading ? (
         <div className="p-12 text-center rounded-3xl bg-[#0D1320] border border-[#263247]">
           <Loader2 className="w-8 h-8 animate-spin mx-auto text-neon-lime mb-3" />
-          <p className="text-xs text-[#94A3B8]">Chargement de vos liens courts...</p>
+          <p className="text-xs text-[#94A3B8]">{dt.common.loading}</p>
         </div>
       ) : filteredLinks.length === 0 ? (
         /* Empty State */
@@ -245,12 +247,12 @@ export default function LinksPage() {
             <Link2 className="w-6 h-6" />
           </div>
           <h3 className="text-base font-heading font-semibold text-[#F5F7FA]">
-            Aucun lien court trouvé
+            {dt.links.emptyTitle}
           </h3>
           <p className="text-xs text-[#94A3B8] mt-1 max-w-sm mx-auto">
             {search
-              ? "Aucun résultat ne correspond à votre recherche."
-              : "Créez votre premier lien court ultra-rapide pour commencer à tracer vos clics."}
+              ? (language === "fr" ? "Aucun résultat ne correspond à votre recherche." : "No results match your search.")
+              : dt.links.emptyDesc}
           </p>
           {!search && (
             <Link
@@ -258,7 +260,7 @@ export default function LinksPage() {
               className="inline-flex items-center gap-2 mt-4 px-4 py-2 rounded-xl bg-neon-lime text-obsidian text-xs font-semibold hover:bg-lime-hover transition-colors"
             >
               <Plus className="w-4 h-4" />
-              Créer un lien
+              {dt.links.createFirst}
             </Link>
           )}
         </div>
@@ -269,12 +271,12 @@ export default function LinksPage() {
             <table className="w-full text-left text-xs">
               <thead>
                 <tr className="border-b border-[#1B2535] bg-[#111827]/40 text-[#64748B] font-mono text-[11px] uppercase tracking-wider">
-                  <th className="py-3.5 px-4 font-semibold">Titre &amp; Lien court</th>
-                  <th className="py-3.5 px-4 font-semibold">URL de destination</th>
-                  <th className="py-3.5 px-4 font-semibold text-center">Clics</th>
-                  <th className="py-3.5 px-4 font-semibold text-center">Créé le</th>
-                  <th className="py-3.5 px-4 font-semibold text-center">Statut</th>
-                  <th className="py-3.5 px-4 font-semibold text-right">Actions</th>
+                  <th className="py-3.5 px-4 font-semibold">{dt.links.titleLabel} &amp; URL</th>
+                  <th className="py-3.5 px-4 font-semibold">{dt.links.destinationLabel}</th>
+                  <th className="py-3.5 px-4 font-semibold text-center">{dt.links.clicks}</th>
+                  <th className="py-3.5 px-4 font-semibold text-center">{dt.common.created}</th>
+                  <th className="py-3.5 px-4 font-semibold text-center">{dt.common.status}</th>
+                  <th className="py-3.5 px-4 font-semibold text-right">{dt.common.actions}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#1B2535]">
@@ -297,7 +299,7 @@ export default function LinksPage() {
                               href={`/app/links/${link.id}`}
                               className="font-heading font-semibold text-sm text-[#F5F7FA] hover:text-neon-lime transition-colors block truncate"
                             >
-                              {link.title || "Lien sans titre"}
+                              {link.title || (language === "fr" ? "Lien sans titre" : "Untitled link")}
                             </Link>
                             <div className="flex items-center gap-2 mt-0.5">
                               <span className="font-mono text-neon-lime font-medium">
@@ -306,7 +308,7 @@ export default function LinksPage() {
                               {link.hasPassword && (
                                 <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-amber-500/10 border border-amber-500/20 text-[10px] text-amber-400 font-medium">
                                   <Lock className="w-2.5 h-2.5" />
-                                  <span>Protégé</span>
+                                  <span>{dt.links.hasPasswordBadge}</span>
                                 </span>
                               )}
                             </div>
@@ -331,7 +333,7 @@ export default function LinksPage() {
                       </td>
 
                       <td className="py-4 px-4 text-center text-[#64748B] font-mono">
-                        {new Date(link.createdAt).toLocaleDateString("fr-FR")}
+                        {new Date(link.createdAt).toLocaleDateString(language === "fr" ? "fr-FR" : "en-US")}
                       </td>
 
                       <td className="py-4 px-4 text-center">
@@ -347,7 +349,7 @@ export default function LinksPage() {
                               link.isActive ? "bg-emerald-400" : "bg-amber-400"
                             }`}
                           />
-                          {link.isActive ? "Actif" : "En pause"}
+                          {link.isActive ? dt.common.active : dt.common.paused}
                         </span>
                       </td>
 
@@ -357,7 +359,7 @@ export default function LinksPage() {
                           <Link
                             href={`/app/links/${link.id}`}
                             className="p-1.5 rounded-lg text-[#94A3B8] hover:text-[#F5F7FA] hover:bg-[#151C2B] transition-colors"
-                            title="Voir les statistiques"
+                            title={dt.common.details}
                           >
                             <BarChart2 className="w-4 h-4 text-neon-lime" />
                           </Link>
@@ -366,7 +368,7 @@ export default function LinksPage() {
                           <button
                             onClick={() => handleCopy(link.id, shortUrl)}
                             className="p-1.5 rounded-lg text-[#94A3B8] hover:text-[#F5F7FA] hover:bg-[#151C2B] transition-colors cursor-pointer"
-                            title="Copier le lien court"
+                            title={dt.common.copy}
                           >
                             {isCopied ? (
                               <CheckCircle2 className="w-4 h-4 text-neon-lime" />
@@ -379,7 +381,7 @@ export default function LinksPage() {
                           <button
                             onClick={() => handleOpenEdit(link)}
                             className="p-1.5 rounded-lg text-[#94A3B8] hover:text-neon-lime hover:bg-[#151C2B] transition-colors cursor-pointer"
-                            title="Modifier le lien court"
+                            title={dt.common.edit}
                           >
                             <Edit3 className="w-4 h-4" />
                           </button>
@@ -388,7 +390,7 @@ export default function LinksPage() {
                           <button
                             onClick={() => handleDelete(link.id)}
                             className="p-1.5 rounded-lg text-[#64748B] hover:text-[#EF4444] hover:bg-[#EF4444]/10 transition-colors cursor-pointer"
-                            title="Supprimer le lien"
+                            title={dt.common.delete}
                           >
                             <Trash2 className="w-4 h-4" />
                           </button>
@@ -414,10 +416,10 @@ export default function LinksPage() {
                 </div>
                 <div>
                   <h3 className="font-heading font-bold text-base text-[#F5F7FA]">
-                    Modifier le lien court
+                    {dt.links.editModalTitle}
                   </h3>
                   <p className="text-[11px] text-[#64748B]">
-                    Mise à jour de la destination et options du lien
+                    {language === "fr" ? "Mise à jour de la destination et options du lien" : "Update destination and link options"}
                   </p>
                 </div>
               </div>
@@ -432,20 +434,20 @@ export default function LinksPage() {
             <form onSubmit={handleSaveEdit} className="space-y-4">
               <div>
                 <label className="block text-xs font-semibold text-[#94A3B8] mb-1.5">
-                  Titre du lien
+                  {dt.links.titleLabel}
                 </label>
                 <input
                   type="text"
                   value={editingLink.title}
                   onChange={(e) => setEditingLink({ ...editingLink, title: e.target.value })}
                   className="w-full px-3.5 py-2.5 rounded-xl bg-[#111827] border border-[#263247] text-xs text-[#F5F7FA] focus:outline-none focus:border-neon-lime/40"
-                  placeholder="Ex: Mon portfolio, Promo été..."
+                  placeholder={language === "fr" ? "Ex: Mon portfolio, Promo été..." : "E.g. My portfolio, Summer promo..."}
                 />
               </div>
 
               <div>
                 <label className="block text-xs font-semibold text-[#94A3B8] mb-1.5">
-                  URL de destination <span className="text-neon-lime">*</span>
+                  {dt.links.destinationLabel} <span className="text-neon-lime">*</span>
                 </label>
                 <input
                   type="url"
@@ -453,13 +455,13 @@ export default function LinksPage() {
                   value={editingLink.originalUrl}
                   onChange={(e) => setEditingLink({ ...editingLink, originalUrl: e.target.value })}
                   className="w-full px-3.5 py-2.5 rounded-xl bg-[#111827] border border-[#263247] text-xs text-[#F5F7FA] focus:outline-none focus:border-neon-lime/40"
-                  placeholder="https://monsite.com/page"
+                  placeholder="https://example.com/page"
                 />
               </div>
 
               <div>
                 <label className="block text-xs font-semibold text-[#94A3B8] mb-1.5">
-                  Slug personnalisé <span className="text-neon-lime">*</span>
+                  {dt.links.slugLabel} <span className="text-neon-lime">*</span>
                 </label>
                 <div className="flex items-center rounded-xl bg-[#111827] border border-[#263247] px-3 focus-within:border-neon-lime/40">
                   <span className="text-[11px] text-[#64748B] font-mono shrink-0">/r/</span>
@@ -469,7 +471,7 @@ export default function LinksPage() {
                     value={editingLink.slug}
                     onChange={(e) => setEditingLink({ ...editingLink, slug: e.target.value })}
                     className="w-full py-2.5 pl-1 rounded-r-xl bg-transparent text-xs text-[#F5F7FA] font-mono focus:outline-none"
-                    placeholder="mon-lien"
+                    placeholder="my-link"
                   />
                 </div>
               </div>
@@ -477,7 +479,7 @@ export default function LinksPage() {
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="block text-xs font-semibold text-[#94A3B8] mb-1.5">
-                    Date d'expiration
+                    {language === "fr" ? "Date d'expiration" : "Expiration date"}
                   </label>
                   <input
                     type="date"
@@ -489,7 +491,7 @@ export default function LinksPage() {
 
                 <div>
                   <label className="block text-xs font-semibold text-[#94A3B8] mb-1.5">
-                    Clics maximum
+                    {language === "fr" ? "Clics maximum" : "Max clicks"}
                   </label>
                   <input
                     type="number"
@@ -497,7 +499,7 @@ export default function LinksPage() {
                     value={editingLink.maxClicks || ""}
                     onChange={(e) => setEditingLink({ ...editingLink, maxClicks: e.target.value })}
                     className="w-full px-3.5 py-2.5 rounded-xl bg-[#111827] border border-[#263247] text-xs text-[#F5F7FA] focus:outline-none focus:border-neon-lime/40"
-                    placeholder="Illimité"
+                    placeholder={language === "fr" ? "Illimité" : "Unlimited"}
                   />
                 </div>
               </div>
@@ -509,15 +511,15 @@ export default function LinksPage() {
                     <Lock className="w-4 h-4 text-neon-lime shrink-0" />
                     <div>
                       <div className="text-xs font-semibold text-[#F5F7FA] flex items-center gap-2">
-                        <span>Protection par mot de passe</span>
+                        <span>{dt.links.passwordProtection}</span>
                         {editingLink.hasPassword && (
                           <span className="px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-500/30 text-[10px] text-amber-400 font-medium">
-                            Actif
+                            {dt.common.active}
                           </span>
                         )}
                       </div>
                       <p className="text-[11px] text-[#64748B]">
-                        Exiger un mot de passe pour accéder à la destination
+                        {language === "fr" ? "Exiger un mot de passe pour accéder à la destination" : "Require password to access destination"}
                       </p>
                     </div>
                   </div>
@@ -540,8 +542,8 @@ export default function LinksPage() {
                   <div className="pt-2 border-t border-[#1E293B] space-y-1.5 animate-in fade-in duration-200">
                     <label className="block text-xs font-semibold text-[#94A3B8]">
                       {editingLink.hasPassword
-                        ? "Nouveau mot de passe (laisser vide pour conserver l'actuel)"
-                        : "Définir le mot de passe secret *"}
+                        ? dt.links.passwordHint
+                        : (language === "fr" ? "Définir le mot de passe secret *" : "Set secret password *")}
                     </label>
                     <div className="relative">
                       <input
@@ -550,8 +552,8 @@ export default function LinksPage() {
                         onChange={(e) => setNewPassword(e.target.value)}
                         placeholder={
                           editingLink.hasPassword
-                            ? "•••••••••••• (Inchangé)"
-                            : "Ex: Secret2026@"
+                            ? (language === "fr" ? "•••••••••••• (Inchangé)" : "•••••••••••• (Unchanged)")
+                            : dt.links.passwordPlaceholder
                         }
                         className="w-full px-3.5 py-2.5 rounded-xl bg-[#111827] border border-[#263247] text-xs text-[#F5F7FA] focus:outline-none focus:border-neon-lime pr-10 font-mono placeholder-[#64748B]"
                       />
@@ -559,14 +561,16 @@ export default function LinksPage() {
                         type="button"
                         onClick={() => setShowPasswordInput(!showPasswordInput)}
                         className="absolute right-3 top-1/2 -translate-y-1/2 text-[#94A3B8] hover:text-[#F5F7FA] transition-colors cursor-pointer"
-                        title={showPasswordInput ? "Masquer" : "Afficher"}
+                        title={showPasswordInput ? (language === "fr" ? "Masquer" : "Hide") : (language === "fr" ? "Afficher" : "Show")}
                       >
                         {showPasswordInput ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                       </button>
                     </div>
                     {editingLink.hasPassword && (
                       <p className="text-[10px] text-[#64748B]">
-                        Le lien est actuellement protégé. Pour supprimer la protection, désactivez l&apos;interrupteur ci-dessus.
+                        {language === "fr"
+                          ? "Le lien est actuellement protégé. Pour supprimer la protection, désactivez l'interrupteur ci-dessus."
+                          : "Link is currently protected. To remove protection, turn off switch above."}
                       </p>
                     )}
                   </div>
@@ -581,7 +585,7 @@ export default function LinksPage() {
                     onChange={(e) => setEditingLink({ ...editingLink, isActive: e.target.checked })}
                     className="w-4 h-4 rounded bg-[#111827] border-[#263247] text-neon-lime focus:ring-0 cursor-pointer"
                   />
-                  <span>Lien actif (décocher pour mettre en pause la redirection)</span>
+                  <span>{language === "fr" ? "Lien actif (décocher pour mettre en pause la redirection)" : "Active link (uncheck to pause redirection)"}</span>
                 </label>
               </div>
 
@@ -592,7 +596,7 @@ export default function LinksPage() {
                   disabled={isSavingEdit}
                   className="px-4 py-2 rounded-xl bg-[#111827] hover:bg-[#151C2B] text-xs font-semibold text-[#94A3B8] hover:text-[#F5F7FA] transition-colors"
                 >
-                  Annuler
+                  {dt.common.cancel}
                 </button>
                 <button
                   type="submit"
@@ -602,7 +606,7 @@ export default function LinksPage() {
                   {isSavingEdit ? (
                     <Loader2 className="w-3.5 h-3.5 animate-spin" />
                   ) : null}
-                  <span>Enregistrer</span>
+                  <span>{dt.common.save}</span>
                 </button>
               </div>
             </form>

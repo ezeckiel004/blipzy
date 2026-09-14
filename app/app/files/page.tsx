@@ -43,8 +43,10 @@ import {
   UserFileQuotas,
 } from "@/lib/filesApi";
 import { downloadStyledQr } from "@/lib/styledQrDownload";
+import { useLanguage } from "@/lib/LanguageContext";
 
 export default function FilesPage() {
+  const { language, dt } = useLanguage();
   const [files, setFiles] = useState<SharedFileItem[]>([]);
   const [albums, setAlbums] = useState<SharedAlbumItem[]>([]);
   const [quotas, setQuotas] = useState<UserFileQuotas | null>(null);
@@ -134,7 +136,7 @@ export default function FilesPage() {
               : f
           )
         );
-        showToast("Fichier mis à jour avec succès.");
+        showToast(language === "fr" ? "Fichier mis à jour avec succès." : "File updated successfully.");
       } else {
         const updated = await filesApi.updateAlbum(editingItem.id, {
           title: editingItem.title.trim(),
@@ -158,11 +160,11 @@ export default function FilesPage() {
               : a
           )
         );
-        showToast("Album mis à jour avec succès.");
+        showToast(language === "fr" ? "Album mis à jour avec succès." : "Album updated successfully.");
       }
       setEditingItem(null);
     } catch (err: any) {
-      alert(err.message || "Erreur lors de la mise à jour.");
+      alert(err.message || (language === "fr" ? "Erreur lors de la mise à jour." : "Update failed."));
     } finally {
       setIsSavingEdit(false);
     }
@@ -199,11 +201,17 @@ export default function FilesPage() {
   const copyShareLink = (slug: string) => {
     const fullUrl = `${getBaseUrl()}/f/${slug}`;
     navigator.clipboard.writeText(fullUrl);
-    showToast(`Lien copié : ${fullUrl}`);
+    showToast(language === "fr" ? `Lien copié : ${fullUrl}` : `Link copied: ${fullUrl}`);
   };
 
   const handleDeleteFile = async (id: string, name: string) => {
-    if (!confirm(`Êtes-vous sûr de vouloir supprimer définitivement « ${name} » ?`)) {
+    if (
+      !confirm(
+        language === "fr"
+          ? `Êtes-vous sûr de vouloir supprimer définitivement « ${name} » ?`
+          : `Are you sure you want to permanently delete "${name}"?`
+      )
+    ) {
       return;
     }
 
@@ -211,17 +219,23 @@ export default function FilesPage() {
     try {
       await filesApi.delete(id);
       setFiles((prev) => prev.filter((f) => f.id !== id));
-      showToast("Fichier supprimé avec succès.");
+      showToast(language === "fr" ? "Fichier supprimé avec succès." : "File deleted successfully.");
       filesApi.getQuotas().then(setQuotas).catch(() => {});
     } catch (err: any) {
-      alert(err.message || "Erreur lors de la suppression du fichier.");
+      alert(err.message || (language === "fr" ? "Erreur lors de la suppression du fichier." : "Error deleting file."));
     } finally {
       setDeletingId(null);
     }
   };
 
   const handleDeleteAlbum = async (id: string, title: string) => {
-    if (!confirm(`Êtes-vous sûr de vouloir supprimer définitivement l'album « ${title} » et tous ses fichiers ?`)) {
+    if (
+      !confirm(
+        language === "fr"
+          ? `Êtes-vous sûr de vouloir supprimer définitivement l'album « ${title} » et tous ses fichiers ?`
+          : `Are you sure you want to permanently delete album "${title}" and all its files?`
+      )
+    ) {
       return;
     }
 
@@ -229,10 +243,10 @@ export default function FilesPage() {
     try {
       await filesApi.deleteAlbum(id);
       setAlbums((prev) => prev.filter((a) => a.id !== id));
-      showToast("Album supprimé avec succès.");
+      showToast(language === "fr" ? "Album supprimé avec succès." : "Album deleted successfully.");
       filesApi.getQuotas().then(setQuotas).catch(() => {});
     } catch (err: any) {
-      alert(err.message || "Erreur lors de la suppression de l'album.");
+      alert(err.message || (language === "fr" ? "Erreur lors de la suppression de l'album." : "Error deleting album."));
     } finally {
       setDeletingId(null);
     }
@@ -251,9 +265,9 @@ export default function FilesPage() {
         format: "png",
         size: 1024,
       });
-      showToast("QR code téléchargé !");
+      showToast(language === "fr" ? "QR code téléchargé !" : "QR code downloaded!");
     } catch {
-      showToast("Impossible de télécharger le QR code");
+      showToast(language === "fr" ? "Impossible de télécharger le QR code" : "Failed to download QR code");
     }
   };
 
@@ -317,14 +331,16 @@ export default function FilesPage() {
         <div>
           <div className="flex items-center gap-2.5">
             <h1 className="text-2xl sm:text-3xl font-heading font-bold text-[#F5F7FA]">
-              Partage de fichiers & albums
+              {language === "fr" ? "Partage de fichiers & albums" : "File & Album Sharing"}
             </h1>
             <span className="px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-neon-lime/10 text-neon-lime border border-neon-lime/20">
               Blipzy Cloud
             </span>
           </div>
           <p className="text-xs sm:text-sm text-[#94A3B8] mt-1">
-            Hébergement sans limite de bande passante, galeries d'albums, téléchargement ZIP et QR codes automatiques.
+            {language === "fr"
+              ? "Hébergement sans limite de bande passante, galeries d'albums, téléchargement ZIP et QR codes automatiques."
+              : "Unlimited bandwidth hosting, album galleries, instant ZIP download and automatic QR codes."}
           </p>
         </div>
 
@@ -332,8 +348,8 @@ export default function FilesPage() {
           <button
             onClick={fetchFilesAndQuotas}
             disabled={loading}
-            className="p-2.5 rounded-xl bg-[#0D1320] border border-[#263247] text-[#94A3B8] hover:text-[#F5F7FA] hover:border-[#3B4C68] transition-colors"
-            title="Rafraîchir"
+            className="p-2.5 rounded-xl bg-[#0D1320] border border-[#263247] text-[#94A3B8] hover:text-[#F5F7FA] hover:border-[#3B4C68] transition-colors cursor-pointer"
+            title={language === "fr" ? "Rafraîchir" : "Refresh"}
           >
             <RefreshCw className={`w-4 h-4 ${loading ? "animate-spin" : ""}`} />
           </button>
@@ -343,7 +359,7 @@ export default function FilesPage() {
             className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-neon-lime text-obsidian text-xs font-heading font-semibold hover:bg-lime-hover transition-colors shadow-[0_0_20px_rgba(199,255,0,0.2)]"
           >
             <UploadCloud className="w-4 h-4 stroke-[2.5]" />
-            <span>Nouveau partage / Album</span>
+            <span>{language === "fr" ? "Nouveau partage / Album" : "New Share / Album"}</span>
           </Link>
         </div>
       </div>
@@ -358,19 +374,36 @@ export default function FilesPage() {
             <div>
               <div className="flex items-center gap-2">
                 <span className="font-heading font-bold text-sm text-[#F5F7FA]">
-                  Forfait {quotas.plan}
+                  {language === "fr" ? `Forfait ${quotas.plan}` : `${quotas.plan} Plan`}
                 </span>
                 <span className="text-xs text-[#64748B]">•</span>
                 <span className="text-xs text-[#94A3B8]">
-                  {quotas.usedFiles} fichiers {quotas.usedAlbums ? `+ ${quotas.usedAlbums} albums` : ""}
+                  {quotas.usedFiles} {language === "fr" ? "fichiers" : "files"}{" "}
+                  {quotas.usedAlbums ? `+ ${quotas.usedAlbums} ${language === "fr" ? "albums" : "albums"}` : ""}
                 </span>
               </div>
               <div className="flex items-center gap-4 mt-1.5 text-xs text-[#64748B]">
-                <span>Fichier max : <strong className="text-[#F5F7FA]">{quotas.maxFileSizeMb} Mo</strong></span>
+                <span>
+                  {language === "fr" ? "Fichier max :" : "Max file:"}{" "}
+                  <strong className="text-[#F5F7FA]">
+                    {quotas.maxFileSizeMb} {language === "fr" ? "Mo" : "MB"}
+                  </strong>
+                </span>
                 <span>•</span>
-                <span>Album max : <strong className="text-[#F5F7FA]">{quotas.maxAlbumTotalSizeMb || 50} Mo</strong> ({quotas.maxAlbumFiles || 15} photos)</span>
+                <span>
+                  {language === "fr" ? "Album max :" : "Max album:"}{" "}
+                  <strong className="text-[#F5F7FA]">
+                    {quotas.maxAlbumTotalSizeMb || 50} {language === "fr" ? "Mo" : "MB"}
+                  </strong>{" "}
+                  ({quotas.maxAlbumFiles || 15} photos)
+                </span>
                 <span>•</span>
-                <span>Rétention : <strong className="text-[#F5F7FA]">{quotas.maxRetentionDays} jours</strong></span>
+                <span>
+                  {language === "fr" ? "Rétention :" : "Retention:"}{" "}
+                  <strong className="text-[#F5F7FA]">
+                    {quotas.maxRetentionDays} {language === "fr" ? "jours" : "days"}
+                  </strong>
+                </span>
               </div>
             </div>
           </div>
@@ -382,7 +415,7 @@ export default function FilesPage() {
                 className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#1B2535] hover:bg-[#263247] border border-[#3B4C68] text-[11px] font-semibold text-neon-lime transition-colors shrink-0"
               >
                 <Sparkles className="w-3.5 h-3.5" />
-                <span>Augmenter mes quotas</span>
+                <span>{language === "fr" ? "Augmenter mes quotas" : "Upgrade Quotas"}</span>
               </Link>
             )}
           </div>
@@ -395,35 +428,35 @@ export default function FilesPage() {
         <div className="flex items-center gap-1 p-1 rounded-xl bg-[#0D1320] border border-[#263247] w-fit">
           <button
             onClick={() => setActiveTab("all")}
-            className={`px-3 py-1.5 rounded-lg text-xs font-heading font-semibold transition-all ${
+            className={`px-3 py-1.5 rounded-lg text-xs font-heading font-semibold transition-all cursor-pointer ${
               activeTab === "all"
                 ? "bg-neon-lime text-obsidian shadow-sm"
                 : "text-[#94A3B8] hover:text-[#F5F7FA]"
             }`}
           >
-            Tous ({files.length + albums.length})
+            {language === "fr" ? "Tous" : "All"} ({files.length + albums.length})
           </button>
           <button
             onClick={() => setActiveTab("albums")}
-            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-heading font-semibold transition-all ${
+            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-heading font-semibold transition-all cursor-pointer ${
               activeTab === "albums"
                 ? "bg-neon-lime text-obsidian shadow-sm"
                 : "text-[#94A3B8] hover:text-[#F5F7FA]"
             }`}
           >
             <Layers className="w-3.5 h-3.5" />
-            <span>Albums Multi-fichiers ({albums.length})</span>
+            <span>{language === "fr" ? "Albums Multi-fichiers" : "Multi-file Albums"} ({albums.length})</span>
           </button>
           <button
             onClick={() => setActiveTab("files")}
-            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-heading font-semibold transition-all ${
+            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-heading font-semibold transition-all cursor-pointer ${
               activeTab === "files"
                 ? "bg-neon-lime text-obsidian shadow-sm"
                 : "text-[#94A3B8] hover:text-[#F5F7FA]"
             }`}
           >
             <FileGeneric className="w-3.5 h-3.5" />
-            <span>Fichiers Uniques ({files.length})</span>
+            <span>{language === "fr" ? "Fichiers Uniques" : "Standalone Files"} ({files.length})</span>
           </button>
         </div>
 
@@ -432,7 +465,11 @@ export default function FilesPage() {
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#64748B]" />
           <input
             type="text"
-            placeholder="Rechercher par titre, album ou slug..."
+            placeholder={
+              language === "fr"
+                ? "Rechercher par titre, album ou slug..."
+                : "Search by title, album or slug..."
+            }
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             className="w-full pl-9 pr-4 py-2 rounded-xl bg-[#0D1320] border border-[#263247] text-xs text-[#F5F7FA] placeholder-[#64748B] focus:outline-none focus:border-neon-lime/40"
@@ -444,7 +481,9 @@ export default function FilesPage() {
       {loading ? (
         <div className="p-16 rounded-3xl bg-[#0D1320] border border-[#263247] text-center space-y-3">
           <Loader2 className="w-8 h-8 text-neon-lime animate-spin mx-auto" />
-          <p className="text-xs text-[#94A3B8]">Chargement de vos partages...</p>
+          <p className="text-xs text-[#94A3B8]">
+            {language === "fr" ? "Chargement de vos partages..." : "Loading your shares..."}
+          </p>
         </div>
       ) : totalItems === 0 ? (
         <div className="p-12 sm:p-16 rounded-3xl bg-[#0D1320] border border-[#263247] text-center space-y-4">
@@ -453,12 +492,14 @@ export default function FilesPage() {
           </div>
           <div>
             <h3 className="font-heading font-semibold text-base text-[#F5F7FA]">
-              {search ? "Aucun élément correspondant" : "Aucun partage pour le moment"}
+              {search
+                ? (language === "fr" ? "Aucun élément correspondant" : "No matching items")
+                : (language === "fr" ? "Aucun partage pour le moment" : "No files shared yet")}
             </h3>
             <p className="text-xs text-[#64748B] max-w-sm mx-auto mt-1">
               {search
-                ? "Essayez une autre recherche ou réinitialisez le filtre."
-                : "Créez votre premier album ou partagez des documents uniques."}
+                ? (language === "fr" ? "Essayez une autre recherche ou réinitialisez le filtre." : "Try another search or reset your filter.")
+                : (language === "fr" ? "Créez votre premier album ou partagez des documents uniques." : "Create your first album or share standalone files.")}
             </p>
           </div>
 
@@ -468,7 +509,7 @@ export default function FilesPage() {
               className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-neon-lime text-obsidian text-xs font-heading font-semibold hover:bg-lime-hover transition-colors shadow-[0_0_20px_rgba(199,255,0,0.2)]"
             >
               <UploadCloud className="w-4 h-4" />
-              <span>Créer mon premier partage</span>
+              <span>{language === "fr" ? "Créer mon premier partage" : "Create first share"}</span>
             </Link>
           )}
         </div>
@@ -478,13 +519,13 @@ export default function FilesPage() {
             <table className="w-full text-left text-xs">
               <thead>
                 <tr className="border-b border-[#1B2535] text-[#64748B] font-semibold uppercase tracking-wider text-[10px] bg-[#111827]/60">
-                  <th className="py-3.5 px-4">Contenu & Type</th>
-                  <th className="py-3.5 px-4">Taille / Volume</th>
-                  <th className="py-3.5 px-4 text-center">Téléchargements</th>
-                  <th className="py-3.5 px-4 text-center">Vues</th>
-                  <th className="py-3.5 px-4 text-center">Expiration</th>
-                  <th className="py-3.5 px-4 text-center">Statut</th>
-                  <th className="py-3.5 px-4 text-right">Actions</th>
+                  <th className="py-3.5 px-4">{language === "fr" ? "Contenu & Type" : "Content & Type"}</th>
+                  <th className="py-3.5 px-4">{language === "fr" ? "Taille / Volume" : "Size / Volume"}</th>
+                  <th className="py-3.5 px-4 text-center">{language === "fr" ? "Téléchargements" : "Downloads"}</th>
+                  <th className="py-3.5 px-4 text-center">{language === "fr" ? "Vues" : "Views"}</th>
+                  <th className="py-3.5 px-4 text-center">{language === "fr" ? "Expiration" : "Expiration"}</th>
+                  <th className="py-3.5 px-4 text-center">{language === "fr" ? "Statut" : "Status"}</th>
+                  <th className="py-3.5 px-4 text-right">{language === "fr" ? "Actions" : "Actions"}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#1B2535]">
@@ -519,7 +560,7 @@ export default function FilesPage() {
                                   </span>
                                   {album.hasPassword && (
                                     <span
-                                      title="Protégé par code PIN"
+                                      title={language === "fr" ? "Protégé par mot de passe" : "Password Protected"}
                                       className="shrink-0 text-amber-400 p-0.5 rounded bg-amber-400/10 border border-amber-400/20"
                                     >
                                       <Lock className="w-3 h-3" />
@@ -540,10 +581,14 @@ export default function FilesPage() {
                                 <button
                                   type="button"
                                   onClick={() => toggleAlbumExpanded(album.id)}
-                                  className="inline-flex items-center gap-1.5 text-[11px] font-medium text-neon-lime hover:underline mt-1.5"
+                                  className="inline-flex items-center gap-1.5 text-[11px] font-medium text-neon-lime hover:underline mt-1.5 cursor-pointer"
                                 >
                                   <ChevronDown className={`w-3.5 h-3.5 transition-transform duration-200 ${isExpanded ? "rotate-180" : ""}`} />
-                                  <span>{isExpanded ? "Masquer les fichiers" : `Afficher les ${album.filesCount} fichiers`}</span>
+                                  <span>
+                                    {isExpanded
+                                      ? (language === "fr" ? "Masquer les fichiers" : "Hide files")
+                                      : (language === "fr" ? `Afficher les ${album.filesCount} fichiers` : `Show ${album.filesCount} files`)}
+                                  </span>
                                 </button>
                               </div>
                             </div>
@@ -569,30 +614,30 @@ export default function FilesPage() {
                           <td className="py-4 px-4 text-center text-[#94A3B8] font-mono text-[11px] whitespace-nowrap">
                             {album.expiresAt ? (
                               <span className={isExpired ? "text-rose-400 font-semibold" : "text-[#94A3B8]"}>
-                                {new Date(album.expiresAt).toLocaleDateString("fr-FR", {
+                                {new Date(album.expiresAt).toLocaleDateString(language === "fr" ? "fr-FR" : "en-US", {
                                   day: "2-digit",
                                   month: "short",
                                   year: "numeric",
                                 })}
                               </span>
                             ) : (
-                              <span className="text-[#64748B]">Sans fin</span>
+                              <span className="text-[#64748B]">{language === "fr" ? "Sans fin" : "Never"}</span>
                             )}
                           </td>
 
                           <td className="py-4 px-4 text-center whitespace-nowrap">
                             {isExpired ? (
                               <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-rose-500/10 text-rose-400 border border-rose-500/20">
-                                Expiré
+                                {language === "fr" ? "Expiré" : "Expired"}
                               </span>
                             ) : isLimitReached ? (
                               <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-amber-500/10 text-amber-400 border border-amber-500/20">
-                                Limite atteinte
+                                {language === "fr" ? "Limite atteinte" : "Limit reached"}
                               </span>
                             ) : (
                               <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
                                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
-                                Actif
+                                {language === "fr" ? "Actif" : "Active"}
                               </span>
                             )}
                           </td>
@@ -601,16 +646,16 @@ export default function FilesPage() {
                             <div className="flex items-center justify-end gap-1">
                               <button
                                 onClick={() => copyShareLink(album.slug)}
-                                className="p-2 rounded-lg text-[#94A3B8] hover:text-[#F5F7FA] hover:bg-[#151C2B] transition-colors"
-                                title="Copier le lien de l'album"
+                                className="p-2 rounded-lg text-[#94A3B8] hover:text-[#F5F7FA] hover:bg-[#151C2B] transition-colors cursor-pointer"
+                                title={language === "fr" ? "Copier le lien de l'album" : "Copy album link"}
                               >
                                 <Copy className="w-4 h-4" />
                               </button>
 
                               <button
                                 onClick={() => handleDownloadQr(album.slug, album.title)}
-                                className="p-2 rounded-lg text-[#94A3B8] hover:text-neon-lime hover:bg-[#151C2B] transition-colors"
-                                title="Télécharger le QR Code de l'album"
+                                className="p-2 rounded-lg text-[#94A3B8] hover:text-neon-lime hover:bg-[#151C2B] transition-colors cursor-pointer"
+                                title={language === "fr" ? "Télécharger le QR Code de l'album" : "Download album QR Code"}
                               >
                                 <QrIcon className="w-4 h-4" />
                               </button>
@@ -619,15 +664,15 @@ export default function FilesPage() {
                                 href={`/f/${album.slug}`}
                                 target="_blank"
                                 className="p-2 rounded-lg text-[#94A3B8] hover:text-signal-cyan hover:bg-[#151C2B] transition-colors"
-                                title="Ouvrir la galerie publique"
+                                title={language === "fr" ? "Ouvrir la galerie publique" : "Open public gallery"}
                               >
                                 <ExternalLink className="w-4 h-4" />
                               </Link>
 
                               <button
                                 onClick={() => handleOpenEdit(album, "album")}
-                                className="p-2 rounded-lg text-[#94A3B8] hover:text-neon-lime hover:bg-[#151C2B] transition-colors"
-                                title="Modifier l'album"
+                                className="p-2 rounded-lg text-[#94A3B8] hover:text-neon-lime hover:bg-[#151C2B] transition-colors cursor-pointer"
+                                title={language === "fr" ? "Modifier l'album" : "Edit album"}
                               >
                                 <Edit3 className="w-4 h-4" />
                               </button>
@@ -635,8 +680,8 @@ export default function FilesPage() {
                               <button
                                 onClick={() => handleDeleteAlbum(album.id, album.title)}
                                 disabled={deletingId === album.id}
-                                className="p-2 rounded-lg text-[#64748B] hover:text-[#EF4444] hover:bg-[#EF4444]/10 transition-colors disabled:opacity-50"
-                                title="Supprimer définitivement l'album"
+                                className="p-2 rounded-lg text-[#64748B] hover:text-[#EF4444] hover:bg-[#EF4444]/10 transition-colors disabled:opacity-50 cursor-pointer"
+                                title={language === "fr" ? "Supprimer définitivement l'album" : "Permanently delete album"}
                               >
                                 {deletingId === album.id ? (
                                   <Loader2 className="w-4 h-4 animate-spin text-rose-400" />
@@ -654,9 +699,13 @@ export default function FilesPage() {
                               <div className="p-4 sm:p-5 border-y border-[#1B2535] bg-[#090D16] space-y-3">
                                 <div className="flex items-center justify-between text-xs text-[#94A3B8] font-mono pb-2 border-b border-[#1B2535]/80">
                                   <span className="font-medium text-[#F5F7FA]">
-                                    Fichiers de l'album « {album.title} » ({album.files.length})
+                                    {language === "fr"
+                                      ? `Fichiers de l'album « ${album.title} » (${album.files.length})`
+                                      : `Files in album "${album.title}" (${album.files.length})`}
                                   </span>
-                                  <span>Volume total : {formatFileSize(album.totalSize)}</span>
+                                  <span>
+                                    {language === "fr" ? "Volume total :" : "Total size:"} {formatFileSize(album.totalSize)}
+                                  </span>
                                 </div>
                                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
                                   {album.files.map((subFile) => (
@@ -684,8 +733,8 @@ export default function FilesPage() {
                                         <button
                                           type="button"
                                           onClick={() => copyShareLink(subFile.slug)}
-                                          className="p-1.5 rounded-lg text-[#94A3B8] hover:text-[#F5F7FA] hover:bg-[#1B2535] transition-colors"
-                                          title="Copier le lien direct de ce fichier"
+                                          className="p-1.5 rounded-lg text-[#94A3B8] hover:text-[#F5F7FA] hover:bg-[#1B2535] transition-colors cursor-pointer"
+                                          title={language === "fr" ? "Copier le lien direct de ce fichier" : "Copy direct file link"}
                                         >
                                           <Copy className="w-3.5 h-3.5" />
                                         </button>
@@ -693,7 +742,7 @@ export default function FilesPage() {
                                           href={`/f/${subFile.slug}`}
                                           target="_blank"
                                           className="p-1.5 rounded-lg text-[#94A3B8] hover:text-signal-cyan hover:bg-[#1B2535] transition-colors"
-                                          title="Ouvrir la page du fichier"
+                                          title={language === "fr" ? "Ouvrir la page du fichier" : "Open file page"}
                                         >
                                           <ExternalLink className="w-3.5 h-3.5" />
                                         </Link>
@@ -735,7 +784,7 @@ export default function FilesPage() {
                                 </Link>
                                 {file.hasPassword && (
                                   <span
-                                    title="Protégé par mot de passe"
+                                    title={language === "fr" ? "Protégé par mot de passe" : "Password Protected"}
                                     className="shrink-0 text-amber-400 p-0.5 rounded bg-amber-400/10 border border-amber-400/20"
                                   >
                                     <Lock className="w-3 h-3" />
@@ -773,30 +822,30 @@ export default function FilesPage() {
                         <td className="py-4 px-4 text-center text-[#94A3B8] font-mono text-[11px] whitespace-nowrap">
                           {file.expiresAt ? (
                             <span className={isExpired ? "text-rose-400 font-semibold" : "text-[#94A3B8]"}>
-                              {new Date(file.expiresAt).toLocaleDateString("fr-FR", {
+                              {new Date(file.expiresAt).toLocaleDateString(language === "fr" ? "fr-FR" : "en-US", {
                                 day: "2-digit",
                                 month: "short",
                                 year: "numeric",
                               })}
                             </span>
                           ) : (
-                            <span className="text-[#64748B]">Sans fin</span>
+                            <span className="text-[#64748B]">{language === "fr" ? "Sans fin" : "Never"}</span>
                           )}
                         </td>
 
                         <td className="py-4 px-4 text-center whitespace-nowrap">
                           {isExpired ? (
                             <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-rose-500/10 text-rose-400 border border-rose-500/20">
-                              Expiré
+                              {language === "fr" ? "Expiré" : "Expired"}
                             </span>
                           ) : isLimitReached ? (
                             <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-amber-500/10 text-amber-400 border border-amber-500/20">
-                              Limite atteinte
+                              {language === "fr" ? "Limite atteinte" : "Limit reached"}
                             </span>
                           ) : (
                             <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
                               <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
-                              Actif
+                              {language === "fr" ? "Actif" : "Active"}
                             </span>
                           )}
                         </td>
@@ -806,23 +855,23 @@ export default function FilesPage() {
                             <Link
                               href={`/app/files/${file.id}`}
                               className="p-2 rounded-lg text-[#94A3B8] hover:text-neon-lime hover:bg-[#151C2B] transition-colors"
-                              title="Voir l'analyse et les statistiques"
+                              title={language === "fr" ? "Voir l'analyse et les statistiques" : "View analytics and stats"}
                             >
                               <BarChart3 className="w-4 h-4" />
                             </Link>
 
                             <button
                               onClick={() => copyShareLink(file.slug)}
-                              className="p-2 rounded-lg text-[#94A3B8] hover:text-[#F5F7FA] hover:bg-[#151C2B] transition-colors"
-                              title="Copier le lien public"
+                              className="p-2 rounded-lg text-[#94A3B8] hover:text-[#F5F7FA] hover:bg-[#151C2B] transition-colors cursor-pointer"
+                              title={language === "fr" ? "Copier le lien public" : "Copy public link"}
                             >
                               <Copy className="w-4 h-4" />
                             </button>
 
                             <button
                               onClick={() => handleDownloadQr(file.slug, file.title)}
-                              className="p-2 rounded-lg text-[#94A3B8] hover:text-neon-lime hover:bg-[#151C2B] transition-colors"
-                              title="Télécharger le QR Code"
+                              className="p-2 rounded-lg text-[#94A3B8] hover:text-neon-lime hover:bg-[#151C2B] transition-colors cursor-pointer"
+                              title={language === "fr" ? "Télécharger le QR Code" : "Download QR Code"}
                             >
                               <QrIcon className="w-4 h-4" />
                             </button>
@@ -831,15 +880,15 @@ export default function FilesPage() {
                               href={`/f/${file.slug}`}
                               target="_blank"
                               className="p-2 rounded-lg text-[#94A3B8] hover:text-signal-cyan hover:bg-[#151C2B] transition-colors"
-                              title="Ouvrir la page de téléchargement"
+                              title={language === "fr" ? "Ouvrir la page de téléchargement" : "Open download page"}
                             >
                               <ExternalLink className="w-4 h-4" />
                             </Link>
 
                             <button
                               onClick={() => handleOpenEdit(file, "file")}
-                              className="p-2 rounded-lg text-[#94A3B8] hover:text-neon-lime hover:bg-[#151C2B] transition-colors"
-                              title="Modifier le fichier"
+                              className="p-2 rounded-lg text-[#94A3B8] hover:text-neon-lime hover:bg-[#151C2B] transition-colors cursor-pointer"
+                              title={language === "fr" ? "Modifier le fichier" : "Edit file"}
                             >
                               <Edit3 className="w-4 h-4" />
                             </button>
@@ -847,8 +896,8 @@ export default function FilesPage() {
                             <button
                               onClick={() => handleDeleteFile(file.id, file.title)}
                               disabled={deletingId === file.id}
-                              className="p-2 rounded-lg text-[#64748B] hover:text-[#EF4444] hover:bg-[#EF4444]/10 transition-colors disabled:opacity-50"
-                              title="Supprimer définitivement"
+                              className="p-2 rounded-lg text-[#64748B] hover:text-[#EF4444] hover:bg-[#EF4444]/10 transition-colors disabled:opacity-50 cursor-pointer"
+                              title={language === "fr" ? "Supprimer définitivement" : "Delete permanently"}
                             >
                               {deletingId === file.id ? (
                                 <Loader2 className="w-4 h-4 animate-spin text-rose-400" />
@@ -878,16 +927,20 @@ export default function FilesPage() {
                 </div>
                 <div>
                   <h3 className="font-heading font-bold text-base text-[#F5F7FA]">
-                    {editingItem.type === "album" ? "Modifier l'album" : "Modifier le fichier"}
+                    {editingItem.type === "album"
+                      ? (language === "fr" ? "Modifier l'album" : "Edit Album")
+                      : (language === "fr" ? "Modifier le fichier" : "Edit File")}
                   </h3>
                   <p className="text-[11px] text-[#64748B]">
-                    Mise à jour des paramètres et options d'accès
+                    {language === "fr"
+                      ? "Mise à jour des paramètres et options d'accès"
+                      : "Update settings and access options"}
                   </p>
                 </div>
               </div>
               <button
                 onClick={() => setEditingItem(null)}
-                className="p-1.5 rounded-lg text-[#64748B] hover:text-[#F5F7FA] hover:bg-[#151C2B] transition-colors"
+                className="p-1.5 rounded-lg text-[#64748B] hover:text-[#F5F7FA] hover:bg-[#151C2B] transition-colors cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -896,7 +949,7 @@ export default function FilesPage() {
             <form onSubmit={handleSaveEdit} className="space-y-4">
               <div>
                 <label className="block text-xs font-semibold text-[#94A3B8] mb-1.5">
-                  Titre <span className="text-neon-lime">*</span>
+                  {language === "fr" ? "Titre" : "Title"} <span className="text-neon-lime">*</span>
                 </label>
                 <input
                   type="text"
@@ -904,21 +957,21 @@ export default function FilesPage() {
                   value={editingItem.title}
                   onChange={(e) => setEditingItem({ ...editingItem, title: e.target.value })}
                   className="w-full px-3.5 py-2.5 rounded-xl bg-[#111827] border border-[#263247] text-xs text-[#F5F7FA] focus:outline-none focus:border-neon-lime/40"
-                  placeholder="Nom de l'élément"
+                  placeholder={language === "fr" ? "Nom de l'élément" : "Item name"}
                 />
               </div>
 
               {editingItem.type === "album" && (
                 <div>
                   <label className="block text-xs font-semibold text-[#94A3B8] mb-1.5">
-                    Description
+                    {language === "fr" ? "Description" : "Description"}
                   </label>
                   <textarea
                     rows={2}
                     value={editingItem.description || ""}
                     onChange={(e) => setEditingItem({ ...editingItem, description: e.target.value })}
                     className="w-full px-3.5 py-2 rounded-xl bg-[#111827] border border-[#263247] text-xs text-[#F5F7FA] focus:outline-none focus:border-neon-lime/40 resize-none"
-                    placeholder="Description optionnelle..."
+                    placeholder={language === "fr" ? "Description optionnelle..." : "Optional description..."}
                   />
                 </div>
               )}
@@ -930,17 +983,21 @@ export default function FilesPage() {
                     <Lock className="w-4 h-4 text-neon-lime shrink-0" />
                     <div>
                       <div className="text-xs font-semibold text-[#F5F7FA] flex items-center gap-2">
-                        <span>Protection par mot de passe</span>
+                        <span>{language === "fr" ? "Protection par mot de passe" : "Password Protection"}</span>
                         {editingItem.hasPassword && (
                           <span className="px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-500/30 text-[10px] text-amber-400 font-medium">
-                            Actif
+                            {language === "fr" ? "Actif" : "Active"}
                           </span>
                         )}
                       </div>
                       <p className="text-[11px] text-[#64748B]">
                         {editingItem.type === "album"
-                          ? "Exiger un code pour déverrouiller l'accès à l'album"
-                          : "Exiger un code pour télécharger le fichier"}
+                          ? (language === "fr"
+                              ? "Exiger un code pour déverrouiller l'accès à l'album"
+                              : "Require a code to unlock album access")
+                          : (language === "fr"
+                              ? "Exiger un code pour télécharger le fichier"
+                              : "Require a code to download the file")}
                       </p>
                     </div>
                   </div>
@@ -963,8 +1020,10 @@ export default function FilesPage() {
                   <div className="pt-2 border-t border-[#1E293B] space-y-1.5 animate-in fade-in duration-200">
                     <label className="block text-xs font-semibold text-[#94A3B8]">
                       {editingItem.hasPassword
-                        ? "Nouveau mot de passe (laisser vide pour conserver l'actuel)"
-                        : "Définir le mot de passe secret *"}
+                        ? (language === "fr"
+                            ? "Nouveau mot de passe (laisser vide pour conserver l'actuel)"
+                            : "New password (leave blank to keep current)")
+                        : (language === "fr" ? "Définir le mot de passe secret *" : "Set secret password *")}
                     </label>
                     <div className="relative">
                       <input
@@ -973,7 +1032,7 @@ export default function FilesPage() {
                         onChange={(e) => setNewPassword(e.target.value)}
                         placeholder={
                           editingItem.hasPassword
-                            ? "•••••••••••• (Inchangé)"
+                            ? (language === "fr" ? "•••••••••••• (Inchangé)" : "•••••••••••• (Unchanged)")
                             : "Ex: Secret2026@"
                         }
                         className="w-full px-3.5 py-2.5 rounded-xl bg-[#111827] border border-[#263247] text-xs text-[#F5F7FA] focus:outline-none focus:border-neon-lime pr-10 font-mono placeholder-[#64748B]"
@@ -982,14 +1041,16 @@ export default function FilesPage() {
                         type="button"
                         onClick={() => setShowPasswordInput(!showPasswordInput)}
                         className="absolute right-3 top-1/2 -translate-y-1/2 text-[#94A3B8] hover:text-[#F5F7FA] transition-colors cursor-pointer"
-                        title={showPasswordInput ? "Masquer" : "Afficher"}
+                        title={showPasswordInput ? (language === "fr" ? "Masquer" : "Hide") : (language === "fr" ? "Afficher" : "Show")}
                       >
                         {showPasswordInput ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                       </button>
                     </div>
                     {editingItem.hasPassword && (
                       <p className="text-[10px] text-[#64748B]">
-                        Cet élément est actuellement protégé. Pour supprimer la protection, désactivez l&apos;interrupteur ci-dessus.
+                        {language === "fr"
+                          ? "Cet élément est actuellement protégé. Pour supprimer la protection, désactivez l'interrupteur ci-dessus."
+                          : "This item is currently protected. To remove protection, toggle off the switch above."}
                       </p>
                     )}
                   </div>
@@ -999,7 +1060,7 @@ export default function FilesPage() {
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="block text-xs font-semibold text-[#94A3B8] mb-1.5">
-                    Date d'expiration
+                    {language === "fr" ? "Date d'expiration" : "Expiration Date"}
                   </label>
                   <input
                     type="date"
@@ -1011,7 +1072,7 @@ export default function FilesPage() {
 
                 <div>
                   <label className="block text-xs font-semibold text-[#94A3B8] mb-1.5">
-                    Téléchargements max
+                    {language === "fr" ? "Téléchargements max" : "Max Downloads"}
                   </label>
                   <input
                     type="number"
@@ -1019,7 +1080,7 @@ export default function FilesPage() {
                     value={editingItem.maxDownloads || ""}
                     onChange={(e) => setEditingItem({ ...editingItem, maxDownloads: e.target.value })}
                     className="w-full px-3.5 py-2.5 rounded-xl bg-[#111827] border border-[#263247] text-xs text-[#F5F7FA] focus:outline-none focus:border-neon-lime/40"
-                    placeholder="Illimité"
+                    placeholder={language === "fr" ? "Illimité" : "Unlimited"}
                   />
                 </div>
               </div>
@@ -1032,7 +1093,9 @@ export default function FilesPage() {
                     onChange={(e) => setEditingItem({ ...editingItem, isActive: e.target.checked })}
                     className="w-4 h-4 rounded bg-[#111827] border-[#263247] text-neon-lime focus:ring-0 cursor-pointer"
                   />
-                  <span>Activer l'accès public au lien</span>
+                  <span>
+                    {language === "fr" ? "Activer l'accès public au lien" : "Enable public access to link"}
+                  </span>
                 </label>
               </div>
 
@@ -1041,19 +1104,19 @@ export default function FilesPage() {
                   type="button"
                   onClick={() => setEditingItem(null)}
                   disabled={isSavingEdit}
-                  className="px-4 py-2 rounded-xl bg-[#111827] hover:bg-[#151C2B] text-xs font-semibold text-[#94A3B8] hover:text-[#F5F7FA] transition-colors"
+                  className="px-4 py-2 rounded-xl bg-[#111827] hover:bg-[#151C2B] text-xs font-semibold text-[#94A3B8] hover:text-[#F5F7FA] transition-colors cursor-pointer"
                 >
-                  Annuler
+                  {language === "fr" ? "Annuler" : "Cancel"}
                 </button>
                 <button
                   type="submit"
                   disabled={isSavingEdit}
-                  className="inline-flex items-center gap-2 px-5 py-2 rounded-xl bg-neon-lime text-obsidian text-xs font-heading font-semibold hover:bg-lime-hover transition-colors disabled:opacity-50"
+                  className="inline-flex items-center gap-2 px-5 py-2 rounded-xl bg-neon-lime text-obsidian text-xs font-heading font-semibold hover:bg-lime-hover transition-colors disabled:opacity-50 cursor-pointer"
                 >
                   {isSavingEdit ? (
                     <Loader2 className="w-3.5 h-3.5 animate-spin" />
                   ) : null}
-                  <span>Enregistrer</span>
+                  <span>{language === "fr" ? "Enregistrer" : "Save"}</span>
                 </button>
               </div>
             </form>

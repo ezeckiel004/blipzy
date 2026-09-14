@@ -16,10 +16,12 @@ import {
 } from "lucide-react";
 import { linksApi } from "@/lib/linksApi";
 import { useDashboard } from "@/lib/DashboardContext";
+import { useLanguage } from "@/lib/LanguageContext";
 
 export default function NewLinkPage() {
   const router = useRouter();
   const { showToast } = useDashboard();
+  const { dt, language } = useLanguage();
 
   const [destination, setDestination] = useState("");
   const [title, setTitle] = useState("");
@@ -53,16 +55,16 @@ export default function NewLinkPage() {
         password: hasPassword && password ? password : undefined,
       });
 
-      showToast("Lien court créé avec succès !", "success");
+      showToast(dt.links.saveSuccess, "success");
       router.push("/app/links");
     } catch (err: any) {
-      setError(err?.message || "Erreur lors de la création du lien.");
+      setError(err?.message || (language === "fr" ? "Erreur lors de la création du lien." : "Error while creating link."));
     } finally {
       setIsSubmitting(false);
     }
   };
 
-  const previewSlug = slug.trim() || "mon-slug";
+  const previewSlug = slug.trim() || (language === "fr" ? "mon-slug" : "my-slug");
 
   return (
     <div className="max-w-3xl mx-auto space-y-6">
@@ -71,15 +73,17 @@ export default function NewLinkPage() {
         href="/app/links"
         className="inline-flex items-center gap-2 text-xs font-medium text-[#94A3B8] hover:text-[#F5F7FA] transition-colors"
       >
-        <ArrowLeft className="w-3.5 h-3.5" /> Retour à la liste des liens
+        <ArrowLeft className="w-3.5 h-3.5" /> {language === "fr" ? "Retour à la liste des liens" : "Back to links list"}
       </Link>
 
       <div>
         <h1 className="text-2xl font-heading font-bold text-[#F5F7FA]">
-          Créer un lien court
+          {dt.links.newLinkBtn}
         </h1>
         <p className="text-xs sm:text-sm text-[#94A3B8] mt-1">
-          Raccourcissez une URL, ajoutez un slug personnalisé et suivez les statistiques en direct.
+          {language === "fr"
+            ? "Raccourcissez une URL, ajoutez un slug personnalisé et suivez les statistiques en direct."
+            : "Shorten a URL, customize the slug, and track live click statistics."}
         </p>
       </div>
 
@@ -97,12 +101,12 @@ export default function NewLinkPage() {
             {/* Destination URL */}
             <div>
               <label className="block text-xs font-semibold text-[#F5F7FA] mb-1.5">
-                URL de destination <span className="text-neon-lime">*</span>
+                {dt.links.destinationLabel} <span className="text-neon-lime">*</span>
               </label>
               <input
                 type="text"
                 required
-                placeholder="https://votre-site.com/ma-page-longue"
+                placeholder={language === "fr" ? "https://votre-site.com/ma-page-longue" : "https://your-site.com/my-long-page"}
                 value={destination}
                 onChange={(e) => setDestination(e.target.value)}
                 className="w-full px-3.5 py-2.5 rounded-xl bg-[#111827] border border-[#263247] text-xs text-[#F5F7FA] placeholder-[#64748B] focus:outline-none focus:border-neon-lime"
@@ -112,11 +116,11 @@ export default function NewLinkPage() {
             {/* Internal Title */}
             <div>
               <label className="block text-xs font-semibold text-[#F5F7FA] mb-1.5">
-                Titre interne (optionnel)
+                {dt.links.titleLabel} ({dt.common.optional})
               </label>
               <input
                 type="text"
-                placeholder="Ex: Campagne Promo Été"
+                placeholder={language === "fr" ? "Ex: Campagne Promo Été" : "E.g. Summer Promo Campaign"}
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 className="w-full px-3.5 py-2.5 rounded-xl bg-[#111827] border border-[#263247] text-xs text-[#F5F7FA] placeholder-[#64748B] focus:outline-none focus:border-neon-lime"
@@ -127,10 +131,10 @@ export default function NewLinkPage() {
             <div>
               <div className="flex items-center justify-between mb-1.5">
                 <label className="block text-xs font-semibold text-[#F5F7FA]">
-                  Slug personnalisé (optionnel)
+                  {dt.links.slugLabel} ({dt.common.optional})
                 </label>
                 <span className="text-[10px] text-[#64748B]">
-                  Laissez vide pour générer automatiquement
+                  {language === "fr" ? "Laissez vide pour générer automatiquement" : "Leave blank to auto-generate"}
                 </span>
               </div>
               <div className="flex rounded-xl overflow-hidden border border-[#263247] focus-within:border-neon-lime">
@@ -139,7 +143,7 @@ export default function NewLinkPage() {
                 </span>
                 <input
                   type="text"
-                  placeholder="promo-2026"
+                  placeholder={language === "fr" ? "promo-2026" : "promo-2026"}
                   value={slug}
                   onChange={(e) => setSlug(e.target.value.toLowerCase().replace(/[^a-z0-9_-]/g, ""))}
                   className="flex-1 px-3 py-2.5 bg-[#111827] text-xs text-[#F5F7FA] placeholder-[#64748B] focus:outline-none font-mono"
@@ -150,14 +154,14 @@ export default function NewLinkPage() {
             {/* Advanced Settings */}
             <div className="pt-2 border-t border-[#1B2535] space-y-4">
               <p className="text-xs font-semibold text-[#94A3B8] uppercase tracking-wider">
-                Options avancées &amp; Expiration
+                {language === "fr" ? "Options avancées & Expiration" : "Advanced Options & Expiration"}
               </p>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="block text-[11px] font-medium text-[#94A3B8] mb-1 flex items-center gap-1.5">
                     <Calendar className="w-3.5 h-3.5 text-signal-cyan" />
-                    Date d&apos;expiration
+                    {language === "fr" ? "Date d'expiration" : "Expiration date"}
                   </label>
                   <input
                     type="datetime-local"
@@ -170,12 +174,12 @@ export default function NewLinkPage() {
                 <div>
                   <label className="block text-[11px] font-medium text-[#94A3B8] mb-1 flex items-center gap-1.5">
                     <Hash className="w-3.5 h-3.5 text-[#F59E0B]" />
-                    Nombre max de clics
+                    {language === "fr" ? "Nombre max de clics" : "Max clicks"}
                   </label>
                   <input
                     type="number"
                     min="1"
-                    placeholder="Ex: 500"
+                    placeholder={language === "fr" ? "Ex: 500" : "E.g. 500"}
                     value={maxClicks}
                     onChange={(e) => setMaxClicks(e.target.value)}
                     className="w-full px-3 py-2 rounded-xl bg-[#111827] border border-[#263247] text-xs text-[#F5F7FA] placeholder-[#64748B] focus:outline-none focus:border-neon-lime"
@@ -192,14 +196,14 @@ export default function NewLinkPage() {
                     onChange={(e) => setHasPassword(e.target.checked)}
                     className="rounded border-[#263247] bg-[#111827] text-neon-lime focus:ring-0"
                   />
-                  <span>Protéger l&apos;accès par mot de passe</span>
+                  <span>{dt.links.passwordProtection}</span>
                 </label>
 
                 {hasPassword && (
                   <div className="mt-2.5">
                     <input
                       type="password"
-                      placeholder="Définir un mot de passe d'accès"
+                      placeholder={dt.links.passwordPlaceholder}
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
                       className="w-full px-3.5 py-2 rounded-xl bg-[#111827] border border-[#263247] text-xs text-[#F5F7FA] placeholder-[#64748B] focus:outline-none focus:border-neon-lime"
@@ -215,7 +219,7 @@ export default function NewLinkPage() {
               href="/app/links"
               className="px-4 py-2.5 rounded-xl border border-[#263247] text-xs font-medium text-[#94A3B8] hover:text-[#F5F7FA] hover:bg-[#111827] transition-colors"
             >
-              Annuler
+              {dt.common.cancel}
             </Link>
             <button
               type="submit"
@@ -225,12 +229,12 @@ export default function NewLinkPage() {
               {isSubmitting ? (
                 <>
                   <Loader2 className="w-4 h-4 animate-spin" />
-                  Création en cours...
+                  {dt.common.saving}
                 </>
               ) : (
                 <>
                   <Sparkles className="w-4 h-4" />
-                  Créer le lien court
+                  {dt.links.newLinkBtn}
                 </>
               )}
             </button>
@@ -241,7 +245,7 @@ export default function NewLinkPage() {
         <div className="space-y-4">
           <div className="p-5 rounded-3xl bg-[#0D1320] border border-[#263247] space-y-3">
             <p className="text-xs font-semibold uppercase tracking-wider text-[#64748B]">
-              Aperçu en direct
+              {language === "fr" ? "Aperçu en direct" : "Live Preview"}
             </p>
 
             <div className="p-3.5 rounded-2xl bg-[#111827] border border-[#263247] space-y-2">
@@ -252,14 +256,16 @@ export default function NewLinkPage() {
                 </span>
               </div>
               <p className="text-[11px] text-[#94A3B8] truncate">
-                ↳ {destination || "https://votre-destination.com"}
+                ↳ {destination || (language === "fr" ? "https://votre-destination.com" : "https://your-destination.com")}
               </p>
             </div>
 
             <div className="p-3 rounded-2xl bg-[#151C2B] border border-[#263247] text-[11px] text-[#94A3B8] space-y-1">
-              <p className="font-medium text-[#F5F7FA]">⚡ Redirection ultra-rapide</p>
+              <p className="font-medium text-[#F5F7FA]">⚡ {dt.links.directRedirect}</p>
               <p className="text-[10px] text-[#64748B] leading-relaxed">
-                Toutes les redirections passent par notre moteur optimisé avec un temps de réponse &lt; 200 ms.
+                {language === "fr"
+                  ? "Toutes les redirections passent par notre moteur optimisé avec un temps de réponse < 200 ms."
+                  : "All redirects pass through our optimized engine with response time < 200 ms."}
               </p>
             </div>
           </div>

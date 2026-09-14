@@ -43,11 +43,13 @@ import {
   SharedFileItem,
 } from "@/lib/filesApi";
 import { downloadStyledQr } from "@/lib/styledQrDownload";
+import { useLanguage } from "@/lib/LanguageContext";
 
 export default function FileDetailPage() {
   const params = useParams();
   const router = useRouter();
   const fileId = params.id as string;
+  const { language } = useLanguage();
 
   const [data, setData] = useState<FileDetailResponse | null>(null);
   const [loading, setLoading] = useState(true);
@@ -76,7 +78,12 @@ export default function FileDetailPage() {
       );
       setEditMaxDownloads(res.file.maxDownloads ? String(res.file.maxDownloads) : "");
     } catch (err: any) {
-      setError(err?.message || "Impossible de charger les détails du fichier.");
+      setError(
+        err?.message ||
+          (language === "fr"
+            ? "Impossible de charger les détails du fichier."
+            : "Failed to load file details.")
+      );
     } finally {
       setLoading(false);
     }
@@ -130,14 +137,23 @@ export default function FileDetailPage() {
 
   const handleDelete = async () => {
     if (!data) return;
-    if (!confirm(`Supprimer définitivement le fichier « ${data.file.title} » ?`)) return;
+    const confirmMsg =
+      language === "fr"
+        ? `Supprimer définitivement le fichier « ${data.file.title} » ?`
+        : `Permanently delete the file "${data.file.title}"?`;
+    if (!confirm(confirmMsg)) return;
 
     setIsDeleting(true);
     try {
       await filesApi.delete(fileId);
       router.push("/app/files");
     } catch (err: any) {
-      alert(err?.message || "Erreur lors de la suppression.");
+      alert(
+        err?.message ||
+          (language === "fr"
+            ? "Erreur lors de la suppression."
+            : "Error during deletion.")
+      );
       setIsDeleting(false);
     }
   };
@@ -179,7 +195,12 @@ export default function FileDetailPage() {
       setIsEditing(false);
       setNewPassword("");
     } catch (err: any) {
-      alert(err?.message || "Erreur lors de la mise à jour.");
+      alert(
+        err?.message ||
+          (language === "fr"
+            ? "Erreur lors de la mise à jour."
+            : "Error during update.")
+      );
     } finally {
       setIsSavingEdit(false);
     }
@@ -212,7 +233,11 @@ export default function FileDetailPage() {
     return (
       <div className="p-20 text-center space-y-3">
         <Loader2 className="w-8 h-8 text-neon-lime animate-spin mx-auto" />
-        <p className="text-xs text-[#94A3B8]">Chargement de l'analyse du fichier...</p>
+        <p className="text-xs text-[#94A3B8]">
+          {language === "fr"
+            ? "Chargement de l'analyse du fichier..."
+            : "Loading file analytics..."}
+        </p>
       </div>
     );
   }
@@ -221,13 +246,21 @@ export default function FileDetailPage() {
     return (
       <div className="max-w-xl mx-auto p-8 rounded-3xl bg-[#0D1320] border border-[#263247] text-center space-y-4">
         <AlertCircle className="w-10 h-10 text-rose-400 mx-auto" />
-        <h2 className="text-lg font-heading font-bold text-[#F5F7FA]">Fichier introuvable</h2>
-        <p className="text-xs text-[#94A3B8]">{error || "Ce fichier n'existe pas ou a été supprimé."}</p>
+        <h2 className="text-lg font-heading font-bold text-[#F5F7FA]">
+          {language === "fr" ? "Fichier introuvable" : "File not found"}
+        </h2>
+        <p className="text-xs text-[#94A3B8]">
+          {error ||
+            (language === "fr"
+              ? "Ce fichier n'existe pas ou a été supprimé."
+              : "This file does not exist or has been deleted.")}
+        </p>
         <Link
           href="/app/files"
           className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#111827] border border-[#263247] text-xs font-semibold text-[#F5F7FA] hover:bg-[#151C2B] transition-colors"
         >
-          <ArrowLeft className="w-3.5 h-3.5" /> Retour aux fichiers
+          <ArrowLeft className="w-3.5 h-3.5" />{" "}
+          {language === "fr" ? "Retour aux fichiers" : "Back to files"}
         </Link>
       </div>
     );
@@ -250,7 +283,7 @@ export default function FileDetailPage() {
             className="inline-flex items-center gap-1.5 text-xs text-[#94A3B8] hover:text-[#F5F7FA] transition-colors"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
-            <span>Tous les fichiers partagés</span>
+            <span>{language === "fr" ? "Tous les fichiers partagés" : "All shared files"}</span>
           </Link>
 
           <div className="flex items-center gap-3">
@@ -264,7 +297,7 @@ export default function FileDetailPage() {
                 </h1>
                 {file.hasPassword && (
                   <span
-                    title="Protégé par mot de passe"
+                    title={language === "fr" ? "Protégé par mot de passe" : "Password protected"}
                     className="p-1 rounded bg-amber-400/10 border border-amber-400/20 text-amber-400 text-xs flex items-center gap-1"
                   >
                     <Lock className="w-3 h-3" />
@@ -272,15 +305,15 @@ export default function FileDetailPage() {
                 )}
                 {file.isExpired ? (
                   <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-rose-500/10 text-rose-400 border border-rose-500/20">
-                    Expiré
+                    {language === "fr" ? "Expiré" : "Expired"}
                   </span>
                 ) : file.isLimitReached ? (
                   <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-500/10 text-amber-400 border border-amber-500/20">
-                    Limite atteinte
+                    {language === "fr" ? "Limite atteinte" : "Limit reached"}
                   </span>
                 ) : (
                   <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
-                    Actif
+                    {language === "fr" ? "Actif" : "Active"}
                   </span>
                 )}
               </div>
@@ -300,12 +333,12 @@ export default function FileDetailPage() {
             {copiedLink ? (
               <>
                 <CheckCircle2 className="w-3.5 h-3.5 text-neon-lime" />
-                <span className="text-neon-lime">Lien copié !</span>
+                <span className="text-neon-lime">{language === "fr" ? "Lien copié !" : "Link copied!"}</span>
               </>
             ) : (
               <>
                 <Copy className="w-3.5 h-3.5 text-[#94A3B8]" />
-                <span>Copier le lien</span>
+                <span>{language === "fr" ? "Copier le lien" : "Copy link"}</span>
               </>
             )}
           </button>
@@ -313,7 +346,7 @@ export default function FileDetailPage() {
           <button
             onClick={handleDownloadQr}
             className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#111827] hover:bg-[#151C2B] border border-[#263247] text-xs font-semibold text-[#F5F7FA] transition-colors"
-            title="Télécharger le QR Code"
+            title={language === "fr" ? "Télécharger le QR Code" : "Download QR Code"}
           >
             <QrIcon className="w-3.5 h-3.5 text-neon-lime" />
             <span>QR Code</span>
@@ -325,7 +358,7 @@ export default function FileDetailPage() {
             className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#111827] hover:bg-[#151C2B] border border-[#263247] text-xs font-semibold text-signal-cyan transition-colors"
           >
             <ExternalLink className="w-3.5 h-3.5" />
-            <span>Page de téléchargement</span>
+            <span>{language === "fr" ? "Page de téléchargement" : "Download page"}</span>
           </Link>
 
           <button
@@ -333,14 +366,14 @@ export default function FileDetailPage() {
             className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#111827] hover:bg-[#151C2B] border border-[#263247] text-xs font-semibold text-[#94A3B8] hover:text-[#F5F7FA] transition-colors"
           >
             <Edit3 className="w-3.5 h-3.5" />
-            <span>Modifier</span>
+            <span>{language === "fr" ? "Modifier" : "Edit"}</span>
           </button>
 
           <button
             onClick={handleDelete}
             disabled={isDeleting}
             className="p-2 rounded-xl bg-[#111827] hover:bg-rose-500/10 border border-[#263247] hover:border-rose-500/20 text-[#64748B] hover:text-rose-400 transition-colors"
-            title="Supprimer ce fichier"
+            title={language === "fr" ? "Supprimer ce fichier" : "Delete this file"}
           >
             {isDeleting ? (
               <Loader2 className="w-4 h-4 animate-spin text-rose-400" />
@@ -355,7 +388,7 @@ export default function FileDetailPage() {
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <div className="p-5 rounded-2xl bg-[#0D1320] border border-[#263247] space-y-1">
           <div className="flex items-center justify-between text-xs text-[#64748B]">
-            <span>Téléchargements</span>
+            <span>{language === "fr" ? "Téléchargements" : "Downloads"}</span>
             <Download className="w-4 h-4 text-neon-lime" />
           </div>
           <div className="flex items-baseline gap-2">
@@ -368,12 +401,14 @@ export default function FileDetailPage() {
               </span>
             )}
           </div>
-          <p className="text-[11px] text-[#64748B]">Téléchargements réels effectués</p>
+          <p className="text-[11px] text-[#64748B]">
+            {language === "fr" ? "Téléchargements réels effectués" : "Actual downloads completed"}
+          </p>
         </div>
 
         <div className="p-5 rounded-2xl bg-[#0D1320] border border-[#263247] space-y-1">
           <div className="flex items-center justify-between text-xs text-[#64748B]">
-            <span>Vues de la page</span>
+            <span>{language === "fr" ? "Vues de la page" : "Page views"}</span>
             <Eye className="w-4 h-4 text-signal-cyan" />
           </div>
           <div className="flex items-baseline gap-2">
@@ -384,38 +419,44 @@ export default function FileDetailPage() {
               ({conversionRate}% conv.)
             </span>
           </div>
-          <p className="text-[11px] text-[#64748B]">Visites sur /f/{file.slug}</p>
+          <p className="text-[11px] text-[#64748B]">
+            {language === "fr" ? `Visites sur /f/${file.slug}` : `Visits on /f/${file.slug}`}
+          </p>
         </div>
 
         <div className="p-5 rounded-2xl bg-[#0D1320] border border-[#263247] space-y-1">
           <div className="flex items-center justify-between text-xs text-[#64748B]">
-            <span>Expiration</span>
+            <span>{language === "fr" ? "Expiration" : "Expiration"}</span>
             <Clock className="w-4 h-4 text-amber-400" />
           </div>
           <p className="font-heading font-bold text-base text-[#F5F7FA] truncate">
             {file.expiresAt
-              ? new Date(file.expiresAt).toLocaleDateString("fr-FR", {
+              ? new Date(file.expiresAt).toLocaleDateString(language === "fr" ? "fr-FR" : "en-US", {
                   day: "2-digit",
                   month: "short",
                   year: "numeric",
                 })
-              : "Aucune"}
+              : (language === "fr" ? "Aucune" : "None")}
           </p>
           <p className="text-[11px] text-[#64748B]">
-            {file.isExpired ? "Période expirée" : "Validité active"}
+            {file.isExpired
+              ? (language === "fr" ? "Période expirée" : "Expired period")
+              : (language === "fr" ? "Validité active" : "Active validity")}
           </p>
         </div>
 
         <div className="p-5 rounded-2xl bg-[#0D1320] border border-[#263247] space-y-1">
           <div className="flex items-center justify-between text-xs text-[#64748B]">
-            <span>Taille & Sécurité</span>
+            <span>{language === "fr" ? "Taille & Sécurité" : "Size & Security"}</span>
             <HardDrive className="w-4 h-4 text-purple-400" />
           </div>
           <p className="font-heading font-bold text-base text-[#F5F7FA]">
             {formatFileSize(file.fileSize)}
           </p>
           <p className="text-[11px] text-[#64748B]">
-            {file.hasPassword ? "🔒 Mot de passe actif" : "🔓 Accès libre"}
+            {file.hasPassword
+              ? (language === "fr" ? "🔒 Mot de passe actif" : "🔒 Password active")
+              : (language === "fr" ? "🔓 Accès libre" : "🔓 Open access")}
           </p>
         </div>
       </div>
@@ -426,11 +467,14 @@ export default function FileDetailPage() {
           <div className="flex items-center gap-2">
             <TrendingUp className="w-4 h-4 text-neon-lime" />
             <h3 className="font-heading font-semibold text-sm text-[#F5F7FA]">
-              Téléchargements sur les 7 derniers jours
+              {language === "fr"
+                ? "Téléchargements sur les 7 derniers jours"
+                : "Downloads over the last 7 days"}
             </h3>
           </div>
           <span className="text-xs text-[#64748B] font-mono">
-            {stats.downloadsOverTime.reduce((sum, d) => sum + d.downloads, 0)} au cours de la semaine
+            {stats.downloadsOverTime.reduce((sum, d) => sum + d.downloads, 0)}{" "}
+            {language === "fr" ? "au cours de la semaine" : "during the week"}
           </span>
         </div>
 
@@ -453,7 +497,7 @@ export default function FileDetailPage() {
                   />
                 </div>
                 <span className="text-[10px] text-[#64748B] font-mono truncate w-full text-center">
-                  {new Date(item.date).toLocaleDateString("fr-FR", {
+                  {new Date(item.date).toLocaleDateString(language === "fr" ? "fr-FR" : "en-US", {
                     weekday: "short",
                     day: "numeric",
                   })}
@@ -470,11 +514,11 @@ export default function FileDetailPage() {
         <div className="p-5 rounded-2xl bg-[#0D1320] border border-[#263247] space-y-4">
           <div className="flex items-center gap-2 text-xs font-semibold text-[#F5F7FA]">
             <Smartphone className="w-4 h-4 text-neon-lime" />
-            <span>Appareils</span>
+            <span>{language === "fr" ? "Appareils" : "Devices"}</span>
           </div>
           <div className="space-y-3">
             {stats.devices.length === 0 ? (
-              <p className="text-xs text-[#64748B] py-2">Aucune donnée</p>
+              <p className="text-xs text-[#64748B] py-2">{language === "fr" ? "Aucune donnée" : "No data"}</p>
             ) : (
               stats.devices.map((d, i) => (
                 <div key={i} className="space-y-1">
@@ -495,11 +539,11 @@ export default function FileDetailPage() {
         <div className="p-5 rounded-2xl bg-[#0D1320] border border-[#263247] space-y-4">
           <div className="flex items-center gap-2 text-xs font-semibold text-[#F5F7FA]">
             <Monitor className="w-4 h-4 text-signal-cyan" />
-            <span>Systèmes (OS)</span>
+            <span>{language === "fr" ? "Systèmes (OS)" : "Operating Systems (OS)"}</span>
           </div>
           <div className="space-y-3">
             {stats.os.length === 0 ? (
-              <p className="text-xs text-[#64748B] py-2">Aucune donnée</p>
+              <p className="text-xs text-[#64748B] py-2">{language === "fr" ? "Aucune donnée" : "No data"}</p>
             ) : (
               stats.os.map((o, i) => (
                 <div key={i} className="space-y-1">
@@ -520,11 +564,11 @@ export default function FileDetailPage() {
         <div className="p-5 rounded-2xl bg-[#0D1320] border border-[#263247] space-y-4">
           <div className="flex items-center gap-2 text-xs font-semibold text-[#F5F7FA]">
             <Compass className="w-4 h-4 text-purple-400" />
-            <span>Navigateurs</span>
+            <span>{language === "fr" ? "Navigateurs" : "Browsers"}</span>
           </div>
           <div className="space-y-3">
             {stats.browsers.length === 0 ? (
-              <p className="text-xs text-[#64748B] py-2">Aucune donnée</p>
+              <p className="text-xs text-[#64748B] py-2">{language === "fr" ? "Aucune donnée" : "No data"}</p>
             ) : (
               stats.browsers.map((b, i) => (
                 <div key={i} className="space-y-1">
@@ -545,11 +589,11 @@ export default function FileDetailPage() {
         <div className="p-5 rounded-2xl bg-[#0D1320] border border-[#263247] space-y-4">
           <div className="flex items-center gap-2 text-xs font-semibold text-[#F5F7FA]">
             <Globe className="w-4 h-4 text-emerald-400" />
-            <span>Localisation</span>
+            <span>{language === "fr" ? "Localisation" : "Location"}</span>
           </div>
           <div className="space-y-3">
             {stats.countries.length === 0 ? (
-              <p className="text-xs text-[#64748B] py-2">Aucune donnée</p>
+              <p className="text-xs text-[#64748B] py-2">{language === "fr" ? "Aucune donnée" : "No data"}</p>
             ) : (
               stats.countries.map((c, i) => (
                 <div key={i} className="space-y-1">
@@ -572,38 +616,42 @@ export default function FileDetailPage() {
         <div className="p-5 border-b border-[#1B2535] flex items-center justify-between">
           <div>
             <h3 className="font-heading font-semibold text-sm text-[#F5F7FA]">
-              Journal des téléchargements récents
+              {language === "fr" ? "Journal des téléchargements récents" : "Recent downloads log"}
             </h3>
             <p className="text-xs text-[#64748B] mt-0.5">
-              Historique en temps réel des téléchargements effectués pour ce fichier
+              {language === "fr"
+                ? "Historique en temps réel des téléchargements effectués pour ce fichier"
+                : "Real-time history of downloads completed for this file"}
             </p>
           </div>
           <span className="text-xs text-[#64748B] font-mono">
-            {stats.recentActivity.length} enregistrements
+            {stats.recentActivity.length} {language === "fr" ? "enregistrements" : "records"}
           </span>
         </div>
 
         {stats.recentActivity.length === 0 ? (
           <div className="p-10 text-center text-xs text-[#64748B]">
-            Aucun téléchargement enregistré pour le moment.
+            {language === "fr"
+              ? "Aucun téléchargement enregistré pour le moment."
+              : "No downloads recorded yet."}
           </div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
               <thead>
                 <tr className="border-b border-[#1B2535] text-[#64748B] font-semibold uppercase tracking-wider text-[10px] bg-[#111827]/40">
-                  <th className="py-3 px-4">Date & Heure</th>
-                  <th className="py-3 px-4">Appareil</th>
-                  <th className="py-3 px-4">OS & Navigateur</th>
-                  <th className="py-3 px-4">Pays</th>
-                  <th className="py-3 px-4 text-right">Adresse IP</th>
+                  <th className="py-3 px-4">{language === "fr" ? "Date & Heure" : "Date & Time"}</th>
+                  <th className="py-3 px-4">{language === "fr" ? "Appareil" : "Device"}</th>
+                  <th className="py-3 px-4">{language === "fr" ? "OS & Navigateur" : "OS & Browser"}</th>
+                  <th className="py-3 px-4">{language === "fr" ? "Pays" : "Country"}</th>
+                  <th className="py-3 px-4 text-right">{language === "fr" ? "Adresse IP" : "IP Address"}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#1B2535]">
                 {stats.recentActivity.map((log) => (
                   <tr key={log.id} className="hover:bg-[#111827]/50 transition-colors">
                     <td className="py-3 px-4 font-mono text-[#F5F7FA] whitespace-nowrap">
-                      {new Date(log.createdAt).toLocaleString("fr-FR", {
+                      {new Date(log.createdAt).toLocaleString(language === "fr" ? "fr-FR" : "en-US", {
                         day: "2-digit",
                         month: "2-digit",
                         year: "numeric",
@@ -615,13 +663,13 @@ export default function FileDetailPage() {
                       {log.device || "Desktop"}
                     </td>
                     <td className="py-3 px-4 text-[#94A3B8] whitespace-nowrap">
-                      {log.os || "Autre"} • {log.browser || "Autre"}
+                      {log.os || (language === "fr" ? "Autre" : "Other")} • {log.browser || (language === "fr" ? "Autre" : "Other")}
                     </td>
                     <td className="py-3 px-4 text-[#94A3B8] whitespace-nowrap">
-                      {log.country || "Bénin"}
+                      {log.country || (language === "fr" ? "Inconnu" : "Unknown")}
                     </td>
                     <td className="py-3 px-4 text-right font-mono text-[#64748B] whitespace-nowrap">
-                      {log.ipAddress ? `${log.ipAddress.slice(0, 7)}***` : "Anonyme"}
+                      {log.ipAddress ? `${log.ipAddress.slice(0, 7)}***` : (language === "fr" ? "Anonyme" : "Anonymous")}
                     </td>
                   </tr>
                 ))}
@@ -636,13 +684,13 @@ export default function FileDetailPage() {
         <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
           <div className="w-full max-w-md p-6 rounded-3xl bg-[#0D1320] border border-[#263247] shadow-2xl space-y-4">
             <h3 className="font-heading font-bold text-base text-[#F5F7FA]">
-              Modifier les paramètres du fichier
+              {language === "fr" ? "Modifier les paramètres du fichier" : "Edit file settings"}
             </h3>
 
             <form onSubmit={handleSaveEdit} className="space-y-4">
               <div>
                 <label className="block text-xs font-semibold text-[#F5F7FA] mb-1">
-                  Titre d'affichage
+                  {language === "fr" ? "Titre d'affichage" : "Display title"}
                 </label>
                 <input
                   type="text"
@@ -660,15 +708,17 @@ export default function FileDetailPage() {
                     <Lock className="w-4 h-4 text-neon-lime shrink-0" />
                     <div>
                       <div className="text-xs font-semibold text-[#F5F7FA] flex items-center gap-2">
-                        <span>Protection par mot de passe</span>
+                        <span>{language === "fr" ? "Protection par mot de passe" : "Password protection"}</span>
                         {data.file.hasPassword && (
                           <span className="px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-500/30 text-[10px] text-amber-400 font-medium">
-                            Actif
+                            {language === "fr" ? "Actif" : "Active"}
                           </span>
                         )}
                       </div>
                       <p className="text-[11px] text-[#64748B]">
-                        Exiger un mot de passe pour télécharger le fichier
+                        {language === "fr"
+                          ? "Exiger un mot de passe pour télécharger le fichier"
+                          : "Require a password to download the file"}
                       </p>
                     </div>
                   </div>
@@ -691,8 +741,12 @@ export default function FileDetailPage() {
                   <div className="pt-2 border-t border-[#1E293B] space-y-1.5 animate-in fade-in duration-200">
                     <label className="block text-xs font-semibold text-[#94A3B8]">
                       {data.file.hasPassword
-                        ? "Nouveau mot de passe (laisser vide pour conserver l'actuel)"
-                        : "Définir le mot de passe secret *"}
+                        ? (language === "fr"
+                            ? "Nouveau mot de passe (laisser vide pour conserver l'actuel)"
+                            : "New password (leave blank to keep current)")
+                        : (language === "fr"
+                            ? "Définir le mot de passe secret *"
+                            : "Set secret password *")}
                     </label>
                     <div className="relative">
                       <input
@@ -701,8 +755,8 @@ export default function FileDetailPage() {
                         onChange={(e) => setNewPassword(e.target.value)}
                         placeholder={
                           data.file.hasPassword
-                            ? "•••••••••••• (Inchangé)"
-                            : "Ex: Secret2026@"
+                            ? (language === "fr" ? "•••••••••••• (Inchangé)" : "•••••••••••• (Unchanged)")
+                            : (language === "fr" ? "Ex: Secret2026@" : "e.g. Secret2026@")
                         }
                         className="w-full px-3.5 py-2.5 rounded-xl bg-[#111827] border border-[#263247] text-xs text-[#F5F7FA] focus:outline-none focus:border-neon-lime pr-10 font-mono placeholder-[#64748B]"
                       />
@@ -710,14 +764,16 @@ export default function FileDetailPage() {
                         type="button"
                         onClick={() => setShowPasswordInput(!showPasswordInput)}
                         className="absolute right-3 top-1/2 -translate-y-1/2 text-[#94A3B8] hover:text-[#F5F7FA] transition-colors cursor-pointer"
-                        title={showPasswordInput ? "Masquer" : "Afficher"}
+                        title={showPasswordInput ? (language === "fr" ? "Masquer" : "Hide") : (language === "fr" ? "Afficher" : "Show")}
                       >
                         {showPasswordInput ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                       </button>
                     </div>
                     {data.file.hasPassword && (
                       <p className="text-[10px] text-[#64748B]">
-                        Ce fichier est actuellement protégé. Pour supprimer la protection, désactivez l&apos;interrupteur ci-dessus.
+                        {language === "fr"
+                          ? "Ce fichier est actuellement protégé. Pour supprimer la protection, désactivez l'interrupteur ci-dessus."
+                          : "This file is currently protected. To remove protection, turn off the switch above."}
                       </p>
                     )}
                   </div>
@@ -727,7 +783,7 @@ export default function FileDetailPage() {
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="block text-xs font-semibold text-[#F5F7FA] mb-1">
-                    Date d'expiration
+                    {language === "fr" ? "Date d'expiration" : "Expiration date"}
                   </label>
                   <input
                     type="date"
@@ -739,11 +795,11 @@ export default function FileDetailPage() {
 
                 <div>
                   <label className="block text-xs font-semibold text-[#F5F7FA] mb-1">
-                    Limite téléchargements
+                    {language === "fr" ? "Limite téléchargements" : "Download limit"}
                   </label>
                   <input
                     type="number"
-                    placeholder="Illimité"
+                    placeholder={language === "fr" ? "Illimité" : "Unlimited"}
                     value={editMaxDownloads}
                     onChange={(e) => setEditMaxDownloads(e.target.value)}
                     className="w-full px-3 py-2 rounded-xl bg-[#111827] border border-[#263247] text-xs text-[#F5F7FA] focus:outline-none focus:border-neon-lime"
@@ -757,14 +813,16 @@ export default function FileDetailPage() {
                   onClick={() => setIsEditing(false)}
                   className="px-4 py-2 rounded-xl border border-[#263247] text-xs text-[#94A3B8] hover:text-[#F5F7FA]"
                 >
-                  Annuler
+                  {language === "fr" ? "Annuler" : "Cancel"}
                 </button>
                 <button
                   type="submit"
                   disabled={isSavingEdit}
                   className="px-4 py-2 rounded-xl bg-neon-lime text-obsidian text-xs font-heading font-semibold hover:bg-lime-hover disabled:opacity-50"
                 >
-                  {isSavingEdit ? "Enregistrement..." : "Sauvegarder"}
+                  {isSavingEdit
+                    ? (language === "fr" ? "Enregistrement..." : "Saving...")
+                    : (language === "fr" ? "Sauvegarder" : "Save")}
                 </button>
               </div>
             </form>

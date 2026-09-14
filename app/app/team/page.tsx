@@ -21,11 +21,13 @@ import {
 } from "lucide-react";
 import { useAuth } from "@/lib/AuthContext";
 import { useDashboard } from "@/lib/DashboardContext";
+import { useLanguage } from "@/lib/LanguageContext";
 import { workspaceApi, WorkspaceMemberData } from "@/lib/workspaceApi";
 
 export default function TeamPage() {
   const { user } = useAuth();
   const { showToast } = useDashboard();
+  const { language } = useLanguage();
 
   const userPlan = (user?.plan || "FREE").toUpperCase() as "FREE" | "STARTER" | "PRO" | "BUSINESS";
   const isFreePlan = userPlan === "FREE";
@@ -72,7 +74,7 @@ export default function TeamPage() {
         const defaultOwner: WorkspaceMemberData = {
           id: "member-owner",
           userId: user?.id || "user-owner",
-          name: user?.name || (user?.email ? user.email.split("@")[0] : "Propriétaire"),
+          name: user?.name || (user?.email ? user.email.split("@")[0] : (language === "fr" ? "Propriétaire" : "Owner")),
           email: user?.email || "compte@blipzy.co",
           role: "OWNER",
           status: "active",
@@ -139,7 +141,7 @@ export default function TeamPage() {
     return () => {
       isMounted = false;
     };
-  }, [user, isProPlan, isBusinessPlan]);
+  }, [user, isProPlan, isBusinessPlan, language]);
 
   const usedSeats = members.length;
   const isSeatLimitReached = usedSeats >= maxSeats;
@@ -152,7 +154,9 @@ export default function TeamPage() {
     }
     if (isSeatLimitReached) {
       showToast(
-        `Limite de ${maxSeats} siège${maxSeats > 1 ? "s" : ""} atteinte pour votre forfait ${userPlan}.`,
+        language === "fr"
+          ? `Limite de ${maxSeats} siège${maxSeats > 1 ? "s" : ""} atteinte pour votre forfait ${userPlan}.`
+          : `Limit of ${maxSeats} seat${maxSeats > 1 ? "s" : ""} reached for your ${userPlan} plan.`,
         "error"
       );
       setUpgradeModalOpen(true);
@@ -192,12 +196,20 @@ export default function TeamPage() {
         setMembers((prev) => [...prev, newMember]);
       }
 
-      showToast(`Invitation envoyée à ${email} !`, "success");
+      showToast(
+        language === "fr"
+          ? `Invitation envoyée à ${email} !`
+          : `Invitation sent to ${email}!`,
+        "success"
+      );
       setEmail("");
       setName("");
       setInviteModalOpen(false);
     } catch (err: any) {
-      showToast(err?.message || "Erreur lors de l'invitation.", "error");
+      showToast(
+        err?.message || (language === "fr" ? "Erreur lors de l'invitation." : "Error sending invitation."),
+        "error"
+      );
     } finally {
       setIsSubmitting(false);
     }
@@ -205,24 +217,39 @@ export default function TeamPage() {
 
   // Retrait d'un membre
   const handleRemoveMember = async (memberId: string, memberEmail: string) => {
-    if (!confirm(`Êtes-vous sûr de vouloir retirer ${memberEmail} de l'espace de travail ?`)) {
+    const confirmMsg =
+      language === "fr"
+        ? `Êtes-vous sûr de vouloir retirer ${memberEmail} de l'espace de travail ?`
+        : `Are you sure you want to remove ${memberEmail} from the workspace?`;
+    if (!confirm(confirmMsg)) {
       return;
     }
 
     try {
       await workspaceApi.removeMember(memberId);
       setMembers((prev) => prev.filter((m) => m.id !== memberId));
-      showToast("Collaborateur retiré de l'espace.", "info");
+      showToast(
+        language === "fr" ? "Collaborateur retiré de l'espace." : "Collaborator removed from workspace.",
+        "info"
+      );
     } catch {
       // Fallback local
       setMembers((prev) => prev.filter((m) => m.id !== memberId));
-      showToast("Collaborateur retiré de l'espace.", "info");
+      showToast(
+        language === "fr" ? "Collaborateur retiré de l'espace." : "Collaborator removed from workspace.",
+        "info"
+      );
     }
   };
 
   // Renvoyer l'invitation
   const handleResendInvite = (memberEmail: string) => {
-    showToast(`Un email d'invitation a été renvoyé à ${memberEmail}.`, "success");
+    showToast(
+      language === "fr"
+        ? `Un email d'invitation a été renvoyé à ${memberEmail}.`
+        : `An invitation email was resent to ${memberEmail}.`,
+      "success"
+    );
   };
 
   // Si le plan ne permet pas la gestion d'équipe (Free / Starter), bloquer la page avec un écran de verrouillage complet
@@ -233,14 +260,16 @@ export default function TeamPage() {
           <div>
             <div className="flex items-center gap-3">
               <h1 className="text-2xl sm:text-3xl font-heading font-bold text-[#F5F7FA]">
-                Membres de l'espace de travail
+                {language === "fr" ? "Membres de l'espace de travail" : "Workspace Members"}
               </h1>
               <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-amber-500/10 text-amber-400 border border-amber-500/20 flex items-center gap-1">
-                <Lock className="w-3 h-3" /> Verrouillé
+                <Lock className="w-3 h-3" /> {language === "fr" ? "Verrouillé" : "Locked"}
               </span>
             </div>
             <p className="text-xs sm:text-sm text-[#94A3B8] mt-1">
-              La gestion d'équipe et l'invitation de collaborateurs nécessitent un forfait supérieur.
+              {language === "fr"
+                ? "La gestion d'équipe et l'invitation de collaborateurs nécessitent un forfait supérieur."
+                : "Team management and collaborator invitations require an upgraded plan."}
             </p>
           </div>
         </div>
@@ -253,29 +282,43 @@ export default function TeamPage() {
 
           <div className="max-w-xl mx-auto space-y-2">
             <h2 className="text-xl sm:text-2xl font-heading font-bold text-[#F5F7FA]">
-              Module réservé aux forfaits Pro &amp; Business
+              {language === "fr"
+                ? "Module réservé aux forfaits Pro & Business"
+                : "Feature reserved for Pro & Business plans"}
             </h2>
             <p className="text-xs sm:text-sm text-[#94A3B8] leading-relaxed">
-              Votre compte actuel utilise le <strong>Plan {userPlan}</strong> (Mode individuel solo). Pour inviter des collaborateurs, déléguer la gestion de vos liens et partager vos formulaires, passez au forfait Pro ou Business.
+              {language === "fr" ? (
+                <>
+                  Votre compte actuel utilise le <strong>Plan {userPlan}</strong> (Mode individuel solo). Pour inviter des collaborateurs, déléguer la gestion de vos liens et partager vos formulaires, passez au forfait Pro ou Business.
+                </>
+              ) : (
+                <>
+                  Your current account is on the <strong>{userPlan} Plan</strong> (Solo individual mode). To invite collaborators, delegate link management, and share forms, upgrade to Pro or Business.
+                </>
+              )}
             </p>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-left max-w-2xl mx-auto pt-2">
             <div className="p-4 rounded-2xl bg-[#111827] border border-[#263247] space-y-2">
               <span className="text-xs font-bold text-neon-lime flex items-center gap-1.5">
-                <Users className="w-4 h-4" /> Forfait Pro (7 000 FCFA/mois)
+                <Users className="w-4 h-4" /> {language === "fr" ? "Forfait Pro ($12/mois)" : "Pro Plan ($12/mo)"}
               </span>
               <p className="text-[11px] text-[#94A3B8] leading-relaxed">
-                2 sièges d'équipe inclus (1 propriétaire + 1 collaborateur avec rôles Éditeur ou Lecteur).
+                {language === "fr"
+                  ? "2 sièges d'équipe inclus (1 propriétaire + 1 collaborateur avec rôles Éditeur ou Lecteur)."
+                  : "2 team seats included (1 owner + 1 collaborator with Editor or Viewer roles)."}
               </p>
             </div>
 
             <div className="p-4 rounded-2xl bg-[#111827] border border-[#263247] space-y-2">
               <span className="text-xs font-bold text-purple-400 flex items-center gap-1.5">
-                <Crown className="w-4 h-4" /> Forfait Business (20 000 FCFA/mois)
+                <Crown className="w-4 h-4" /> {language === "fr" ? "Forfait Business ($35/mois)" : "Business Plan ($35/mo)"}
               </span>
               <p className="text-[11px] text-[#94A3B8] leading-relaxed">
-                3 sièges d'équipe inclus, rôles Administrateurs complets et domaine personnalisé.
+                {language === "fr"
+                  ? "3 sièges d'équipe inclus, rôles Administrateurs complets et domaine personnalisé."
+                  : "3 team seats included, full Administrator roles, and custom domain."}
               </p>
             </div>
           </div>
@@ -285,7 +328,7 @@ export default function TeamPage() {
               href="/app/billing"
               className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-neon-lime text-obsidian font-heading font-bold text-xs hover:bg-lime-hover transition-colors shadow-[0_0_25px_rgba(199,255,0,0.25)]"
             >
-              <span>Débloquer avec le forfait Pro ou Business →</span>
+              <span>{language === "fr" ? "Débloquer avec le forfait Pro ou Business →" : "Unlock with Pro or Business plan →"}</span>
             </Link>
           </div>
         </div>
@@ -300,7 +343,7 @@ export default function TeamPage() {
         <div>
           <div className="flex items-center gap-3">
             <h1 className="text-2xl sm:text-3xl font-heading font-bold text-[#F5F7FA]">
-              Membres de l'espace de travail
+              {language === "fr" ? "Membres de l'espace de travail" : "Workspace Members"}
             </h1>
             <span
               className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider ${
@@ -313,11 +356,13 @@ export default function TeamPage() {
                   : "bg-[#1B2535] text-[#94A3B8] border border-[#263247]"
               }`}
             >
-              Plan {userPlan}
+              {language === "fr" ? `Plan ${userPlan}` : `${userPlan} Plan`}
             </span>
           </div>
           <p className="text-xs sm:text-sm text-[#94A3B8] mt-1">
-            Gérez vos collaborateurs, attribuez les permissions et partagez vos actifs en toute sécurité.
+            {language === "fr"
+              ? "Gérez vos collaborateurs, attribuez les permissions et partagez vos actifs en toute sécurité."
+              : "Manage your collaborators, assign permissions, and share your assets securely."}
           </p>
         </div>
 
@@ -334,18 +379,18 @@ export default function TeamPage() {
             isSeatLimitReached ? (
               <>
                 <Sparkles className="w-4 h-4 text-neon-lime" />
-                <span>Augmenter les sièges</span>
+                <span>{language === "fr" ? "Augmenter les sièges" : "Increase seats"}</span>
               </>
             ) : (
               <>
                 <Plus className="w-4 h-4 stroke-[2.5]" />
-                <span>Inviter un membre</span>
+                <span>{language === "fr" ? "Inviter un membre" : "Invite member"}</span>
               </>
             )
           ) : (
             <>
               <Lock className="w-3.5 h-3.5 text-neon-lime" />
-              <span>Inviter un membre</span>
+              <span>{language === "fr" ? "Inviter un membre" : "Invite member"}</span>
               <span className="text-[10px] px-1.5 py-0.2 rounded bg-neon-lime/10 text-neon-lime font-bold">
                 Pro
               </span>
@@ -360,12 +405,12 @@ export default function TeamPage() {
         <div className="p-4 rounded-2xl bg-[#0D1320] border border-[#263247] flex items-center justify-between">
           <div>
             <p className="text-[11px] font-semibold text-[#64748B] uppercase tracking-wider font-mono">
-              Sièges d'équipe
+              {language === "fr" ? "Sièges d'équipe" : "Team seats"}
             </p>
             <p className="text-xl font-heading font-bold text-[#F5F7FA] mt-1">
               {usedSeats}{" "}
               <span className="text-xs font-normal text-[#94A3B8]">
-                / {maxSeats} {isBusinessPlan ? "inclus" : "autorisé"}
+                / {maxSeats} {language === "fr" ? (isBusinessPlan ? "inclus" : "autorisé") : (isBusinessPlan ? "included" : "allowed")}
               </span>
             </p>
           </div>
@@ -378,14 +423,14 @@ export default function TeamPage() {
         <div className="p-4 rounded-2xl bg-[#0D1320] border border-[#263247] flex items-center justify-between">
           <div>
             <p className="text-[11px] font-semibold text-[#64748B] uppercase tracking-wider font-mono">
-              Mode d'espace
+              {language === "fr" ? "Mode d'espace" : "Workspace mode"}
             </p>
             <p className="text-sm font-heading font-bold text-[#F5F7FA] mt-1">
               {isBusinessPlan
-                ? "Multi-utilisateurs Équipe"
+                ? (language === "fr" ? "Multi-utilisateurs Équipe" : "Multi-user Team")
                 : isProPlan
-                ? "Duo Collaboratif (2 pers.)"
-                : "Compte Individuel (Solo)"}
+                ? (language === "fr" ? "Duo Collaboratif (2 pers.)" : "Collaborative Duo (2 people)")
+                : (language === "fr" ? "Compte Individuel (Solo)" : "Individual Account (Solo)")}
             </p>
           </div>
           <div className="w-10 h-10 rounded-xl bg-[#111827] border border-[#263247] flex items-center justify-center text-signal-cyan">
@@ -403,14 +448,14 @@ export default function TeamPage() {
         <div className="p-4 rounded-2xl bg-[#0D1320] border border-[#263247] flex items-center justify-between">
           <div>
             <p className="text-[11px] font-semibold text-[#64748B] uppercase tracking-wider font-mono">
-              Rôles autorisés
+              {language === "fr" ? "Rôles autorisés" : "Allowed roles"}
             </p>
             <p className="text-xs font-heading font-bold text-[#F5F7FA] mt-1">
               {isBusinessPlan
-                ? "Admin, Éditeur, Lecteur"
+                ? (language === "fr" ? "Admin, Éditeur, Lecteur" : "Admin, Editor, Viewer")
                 : isProPlan
-                ? "Éditeur, Lecteur"
-                : "Propriétaire uniquement"}
+                ? (language === "fr" ? "Éditeur, Lecteur" : "Editor, Viewer")
+                : (language === "fr" ? "Propriétaire uniquement" : "Owner only")}
             </p>
           </div>
           <div className="w-10 h-10 rounded-xl bg-[#111827] border border-[#263247] flex items-center justify-center text-purple-400">
@@ -428,10 +473,20 @@ export default function TeamPage() {
             </div>
             <div>
               <h3 className="text-sm font-heading font-bold text-[#F5F7FA]">
-                La collaboration d'équipe est disponible dès le forfait Pro &amp; Business
+                {language === "fr"
+                  ? "La collaboration d'équipe est disponible dès le forfait Pro & Business"
+                  : "Team collaboration is available on Pro & Business plans"}
               </h3>
               <p className="text-xs text-[#94A3B8] mt-1 leading-relaxed max-w-2xl">
-                Sur le forfait <strong>{userPlan === "FREE" ? "Gratuit" : "Starter"}</strong>, vous utilisez un espace individuel. Passez au forfait <strong>Pro (2 sièges)</strong> ou <strong>Business (3 sièges inclus)</strong> pour déléguer la création de vos liens courts, vos QR codes dynamiques et la collecte des formulaires.
+                {language === "fr" ? (
+                  <>
+                    Sur le forfait <strong>{userPlan === "FREE" ? "Gratuit" : "Starter"}</strong>, vous utilisez un espace individuel. Passez au forfait <strong>Pro (2 sièges)</strong> ou <strong>Business (3 sièges inclus)</strong> pour déléguer la création de vos liens courts, vos QR codes dynamiques et la collecte des formulaires.
+                  </>
+                ) : (
+                  <>
+                    On the <strong>{userPlan === "FREE" ? "Free" : "Starter"}</strong> plan, you have an individual workspace. Upgrade to <strong>Pro (2 seats)</strong> or <strong>Business (3 seats included)</strong> to delegate short link creation, dynamic QR codes, and form collection.
+                  </>
+                )}
               </p>
             </div>
           </div>
@@ -439,7 +494,7 @@ export default function TeamPage() {
             href="/app/billing"
             className="px-4 py-2 rounded-xl bg-neon-lime text-obsidian text-xs font-heading font-bold hover:bg-lime-hover transition-colors whitespace-nowrap shadow-sm"
           >
-            Débloquer l'équipe →
+            {language === "fr" ? "Débloquer l'équipe →" : "Unlock team →"}
           </Link>
         </div>
       ) : isProPlan && isSeatLimitReached ? (
@@ -447,14 +502,22 @@ export default function TeamPage() {
           <div className="flex items-center gap-2.5">
             <Info className="w-4 h-4 text-signal-cyan shrink-0" />
             <p className="text-xs text-[#94A3B8]">
-              Vous avez utilisé vos <strong>2 sièges inclus dans le forfait Pro</strong>. Pour ajouter un 3ème membre ou obtenir des rôles administrateurs complets, passez au forfait <strong>Business</strong>.
+              {language === "fr" ? (
+                <>
+                  Vous avez utilisé vos <strong>2 sièges inclus dans le forfait Pro</strong>. Pour ajouter un 3ème membre ou obtenir des rôles administrateurs complets, passez au forfait <strong>Business</strong>.
+                </>
+              ) : (
+                <>
+                  You have used your <strong>2 seats included in the Pro plan</strong>. To add a 3rd member or get full admin roles, upgrade to <strong>Business</strong>.
+                </>
+              )}
             </p>
           </div>
           <Link
             href="/app/billing"
             className="text-xs font-heading font-bold text-neon-lime hover:underline whitespace-nowrap"
           >
-            Passer à Business →
+            {language === "fr" ? "Passer à Business →" : "Upgrade to Business →"}
           </Link>
         </div>
       ) : null}
@@ -464,10 +527,14 @@ export default function TeamPage() {
         <div className="p-4 sm:p-5 border-b border-[#1B2535] flex items-center justify-between">
           <div>
             <h2 className="text-sm font-heading font-bold text-[#F5F7FA]">
-              Collaborateurs de l'espace ({members.length})
+              {language === "fr"
+                ? `Collaborateurs de l'espace (${members.length})`
+                : `Workspace Collaborators (${members.length})`}
             </h2>
             <p className="text-[11px] text-[#64748B] mt-0.5">
-              Liste des utilisateurs ayant accès aux campagnes, liens, fichiers et formulaires.
+              {language === "fr"
+                ? "Liste des utilisateurs ayant accès aux campagnes, liens, fichiers et formulaires."
+                : "List of users with access to campaigns, links, files, and forms."}
             </p>
           </div>
         </div>
@@ -476,11 +543,11 @@ export default function TeamPage() {
           <table className="w-full text-left text-xs">
             <thead>
               <tr className="border-b border-[#1B2535] text-[#64748B] font-semibold uppercase tracking-wider text-[10px] bg-[#111827]/40">
-                <th className="py-3.5 px-4 sm:px-6">Membre</th>
-                <th className="py-3.5 px-4">Rôle &amp; Permissions</th>
-                <th className="py-3.5 px-4 text-center">Statut</th>
-                <th className="py-3.5 px-4 text-center">Date d'adhésion</th>
-                <th className="py-3.5 px-4 sm:px-6 text-right">Actions</th>
+                <th className="py-3.5 px-4 sm:px-6">{language === "fr" ? "Membre" : "Member"}</th>
+                <th className="py-3.5 px-4">{language === "fr" ? "Rôle & Permissions" : "Role & Permissions"}</th>
+                <th className="py-3.5 px-4 text-center">{language === "fr" ? "Statut" : "Status"}</th>
+                <th className="py-3.5 px-4 text-center">{language === "fr" ? "Date d'adhésion" : "Joined Date"}</th>
+                <th className="py-3.5 px-4 sm:px-6 text-right">{language === "fr" ? "Actions" : "Actions"}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[#1B2535]">
@@ -501,7 +568,7 @@ export default function TeamPage() {
                             </p>
                             {member.isCurrentUser && (
                               <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-neon-lime/10 text-neon-lime border border-neon-lime/20">
-                                Vous
+                                {language === "fr" ? "Vous" : "You"}
                               </span>
                             )}
                           </div>
@@ -527,12 +594,12 @@ export default function TeamPage() {
                       >
                         <Shield className="w-3 h-3" />
                         {isOwner
-                          ? "Propriétaire"
+                          ? (language === "fr" ? "Propriétaire" : "Owner")
                           : member.role === "ADMIN"
-                          ? "Administrateur"
+                          ? (language === "fr" ? "Administrateur" : "Admin")
                           : member.role === "EDITOR"
-                          ? "Éditeur"
-                          : "Lecteur"}
+                          ? (language === "fr" ? "Éditeur" : "Editor")
+                          : (language === "fr" ? "Lecteur" : "Viewer")}
                       </span>
                     </td>
 
@@ -550,13 +617,15 @@ export default function TeamPage() {
                             member.status === "active" ? "bg-emerald-400" : "bg-amber-400"
                           }`}
                         />
-                        {member.status === "active" ? "Actif" : "Invité"}
+                        {member.status === "active"
+                          ? (language === "fr" ? "Actif" : "Active")
+                          : (language === "fr" ? "Invité" : "Invited")}
                       </span>
                     </td>
 
                     {/* Date */}
                     <td className="py-4 px-4 text-center text-[#94A3B8] font-mono text-[11px]">
-                      {new Date(member.joinedAt).toLocaleDateString("fr-FR", {
+                      {new Date(member.joinedAt).toLocaleDateString(language === "fr" ? "fr-FR" : "en-US", {
                         day: "numeric",
                         month: "short",
                         year: "numeric",
@@ -567,7 +636,7 @@ export default function TeamPage() {
                     <td className="py-4 px-4 sm:px-6 text-right">
                       {isOwner ? (
                         <span className="text-[11px] text-[#64748B] italic">
-                          Compte principal
+                          {language === "fr" ? "Compte principal" : "Primary account"}
                         </span>
                       ) : (
                         <div className="flex items-center justify-end gap-1">
@@ -575,7 +644,7 @@ export default function TeamPage() {
                             <button
                               onClick={() => handleResendInvite(member.email)}
                               className="p-1.5 rounded-lg text-[#64748B] hover:text-signal-cyan hover:bg-[#111827] transition-colors"
-                              title="Renvoyer l'email d'invitation"
+                              title={language === "fr" ? "Renvoyer l'email d'invitation" : "Resend invitation email"}
                             >
                               <RefreshCw className="w-4 h-4" />
                             </button>
@@ -583,7 +652,7 @@ export default function TeamPage() {
                           <button
                             onClick={() => handleRemoveMember(member.id, member.email)}
                             className="p-1.5 rounded-lg text-[#64748B] hover:text-[#EF4444] hover:bg-[#EF4444]/10 transition-colors"
-                            title="Retirer de l'espace"
+                            title={language === "fr" ? "Retirer de l'espace" : "Remove from workspace"}
                           >
                             <Trash2 className="w-4 h-4" />
                           </button>
@@ -602,33 +671,39 @@ export default function TeamPage() {
       <div className="p-6 rounded-3xl bg-[#0D1320] border border-[#263247] space-y-4">
         <h3 className="font-heading font-bold text-sm text-[#F5F7FA] flex items-center gap-2">
           <Shield className="w-4 h-4 text-neon-lime" />
-          Rôles et niveaux de permissions dans Blipzy
+          {language === "fr" ? "Rôles et niveaux de permissions dans Blipzy" : "Roles and permission levels in Blipzy"}
         </h3>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-1">
           <div className="p-3.5 rounded-2xl bg-[#111827] border border-[#263247] space-y-1">
             <span className="text-xs font-bold text-neon-lime flex items-center gap-1.5">
-              <Shield className="w-3.5 h-3.5" /> Propriétaire (Owner)
+              <Shield className="w-3.5 h-3.5" /> {language === "fr" ? "Propriétaire (Owner)" : "Owner"}
             </span>
             <p className="text-[11px] text-[#94A3B8] leading-relaxed">
-              Contrôle total du compte, de la facturation, des domaines personnalisés et de l'espace. Non révocable.
+              {language === "fr"
+                ? "Contrôle total du compte, de la facturation, des domaines personnalisés et de l'espace. Non révocable."
+                : "Full control over account, billing, custom domains, and workspace. Cannot be revoked."}
             </p>
           </div>
 
           <div className="p-3.5 rounded-2xl bg-[#111827] border border-[#263247] space-y-1">
             <span className="text-xs font-bold text-purple-400 flex items-center gap-1.5">
-              <Shield className="w-3.5 h-3.5" /> Administrateur (Admin)
+              <Shield className="w-3.5 h-3.5" /> {language === "fr" ? "Administrateur (Admin)" : "Administrator (Admin)"}
             </span>
             <p className="text-[11px] text-[#94A3B8] leading-relaxed">
-              Peut inviter des collaborateurs, créer et modifier tous les liens, formulaires et fichiers. (Inclus en plan Business).
+              {language === "fr"
+                ? "Peut inviter des collaborateurs, créer et modifier tous les liens, formulaires et fichiers. (Inclus en plan Business)."
+                : "Can invite collaborators, create and modify all links, forms, and files. (Included in Business plan)."}
             </p>
           </div>
 
           <div className="p-3.5 rounded-2xl bg-[#111827] border border-[#263247] space-y-1">
             <span className="text-xs font-bold text-signal-cyan flex items-center gap-1.5">
-              <Shield className="w-3.5 h-3.5" /> Éditeur (Editor)
+              <Shield className="w-3.5 h-3.5" /> {language === "fr" ? "Éditeur (Editor)" : "Editor"}
             </span>
             <p className="text-[11px] text-[#94A3B8] leading-relaxed">
-              Peut créer des liens, générer des QR codes, publier des formulaires et uploader des fichiers de manière autonome.
+              {language === "fr"
+                ? "Peut créer des liens, générer des QR codes, publier des formulaires et uploader des fichiers de manière autonome."
+                : "Can create links, generate QR codes, publish forms, and upload files autonomously."}
             </p>
           </div>
         </div>
@@ -640,25 +715,27 @@ export default function TeamPage() {
           <div className="max-w-md w-full rounded-3xl bg-[#0D1320] border border-[#263247] p-6 shadow-2xl space-y-4 animate-in fade-in zoom-in-95">
             <div className="flex items-center justify-between pb-2 border-b border-[#1B2535]">
               <h3 className="font-heading font-bold text-base text-[#F5F7FA]">
-                Inviter un nouveau collaborateur
+                {language === "fr" ? "Inviter un nouveau collaborateur" : "Invite a new collaborator"}
               </h3>
               <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-neon-lime/10 text-neon-lime border border-neon-lime/20">
-                {usedSeats + 1} / {maxSeats} sièges
+                {usedSeats + 1} / {maxSeats} {language === "fr" ? "sièges" : "seats"}
               </span>
             </div>
 
             <p className="text-xs text-[#94A3B8]">
-              Une invitation avec instructions d'accès sera directement envoyée à son adresse email.
+              {language === "fr"
+                ? "Une invitation avec instructions d'accès sera directement envoyée à son adresse email."
+                : "An invitation with access instructions will be sent directly to their email address."}
             </p>
 
             <form onSubmit={handleInviteSubmit} className="space-y-4 pt-1">
               <div>
                 <label className="block text-xs font-semibold text-[#F5F7FA] mb-1.5">
-                  Nom complet (ou prénom)
+                  {language === "fr" ? "Nom complet (ou prénom)" : "Full name (or first name)"}
                 </label>
                 <input
                   type="text"
-                  placeholder="ex: Sarah Diallo"
+                  placeholder={language === "fr" ? "ex: Sarah Diallo" : "e.g. Sarah Diallo"}
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   className="w-full px-3.5 py-2 rounded-xl bg-[#111827] border border-[#263247] text-xs text-[#F5F7FA] focus:outline-none focus:border-neon-lime"
@@ -667,7 +744,8 @@ export default function TeamPage() {
 
               <div>
                 <label className="block text-xs font-semibold text-[#F5F7FA] mb-1.5">
-                  Adresse email professionnelle <span className="text-neon-lime">*</span>
+                  {language === "fr" ? "Adresse email professionnelle" : "Work email address"}{" "}
+                  <span className="text-neon-lime">*</span>
                 </label>
                 <input
                   type="email"
@@ -681,7 +759,7 @@ export default function TeamPage() {
 
               <div>
                 <label className="block text-xs font-semibold text-[#F5F7FA] mb-1.5">
-                  Rôle attribué
+                  {language === "fr" ? "Rôle attribué" : "Assigned role"}
                 </label>
                 <select
                   value={role}
@@ -689,10 +767,22 @@ export default function TeamPage() {
                   className="w-full px-3.5 py-2 rounded-xl bg-[#111827] border border-[#263247] text-xs text-[#F5F7FA] focus:outline-none focus:border-neon-lime"
                 >
                   {isBusinessPlan && (
-                    <option value="ADMIN">Administrateur (Gestion complète et invitations)</option>
+                    <option value="ADMIN">
+                      {language === "fr"
+                        ? "Administrateur (Gestion complète et invitations)"
+                        : "Administrator (Full management and invitations)"}
+                    </option>
                   )}
-                  <option value="EDITOR">Éditeur (Création, modification et exports)</option>
-                  <option value="VIEWER">Lecteur (Consultation des statistiques uniquement)</option>
+                  <option value="EDITOR">
+                    {language === "fr"
+                      ? "Éditeur (Création, modification et exports)"
+                      : "Editor (Creation, editing, and exports)"}
+                  </option>
+                  <option value="VIEWER">
+                    {language === "fr"
+                      ? "Lecteur (Consultation des statistiques uniquement)"
+                      : "Viewer (Analytics consultation only)"}
+                  </option>
                 </select>
               </div>
 
@@ -702,7 +792,7 @@ export default function TeamPage() {
                   onClick={() => setInviteModalOpen(false)}
                   className="px-4 py-2 rounded-xl border border-[#263247] text-xs font-medium text-[#94A3B8] hover:text-[#F5F7FA]"
                 >
-                  Annuler
+                  {language === "fr" ? "Annuler" : "Cancel"}
                 </button>
                 <button
                   type="submit"
@@ -710,11 +800,11 @@ export default function TeamPage() {
                   className="inline-flex items-center gap-2 px-5 py-2 rounded-xl bg-neon-lime text-obsidian text-xs font-heading font-semibold hover:bg-lime-hover shadow-sm disabled:opacity-50"
                 >
                   {isSubmitting ? (
-                    "Envoi en cours..."
+                    language === "fr" ? "Envoi en cours..." : "Sending..."
                   ) : (
                     <>
                       <Send className="w-3.5 h-3.5" />
-                      <span>Envoyer l'invitation</span>
+                      <span>{language === "fr" ? "Envoyer l'invitation" : "Send invitation"}</span>
                     </>
                   )}
                 </button>
@@ -734,25 +824,27 @@ export default function TeamPage() {
 
             <div className="text-center space-y-1.5">
               <h3 className="font-heading font-bold text-lg text-[#F5F7FA]">
-                Collaborez en équipe avec Blipzy
+                {language === "fr" ? "Collaborez en équipe avec Blipzy" : "Collaborate as a team with Blipzy"}
               </h3>
               <p className="text-xs text-[#94A3B8] leading-relaxed">
-                Le partage d'espace de travail est activé à partir du forfait <strong>Pro</strong> (2 sièges) et <strong>Business</strong> (3 sièges inclus avec rôles administrateurs).
+                {language === "fr"
+                  ? "Le partage d'espace de travail est activé à partir du forfait Pro (2 sièges) et Business (3 sièges inclus avec rôles administrateurs)."
+                  : "Workspace sharing is enabled from the Pro plan (2 seats) and Business plan (3 seats included with admin roles)."}
               </p>
             </div>
 
             <div className="p-4 rounded-2xl bg-[#111827] border border-[#263247] space-y-2.5 text-xs text-[#94A3B8]">
               <div className="flex items-center gap-2 text-[#F5F7FA]">
                 <CheckCircle2 className="w-4 h-4 text-neon-lime shrink-0" />
-                <span>2 sièges inclus sur le plan Pro (7 000 FCFA / mois)</span>
+                <span>{language === "fr" ? "2 sièges inclus sur le plan Pro ($12 / mois)" : "2 seats included on Pro ($12 / mo)"}</span>
               </div>
               <div className="flex items-center gap-2 text-[#F5F7FA]">
                 <CheckCircle2 className="w-4 h-4 text-neon-lime shrink-0" />
-                <span>3 sièges inclus sur le plan Business (20 000 FCFA / mois)</span>
+                <span>{language === "fr" ? "3 sièges inclus sur le plan Business ($35 / mois)" : "3 seats included on Business ($35 / mo)"}</span>
               </div>
               <div className="flex items-center gap-2 text-[#F5F7FA]">
                 <CheckCircle2 className="w-4 h-4 text-neon-lime shrink-0" />
-                <span>Gestion fine des rôles (Admin, Éditeur, Lecteur)</span>
+                <span>{language === "fr" ? "Gestion fine des rôles (Admin, Éditeur, Lecteur)" : "Granular role management (Admin, Editor, Viewer)"}</span>
               </div>
             </div>
 
@@ -762,13 +854,13 @@ export default function TeamPage() {
                 onClick={() => setUpgradeModalOpen(false)}
                 className="px-4 py-2 rounded-xl border border-[#263247] text-xs font-medium text-[#94A3B8] hover:text-[#F5F7FA]"
               >
-                Fermer
+                {language === "fr" ? "Fermer" : "Close"}
               </button>
               <Link
                 href="/app/billing"
                 className="px-5 py-2 rounded-xl bg-neon-lime text-obsidian text-xs font-heading font-bold hover:bg-lime-hover shadow-sm"
               >
-                Voir les forfaits &amp; Passer à Pro →
+                {language === "fr" ? "Voir les forfaits & Passer à Pro →" : "View plans & Upgrade to Pro →"}
               </Link>
             </div>
           </div>

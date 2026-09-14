@@ -28,12 +28,14 @@ import {
 } from "lucide-react";
 import { linksApi, LinkDetailResponse } from "@/lib/linksApi";
 import { useDashboard } from "@/lib/DashboardContext";
+import { useLanguage } from "@/lib/LanguageContext";
 
 export default function LinkDetailPage() {
   const params = useParams();
   const router = useRouter();
   const linkId = params.id as string;
   const { showToast } = useDashboard();
+  const { dt, language } = useLanguage();
 
   const [data, setData] = useState<LinkDetailResponse | null>(null);
   const [loading, setLoading] = useState(true);
@@ -110,10 +112,10 @@ export default function LinkDetailPage() {
             }
           : null
       );
-      showToast("Lien mis à jour avec succès !", "success");
+      showToast(dt.links.saveSuccess, "success");
       setIsEditing(false);
     } catch (err: any) {
-      showToast(err.message || "Erreur lors de la mise à jour.", "error");
+      showToast(err.message || dt.common.error, "error");
     } finally {
       setIsSavingEdit(false);
     }
@@ -126,7 +128,7 @@ export default function LinkDetailPage() {
         const res = await linksApi.getOne(linkId);
         setData(res);
       } catch (err: any) {
-        setError(err?.message || "Impossible de charger les statistiques du lien.");
+        setError(err?.message || (language === "fr" ? "Impossible de charger les statistiques du lien." : "Unable to load link analytics."));
       } finally {
         setLoading(false);
       }
@@ -134,24 +136,24 @@ export default function LinkDetailPage() {
     if (linkId) {
       loadLink();
     }
-  }, [linkId]);
+  }, [linkId, language]);
 
   const handleCopy = () => {
     if (!data) return;
     navigator.clipboard.writeText(data.link.shortUrl);
     setCopied(true);
-    showToast("Lien copié dans le presse-papiers !", "success");
+    showToast(dt.common.copied, "success");
     setTimeout(() => setCopied(false), 2000);
   };
 
   const handleDelete = async () => {
-    if (!confirm("Voulez-vous vraiment supprimer ce lien ?")) return;
+    if (!confirm(dt.common.deleteConfirm)) return;
     try {
       await linksApi.delete(linkId);
-      showToast("Lien supprimé avec succès.", "success");
+      showToast(dt.links.deleteSuccess, "success");
       router.push("/app/links");
     } catch {
-      showToast("Erreur lors de la suppression.", "error");
+      showToast(dt.common.error, "error");
     }
   };
 
@@ -159,7 +161,7 @@ export default function LinkDetailPage() {
     return (
       <div className="p-16 text-center">
         <Loader2 className="w-8 h-8 animate-spin mx-auto text-neon-lime mb-3" />
-        <p className="text-xs text-[#94A3B8]">Chargement des statistiques en direct...</p>
+        <p className="text-xs text-[#94A3B8]">{dt.common.loading}</p>
       </div>
     );
   }
@@ -168,13 +170,15 @@ export default function LinkDetailPage() {
     return (
       <div className="max-w-2xl mx-auto p-8 rounded-3xl bg-[#0D1320] border border-[#263247] text-center space-y-4">
         <AlertCircle className="w-10 h-10 text-red-400 mx-auto" />
-        <h2 className="text-lg font-heading font-bold text-[#F5F7FA]">Lien introuvable</h2>
-        <p className="text-xs text-[#94A3B8]">{error || "Ce lien n'existe pas ou a été supprimé."}</p>
+        <h2 className="text-lg font-heading font-bold text-[#F5F7FA]">
+          {language === "fr" ? "Lien introuvable" : "Link not found"}
+        </h2>
+        <p className="text-xs text-[#94A3B8]">{error || (language === "fr" ? "Ce lien n'existe pas ou a été supprimé." : "This link does not exist or has been deleted.")}</p>
         <Link
           href="/app/links"
           className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#111827] border border-[#263247] text-xs font-semibold text-[#F5F7FA] hover:bg-[#151C2B] transition-colors"
         >
-          <ArrowLeft className="w-3.5 h-3.5" /> Retour aux liens
+          <ArrowLeft className="w-3.5 h-3.5" /> {language === "fr" ? "Retour aux liens" : "Back to links"}
         </Link>
       </div>
     );
@@ -196,10 +200,10 @@ export default function LinkDetailPage() {
           </Link>
           <div>
             <h1 className="text-xl sm:text-2xl font-heading font-bold text-[#F5F7FA]">
-              {link.title || "Lien sans titre"}
+              {link.title || (language === "fr" ? "Lien sans titre" : "Untitled link")}
             </h1>
             <p className="text-xs text-[#94A3B8] mt-0.5">
-              Créé le {new Date(link.createdAt).toLocaleDateString("fr-FR")}
+              {dt.common.created} {new Date(link.createdAt).toLocaleDateString(language === "fr" ? "fr-FR" : "en-US")}
             </p>
           </div>
         </div>
@@ -210,19 +214,19 @@ export default function LinkDetailPage() {
             className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-neon-lime text-obsidian text-xs font-semibold hover:bg-lime-hover transition-colors cursor-pointer"
           >
             <Edit3 className="w-3.5 h-3.5" />
-            <span>Modifier</span>
+            <span>{dt.common.edit}</span>
           </button>
           <button
             onClick={handleCopy}
             className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[#111827] border border-[#263247] text-xs font-semibold text-[#F5F7FA] hover:border-neon-lime/40 transition-colors cursor-pointer"
           >
             {copied ? <CheckCircle2 className="w-3.5 h-3.5 text-neon-lime" /> : <Copy className="w-3.5 h-3.5" />}
-            <span>Copier l&apos;URL</span>
+            <span>{dt.common.copy}</span>
           </button>
           <button
             onClick={handleDelete}
             className="p-2 rounded-xl bg-[#111827] border border-[#263247] text-[#64748B] hover:text-red-400 hover:border-red-500/30 transition-colors cursor-pointer"
-            title="Supprimer"
+            title={dt.common.delete}
           >
             <Trash2 className="w-4 h-4" />
           </button>
@@ -234,7 +238,7 @@ export default function LinkDetailPage() {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
             <span className="text-[10px] font-mono uppercase tracking-wider text-[#64748B]">
-              Lien Court Actif
+              {language === "fr" ? "Lien Court Actif" : "Active Short Link"}
             </span>
             <div className="flex items-center gap-2 mt-1">
               <span className="font-mono text-base font-bold text-neon-lime">
@@ -253,7 +257,7 @@ export default function LinkDetailPage() {
 
           <div>
             <span className="text-[10px] font-mono uppercase tracking-wider text-[#64748B]">
-              Destination Originale
+              {dt.links.detailDestination}
             </span>
             <a
               href={link.originalUrl}
@@ -270,30 +274,30 @@ export default function LinkDetailPage() {
         <div className="pt-4 border-t border-[#1B2535] flex flex-wrap items-center gap-4 text-xs">
           <div className="flex items-center gap-2">
             <span className="w-2 h-2 rounded-full bg-emerald-400" />
-            <span className="text-[#94A3B8]">Statut :</span>
+            <span className="text-[#94A3B8]">{dt.common.status} :</span>
             <span className="font-semibold text-[#F5F7FA]">
-              {link.isActive ? "Actif & Redirection < 200ms" : "En pause"}
+              {link.isActive ? (language === "fr" ? "Actif & Redirection < 200ms" : "Active & Redirect < 200ms") : dt.common.paused}
             </span>
           </div>
 
           {link.expiresAt && (
             <div className="flex items-center gap-1.5 text-[#64748B]">
               <Calendar className="w-3.5 h-3.5" />
-              <span>Expire le : {new Date(link.expiresAt).toLocaleDateString("fr-FR")}</span>
+              <span>{dt.links.expiresOn(new Date(link.expiresAt).toLocaleDateString(language === "fr" ? "fr-FR" : "en-US"))}</span>
             </div>
           )}
 
           {link.maxClicks && (
             <div className="flex items-center gap-1.5 text-[#64748B]">
               <MousePointerClick className="w-3.5 h-3.5" />
-              <span>Limite : {link.clicks} / {link.maxClicks} clics</span>
+              <span>{language === "fr" ? `Limite : ${link.clicks} / ${link.maxClicks} clics` : `Limit: ${link.clicks} / ${link.maxClicks} clicks`}</span>
             </div>
           )}
 
           {link.hasPassword && (
             <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-500/10 border border-amber-500/20 text-amber-400 font-medium text-[11px]">
               <Lock className="w-3.5 h-3.5" />
-              <span>Protégé par mot de passe</span>
+              <span>{dt.links.passwordProtection}</span>
             </div>
           )}
         </div>
@@ -303,7 +307,7 @@ export default function LinkDetailPage() {
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <div className="p-5 rounded-2xl bg-[#0D1320] border border-[#263247]">
           <div className="flex items-center justify-between">
-            <span className="text-xs text-[#94A3B8] font-medium">Total Clics</span>
+            <span className="text-xs text-[#94A3B8] font-medium">{dt.links.detailClicksTotal}</span>
             <div className="w-8 h-8 rounded-lg bg-neon-lime/10 border border-neon-lime/20 flex items-center justify-center text-neon-lime">
               <MousePointerClick className="w-4 h-4" />
             </div>
@@ -312,28 +316,28 @@ export default function LinkDetailPage() {
             {stats.totalClicks.toLocaleString()}
           </p>
           <span className="inline-flex items-center gap-1 mt-1 text-[11px] text-emerald-400">
-            <TrendingUp className="w-3 h-3" /> Suivi en direct
+            <TrendingUp className="w-3 h-3" /> {language === "fr" ? "Suivi en direct" : "Live tracking"}
           </span>
         </div>
 
         <div className="p-5 rounded-2xl bg-[#0D1320] border border-[#263247]">
           <div className="flex items-center justify-between">
-            <span className="text-xs text-[#94A3B8] font-medium">Top Source</span>
+            <span className="text-xs text-[#94A3B8] font-medium">{language === "fr" ? "Top Source" : "Top Referrer"}</span>
             <div className="w-8 h-8 rounded-lg bg-signal-cyan/10 border border-signal-cyan/20 flex items-center justify-center text-signal-cyan">
               <Compass className="w-4 h-4" />
             </div>
           </div>
           <p className="mt-3 text-xl font-heading font-bold text-[#F5F7FA] truncate">
-            {stats.topReferrers[0]?.name || "Direct / Aucun"}
+            {stats.topReferrers[0]?.name || (language === "fr" ? "Direct / Aucun" : "Direct / None")}
           </p>
           <span className="text-[11px] text-[#64748B] mt-1 block">
-            {stats.topReferrers[0]?.percentage || 0}% du trafic total
+            {stats.topReferrers[0]?.percentage || 0}% {language === "fr" ? "du trafic total" : "of total traffic"}
           </span>
         </div>
 
         <div className="p-5 rounded-2xl bg-[#0D1320] border border-[#263247]">
           <div className="flex items-center justify-between">
-            <span className="text-xs text-[#94A3B8] font-medium">Appareil Majeur</span>
+            <span className="text-xs text-[#94A3B8] font-medium">{language === "fr" ? "Appareil Majeur" : "Top Device"}</span>
             <div className="w-8 h-8 rounded-lg bg-purple-500/10 border border-purple-500/20 flex items-center justify-center text-purple-400">
               <Smartphone className="w-4 h-4" />
             </div>
@@ -342,21 +346,21 @@ export default function LinkDetailPage() {
             {stats.devices[0]?.name || "Mobile"}
           </p>
           <span className="text-[11px] text-[#64748B] mt-1 block">
-            {stats.devices[0]?.percentage || 0}% des utilisateurs
+            {stats.devices[0]?.percentage || 0}% {language === "fr" ? "des utilisateurs" : "of users"}
           </span>
         </div>
 
         <div className="p-5 rounded-2xl bg-[#0D1320] border border-[#263247]">
           <div className="flex items-center justify-between">
-            <span className="text-xs text-[#94A3B8] font-medium">Zone Principale</span>
+            <span className="text-xs text-[#94A3B8] font-medium">{language === "fr" ? "Zone Principale" : "Top Location"}</span>
             <div className="w-8 h-8 rounded-lg bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-400">
               <Globe2 className="w-4 h-4" />
             </div>
           </div>
           <p className="mt-3 text-xl font-heading font-bold text-[#F5F7FA]">
-            {stats.countries[0]?.name || "Bénin"}
+            {stats.countries[0]?.name || (language === "fr" ? "Bénin" : "Benin")}
           </p>
-          <span className="text-[11px] text-[#64748B] mt-1 block">Trafic majoritaire</span>
+          <span className="text-[11px] text-[#64748B] mt-1 block">{language === "fr" ? "Trafic majoritaire" : "Majority traffic"}</span>
         </div>
       </div>
 
@@ -365,12 +369,12 @@ export default function LinkDetailPage() {
         <div className="flex items-center justify-between">
           <div>
             <h3 className="font-heading font-bold text-base text-[#F5F7FA]">
-              Évolution des clics (7 derniers jours)
+              {language === "fr" ? "Évolution des clics (7 derniers jours)" : "Clicks Overview (Last 7 days)"}
             </h3>
-            <p className="text-xs text-[#94A3B8] mt-0.5">Activité quotidienne enregistrée</p>
+            <p className="text-xs text-[#94A3B8] mt-0.5">{language === "fr" ? "Activité quotidienne enregistrée" : "Daily recorded activity"}</p>
           </div>
           <span className="text-xs font-semibold px-2.5 py-1 rounded-lg bg-[#111827] text-neon-lime border border-[#263247]">
-            {stats.totalClicks} clics au total
+            {stats.totalClicks} {dt.links.clicks}
           </span>
         </div>
 
@@ -401,17 +405,17 @@ export default function LinkDetailPage() {
         {/* Top Referrers */}
         <div className="p-5 rounded-3xl bg-[#0D1320] border border-[#263247] space-y-3">
           <h4 className="font-heading font-semibold text-xs text-[#F5F7FA] uppercase tracking-wider flex items-center gap-2">
-            <Compass className="w-4 h-4 text-neon-lime" /> Sources &amp; Référents
+            <Compass className="w-4 h-4 text-neon-lime" /> {dt.analytics.referrersTitle}
           </h4>
           <div className="space-y-2.5 pt-1">
             {stats.topReferrers.length === 0 ? (
-              <p className="text-xs text-[#64748B]">Aucune source enregistrée pour le moment.</p>
+              <p className="text-xs text-[#64748B]">{language === "fr" ? "Aucune source enregistrée pour le moment." : "No referrers recorded yet."}</p>
             ) : (
               stats.topReferrers.slice(0, 5).map((item, idx) => (
                 <div key={idx} className="space-y-1">
                   <div className="flex items-center justify-between text-xs">
                     <span className="text-[#F5F7FA] truncate font-medium">{item.name}</span>
-                    <span className="text-[#94A3B8] font-mono">{item.count} clics ({item.percentage}%)</span>
+                    <span className="text-[#94A3B8] font-mono">{item.count} {dt.links.clicks} ({item.percentage}%)</span>
                   </div>
                   <div className="w-full h-1.5 rounded-full bg-[#111827] overflow-hidden">
                     <div
@@ -428,11 +432,11 @@ export default function LinkDetailPage() {
         {/* Devices Breakdown */}
         <div className="p-5 rounded-3xl bg-[#0D1320] border border-[#263247] space-y-3">
           <h4 className="font-heading font-semibold text-xs text-[#F5F7FA] uppercase tracking-wider flex items-center gap-2">
-            <Smartphone className="w-4 h-4 text-signal-cyan" /> Appareils
+            <Smartphone className="w-4 h-4 text-signal-cyan" /> {dt.links.devices}
           </h4>
           <div className="space-y-2.5 pt-1">
             {stats.devices.length === 0 ? (
-              <p className="text-xs text-[#64748B]">En attente de visites...</p>
+              <p className="text-xs text-[#64748B]">{language === "fr" ? "En attente de visites..." : "Awaiting visits..."}</p>
             ) : (
               stats.devices.map((item, idx) => (
                 <div key={idx} className="space-y-1">
@@ -455,11 +459,11 @@ export default function LinkDetailPage() {
         {/* Browsers Breakdown */}
         <div className="p-5 rounded-3xl bg-[#0D1320] border border-[#263247] space-y-3">
           <h4 className="font-heading font-semibold text-xs text-[#F5F7FA] uppercase tracking-wider flex items-center gap-2">
-            <Globe2 className="w-4 h-4 text-[#8B5CF6]" /> Navigateurs
+            <Globe2 className="w-4 h-4 text-[#8B5CF6]" /> {dt.links.browsers}
           </h4>
           <div className="space-y-2.5 pt-1">
             {stats.browsers.length === 0 ? (
-              <p className="text-xs text-[#64748B]">En attente de visites...</p>
+              <p className="text-xs text-[#64748B]">{language === "fr" ? "En attente de visites..." : "Awaiting visits..."}</p>
             ) : (
               stats.browsers.map((item, idx) => (
                 <div key={idx} className="space-y-1">
@@ -486,44 +490,44 @@ export default function LinkDetailPage() {
           <div>
             <h4 className="font-heading font-bold text-sm sm:text-base text-[#F5F7FA] flex items-center gap-2">
               <MousePointerClick className="w-4 h-4 text-neon-lime" />
-              Journal détaillé des clics
+              {language === "fr" ? "Journal détaillé des clics" : "Detailed Clicks Log"}
             </h4>
             <p className="text-xs text-[#94A3B8] mt-0.5">
-              Historique individuel des visites enregistrées avec horodatage, appareil et source.
+              {language === "fr" ? "Historique individuel des visites enregistrées avec horodatage, appareil et source." : "Individual visitor history recorded with timestamp, device, and referrer."}
             </p>
           </div>
           <span className="text-xs font-mono px-2.5 py-1 rounded-lg bg-[#111827] border border-[#263247] text-[#94A3B8] self-start sm:self-auto">
-            {stats.recentActivity.length} dernier(s) clic(s)
+            {stats.recentActivity.length} {language === "fr" ? "dernier(s) clic(s)" : "recent click(s)"}
           </span>
         </div>
 
         {stats.recentActivity.length === 0 ? (
           <div className="py-10 text-center border border-dashed border-[#1B2535] rounded-2xl">
-            <p className="text-xs text-[#64748B]">Aucun clic enregistré pour le moment.</p>
-            <p className="text-[11px] text-[#94A3B8] mt-1">Partagez votre lien pour voir les visites apparaître en direct.</p>
+            <p className="text-xs text-[#64748B]">{language === "fr" ? "Aucun clic enregistré pour le moment." : "No clicks recorded yet."}</p>
+            <p className="text-[11px] text-[#94A3B8] mt-1">{language === "fr" ? "Partagez votre lien pour voir les visites apparaître en direct." : "Share your link to see visits appear live."}</p>
           </div>
         ) : (
           <div className="overflow-x-auto -mx-6 sm:mx-0">
             <table className="w-full text-left text-xs">
               <thead>
                 <tr className="border-b border-[#1B2535] bg-[#111827]/40 text-[#64748B] font-mono text-[11px] uppercase tracking-wider">
-                  <th className="py-3 px-4 font-semibold">Date &amp; Heure</th>
-                  <th className="py-3 px-4 font-semibold">Source (Référent)</th>
-                  <th className="py-3 px-4 font-semibold">Appareil &amp; OS</th>
-                  <th className="py-3 px-4 font-semibold">Navigateur</th>
-                  <th className="py-3 px-4 font-semibold">Pays</th>
-                  <th className="py-3 px-4 font-semibold font-mono text-right">Adresse IP</th>
+                  <th className="py-3 px-4 font-semibold">{language === "fr" ? "Date & Heure" : "Date & Time"}</th>
+                  <th className="py-3 px-4 font-semibold">{language === "fr" ? "Source (Référent)" : "Referrer Source"}</th>
+                  <th className="py-3 px-4 font-semibold">{language === "fr" ? "Appareil & OS" : "Device & OS"}</th>
+                  <th className="py-3 px-4 font-semibold">{dt.links.browsers}</th>
+                  <th className="py-3 px-4 font-semibold">{dt.links.locations}</th>
+                  <th className="py-3 px-4 font-semibold font-mono text-right">{language === "fr" ? "Adresse IP" : "IP Address"}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#1B2535]">
                 {stats.recentActivity.map((click) => {
                   const dateObj = new Date(click.createdAt);
-                  const formattedDate = dateObj.toLocaleDateString("fr-FR", {
+                  const formattedDate = dateObj.toLocaleDateString(language === "fr" ? "fr-FR" : "en-US", {
                     day: "2-digit",
                     month: "short",
                     year: "numeric",
                   });
-                  const formattedTime = dateObj.toLocaleTimeString("fr-FR", {
+                  const formattedTime = dateObj.toLocaleTimeString(language === "fr" ? "fr-FR" : "en-US", {
                     hour: "2-digit",
                     minute: "2-digit",
                     second: "2-digit",
@@ -542,13 +546,13 @@ export default function LinkDetailPage() {
                       <td className="py-3.5 px-4">
                         <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-[#111827] border border-[#263247] font-medium text-[#F5F7FA]">
                           <Compass className="w-3 h-3 text-neon-lime" />
-                          {click.referrer || "Direct / Aucun"}
+                          {click.referrer || (language === "fr" ? "Direct / Aucun" : "Direct / None")}
                         </span>
                       </td>
 
                       <td className="py-3.5 px-4 text-[#94A3B8]">
                         <span className="font-medium text-[#F5F7FA]">{click.device || "Mobile"}</span>
-                        <span className="text-[10px] text-[#64748B] ml-1.5">({click.os || "Autre"})</span>
+                        <span className="text-[10px] text-[#64748B] ml-1.5">({click.os || (language === "fr" ? "Autre" : "Other")})</span>
                       </td>
 
                       <td className="py-3.5 px-4 text-[#94A3B8]">
@@ -557,7 +561,7 @@ export default function LinkDetailPage() {
 
                       <td className="py-3.5 px-4">
                         <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
-                          {click.country || "Bénin"}
+                          {click.country || (language === "fr" ? "Bénin" : "Benin")}
                         </span>
                       </td>
 
@@ -586,10 +590,10 @@ export default function LinkDetailPage() {
                 </div>
                 <div>
                   <h3 className="font-heading font-bold text-base text-[#F5F7FA]">
-                    Modifier le lien court
+                    {dt.links.editModalTitle}
                   </h3>
                   <p className="text-[11px] text-[#64748B]">
-                    Mise à jour de la destination et options du lien
+                    {language === "fr" ? "Mise à jour de la destination et options du lien" : "Update destination and link options"}
                   </p>
                 </div>
               </div>
@@ -604,20 +608,20 @@ export default function LinkDetailPage() {
             <form onSubmit={handleSaveEdit} className="space-y-4">
               <div>
                 <label className="block text-xs font-semibold text-[#94A3B8] mb-1.5">
-                  Titre du lien
+                  {dt.links.titleLabel}
                 </label>
                 <input
                   type="text"
                   value={editTitle}
                   onChange={(e) => setEditTitle(e.target.value)}
                   className="w-full px-3.5 py-2.5 rounded-xl bg-[#111827] border border-[#263247] text-xs text-[#F5F7FA] focus:outline-none focus:border-neon-lime/40"
-                  placeholder="Ex: Mon portfolio, Promo été..."
+                  placeholder={language === "fr" ? "Ex: Mon portfolio, Promo été..." : "E.g. My portfolio, Summer promo..."}
                 />
               </div>
 
               <div>
                 <label className="block text-xs font-semibold text-[#94A3B8] mb-1.5">
-                  URL de destination <span className="text-neon-lime">*</span>
+                  {dt.links.destinationLabel} <span className="text-neon-lime">*</span>
                 </label>
                 <input
                   type="url"
@@ -625,13 +629,13 @@ export default function LinkDetailPage() {
                   value={editOriginalUrl}
                   onChange={(e) => setEditOriginalUrl(e.target.value)}
                   className="w-full px-3.5 py-2.5 rounded-xl bg-[#111827] border border-[#263247] text-xs text-[#F5F7FA] focus:outline-none focus:border-neon-lime/40"
-                  placeholder="https://monsite.com/page"
+                  placeholder="https://example.com/page"
                 />
               </div>
 
               <div>
                 <label className="block text-xs font-semibold text-[#94A3B8] mb-1.5">
-                  Slug personnalisé <span className="text-neon-lime">*</span>
+                  {dt.links.slugLabel} <span className="text-neon-lime">*</span>
                 </label>
                 <div className="flex items-center rounded-xl bg-[#111827] border border-[#263247] px-3 focus-within:border-neon-lime/40">
                   <span className="text-[11px] text-[#64748B] font-mono shrink-0">/r/</span>
@@ -641,7 +645,7 @@ export default function LinkDetailPage() {
                     value={editSlug}
                     onChange={(e) => setEditSlug(e.target.value)}
                     className="w-full py-2.5 pl-1 rounded-r-xl bg-transparent text-xs text-[#F5F7FA] font-mono focus:outline-none"
-                    placeholder="mon-lien"
+                    placeholder="my-link"
                   />
                 </div>
               </div>
@@ -649,7 +653,7 @@ export default function LinkDetailPage() {
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="block text-xs font-semibold text-[#94A3B8] mb-1.5">
-                    Date d'expiration
+                    {language === "fr" ? "Date d'expiration" : "Expiration date"}
                   </label>
                   <input
                     type="date"
@@ -661,7 +665,7 @@ export default function LinkDetailPage() {
 
                 <div>
                   <label className="block text-xs font-semibold text-[#94A3B8] mb-1.5">
-                    Clics maximum
+                    {language === "fr" ? "Clics maximum" : "Max clicks"}
                   </label>
                   <input
                     type="number"
@@ -669,7 +673,7 @@ export default function LinkDetailPage() {
                     value={editMaxClicks}
                     onChange={(e) => setEditMaxClicks(e.target.value)}
                     className="w-full px-3.5 py-2.5 rounded-xl bg-[#111827] border border-[#263247] text-xs text-[#F5F7FA] focus:outline-none focus:border-neon-lime/40"
-                    placeholder="Illimité"
+                    placeholder={language === "fr" ? "Illimité" : "Unlimited"}
                   />
                 </div>
               </div>
@@ -681,15 +685,15 @@ export default function LinkDetailPage() {
                     <Lock className="w-4 h-4 text-neon-lime shrink-0" />
                     <div>
                       <div className="text-xs font-semibold text-[#F5F7FA] flex items-center gap-2">
-                        <span>Protection par mot de passe</span>
+                        <span>{dt.links.passwordProtection}</span>
                         {data.link.hasPassword && (
                           <span className="px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-500/30 text-[10px] text-amber-400 font-medium">
-                            Actif
+                            {dt.common.active}
                           </span>
                         )}
                       </div>
                       <p className="text-[11px] text-[#64748B]">
-                        Exiger un mot de passe pour accéder à la destination
+                        {language === "fr" ? "Exiger un mot de passe pour accéder à la destination" : "Require password to access destination"}
                       </p>
                     </div>
                   </div>
@@ -712,8 +716,8 @@ export default function LinkDetailPage() {
                   <div className="pt-2 border-t border-[#1E293B] space-y-1.5 animate-in fade-in duration-200">
                     <label className="block text-xs font-semibold text-[#94A3B8]">
                       {data.link.hasPassword
-                        ? "Nouveau mot de passe (laisser vide pour conserver l'actuel)"
-                        : "Définir le mot de passe secret *"}
+                        ? dt.links.passwordHint
+                        : (language === "fr" ? "Définir le mot de passe secret *" : "Set secret password *")}
                     </label>
                     <div className="relative">
                       <input
@@ -722,8 +726,8 @@ export default function LinkDetailPage() {
                         onChange={(e) => setNewPassword(e.target.value)}
                         placeholder={
                           data.link.hasPassword
-                            ? "•••••••••••• (Inchangé)"
-                            : "Ex: Secret2026@"
+                            ? (language === "fr" ? "•••••••••••• (Inchangé)" : "•••••••••••• (Unchanged)")
+                            : dt.links.passwordPlaceholder
                         }
                         className="w-full px-3.5 py-2.5 rounded-xl bg-[#111827] border border-[#263247] text-xs text-[#F5F7FA] focus:outline-none focus:border-neon-lime pr-10 font-mono placeholder-[#64748B]"
                       />
@@ -731,14 +735,16 @@ export default function LinkDetailPage() {
                         type="button"
                         onClick={() => setShowPasswordInput(!showPasswordInput)}
                         className="absolute right-3 top-1/2 -translate-y-1/2 text-[#94A3B8] hover:text-[#F5F7FA] transition-colors cursor-pointer"
-                        title={showPasswordInput ? "Masquer" : "Afficher"}
+                        title={showPasswordInput ? (language === "fr" ? "Masquer" : "Hide") : (language === "fr" ? "Afficher" : "Show")}
                       >
                         {showPasswordInput ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                       </button>
                     </div>
                     {data.link.hasPassword && (
                       <p className="text-[10px] text-[#64748B]">
-                        Le lien est actuellement protégé. Pour supprimer la protection, désactivez l&apos;interrupteur ci-dessus.
+                        {language === "fr"
+                          ? "Le lien est actuellement protégé. Pour supprimer la protection, désactivez l'interrupteur ci-dessus."
+                          : "Link is currently protected. To remove protection, turn off switch above."}
                       </p>
                     )}
                   </div>
@@ -753,7 +759,7 @@ export default function LinkDetailPage() {
                     onChange={(e) => setEditIsActive(e.target.checked)}
                     className="w-4 h-4 rounded bg-[#111827] border-[#263247] text-neon-lime focus:ring-0 cursor-pointer"
                   />
-                  <span>Lien actif (décocher pour mettre en pause la redirection)</span>
+                  <span>{language === "fr" ? "Lien actif (décocher pour mettre en pause la redirection)" : "Active link (uncheck to pause redirection)"}</span>
                 </label>
               </div>
 
@@ -764,7 +770,7 @@ export default function LinkDetailPage() {
                   disabled={isSavingEdit}
                   className="px-4 py-2 rounded-xl bg-[#111827] hover:bg-[#151C2B] text-xs font-semibold text-[#94A3B8] hover:text-[#F5F7FA] transition-colors"
                 >
-                  Annuler
+                  {dt.common.cancel}
                 </button>
                 <button
                   type="submit"
@@ -774,7 +780,7 @@ export default function LinkDetailPage() {
                   {isSavingEdit ? (
                     <Loader2 className="w-3.5 h-3.5 animate-spin" />
                   ) : null}
-                  <span>Enregistrer</span>
+                  <span>{dt.common.save}</span>
                 </button>
               </div>
             </form>

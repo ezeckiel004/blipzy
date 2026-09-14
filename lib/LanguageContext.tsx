@@ -13,12 +13,17 @@ import {
   TranslationSchema,
   translations,
 } from "./i18n/translations";
+import {
+  dashboardTranslations,
+  DashboardTranslationsSchema,
+} from "./i18n/dashboardTranslations";
 
 interface LanguageContextType {
   language: Language;
   setLanguage: (lang: Language) => void;
   toggleLanguage: () => void;
   t: TranslationSchema;
+  dt: DashboardTranslationsSchema;
 }
 
 const LanguageContext = createContext<LanguageContextType | undefined>(
@@ -75,6 +80,7 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const t = useMemo(() => translations[language], [language]);
+  const dt = useMemo(() => dashboardTranslations[language], [language]);
 
   const value = useMemo(
     () => ({
@@ -82,8 +88,9 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
       setLanguage,
       toggleLanguage,
       t,
+      dt,
     }),
-    [language, setLanguage, toggleLanguage, t]
+    [language, setLanguage, toggleLanguage, t, dt]
   );
 
   return (
@@ -101,4 +108,4 @@ export function useLanguage() {
   return context;
 }
 
-export type { Language, TranslationSchema };
+export type { Language, TranslationSchema, DashboardTranslationsSchema };

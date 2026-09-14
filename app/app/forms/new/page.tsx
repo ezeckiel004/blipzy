@@ -30,46 +30,54 @@ import {
 } from "lucide-react";
 import { formsApi, FormFieldDefinition, getBaseUrl, UserFormQuotas } from "@/lib/formsApi";
 import { downloadStyledQr } from "@/lib/styledQrDownload";
+import { useLanguage } from "@/lib/LanguageContext";
 
 export default function NewFormPage() {
   const router = useRouter();
+  const { language } = useLanguage();
 
   const [quotas, setQuotas] = useState<UserFormQuotas | null>(null);
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [slug, setSlug] = useState("");
-  const [submitButtonText, setSubmitButtonText] = useState("Envoyer ma réponse");
-  const [successMessage, setSuccessMessage] = useState("Merci pour votre réponse ! Nous avons bien enregistré vos informations.");
+  const [submitButtonText, setSubmitButtonText] = useState(
+    language === "fr" ? "Envoyer ma réponse" : "Submit my response"
+  );
+  const [successMessage, setSuccessMessage] = useState(
+    language === "fr"
+      ? "Merci pour votre réponse ! Nous avons bien enregistré vos informations."
+      : "Thank you for your response! We have recorded your information."
+  );
   const [redirectUrl, setRedirectUrl] = useState("");
 
   const [fields, setFields] = useState<FormFieldDefinition[]>([
     {
       id: "field-1",
-      label: "Nom & Prénom",
+      label: language === "fr" ? "Nom & Prénom" : "Full Name",
       type: "text",
       required: true,
-      placeholder: "ex: Jean Dupont",
+      placeholder: language === "fr" ? "ex: Jean Dupont" : "e.g. John Doe",
     },
     {
       id: "field-2",
-      label: "Adresse email",
+      label: language === "fr" ? "Adresse email" : "Email Address",
       type: "email",
       required: true,
-      placeholder: "jean.dupont@exemple.com",
+      placeholder: "john.doe@example.com",
     },
     {
       id: "field-3",
-      label: "Numéro de téléphone (WhatsApp)",
+      label: language === "fr" ? "Numéro de téléphone (WhatsApp)" : "Phone Number (WhatsApp)",
       type: "phone",
       required: false,
-      placeholder: "+229 97 00 00 00",
+      placeholder: "+1 234 567 8900",
     },
     {
       id: "field-4",
-      label: "Votre message ou commentaire",
+      label: language === "fr" ? "Votre message ou commentaire" : "Your message or comment",
       type: "textarea",
       required: false,
-      placeholder: "Dites-nous en plus...",
+      placeholder: language === "fr" ? "Dites-nous en plus..." : "Tell us more...",
     },
   ]);
 
@@ -91,17 +99,17 @@ export default function NewFormPage() {
   const addField = (type: FormFieldDefinition["type"]) => {
     const newId = `field-${Date.now()}`;
     const defaultLabels: Record<FormFieldDefinition["type"], string> = {
-      text: "Nouveau champ texte",
-      textarea: "Zone de texte détaillée",
-      email: "Adresse email",
-      phone: "Numéro de téléphone",
-      number: "Nombre / Chiffre",
-      date: "Date",
-      url: "Lien URL",
-      select: "Sélectionnez une option",
-      radio: "Choisissez une réponse",
-      checkbox: "Sélectionnez vos options",
-      file: "Pièce jointe / Fichier",
+      text: language === "fr" ? "Nouveau champ texte" : "New text field",
+      textarea: language === "fr" ? "Zone de texte détaillée" : "Detailed text area",
+      email: language === "fr" ? "Adresse email" : "Email address",
+      phone: language === "fr" ? "Numéro de téléphone" : "Phone number",
+      number: language === "fr" ? "Nombre / Chiffre" : "Number",
+      date: language === "fr" ? "Date" : "Date",
+      url: language === "fr" ? "Lien URL" : "URL link",
+      select: language === "fr" ? "Sélectionnez une option" : "Select an option",
+      radio: language === "fr" ? "Choisissez une réponse" : "Choose an answer",
+      checkbox: language === "fr" ? "Sélectionnez vos options" : "Select your options",
+      file: language === "fr" ? "Pièce jointe / Fichier" : "Attachment / File",
     };
 
     const newField: FormFieldDefinition = {
@@ -120,7 +128,11 @@ export default function NewFormPage() {
 
   const removeField = (id: string) => {
     if (fields.length <= 1) {
-      alert("Le formulaire doit contenir au moins un champ.");
+      alert(
+        language === "fr"
+          ? "Le formulaire doit contenir au moins un champ."
+          : "The form must contain at least one field."
+      );
       return;
     }
     setFields(fields.filter((f) => f.id !== id));
@@ -188,12 +200,20 @@ export default function NewFormPage() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!title.trim()) {
-      setErrorMessage("Veuillez renseigner un titre pour le formulaire.");
+      setErrorMessage(
+        language === "fr"
+          ? "Veuillez renseigner un titre pour le formulaire."
+          : "Please provide a title for the form."
+      );
       return;
     }
 
     if (fields.length === 0) {
-      setErrorMessage("Veuillez ajouter au moins un champ au formulaire.");
+      setErrorMessage(
+        language === "fr"
+          ? "Veuillez ajouter au moins un champ au formulaire."
+          : "Please add at least one field to the form."
+      );
       return;
     }
 
@@ -218,7 +238,12 @@ export default function NewFormPage() {
         title: res.form.title,
       });
     } catch (err: any) {
-      setErrorMessage(err.message || "Erreur lors de la création du formulaire.");
+      setErrorMessage(
+        err.message ||
+          (language === "fr"
+            ? "Erreur lors de la création du formulaire."
+            : "Error creating form.")
+      );
       setIsSubmitting(false);
     }
   };
@@ -263,10 +288,20 @@ export default function NewFormPage() {
 
           <div>
             <h2 className="text-2xl font-heading font-bold text-[#F5F7FA]">
-              Formulaire publié avec succès !
+              {language === "fr"
+                ? "Formulaire publié avec succès !"
+                : "Form successfully published!"}
             </h2>
             <p className="text-xs sm:text-sm text-[#94A3B8] mt-1 max-w-md mx-auto">
-              Votre formulaire <strong className="text-[#F5F7FA]">« {createdForm.title} »</strong> est maintenant en ligne et prêt à recevoir des réponses.
+              {language === "fr" ? (
+                <>
+                  Votre formulaire <strong className="text-[#F5F7FA]">« {createdForm.title} »</strong> est maintenant en ligne et prêt à recevoir des réponses.
+                </>
+              ) : (
+                <>
+                  Your form <strong className="text-[#F5F7FA]">"{createdForm.title}"</strong> is now live and ready to receive responses.
+                </>
+              )}
             </p>
           </div>
 
@@ -274,7 +309,7 @@ export default function NewFormPage() {
           <div className="p-4 rounded-2xl bg-[#111827] border border-[#263247] flex items-center justify-between gap-3">
             <div className="min-w-0 text-left">
               <span className="text-[10px] uppercase font-semibold text-[#64748B] block tracking-wider">
-                Lien public du formulaire
+                {language === "fr" ? "Lien public du formulaire" : "Public form link"}
               </span>
               <span className="font-mono text-xs sm:text-sm text-neon-lime truncate block mt-0.5">
                 {fullShareUrl}
@@ -288,12 +323,12 @@ export default function NewFormPage() {
               {copiedLink ? (
                 <>
                   <CheckCircle2 className="w-3.5 h-3.5" />
-                  <span>Copié !</span>
+                  <span>{language === "fr" ? "Copié !" : "Copied!"}</span>
                 </>
               ) : (
                 <>
                   <Copy className="w-3.5 h-3.5" />
-                  <span>Copier</span>
+                  <span>{language === "fr" ? "Copier" : "Copy"}</span>
                 </>
               )}
             </button>
@@ -306,7 +341,7 @@ export default function NewFormPage() {
               className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#151C2B] hover:bg-[#1B2535] border border-[#263247] text-xs font-semibold text-[#F5F7FA] transition-colors"
             >
               <QrIcon className="w-4 h-4 text-neon-lime" />
-              <span>Télécharger le QR Code</span>
+              <span>{language === "fr" ? "Télécharger le QR Code" : "Download QR Code"}</span>
             </button>
 
             <Link
@@ -315,7 +350,7 @@ export default function NewFormPage() {
               className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#151C2B] hover:bg-[#1B2535] border border-[#263247] text-xs font-semibold text-[#F5F7FA] transition-colors"
             >
               <ExternalLink className="w-4 h-4 text-signal-cyan" />
-              <span>Voir le formulaire public</span>
+              <span>{language === "fr" ? "Voir le formulaire public" : "View public form"}</span>
             </Link>
           </div>
 
@@ -324,14 +359,14 @@ export default function NewFormPage() {
               href={`/app/forms/${createdForm.id}/responses`}
               className="text-xs text-neon-lime hover:underline font-semibold"
             >
-              Accéder au tableau des réponses
+              {language === "fr" ? "Accéder au tableau des réponses" : "Go to responses dashboard"}
             </Link>
             <span className="text-[#64748B]">•</span>
             <Link
               href="/app/forms"
               className="text-xs text-[#94A3B8] hover:text-[#F5F7FA] transition-colors"
             >
-              Tous mes formulaires
+              {language === "fr" ? "Tous mes formulaires" : "All my forms"}
             </Link>
           </div>
         </div>
@@ -345,15 +380,18 @@ export default function NewFormPage() {
         href="/app/forms"
         className="inline-flex items-center gap-2 text-xs font-medium text-[#94A3B8] hover:text-[#F5F7FA] transition-colors"
       >
-        <ArrowLeft className="w-3.5 h-3.5" /> Retour aux formulaires
+        <ArrowLeft className="w-3.5 h-3.5" />{" "}
+        {language === "fr" ? "Retour aux formulaires" : "Back to forms"}
       </Link>
 
       <div>
         <h1 className="text-2xl font-heading font-bold text-[#F5F7FA]">
-          Créer un nouveau formulaire
+          {language === "fr" ? "Créer un nouveau formulaire" : "Create a new form"}
         </h1>
         <p className="text-xs sm:text-sm text-[#94A3B8] mt-1">
-          Concevez vos questions, personnalisez le design et collectez vos réponses en quelques clics.
+          {language === "fr"
+            ? "Concevez vos questions, personnalisez le design et collectez vos réponses en quelques clics."
+            : "Design questions, customize appearance and collect responses in just a few clicks."}
         </p>
       </div>
 
@@ -363,17 +401,21 @@ export default function NewFormPage() {
           <AlertCircle className="w-5 h-5 text-rose-400 shrink-0 mt-0.5" />
           <div className="space-y-1">
             <p className="font-semibold text-rose-200">
-              Limite de formulaires atteinte ({quotas.usedForms} / {quotas.maxForms})
+              {language === "fr"
+                ? `Limite de formulaires atteinte (${quotas.usedForms} / ${quotas.maxForms})`
+                : `Forms limit reached (${quotas.usedForms} / ${quotas.maxForms})`}
             </p>
             <p className="text-rose-300/90">
-              Vous avez atteint la limite de formulaires pour votre forfait {quotas.plan}. Supprimez un formulaire ou passez à Starter ou Pro pour en créer davantage.
+              {language === "fr"
+                ? `Vous avez atteint la limite de formulaires pour votre forfait ${quotas.plan}. Supprimez un formulaire ou passez à Starter ou Pro pour en créer davantage.`
+                : `You have reached the form limit for your ${quotas.plan} plan. Delete a form or upgrade to Starter or Pro to create more.`}
             </p>
             <Link
               href="/pricing"
               className="inline-flex items-center gap-1 font-semibold text-neon-lime hover:underline pt-1"
             >
               <Sparkles className="w-3.5 h-3.5" />
-              <span>Augmenter mes quotas</span>
+              <span>{language === "fr" ? "Augmenter mes quotas" : "Upgrade quotas"}</span>
             </Link>
           </div>
         </div>
@@ -391,18 +433,23 @@ export default function NewFormPage() {
         <div className="p-6 rounded-3xl bg-[#0D1320] border border-[#263247] space-y-4">
           <h2 className="font-heading font-bold text-sm text-[#F5F7FA] flex items-center gap-2">
             <Settings className="w-4 h-4 text-neon-lime" />
-            <span>Paramètres généraux</span>
+            <span>{language === "fr" ? "Paramètres généraux" : "General settings"}</span>
           </h2>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label className="block text-xs font-semibold text-[#F5F7FA] mb-1.5">
-                Titre du formulaire <span className="text-neon-lime">*</span>
+                {language === "fr" ? "Titre du formulaire" : "Form title"}{" "}
+                <span className="text-neon-lime">*</span>
               </label>
               <input
                 type="text"
                 required
-                placeholder="ex: Inscription Atelier Stratégie 2026"
+                placeholder={
+                  language === "fr"
+                    ? "ex: Inscription Atelier Stratégie 2026"
+                    : "e.g. 2026 Strategy Workshop Registration"
+                }
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 className="w-full px-3.5 py-2.5 rounded-xl bg-[#111827] border border-[#263247] text-xs text-[#F5F7FA] placeholder-[#64748B] focus:outline-none focus:border-neon-lime"
@@ -411,7 +458,7 @@ export default function NewFormPage() {
 
             <div>
               <label className="block text-xs font-semibold text-[#F5F7FA] mb-1.5">
-                Lien court personnalisé (Optionnel)
+                {language === "fr" ? "Lien court personnalisé (Optionnel)" : "Custom short link (Optional)"}
               </label>
               <div className="relative">
                 <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs text-[#64748B] font-mono">
@@ -419,7 +466,7 @@ export default function NewFormPage() {
                 </span>
                 <input
                   type="text"
-                  placeholder="atelier-2026"
+                  placeholder="workshop-2026"
                   value={slug}
                   onChange={(e) =>
                     setSlug(e.target.value.toLowerCase().replace(/[^a-z0-9_-]/g, ""))
@@ -432,11 +479,17 @@ export default function NewFormPage() {
 
           <div>
             <label className="block text-xs font-semibold text-[#F5F7FA] mb-1.5">
-              Description ou consignes pour les répondants
+              {language === "fr"
+                ? "Description ou consignes pour les répondants"
+                : "Description or instructions for respondents"}
             </label>
             <textarea
               rows={2}
-              placeholder="Expliquez l'objectif de ce formulaire ou donnez des instructions claires..."
+              placeholder={
+                language === "fr"
+                  ? "Expliquez l'objectif de ce formulaire ou donnez des instructions claires..."
+                  : "Explain the purpose of this form or provide clear instructions..."
+              }
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               className="w-full px-3.5 py-2.5 rounded-xl bg-[#111827] border border-[#263247] text-xs text-[#F5F7FA] placeholder-[#64748B] focus:outline-none focus:border-neon-lime"
@@ -449,10 +502,14 @@ export default function NewFormPage() {
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pb-3 border-b border-[#1B2535]">
             <div>
               <h2 className="font-heading font-bold text-sm text-[#F5F7FA]">
-                Questions & Champs du formulaire ({fields.length})
+                {language === "fr"
+                  ? `Questions & Champs du formulaire (${fields.length})`
+                  : `Form Questions & Fields (${fields.length})`}
               </h2>
               <p className="text-xs text-[#64748B] mt-0.5">
-                Personnalisez vos questions, leur ordre et leur niveau d'obligation.
+                {language === "fr"
+                  ? "Personnalisez vos questions, leur ordre et leur niveau d'obligation."
+                  : "Customize your questions, their order, and required status."}
               </p>
             </div>
           </div>
@@ -480,7 +537,7 @@ export default function NewFormPage() {
                       onClick={() => moveField(idx, "up")}
                       disabled={idx === 0}
                       className="p-1 rounded text-[#64748B] hover:text-[#F5F7FA] disabled:opacity-30"
-                      title="Monter"
+                      title={language === "fr" ? "Monter" : "Move up"}
                     >
                       <ChevronUp className="w-4 h-4" />
                     </button>
@@ -489,7 +546,7 @@ export default function NewFormPage() {
                       onClick={() => moveField(idx, "down")}
                       disabled={idx === fields.length - 1}
                       className="p-1 rounded text-[#64748B] hover:text-[#F5F7FA] disabled:opacity-30"
-                      title="Descendre"
+                      title={language === "fr" ? "Descendre" : "Move down"}
                     >
                       <ChevronDown className="w-4 h-4" />
                     </button>
@@ -497,7 +554,7 @@ export default function NewFormPage() {
                       type="button"
                       onClick={() => removeField(field.id)}
                       className="p-1 rounded text-[#64748B] hover:text-rose-400 ml-1"
-                      title="Supprimer ce champ"
+                      title={language === "fr" ? "Supprimer ce champ" : "Delete this field"}
                     >
                       <Trash2 className="w-4 h-4" />
                     </button>
@@ -507,7 +564,7 @@ export default function NewFormPage() {
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
                     <label className="block text-[11px] font-medium text-[#94A3B8] mb-1">
-                      Intitulé de la question
+                      {language === "fr" ? "Intitulé de la question" : "Question label"}
                     </label>
                     <input
                       type="text"
@@ -519,13 +576,17 @@ export default function NewFormPage() {
 
                   <div>
                     <label className="block text-[11px] font-medium text-[#94A3B8] mb-1">
-                      Texte indicatif (Placeholder)
+                      {language === "fr" ? "Texte indicatif (Placeholder)" : "Placeholder text"}
                     </label>
                     <input
                       type="text"
                       value={field.placeholder || ""}
                       onChange={(e) => updateField(field.id, { placeholder: e.target.value })}
-                      placeholder="Texte affiché en gris dans le champ..."
+                      placeholder={
+                        language === "fr"
+                          ? "Texte affiché en gris dans le champ..."
+                          : "Gray hint text inside input..."
+                      }
                       className="w-full px-3 py-2 rounded-xl bg-[#0D1320] border border-[#263247] text-xs text-[#F5F7FA] focus:outline-none focus:border-neon-lime"
                     />
                   </div>
@@ -536,14 +597,14 @@ export default function NewFormPage() {
                   <div className="pt-2 border-t border-[#1B2535] space-y-2">
                     <div className="flex items-center justify-between">
                       <span className="text-[11px] font-medium text-[#94A3B8]">
-                        Options de réponse :
+                        {language === "fr" ? "Options de réponse :" : "Answer options:"}
                       </span>
                       <button
                         type="button"
                         onClick={() => addOptionToField(field.id)}
                         className="text-[11px] text-neon-lime hover:underline font-semibold"
                       >
-                        + Ajouter une option
+                        {language === "fr" ? "+ Ajouter une option" : "+ Add an option"}
                       </button>
                     </div>
 
@@ -562,7 +623,7 @@ export default function NewFormPage() {
                             type="button"
                             onClick={() => removeOptionFromField(field.id, optIdx)}
                             className="p-1.5 text-[#64748B] hover:text-rose-400"
-                            title="Supprimer cette option"
+                            title={language === "fr" ? "Supprimer cette option" : "Delete this option"}
                           >
                             <Trash2 className="w-3.5 h-3.5" />
                           </button>
@@ -580,7 +641,9 @@ export default function NewFormPage() {
                       onChange={(e) => updateField(field.id, { required: e.target.checked })}
                       className="w-4 h-4 rounded border-[#263247] bg-[#0D1320] text-neon-lime focus:ring-0"
                     />
-                    <span className="text-xs text-[#94A3B8]">Réponse obligatoire</span>
+                    <span className="text-xs text-[#94A3B8]">
+                      {language === "fr" ? "Réponse obligatoire" : "Required question"}
+                    </span>
                   </label>
                 </div>
               </div>
@@ -590,7 +653,7 @@ export default function NewFormPage() {
           {/* Add Field Toolbar */}
           <div className="p-4 rounded-2xl bg-[#111827] border border-dashed border-[#263247] space-y-2">
             <span className="text-xs font-semibold text-[#F5F7FA] block">
-              Ajouter un type de champ :
+              {language === "fr" ? "Ajouter un type de champ :" : "Add a field type:"}
             </span>
             <div className="flex flex-wrap gap-2">
               <button
@@ -599,7 +662,7 @@ export default function NewFormPage() {
                 className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#0D1320] hover:bg-[#151C2B] border border-[#263247] text-xs text-[#F5F7FA] transition-colors"
               >
                 <Type className="w-3.5 h-3.5 text-neon-lime" />
-                <span>Texte court</span>
+                <span>{language === "fr" ? "Texte court" : "Short text"}</span>
               </button>
 
               <button
@@ -608,7 +671,7 @@ export default function NewFormPage() {
                 className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#0D1320] hover:bg-[#151C2B] border border-[#263247] text-xs text-[#F5F7FA] transition-colors"
               >
                 <AlignLeft className="w-3.5 h-3.5 text-signal-cyan" />
-                <span>Texte long</span>
+                <span>{language === "fr" ? "Texte long" : "Long text"}</span>
               </button>
 
               <button
@@ -626,7 +689,7 @@ export default function NewFormPage() {
                 className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#0D1320] hover:bg-[#151C2B] border border-[#263247] text-xs text-[#F5F7FA] transition-colors"
               >
                 <Phone className="w-3.5 h-3.5 text-emerald-400" />
-                <span>Téléphone</span>
+                <span>{language === "fr" ? "Téléphone" : "Phone"}</span>
               </button>
 
               <button
@@ -635,7 +698,7 @@ export default function NewFormPage() {
                 className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#0D1320] hover:bg-[#151C2B] border border-[#263247] text-xs text-[#F5F7FA] transition-colors"
               >
                 <CheckSquare className="w-3.5 h-3.5 text-amber-400" />
-                <span>Choix unique</span>
+                <span>{language === "fr" ? "Choix unique" : "Single choice"}</span>
               </button>
 
               <button
@@ -644,7 +707,7 @@ export default function NewFormPage() {
                 className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#0D1320] hover:bg-[#151C2B] border border-[#263247] text-xs text-[#F5F7FA] transition-colors"
               >
                 <List className="w-3.5 h-3.5 text-purple-400" />
-                <span>Choix multiple</span>
+                <span>{language === "fr" ? "Choix multiple" : "Multiple choice"}</span>
               </button>
 
               <button
@@ -653,7 +716,7 @@ export default function NewFormPage() {
                 className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#0D1320] hover:bg-[#151C2B] border border-[#263247] text-xs text-[#F5F7FA] transition-colors"
               >
                 <UploadCloud className="w-3.5 h-3.5 text-pink-400" />
-                <span>Pièce jointe</span>
+                <span>{language === "fr" ? "Pièce jointe" : "Attachment"}</span>
               </button>
             </div>
           </div>
@@ -662,13 +725,13 @@ export default function NewFormPage() {
         {/* Section 3: Messages & Soumission */}
         <div className="p-6 rounded-3xl bg-[#0D1320] border border-[#263247] space-y-4">
           <h2 className="font-heading font-bold text-sm text-[#F5F7FA]">
-            Expérience après soumission
+            {language === "fr" ? "Expérience après soumission" : "Post-submission experience"}
           </h2>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label className="block text-xs font-semibold text-[#F5F7FA] mb-1.5">
-                Texte du bouton d'envoi
+                {language === "fr" ? "Texte du bouton d'envoi" : "Submit button label"}
               </label>
               <input
                 type="text"
@@ -680,11 +743,17 @@ export default function NewFormPage() {
 
             <div>
               <label className="block text-xs font-semibold text-[#F5F7FA] mb-1.5">
-                URL de redirection après envoi (Optionnel)
+                {language === "fr"
+                  ? "URL de redirection après envoi (Optionnel)"
+                  : "Redirect URL after submission (Optional)"}
               </label>
               <input
                 type="url"
-                placeholder="https://votre-site.com/merci"
+                placeholder={
+                  language === "fr"
+                    ? "https://votre-site.com/merci"
+                    : "https://your-site.com/thank-you"
+                }
                 value={redirectUrl}
                 onChange={(e) => setRedirectUrl(e.target.value)}
                 className="w-full px-3.5 py-2.5 rounded-xl bg-[#111827] border border-[#263247] text-xs text-[#F5F7FA] placeholder-[#64748B] focus:outline-none focus:border-neon-lime"
@@ -694,7 +763,7 @@ export default function NewFormPage() {
 
           <div>
             <label className="block text-xs font-semibold text-[#F5F7FA] mb-1.5">
-              Message de confirmation
+              {language === "fr" ? "Message de confirmation" : "Confirmation message"}
             </label>
             <textarea
               rows={2}
@@ -711,7 +780,7 @@ export default function NewFormPage() {
             href="/app/forms"
             className="px-4 py-2.5 rounded-xl border border-[#263247] text-xs font-medium text-[#94A3B8] hover:text-[#F5F7FA] hover:bg-[#111827] transition-colors"
           >
-            Annuler
+            {language === "fr" ? "Annuler" : "Cancel"}
           </Link>
           <button
             type="submit"
@@ -721,12 +790,12 @@ export default function NewFormPage() {
             {isSubmitting ? (
               <>
                 <Loader2 className="w-4 h-4 animate-spin" />
-                <span>Publication...</span>
+                <span>{language === "fr" ? "Publication..." : "Publishing..."}</span>
               </>
             ) : (
               <>
                 <CheckCircle2 className="w-4 h-4" />
-                <span>Publier le formulaire</span>
+                <span>{language === "fr" ? "Publier le formulaire" : "Publish Form"}</span>
               </>
             )}
           </button>

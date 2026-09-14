@@ -22,11 +22,13 @@ import {
 } from "lucide-react";
 import { useAuth } from "@/lib/AuthContext";
 import { useDashboard } from "@/lib/DashboardContext";
+import { useLanguage } from "@/lib/LanguageContext";
 import { workspaceApi } from "@/lib/workspaceApi";
 
 export default function WorkspaceSettingsPage() {
   const { user } = useAuth();
   const { activeWorkspace, setActiveWorkspace, showToast } = useDashboard();
+  const { language } = useLanguage();
 
   const userPlan = (user?.plan || "FREE").toUpperCase() as "FREE" | "STARTER" | "PRO" | "BUSINESS";
   const isFreePlan = userPlan === "FREE";
@@ -42,8 +44,8 @@ export default function WorkspaceSettingsPage() {
   const [workspaceSlug, setWorkspaceSlug] = useState(
     (activeWorkspace || "mon-espace").toLowerCase().replace(/[^a-z0-9]/g, "-")
   );
-  const [currency, setCurrency] = useState("FCFA");
-  const [timezone, setTimezone] = useState("Africa/Porto-Novo (UTC+1)");
+  const [currency, setCurrency] = useState("USD");
+  const [timezone, setTimezone] = useState("UTC");
 
   // Branding state
   const [brandColor, setBrandColor] = useState("#C7FF00");
@@ -78,36 +80,68 @@ export default function WorkspaceSettingsPage() {
         slug: workspaceSlug,
       });
       setActiveWorkspace(workspaceName);
-      showToast("Paramètres généraux enregistrés avec succès !");
+      showToast(
+        language === "fr"
+          ? "Paramètres généraux enregistrés avec succès !"
+          : "General settings saved successfully!"
+      );
     } catch {
       setActiveWorkspace(workspaceName);
-      showToast("Paramètres généraux enregistrés avec succès !");
+      showToast(
+        language === "fr"
+          ? "Paramètres généraux enregistrés avec succès !"
+          : "General settings saved successfully!"
+      );
     }
   };
 
   const handleSaveBranding = (e: React.FormEvent) => {
     e.preventDefault();
     if (isFreePlan) {
-      showToast("La personnalisation de marque nécessite le plan Starter, Pro ou Business.", "error");
+      showToast(
+        language === "fr"
+          ? "La personnalisation de marque nécessite le plan Starter, Pro ou Business."
+          : "Brand customization requires Starter, Pro, or Business plan.",
+        "error"
+      );
       return;
     }
-    showToast("Identité de marque mise à jour avec succès !");
+    showToast(
+      language === "fr"
+        ? "Identité de marque mise à jour avec succès !"
+        : "Brand identity updated successfully!"
+    );
   };
 
   const handleCheckDns = () => {
     if (!customDomain) {
-      showToast("Veuillez saisir un nom de domaine valide.", "error");
+      showToast(
+        language === "fr"
+          ? "Veuillez saisir un nom de domaine valide."
+          : "Please enter a valid domain name.",
+        "error"
+      );
       return;
     }
     setDnsStatus("checking");
     setTimeout(() => {
       setDnsStatus("active");
-      showToast("Nom de domaine vérifié et sécurisé avec SSL Cloudflare !", "success");
+      showToast(
+        language === "fr"
+          ? "Nom de domaine vérifié et sécurisé avec SSL Cloudflare !"
+          : "Domain name verified and secured with Cloudflare SSL!",
+        "success"
+      );
     }, 1800);
   };
 
   const handleExportData = () => {
-    showToast("Génération de l'archive de sauvegarde de l'espace...", "info");
+    showToast(
+      language === "fr"
+        ? "Génération de l'archive de sauvegarde de l'espace..."
+        : "Generating workspace backup archive...",
+      "info"
+    );
     setTimeout(() => {
       const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(
         JSON.stringify(
@@ -127,7 +161,12 @@ export default function WorkspaceSettingsPage() {
       document.body.appendChild(downloadAnchor);
       downloadAnchor.click();
       downloadAnchor.remove();
-      showToast("Sauvegarde téléchargée avec succès !", "success");
+      showToast(
+        language === "fr"
+          ? "Sauvegarde téléchargée avec succès !"
+          : "Backup downloaded successfully!",
+        "success"
+      );
     }, 1200);
   };
 
@@ -139,14 +178,16 @@ export default function WorkspaceSettingsPage() {
           <div>
             <div className="flex items-center gap-3">
               <h1 className="text-2xl sm:text-3xl font-heading font-bold text-[#F5F7FA]">
-                Paramètres de l'espace de travail
+                {language === "fr" ? "Paramètres de l'espace de travail" : "Workspace Settings"}
               </h1>
               <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-amber-500/10 text-amber-400 border border-amber-500/20 flex items-center gap-1">
-                <Lock className="w-3 h-3" /> Verrouillé
+                <Lock className="w-3 h-3" /> {language === "fr" ? "Verrouillé" : "Locked"}
               </span>
             </div>
             <p className="text-xs sm:text-sm text-[#94A3B8] mt-1">
-              La personnalisation de l'espace de travail requiert un forfait Starter, Pro ou Business.
+              {language === "fr"
+                ? "La personnalisation de l'espace de travail requiert un forfait Starter, Pro ou Business."
+                : "Workspace customization requires a Starter, Pro, or Business plan."}
             </p>
           </div>
         </div>
@@ -159,38 +200,54 @@ export default function WorkspaceSettingsPage() {
 
           <div className="max-w-xl mx-auto space-y-2">
             <h2 className="text-xl sm:text-2xl font-heading font-bold text-[#F5F7FA]">
-              Configuration d'espace réservée aux forfaits payants
+              {language === "fr"
+                ? "Configuration d'espace réservée aux forfaits payants"
+                : "Workspace configuration reserved for paid plans"}
             </h2>
             <p className="text-xs sm:text-sm text-[#94A3B8] leading-relaxed">
-              Sur le <strong>Plan Gratuit</strong>, votre espace de travail utilise les réglages et le branding Blipzy par défaut. Passez au forfait <strong>Starter (2 500 FCFA)</strong> ou supérieur pour personnaliser le nom de l'organisation, masquer la marque Blipzy et connecter un domaine personnalisé.
+              {language === "fr" ? (
+                <>
+                  Sur le <strong>Plan Gratuit</strong>, votre espace de travail utilise les réglages et le branding Blipzy par défaut. Passez au forfait <strong>Starter ($4)</strong> ou supérieur pour personnaliser le nom de l'organisation, masquer la marque Blipzy et connecter un domaine personnalisé.
+                </>
+              ) : (
+                <>
+                  On the <strong>Free Plan</strong>, your workspace uses default Blipzy settings and branding. Upgrade to <strong>Starter ($4)</strong> or higher to customize your organization name, hide Blipzy branding, and connect a custom domain.
+                </>
+              )}
             </p>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-left max-w-3xl mx-auto pt-2">
             <div className="p-4 rounded-2xl bg-[#111827] border border-[#263247] space-y-1.5">
               <p className="text-xs font-bold text-[#F5F7FA] flex items-center gap-1.5">
-                <CheckCircle2 className="w-4 h-4 text-signal-cyan" /> Marque discrète
+                <CheckCircle2 className="w-4 h-4 text-signal-cyan" /> {language === "fr" ? "Marque discrète" : "Discreet Branding"}
               </p>
               <p className="text-[11px] text-[#94A3B8]">
-                Retirez la marque Blipzy de vos formulaires et pages de partage.
+                {language === "fr"
+                  ? "Retirez la marque Blipzy de vos formulaires et pages de partage."
+                  : "Remove Blipzy branding from your forms and sharing pages."}
               </p>
             </div>
 
             <div className="p-4 rounded-2xl bg-[#111827] border border-[#263247] space-y-1.5">
               <p className="text-xs font-bold text-[#F5F7FA] flex items-center gap-1.5">
-                <CheckCircle2 className="w-4 h-4 text-neon-lime" /> Slug personnalisé
+                <CheckCircle2 className="w-4 h-4 text-neon-lime" /> {language === "fr" ? "Slug personnalisé" : "Custom Slug"}
               </p>
               <p className="text-[11px] text-[#94A3B8]">
-                Définissez l'identifiant propre de votre structure pour tous vos liens.
+                {language === "fr"
+                  ? "Définissez l'identifiant propre de votre structure pour tous vos liens."
+                  : "Set your own organization identifier for all your links."}
               </p>
             </div>
 
             <div className="p-4 rounded-2xl bg-[#111827] border border-[#263247] space-y-1.5">
               <p className="text-xs font-bold text-[#F5F7FA] flex items-center gap-1.5">
-                <CheckCircle2 className="w-4 h-4 text-purple-400" /> Domaine sur-mesure
+                <CheckCircle2 className="w-4 h-4 text-purple-400" /> {language === "fr" ? "Domaine sur-mesure" : "Custom Domain"}
               </p>
               <p className="text-[11px] text-[#94A3B8]">
-                Connectez votre nom de domaine avec SSL automatique (Business).
+                {language === "fr"
+                  ? "Connectez votre nom de domaine avec SSL automatique (Business)."
+                  : "Connect your custom domain name with automatic SSL (Business)."}
               </p>
             </div>
           </div>
@@ -200,7 +257,7 @@ export default function WorkspaceSettingsPage() {
               href="/app/billing"
               className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-neon-lime text-obsidian font-heading font-bold text-xs hover:bg-lime-hover transition-colors shadow-[0_0_25px_rgba(199,255,0,0.25)]"
             >
-              <span>Débloquer avec un forfait payant →</span>
+              <span>{language === "fr" ? "Débloquer avec un forfait payant →" : "Unlock with a paid plan →"}</span>
             </Link>
           </div>
         </div>
@@ -215,7 +272,7 @@ export default function WorkspaceSettingsPage() {
         <div>
           <div className="flex items-center gap-3">
             <h1 className="text-2xl sm:text-3xl font-heading font-bold text-[#F5F7FA]">
-              Paramètres de l'espace de travail
+              {language === "fr" ? "Paramètres de l'espace de travail" : "Workspace Settings"}
             </h1>
             <span
               className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider ${
@@ -228,11 +285,13 @@ export default function WorkspaceSettingsPage() {
                   : "bg-[#1B2535] text-[#94A3B8] border border-[#263247]"
               }`}
             >
-              Plan {userPlan}
+              {language === "fr" ? `Plan ${userPlan}` : `${userPlan} Plan`}
             </span>
           </div>
           <p className="text-xs sm:text-sm text-[#94A3B8] mt-1">
-            Configurez l'identité de votre organisation, votre marque, le domaine personnalisé et les quotas.
+            {language === "fr"
+              ? "Configurez l'identité de votre organisation, votre marque, le domaine personnalisé et les quotas."
+              : "Configure your organization identity, brand, custom domain, and quotas."}
           </p>
         </div>
 
@@ -241,7 +300,7 @@ export default function WorkspaceSettingsPage() {
           className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#111827] border border-[#263247] hover:border-neon-lime/40 text-xs font-heading font-semibold text-[#F5F7FA] transition-colors self-start sm:self-auto"
         >
           <Sparkles className="w-4 h-4 text-neon-lime" />
-          <span>Gérer l'abonnement</span>
+          <span>{language === "fr" ? "Gérer l'abonnement" : "Manage Subscription"}</span>
         </Link>
       </div>
 
@@ -256,7 +315,7 @@ export default function WorkspaceSettingsPage() {
           }`}
         >
           <Building className="w-3.5 h-3.5 text-signal-cyan" />
-          Général
+          {language === "fr" ? "Général" : "General"}
         </button>
 
         <button
@@ -268,7 +327,7 @@ export default function WorkspaceSettingsPage() {
           }`}
         >
           <Palette className="w-3.5 h-3.5 text-neon-lime" />
-          Marque &amp; Branding
+          {language === "fr" ? "Marque & Branding" : "Branding"}
         </button>
 
         <button
@@ -280,7 +339,7 @@ export default function WorkspaceSettingsPage() {
           }`}
         >
           <Globe className="w-3.5 h-3.5 text-purple-400" />
-          Domaine personnalisé
+          {language === "fr" ? "Domaine personnalisé" : "Custom Domain"}
           {!isBusinessPlan && (
             <span className="text-[9px] font-bold px-1.5 py-0.2 rounded bg-purple-500/10 text-purple-400 border border-purple-500/20">
               Business
@@ -297,7 +356,7 @@ export default function WorkspaceSettingsPage() {
           }`}
         >
           <Layers className="w-3.5 h-3.5 text-amber-400" />
-          Quotas &amp; Rétention
+          {language === "fr" ? "Quotas & Rétention" : "Quotas & Retention"}
         </button>
 
         <button
@@ -309,7 +368,7 @@ export default function WorkspaceSettingsPage() {
           }`}
         >
           <Shield className="w-3.5 h-3.5 text-emerald-400" />
-          Sécurité &amp; Export
+          {language === "fr" ? "Sécurité & Export" : "Security & Export"}
         </button>
       </div>
 
@@ -318,13 +377,13 @@ export default function WorkspaceSettingsPage() {
         <form onSubmit={handleSaveGeneral} className="space-y-6">
           <div className="p-6 rounded-3xl bg-[#0D1320] border border-[#263247] space-y-5">
             <h2 className="text-sm font-heading font-bold text-[#F5F7FA]">
-              Identité de l'espace de travail
+              {language === "fr" ? "Identité de l'espace de travail" : "Workspace Identity"}
             </h2>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 pt-1">
               <div>
                 <label className="block text-xs font-semibold text-[#F5F7FA] mb-1.5">
-                  Nom de l'organisation / Entreprise
+                  {language === "fr" ? "Nom de l'organisation / Entreprise" : "Organization / Company Name"}
                 </label>
                 <input
                   type="text"
@@ -334,13 +393,15 @@ export default function WorkspaceSettingsPage() {
                   className="w-full px-3.5 py-2.5 rounded-xl bg-[#111827] border border-[#263247] text-xs text-[#F5F7FA] focus:outline-none focus:border-neon-lime font-medium"
                 />
                 <p className="text-[11px] text-[#64748B] mt-1">
-                  Ce nom sera affiché sur votre tableau de bord et dans vos communications.
+                  {language === "fr"
+                    ? "Ce nom sera affiché sur votre tableau de bord et dans vos communications."
+                    : "This name will appear on your dashboard and communications."}
                 </p>
               </div>
 
               <div>
                 <label className="block text-xs font-semibold text-[#F5F7FA] mb-1.5">
-                  Identifiant de l'espace (Slug unique)
+                  {language === "fr" ? "Identifiant de l'espace (Slug unique)" : "Workspace Slug (Unique identifier)"}
                 </label>
                 <div className="flex items-center rounded-xl bg-[#111827] border border-[#263247] overflow-hidden focus-within:border-neon-lime">
                   <span className="px-3 py-2.5 text-xs text-[#64748B] bg-[#151C2B] border-r border-[#263247] font-mono select-none">
@@ -355,41 +416,47 @@ export default function WorkspaceSettingsPage() {
                         e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, "")
                       )
                     }
-                    className="w-full px-3 py-2.5 bg-transparent text-xs text-[#F5F7FA] focus:outline-none font-mono"
+                    className="w-full px-3.5 py-2.5 bg-transparent text-xs text-[#F5F7FA] focus:outline-none font-mono"
                   />
                 </div>
                 <p className="text-[11px] text-[#64748B] mt-1">
-                  Utilisé comme préfixe pour vos formulaires et pages de téléchargement.
+                  {language === "fr"
+                    ? "Utilisé comme préfixe pour vos formulaires et pages de téléchargement."
+                    : "Used as prefix for your forms and download pages."}
                 </p>
               </div>
 
               <div>
                 <label className="block text-xs font-semibold text-[#F5F7FA] mb-1.5">
-                  Devise de référence
+                  {language === "fr" ? "Devise de référence" : "Reference Currency"}
                 </label>
                 <select
                   value={currency}
                   onChange={(e) => setCurrency(e.target.value)}
                   className="w-full px-3.5 py-2.5 rounded-xl bg-[#111827] border border-[#263247] text-xs text-[#F5F7FA] focus:outline-none focus:border-neon-lime"
                 >
-                  <option value="FCFA">FCFA (Franc CFA - XOF / XAF)</option>
-                  <option value="EUR">EUR (€ Euro)</option>
-                  <option value="USD">USD ($ Dollar US)</option>
+                  <option value="USD">{language === "fr" ? "USD ($ Dollar US)" : "USD ($ US Dollar)"}</option>
+                  <option value="EUR">{language === "fr" ? "EUR (€ Euro)" : "EUR (€ Euro)"}</option>
+                  <option value="GBP">{language === "fr" ? "GBP (£ Livre Sterling)" : "GBP (£ British Pound)"}</option>
+                  <option value="CAD">{language === "fr" ? "CAD ($ Dollar Canadien)" : "CAD ($ Canadian Dollar)"}</option>
                 </select>
               </div>
 
               <div>
                 <label className="block text-xs font-semibold text-[#F5F7FA] mb-1.5">
-                  Fuseau horaire par défaut
+                  {language === "fr" ? "Fuseau horaire par défaut" : "Default Timezone"}
                 </label>
                 <select
                   value={timezone}
                   onChange={(e) => setTimezone(e.target.value)}
                   className="w-full px-3.5 py-2.5 rounded-xl bg-[#111827] border border-[#263247] text-xs text-[#F5F7FA] focus:outline-none focus:border-neon-lime"
                 >
-                  <option value="Africa/Porto-Novo">Afrique de l'Ouest (Cotonou, Lomé, Abidjan, Dakar - UTC+1)</option>
-                  <option value="Africa/Douala">Afrique Centrale (Douala, Yaoundé, Libreville - UTC+1)</option>
-                  <option value="Europe/Paris">Europe Centrale (Paris, Bruxelles - UTC+2)</option>
+                  <option value="UTC">UTC (Universal Time Coordinated)</option>
+                  <option value="America/New_York">Eastern Time (US / Canada - UTC-5)</option>
+                  <option value="America/Los_Angeles">Pacific Time (US / Canada - UTC-8)</option>
+                  <option value="Europe/London">Western Europe (London - UTC+0)</option>
+                  <option value="Europe/Paris">Central Europe (Paris, Berlin - UTC+1)</option>
+                  <option value="Africa/Porto-Novo">West Africa (Cotonou, Lagos, Dakar - UTC+1)</option>
                 </select>
               </div>
             </div>
@@ -399,7 +466,7 @@ export default function WorkspaceSettingsPage() {
                 type="submit"
                 className="px-5 py-2.5 rounded-xl bg-neon-lime text-obsidian text-xs font-heading font-bold hover:bg-lime-hover transition-colors shadow-sm"
               >
-                Enregistrer les modifications
+                {language === "fr" ? "Enregistrer les modifications" : "Save Changes"}
               </button>
             </div>
           </div>
@@ -413,10 +480,12 @@ export default function WorkspaceSettingsPage() {
             <div className="flex items-center justify-between pb-4 border-b border-[#1B2535]">
               <div>
                 <h2 className="text-sm font-heading font-bold text-[#F5F7FA]">
-                  Personnalisation de la marque
+                  {language === "fr" ? "Personnalisation de la marque" : "Brand Customization"}
                 </h2>
                 <p className="text-xs text-[#94A3B8] mt-0.5">
-                  Définissez l'apparence de vos pages publiques, formulaires et QR codes.
+                  {language === "fr"
+                    ? "Définissez l'apparence de vos pages publiques, formulaires et QR codes."
+                    : "Define the look and feel of your public pages, forms, and QR codes."}
                 </p>
               </div>
 
@@ -427,7 +496,9 @@ export default function WorkspaceSettingsPage() {
                     : "bg-amber-500/10 text-amber-400 border border-amber-500/20"
                 }`}
               >
-                {isFreePlan ? "Marque Blipzy imposée" : "Branding personnalisable"}
+                {isFreePlan
+                  ? (language === "fr" ? "Marque Blipzy imposée" : "Blipzy Branding Enforced")
+                  : (language === "fr" ? "Branding personnalisable" : "Custom Branding Enabled")}
               </span>
             </div>
 
@@ -437,10 +508,18 @@ export default function WorkspaceSettingsPage() {
                 <AlertCircle className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
                 <div className="text-xs text-[#94A3B8]">
                   <p className="text-amber-300 font-semibold mb-0.5">
-                    Forfait Gratuit : Marque Blipzy visible
+                    {language === "fr" ? "Forfait Gratuit : Marque Blipzy visible" : "Free Plan: Blipzy branding visible"}
                   </p>
                   <p>
-                    Sur le plan Gratuit, la mention "Propulsé par Blipzy" est affichée sur vos formulaires et pages de redirection. Pour supprimer le logo Blipzy et afficher vos propres couleurs et logo, passez au forfait <strong>Starter</strong> ou <strong>Pro</strong>.
+                    {language === "fr" ? (
+                      <>
+                        Sur le plan Gratuit, la mention "Propulsé par Blipzy" est affichée sur vos formulaires et pages de redirection. Pour supprimer le logo Blipzy et afficher vos propres couleurs et logo, passez au forfait <strong>Starter</strong> ou <strong>Pro</strong>.
+                      </>
+                    ) : (
+                      <>
+                        On the Free plan, "Powered by Blipzy" is displayed on your forms and redirect pages. To remove Blipzy branding and show your own colors and logo, upgrade to <strong>Starter</strong> or <strong>Pro</strong>.
+                      </>
+                    )}
                   </p>
                 </div>
               </div>
@@ -452,10 +531,12 @@ export default function WorkspaceSettingsPage() {
               <div className="flex items-center justify-between p-4 rounded-2xl bg-[#111827] border border-[#263247]">
                 <div>
                   <p className="text-xs font-semibold text-[#F5F7FA]">
-                    Masquer la mention "Propulsé par Blipzy"
+                    {language === "fr" ? "Masquer la mention \"Propulsé par Blipzy\"" : "Hide \"Powered by Blipzy\" badge"}
                   </p>
                   <p className="text-[11px] text-[#64748B] mt-0.5">
-                    Supprime le badge Blipzy au bas de vos formulaires et pages de téléchargement.
+                    {language === "fr"
+                      ? "Supprime le badge Blipzy au bas de vos formulaires et pages de téléchargement."
+                      : "Removes the Blipzy badge at the bottom of your forms and download pages."}
                   </p>
                 </div>
                 <input
@@ -471,20 +552,22 @@ export default function WorkspaceSettingsPage() {
               <div className="p-4 rounded-2xl bg-[#111827] border border-[#263247] space-y-3">
                 <div>
                   <p className="text-xs font-semibold text-[#F5F7FA]">
-                    Couleur d'accent de votre marque
+                    {language === "fr" ? "Couleur d'accent de votre marque" : "Brand Accent Color"}
                   </p>
                   <p className="text-[11px] text-[#64748B] mt-0.5">
-                    Appliquée aux boutons d'envoi de formulaires et éléments interactifs.
+                    {language === "fr"
+                      ? "Appliquée aux boutons d'envoi de formulaires et éléments interactifs."
+                      : "Applied to form submit buttons and interactive elements."}
                   </p>
                 </div>
 
                 <div className="flex items-center gap-3 pt-1">
                   {[
-                    { label: "Lime Néon", hex: "#C7FF00" },
-                    { label: "Cyan Signal", hex: "#00E5FF" },
-                    { label: "Violet Royal", hex: "#8B5CF6" },
-                    { label: "Indigo Tech", hex: "#6366F1" },
-                    { label: "Orange Énergie", hex: "#F97316" },
+                    { label: language === "fr" ? "Lime Néon" : "Neon Lime", hex: "#C7FF00" },
+                    { label: language === "fr" ? "Cyan Signal" : "Signal Cyan", hex: "#00E5FF" },
+                    { label: language === "fr" ? "Violet Royal" : "Royal Purple", hex: "#8B5CF6" },
+                    { label: language === "fr" ? "Indigo Tech" : "Tech Indigo", hex: "#6366F1" },
+                    { label: language === "fr" ? "Orange Énergie" : "Energy Orange", hex: "#F97316" },
                   ].map((c) => (
                     <button
                       key={c.hex}
@@ -509,14 +592,14 @@ export default function WorkspaceSettingsPage() {
               {/* Message de pied de page */}
               <div>
                 <label className="block text-xs font-semibold text-[#F5F7FA] mb-1.5">
-                  Texte de pied de page personnalisé
+                  {language === "fr" ? "Texte de pied de page personnalisé" : "Custom Footer Text"}
                 </label>
                 <input
                   type="text"
                   disabled={isFreePlan}
                   value={footerMessage}
                   onChange={(e) => setFooterMessage(e.target.value)}
-                  placeholder="ex: © 2026 Votre Entreprise — Tous droits réservés"
+                  placeholder={language === "fr" ? "ex: © 2026 Votre Entreprise — Tous droits réservés" : "e.g. © 2026 Your Company — All rights reserved"}
                   className="w-full px-3.5 py-2.5 rounded-xl bg-[#111827] border border-[#263247] text-xs text-[#F5F7FA] focus:outline-none focus:border-neon-lime disabled:opacity-40"
                 />
               </div>
@@ -528,7 +611,7 @@ export default function WorkspaceSettingsPage() {
                 disabled={isFreePlan}
                 className="px-5 py-2.5 rounded-xl bg-neon-lime text-obsidian text-xs font-heading font-bold hover:bg-lime-hover transition-colors shadow-sm disabled:opacity-40 disabled:cursor-not-allowed"
               >
-                Mettre à jour le branding
+                {language === "fr" ? "Mettre à jour le branding" : "Update Branding"}
               </button>
             </div>
           </div>
@@ -547,13 +630,15 @@ export default function WorkspaceSettingsPage() {
 
               <div className="max-w-xl mx-auto space-y-2">
                 <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-purple-500/10 border border-purple-500/20 text-purple-400 text-xs font-heading font-bold uppercase tracking-wider">
-                  <Lock className="w-3.5 h-3.5" /> Fonctionnalité réservée au Plan Business
+                  <Lock className="w-3.5 h-3.5" /> {language === "fr" ? "Fonctionnalité réservée au Plan Business" : "Feature reserved for Business Plan"}
                 </div>
                 <h2 className="text-xl sm:text-2xl font-heading font-bold text-[#F5F7FA]">
-                  Utilisez votre propre nom de domaine
+                  {language === "fr" ? "Utilisez votre propre nom de domaine" : "Use your own custom domain"}
                 </h2>
                 <p className="text-xs sm:text-sm text-[#94A3B8] leading-relaxed">
-                  Transformez vos liens courts pour qu'ils s'affichent avec votre propre marque (ex: <code>links.votre-entreprise.com/campagne</code>) au lieu de <code>blipzy.co/...</code>.
+                  {language === "fr"
+                    ? "Transformez vos liens courts pour qu'ils s'affichent avec votre propre marque (ex: links.votre-entreprise.com/campagne) au lieu de blipzy.co/..."
+                    : "Transform your short links so they appear under your own domain (e.g. links.your-company.com/campaign) instead of blipzy.co/..."}
                 </p>
               </div>
 
@@ -561,28 +646,34 @@ export default function WorkspaceSettingsPage() {
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-left max-w-3xl mx-auto pt-2">
                 <div className="p-4 rounded-2xl bg-[#111827] border border-[#263247] space-y-1.5">
                   <p className="text-xs font-bold text-[#F5F7FA] flex items-center gap-1.5">
-                    <CheckCircle2 className="w-4 h-4 text-neon-lime" /> +34% de taux de clics
+                    <CheckCircle2 className="w-4 h-4 text-neon-lime" /> {language === "fr" ? "+34% de taux de clics" : "+34% Click-through rate"}
                   </p>
                   <p className="text-[11px] text-[#64748B] leading-relaxed">
-                    Les internautes cliquent 34% plus volontiers sur un lien portant le nom d'une marque reconnue.
+                    {language === "fr"
+                      ? "Les internautes cliquent 34% plus volontiers sur un lien portant le nom d'une marque reconnue."
+                      : "Users click 34% more readily on a link bearing a recognized brand name."}
                   </p>
                 </div>
 
                 <div className="p-4 rounded-2xl bg-[#111827] border border-[#263247] space-y-1.5">
                   <p className="text-xs font-bold text-[#F5F7FA] flex items-center gap-1.5">
-                    <CheckCircle2 className="w-4 h-4 text-neon-lime" /> SSL Cloudflare inclus
+                    <CheckCircle2 className="w-4 h-4 text-neon-lime" /> {language === "fr" ? "SSL Cloudflare inclus" : "Cloudflare SSL Included"}
                   </p>
                   <p className="text-[11px] text-[#64748B] leading-relaxed">
-                    Certificat HTTPS automatique et gratuit, renouvelé sans aucune intervention technique.
+                    {language === "fr"
+                      ? "Certificat HTTPS automatique et gratuit, renouvelé sans aucune intervention technique."
+                      : "Automatic, free HTTPS certificate renewed with zero technical intervention."}
                   </p>
                 </div>
 
                 <div className="p-4 rounded-2xl bg-[#111827] border border-[#263247] space-y-1.5">
                   <p className="text-xs font-bold text-[#F5F7FA] flex items-center gap-1.5">
-                    <CheckCircle2 className="w-4 h-4 text-neon-lime" /> Zéro mention Blipzy
+                    <CheckCircle2 className="w-4 h-4 text-neon-lime" /> {language === "fr" ? "Zéro mention Blipzy" : "Zero Blipzy Mention"}
                   </p>
                   <p className="text-[11px] text-[#64748B] leading-relaxed">
-                    Vos clients voient uniquement votre identité, vos couleurs et votre nom de domaine.
+                    {language === "fr"
+                      ? "Vos clients voient uniquement votre identité, vos couleurs et votre nom de domaine."
+                      : "Your customers only see your identity, your brand colors, and your custom domain."}
                   </p>
                 </div>
               </div>
@@ -592,7 +683,7 @@ export default function WorkspaceSettingsPage() {
                   href="/app/billing"
                   className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-neon-lime text-obsidian font-heading font-bold text-xs hover:bg-lime-hover transition-colors shadow-[0_0_25px_rgba(199,255,0,0.25)]"
                 >
-                  <span>Passer au forfait Business (20 000 FCFA / mois)</span>
+                  <span>{language === "fr" ? "Passer au forfait Business ($35 / mois)" : "Upgrade to Business plan ($35 / mo)"}</span>
                   <ArrowRight className="w-4 h-4" />
                 </Link>
               </div>
@@ -603,21 +694,25 @@ export default function WorkspaceSettingsPage() {
               <div className="flex items-center justify-between pb-4 border-b border-[#1B2535]">
                 <div>
                   <h2 className="text-sm font-heading font-bold text-[#F5F7FA]">
-                    Configuration du nom de domaine personnalisé
+                    {language === "fr" ? "Configuration du nom de domaine personnalisé" : "Custom Domain Configuration"}
                   </h2>
                   <p className="text-xs text-[#94A3B8] mt-0.5">
-                    Connectez votre sous-domaine pour masquer l'adresse blipzy.co.
+                    {language === "fr"
+                      ? "Connectez votre sous-domaine pour masquer l'adresse blipzy.co."
+                      : "Connect your subdomain to mask the blipzy.co address."}
                   </p>
                 </div>
                 <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-purple-500/10 text-purple-400 border border-purple-500/20">
-                  Plan Business Actif
+                  {language === "fr" ? "Plan Business Actif" : "Business Plan Active"}
                 </span>
               </div>
 
               <div className="space-y-4">
                 <div>
                   <label className="block text-xs font-semibold text-[#F5F7FA] mb-1.5">
-                    Votre nom de domaine personnalisé (ex: sous-domaine)
+                    {language === "fr"
+                      ? "Votre nom de domaine personnalisé (ex: sous-domaine)"
+                      : "Your custom domain (e.g. subdomain)"}
                   </label>
                   <div className="flex flex-col sm:flex-row gap-2.5">
                     <input
@@ -632,7 +727,9 @@ export default function WorkspaceSettingsPage() {
                       onClick={handleCheckDns}
                       className="px-5 py-2.5 rounded-xl bg-neon-lime text-obsidian text-xs font-heading font-bold hover:bg-lime-hover transition-colors whitespace-nowrap"
                     >
-                      {dnsStatus === "checking" ? "Vérification en cours..." : "Vérifier le DNS"}
+                      {dnsStatus === "checking"
+                        ? (language === "fr" ? "Vérification en cours..." : "Checking DNS...")
+                        : (language === "fr" ? "Vérifier le DNS" : "Verify DNS")}
                     </button>
                   </div>
                 </div>
@@ -640,16 +737,18 @@ export default function WorkspaceSettingsPage() {
                 {/* Guide DNS */}
                 <div className="p-4 rounded-2xl bg-[#111827] border border-[#263247] space-y-3">
                   <p className="text-xs font-bold text-[#F5F7FA]">
-                    Instructions d'enregistrement DNS chez votre hébergeur (OVH, GoDaddy, Cloudflare, Namecheap) :
+                    {language === "fr"
+                      ? "Instructions d'enregistrement DNS chez votre hébergeur (OVH, GoDaddy, Cloudflare, Namecheap) :"
+                      : "DNS record instructions at your DNS provider (Cloudflare, GoDaddy, Namecheap, etc.):"}
                   </p>
 
                   <div className="overflow-x-auto">
                     <table className="w-full text-left text-xs font-mono">
                       <thead>
                         <tr className="text-[#64748B] border-b border-[#263247] text-[10px] uppercase">
-                          <th className="py-2">Type</th>
-                          <th className="py-2">Nom d'hôte / Sous-domaine</th>
-                          <th className="py-2">Valeur cible / CNAME</th>
+                          <th className="py-2">{language === "fr" ? "Type" : "Type"}</th>
+                          <th className="py-2">{language === "fr" ? "Nom d'hôte / Sous-domaine" : "Host / Subdomain"}</th>
+                          <th className="py-2">{language === "fr" ? "Valeur cible / CNAME" : "Target / CNAME"}</th>
                           <th className="py-2">TTL</th>
                         </tr>
                       </thead>
@@ -658,7 +757,7 @@ export default function WorkspaceSettingsPage() {
                           <td className="py-2.5 text-neon-lime font-bold">CNAME</td>
                           <td className="py-2.5">links</td>
                           <td className="py-2.5 text-signal-cyan">cname.blipzy.co</td>
-                          <td className="py-2.5 text-[#94A3B8]">Automatique (3600)</td>
+                          <td className="py-2.5 text-[#94A3B8]">{language === "fr" ? "Automatique (3600)" : "Automatic (3600)"}</td>
                         </tr>
                       </tbody>
                     </table>
@@ -671,10 +770,14 @@ export default function WorkspaceSettingsPage() {
                     <CheckCircle2 className="w-5 h-5 text-emerald-400 shrink-0" />
                     <div>
                       <p className="text-xs font-bold text-emerald-300">
-                        Domaine configuré et opérationnel !
+                        {language === "fr" ? "Domaine configuré et opérationnel !" : "Domain configured and active!"}
                       </p>
                       <p className="text-[11px] text-[#94A3B8]">
-                        Tous vos nouveaux liens courts et QR codes sont désormais générés sous <strong>{customDomain}</strong>.
+                        {language === "fr" ? (
+                          <>Tous vos nouveaux liens courts et QR codes sont désormais générés sous <strong>{customDomain}</strong>.</>
+                        ) : (
+                          <>All your new short links and QR codes are now generated under <strong>{customDomain}</strong>.</>
+                        )}
                       </p>
                     </div>
                   </div>
@@ -691,10 +794,14 @@ export default function WorkspaceSettingsPage() {
           <div className="flex items-center justify-between pb-4 border-b border-[#1B2535]">
             <div>
               <h2 className="text-sm font-heading font-bold text-[#F5F7FA]">
-                Limites et capacités selon votre forfait ({userPlan})
+                {language === "fr"
+                  ? `Limites et capacités selon votre forfait (${userPlan})`
+                  : `Limits and capacities for your plan (${userPlan})`}
               </h2>
               <p className="text-xs text-[#94A3B8] mt-0.5">
-                Rappel des règles de stockage, de rétention et des quotas fixés par le modèle économique Blipzy.
+                {language === "fr"
+                  ? "Rappel des règles de stockage, de rétention et des quotas fixés par le modèle économique Blipzy."
+                  : "Summary of storage limits, retention periods, and quotas set by the Blipzy model."}
               </p>
             </div>
           </div>
@@ -703,52 +810,70 @@ export default function WorkspaceSettingsPage() {
             {/* Liens & QR */}
             <div className="p-4 rounded-2xl bg-[#111827] border border-[#263247] space-y-1">
               <p className="text-[11px] font-semibold text-[#64748B] uppercase tracking-wider font-mono">
-                Liens courts &amp; QR
+                {language === "fr" ? "Liens courts & QR" : "Short Links & QR"}
               </p>
               <p className="text-lg font-heading font-bold text-[#F5F7FA]">
-                {isFreePlan ? "10 par mois" : isStarterPlan ? "100 par mois" : "Illimité"}
+                {isFreePlan
+                  ? (language === "fr" ? "10 par mois" : "10 per month")
+                  : isStarterPlan
+                  ? (language === "fr" ? "100 par mois" : "100 per month")
+                  : (language === "fr" ? "Illimité" : "Unlimited")}
               </p>
               <p className="text-[10px] text-[#94A3B8]">
-                {isFreePlan ? "Usage découverte" : isStarterPlan ? "Pour indépendants" : "Sans aucune restriction"}
+                {isFreePlan
+                  ? (language === "fr" ? "Usage découverte" : "Trial usage")
+                  : isStarterPlan
+                  ? (language === "fr" ? "Pour indépendants" : "For freelancers")
+                  : (language === "fr" ? "Sans aucune restriction" : "Without any limits")}
               </p>
             </div>
 
             {/* Fichiers & Stockage */}
             <div className="p-4 rounded-2xl bg-[#111827] border border-[#263247] space-y-1">
               <p className="text-[11px] font-semibold text-[#64748B] uppercase tracking-wider font-mono">
-                Taille max par fichier
+                {language === "fr" ? "Taille max par fichier" : "Max size per file"}
               </p>
               <p className="text-lg font-heading font-bold text-neon-lime">
                 {isFreePlan ? "25 Mo" : isStarterPlan ? "100 Mo" : isProPlan ? "500 Mo" : "1 024 Mo (1 Go)"}
               </p>
               <p className="text-[10px] text-[#94A3B8]">
-                PDF, images, archives et documents
+                {language === "fr" ? "PDF, images, archives et documents" : "PDF, images, archives, and docs"}
               </p>
             </div>
 
             {/* Rétention */}
             <div className="p-4 rounded-2xl bg-[#111827] border border-[#263247] space-y-1">
               <p className="text-[11px] font-semibold text-[#64748B] uppercase tracking-wider font-mono">
-                Rétention des fichiers
+                {language === "fr" ? "Rétention des fichiers" : "File retention"}
               </p>
               <p className="text-lg font-heading font-bold text-signal-cyan">
-                {isFreePlan ? "7 jours" : isStarterPlan ? "30 jours" : isProPlan ? "90 jours" : "365 jours (1 an)"}
+                {isFreePlan
+                  ? (language === "fr" ? "7 jours" : "7 days")
+                  : isStarterPlan
+                  ? (language === "fr" ? "30 jours" : "30 days")
+                  : isProPlan
+                  ? (language === "fr" ? "90 jours" : "90 days")
+                  : (language === "fr" ? "365 jours (1 an)" : "365 days (1 year)")}
               </p>
               <p className="text-[10px] text-[#94A3B8]">
-                Suppression automatique après délai
+                {language === "fr" ? "Suppression automatique après délai" : "Auto-deletion after period"}
               </p>
             </div>
 
             {/* Formulaires */}
             <div className="p-4 rounded-2xl bg-[#111827] border border-[#263247] space-y-1">
               <p className="text-[11px] font-semibold text-[#64748B] uppercase tracking-wider font-mono">
-                Formulaires actifs
+                {language === "fr" ? "Formulaires actifs" : "Active forms"}
               </p>
               <p className="text-lg font-heading font-bold text-purple-400">
-                {isFreePlan ? "1 formulaire" : isStarterPlan ? "5 formulaires" : "Illimité"}
+                {isFreePlan
+                  ? (language === "fr" ? "1 formulaire" : "1 form")
+                  : isStarterPlan
+                  ? (language === "fr" ? "5 formulaires" : "5 forms")
+                  : (language === "fr" ? "Illimité" : "Unlimited")}
               </p>
               <p className="text-[10px] text-[#94A3B8]">
-                Réponses et export CSV
+                {language === "fr" ? "Réponses et export CSV" : "Responses and CSV export"}
               </p>
             </div>
           </div>
@@ -761,10 +886,12 @@ export default function WorkspaceSettingsPage() {
           {/* Export de sauvegarde */}
           <div className="p-6 rounded-3xl bg-[#0D1320] border border-[#263247] space-y-4">
             <h2 className="text-sm font-heading font-bold text-[#F5F7FA]">
-              Exportation &amp; Sauvegarde de l'espace
+              {language === "fr" ? "Exportation & Sauvegarde de l'espace" : "Workspace Export & Backup"}
             </h2>
             <p className="text-xs text-[#94A3B8] leading-relaxed">
-              Téléchargez une archive JSON complète contenant la configuration de votre espace de travail, les métadonnées de vos liens courts, vos QR codes dynamiques et l'historique de vos formulaires.
+              {language === "fr"
+                ? "Téléchargez une archive JSON complète contenant la configuration de votre espace de travail, les métadonnées de vos liens courts, vos QR codes dynamiques et l'historique de vos formulaires."
+                : "Download a full JSON archive containing your workspace configuration, short links metadata, dynamic QR codes, and forms history."}
             </p>
 
             <button
@@ -772,31 +899,43 @@ export default function WorkspaceSettingsPage() {
               className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#111827] border border-[#263247] hover:border-neon-lime/40 text-xs font-heading font-semibold text-[#F5F7FA] transition-colors"
             >
               <Download className="w-4 h-4 text-neon-lime" />
-              <span>Exporter les données de l'espace (JSON)</span>
+              <span>{language === "fr" ? "Exporter les données de l'espace (JSON)" : "Export workspace data (JSON)"}</span>
             </button>
           </div>
 
           {/* Double Authentification */}
           <div className="p-6 rounded-3xl bg-[#0D1320] border border-[#263247] space-y-4">
             <h2 className="text-sm font-heading font-bold text-[#F5F7FA]">
-              Politique de sécurité &amp; Accès
+              {language === "fr" ? "Politique de sécurité & Accès" : "Security Policy & Access"}
             </h2>
             <p className="text-xs text-[#94A3B8] leading-relaxed">
-              Sécurisez les connexions des membres de votre espace de travail.
+              {language === "fr"
+                ? "Sécurisez les connexions des membres de votre espace de travail."
+                : "Secure login access for all members of your workspace."}
             </p>
 
             <div className="flex items-center justify-between p-4 rounded-2xl bg-[#111827] border border-[#263247]">
               <div>
                 <p className="text-xs font-semibold text-[#F5F7FA]">
-                  Exiger la double authentification (2FA) pour tous les collaborateurs
+                  {language === "fr"
+                    ? "Exiger la double authentification (2FA) pour tous les collaborateurs"
+                    : "Require two-factor authentication (2FA) for all collaborators"}
                 </p>
                 <p className="text-[11px] text-[#64748B] mt-0.5">
-                  Chaque membre devra utiliser une application TOTP (Google Authenticator) pour se connecter.
+                  {language === "fr"
+                    ? "Chaque membre devra utiliser une application TOTP (Google Authenticator) pour se connecter."
+                    : "Every member will need a TOTP application (Google Authenticator) to sign in."}
                 </p>
               </div>
               <input
                 type="checkbox"
-                onChange={() => showToast("Paramètre de sécurité 2FA actualisé !")}
+                onChange={() =>
+                  showToast(
+                    language === "fr"
+                      ? "Paramètre de sécurité 2FA actualisé !"
+                      : "2FA security setting updated!"
+                  )
+                }
                 className="w-4 h-4 rounded text-neon-lime bg-[#0D1320] border-[#263247] focus:ring-0 cursor-pointer"
               />
             </div>

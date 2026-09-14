@@ -36,9 +36,11 @@ import { parseQrContent, buildQrContent, ParsedQrFields } from "@/lib/qrParsers"
 import { QrTypeFields, getQrTypeMeta } from "@/components/dashboard/QrTypeFields";
 import { QrCodeCanvas } from "@/components/dashboard/QrCodeCanvas";
 import { downloadStyledQr } from "@/lib/styledQrDownload";
+import { useLanguage } from "@/lib/LanguageContext";
 
 export default function QRCodesPage() {
   const { showToast } = useDashboard();
+  const { dt, language } = useLanguage();
   const [qrCodes, setQrCodes] = useState<QrCodeItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
@@ -166,10 +168,10 @@ export default function QRCodesPage() {
             : q
         )
       );
-      showToast("QR Code mis à jour avec succès !", "success");
+      showToast(dt.qr.saveSuccess, "success");
       setEditingQr(null);
     } catch (err: any) {
-      showToast(err.message || "Erreur lors de la mise à jour du QR code.", "error");
+      showToast(err.message || dt.common.error, "error");
     } finally {
       setIsSavingEdit(false);
     }
@@ -193,13 +195,13 @@ export default function QRCodesPage() {
   }, []);
 
   const handleDelete = async (id: string, title: string) => {
-    if (!confirm(`Supprimer définitivement le QR Code « ${title} » ?`)) return;
+    if (!confirm(language === "fr" ? `Supprimer définitivement le QR Code « ${title} » ?` : `Permanently delete QR Code "${title}"?`)) return;
     try {
       await qrCodesApi.delete(id);
       setQrCodes((prev) => (Array.isArray(prev) ? prev.filter((q) => q.id !== id) : []));
-      showToast("QR code supprimé avec succès.", "success");
+      showToast(dt.qr.deleteSuccess, "success");
     } catch {
-      showToast("Erreur lors de la suppression.", "error");
+      showToast(dt.common.error, "error");
     }
   };
 
@@ -210,7 +212,7 @@ export default function QRCodesPage() {
 
     navigator.clipboard.writeText(url);
     setCopiedId(qr.id);
-    showToast("Lien copié dans le presse-papier !", "success");
+    showToast(dt.common.copied, "success");
     setTimeout(() => setCopiedId(null), 2500);
   };
 
@@ -232,9 +234,9 @@ export default function QRCodesPage() {
         format,
         size: 1024,
       });
-      showToast(`Téléchargement ${format.toUpperCase()} (HD 1024px) réussi !`, "success");
+      showToast(language === "fr" ? `Téléchargement ${format.toUpperCase()} (HD 1024px) réussi !` : `${format.toUpperCase()} (HD 1024px) downloaded successfully!`, "success");
     } catch {
-      showToast("Erreur lors du téléchargement.", "error");
+      showToast(dt.common.error, "error");
     }
   };
 
@@ -282,10 +284,10 @@ export default function QRCodesPage() {
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-6 border-b border-[#1B2535]">
         <div>
           <h1 className="text-2xl sm:text-3xl font-heading font-bold text-[#F5F7FA]">
-            QR Codes Intelligents
+            {dt.qr.title}
           </h1>
           <p className="text-xs sm:text-sm text-[#94A3B8] mt-1">
-            Générez, personnalisez et suivez vos QR Codes dynamiques multi-formats en temps réel.
+            {dt.qr.subtitle}
           </p>
         </div>
 
@@ -294,7 +296,7 @@ export default function QRCodesPage() {
           className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-neon-lime text-obsidian text-xs font-heading font-semibold hover:bg-lime-hover transition-colors shadow-[0_0_20px_rgba(199,255,0,0.2)]"
         >
           <Plus className="w-4 h-4 stroke-[2.5]" />
-          <span>Créer un QR Code</span>
+          <span>{dt.qr.newQrBtn}</span>
         </Link>
       </div>
 
@@ -305,7 +307,7 @@ export default function QRCodesPage() {
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#64748B]" />
           <input
             type="text"
-            placeholder="Rechercher un QR code, URL, texte..."
+            placeholder={dt.qr.searchPlaceholder}
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             className="w-full pl-9 pr-4 py-2 rounded-xl bg-[#0D1320] border border-[#263247] text-xs text-[#F5F7FA] placeholder-[#64748B] focus:outline-none focus:border-neon-lime/40"
@@ -324,7 +326,7 @@ export default function QRCodesPage() {
                   : "bg-[#0D1320] border border-[#263247] text-[#94A3B8] hover:text-[#F5F7FA]"
               }`}
             >
-              {t === "ALL" ? "Tous" : t}
+              {t === "ALL" ? dt.common.filterAll : t}
             </button>
           ))}
         </div>
@@ -334,7 +336,7 @@ export default function QRCodesPage() {
       {loading && (
         <div className="p-12 text-center rounded-3xl bg-[#0D1320] border border-[#263247]">
           <Loader2 className="w-8 h-8 text-neon-lime animate-spin mx-auto mb-3" />
-          <p className="text-xs text-[#94A3B8]">Chargement de vos QR codes...</p>
+          <p className="text-xs text-[#94A3B8]">{dt.common.loading}</p>
         </div>
       )}
 
@@ -346,10 +348,10 @@ export default function QRCodesPage() {
           </div>
           <div>
             <h3 className="font-heading font-bold text-base text-[#F5F7FA]">
-              {search || typeFilter !== "ALL" ? "Aucun QR code trouvé" : "Aucun QR Code créé pour le moment"}
+              {search || typeFilter !== "ALL" ? (language === "fr" ? "Aucun QR code trouvé" : "No QR code found") : dt.qr.emptyTitle}
             </h3>
             <p className="text-xs text-[#94A3B8] max-w-sm mx-auto mt-1">
-              Générez votre premier QR code dynamique pour vos cartes de visite, menus, connexions Wi-Fi ou liens de redirection.
+              {dt.qr.emptyDesc}
             </p>
           </div>
           <Link
@@ -357,7 +359,7 @@ export default function QRCodesPage() {
             className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-neon-lime text-obsidian text-xs font-semibold hover:bg-lime-hover transition-colors"
           >
             <Plus className="w-4 h-4 stroke-[2.5]" />
-            <span>Créer mon premier QR Code</span>
+            <span>{dt.qr.createFirst}</span>
           </Link>
         </div>
       )}
@@ -385,14 +387,14 @@ export default function QRCodesPage() {
                         }`}
                       />
                       <span className="text-[11px] font-semibold text-neon-lime uppercase tracking-wider">
-                        {qr.isDynamic ? "Dynamique" : "Statique"}
+                        {qr.isDynamic ? dt.qr.dynamic : dt.qr.static}
                       </span>
                     </div>
 
                     <div className="flex items-center gap-1.5">
                       {qr.hasPassword && (
                         <span className="px-2 py-0.5 rounded-lg bg-amber-500/15 border border-amber-500/30 text-[10px] text-amber-400 font-medium flex items-center gap-1">
-                          <Lock className="w-3 h-3" /> Protégé
+                          <Lock className="w-3 h-3" /> {dt.links.hasPasswordBadge}
                         </span>
                       )}
                       <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#111827] border border-[#263247] text-[10px] font-medium text-[#F5F7FA]">
@@ -437,7 +439,7 @@ export default function QRCodesPage() {
                       {qr.title}
                     </Link>
                     <div className="flex items-center justify-between mt-2 pt-2 border-t border-[#1B2535]">
-                      <span className="text-xs text-[#94A3B8]">Scans totaux</span>
+                      <span className="text-xs text-[#94A3B8]">{language === "fr" ? "Scans totaux" : "Total scans"}</span>
                       <span className="font-heading font-bold text-sm text-neon-lime">
                         {qr.scans?.toLocaleString() || 0}
                       </span>
@@ -450,7 +452,7 @@ export default function QRCodesPage() {
                   <button
                     onClick={() => handleCopyLink(qr)}
                     className="p-2 rounded-xl bg-[#111827] border border-[#263247] hover:border-neon-lime/40 text-xs text-[#F5F7FA] flex items-center gap-1.5 transition-colors"
-                    title="Copier le lien"
+                    title={dt.common.copy}
                   >
                     {copiedId === qr.id ? (
                       <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
@@ -476,7 +478,7 @@ export default function QRCodesPage() {
                   <Link
                     href={`/app/qr-codes/${qr.id}`}
                     className="p-2 rounded-xl bg-[#111827] border border-[#263247] hover:border-neon-lime/40 text-xs text-[#94A3B8] hover:text-[#F5F7FA] transition-colors"
-                    title="Statistiques"
+                    title={dt.common.details}
                   >
                     <BarChart2 className="w-3.5 h-3.5" />
                   </Link>
@@ -484,7 +486,7 @@ export default function QRCodesPage() {
                   <button
                     onClick={() => handleOpenEdit(qr)}
                     className="p-2 rounded-xl bg-[#111827] border border-[#263247] hover:border-neon-lime/40 text-xs text-[#94A3B8] hover:text-neon-lime transition-colors cursor-pointer"
-                    title="Modifier le QR Code"
+                    title={dt.common.edit}
                   >
                     <Edit3 className="w-3.5 h-3.5" />
                   </button>
@@ -492,7 +494,7 @@ export default function QRCodesPage() {
                   <button
                     onClick={() => handleDelete(qr.id, qr.title)}
                     className="p-2 rounded-xl text-[#64748B] hover:text-[#EF4444] hover:bg-[#EF4444]/10 transition-colors"
-                    title="Supprimer"
+                    title={dt.common.delete}
                   >
                     <Trash2 className="w-3.5 h-3.5" />
                   </button>
@@ -521,7 +523,7 @@ export default function QRCodesPage() {
                       <div>
                         <div className="flex items-center gap-2 flex-wrap">
                           <h3 className="font-heading font-bold text-base text-[#F5F7FA]">
-                            Modifier le QR Code
+                            {dt.qr.editModalTitle}
                           </h3>
                           <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider border ${typeMeta.color}`}>
                             {typeMeta.label}
@@ -531,7 +533,7 @@ export default function QRCodesPage() {
                               ? "bg-neon-lime/15 text-neon-lime border border-neon-lime/30"
                               : "bg-blue-500/15 text-blue-400 border border-blue-500/30"
                           }`}>
-                            {editingQr.isDynamic ? "Dynamique" : "Statique"}
+                            {editingQr.isDynamic ? dt.qr.dynamic : dt.qr.static}
                           </span>
                         </div>
                         <p className="text-[11px] text-[#64748B]">
@@ -553,7 +555,7 @@ export default function QRCodesPage() {
                       <div className="md:col-span-2 space-y-3.5">
                         <div>
                           <label className="block text-xs font-semibold text-[#94A3B8] mb-1">
-                            Titre du QR Code <span className="text-neon-lime">*</span>
+                            {dt.links.titleLabel} <span className="text-neon-lime">*</span>
                           </label>
                           <input
                             type="text"
@@ -561,7 +563,7 @@ export default function QRCodesPage() {
                             value={editingQr.title}
                             onChange={(e) => setEditingQr({ ...editingQr, title: e.target.value })}
                             className="w-full px-3.5 py-2 rounded-xl bg-[#111827] border border-[#263247] text-xs text-[#F5F7FA] focus:outline-none focus:border-neon-lime/40"
-                            placeholder="Nom du QR Code"
+                            placeholder={language === "fr" ? "Nom du QR Code" : "QR Code name"}
                           />
                         </div>
 
@@ -570,11 +572,11 @@ export default function QRCodesPage() {
                           <div className="flex items-center justify-between pb-2 border-b border-[#1E293B]">
                             <span className="text-[11px] font-semibold text-[#94A3B8] uppercase tracking-wider flex items-center gap-1.5">
                               <TypeIcon className="w-3.5 h-3.5 text-neon-lime" />
-                              Configuration {typeMeta.label}
+                              {language === "fr" ? `Configuration ${typeMeta.label}` : `${typeMeta.label} Configuration`}
                             </span>
                             {editingQr.isDynamic && editingQr.type === "URL" && (
                               <span className="text-[10px] text-neon-lime">
-                                Redirection instantanée
+                                {dt.links.directRedirect}
                               </span>
                             )}
                           </div>
@@ -590,7 +592,7 @@ export default function QRCodesPage() {
                         <div className="grid grid-cols-2 gap-3">
                           <div>
                             <label className="block text-xs font-semibold text-[#94A3B8] mb-1">
-                              Couleur Premier plan
+                              {dt.qr.foregroundLabel}
                             </label>
                             <div className="flex items-center gap-2 p-1.5 rounded-xl bg-[#111827] border border-[#263247]">
                               <input
@@ -605,7 +607,7 @@ export default function QRCodesPage() {
 
                           <div>
                             <label className="block text-xs font-semibold text-[#94A3B8] mb-1">
-                              Couleur d'arrière-plan
+                              {dt.qr.backgroundLabel}
                             </label>
                             <div className="flex items-center gap-2 p-1.5 rounded-xl bg-[#111827] border border-[#263247]">
                               <input
@@ -623,34 +625,34 @@ export default function QRCodesPage() {
                         <div className="grid grid-cols-2 gap-3">
                           <div>
                             <label className="block text-xs font-semibold text-[#94A3B8] mb-1">
-                              Style des points
+                              {dt.qr.dotStyleLabel}
                             </label>
                             <select
                               value={editingQr.dotStyle}
                               onChange={(e) => setEditingQr({ ...editingQr, dotStyle: e.target.value })}
                               className="w-full px-3 py-2 rounded-xl bg-[#111827] border border-[#263247] text-xs text-[#F5F7FA] focus:outline-none focus:border-neon-lime/40"
                             >
-                              <option value="square">Carré (Classique)</option>
-                              <option value="dots">Points ronds</option>
-                              <option value="rounded">Coins arrondis</option>
-                              <option value="classy">Élégant (Classy)</option>
-                              <option value="classy-rounded">Classy Arrondi</option>
-                              <option value="extra-rounded">Extra Arrondi</option>
+                              <option value="square">{language === "fr" ? "Carré (Classique)" : "Square (Classic)"}</option>
+                              <option value="dots">{language === "fr" ? "Points ronds" : "Round dots"}</option>
+                              <option value="rounded">{language === "fr" ? "Coins arrondis" : "Rounded corners"}</option>
+                              <option value="classy">{language === "fr" ? "Élégant (Classy)" : "Classy"}</option>
+                              <option value="classy-rounded">{language === "fr" ? "Classy Arrondi" : "Classy Rounded"}</option>
+                              <option value="extra-rounded">{language === "fr" ? "Extra Arrondi" : "Extra Rounded"}</option>
                             </select>
                           </div>
 
                           <div>
                             <label className="block text-xs font-semibold text-[#94A3B8] mb-1">
-                              Style des coins
+                              {dt.qr.cornerStyleLabel}
                             </label>
                             <select
                               value={editingQr.cornerStyle}
                               onChange={(e) => setEditingQr({ ...editingQr, cornerStyle: e.target.value })}
                               className="w-full px-3 py-2 rounded-xl bg-[#111827] border border-[#263247] text-xs text-[#F5F7FA] focus:outline-none focus:border-neon-lime/40"
                             >
-                              <option value="square">Carré</option>
-                              <option value="dot">Point circulaire</option>
-                              <option value="extra-rounded">Extra Arrondi</option>
+                              <option value="square">{language === "fr" ? "Carré" : "Square"}</option>
+                              <option value="dot">{language === "fr" ? "Point circulaire" : "Circle dot"}</option>
+                              <option value="extra-rounded">{language === "fr" ? "Extra Arrondi" : "Extra Rounded"}</option>
                             </select>
                           </div>
                         </div>
@@ -662,15 +664,15 @@ export default function QRCodesPage() {
                               <Lock className="w-4 h-4 text-neon-lime shrink-0" />
                               <div>
                                 <div className="text-xs font-semibold text-[#F5F7FA] flex items-center gap-2">
-                                  <span>Protection par mot de passe</span>
+                                  <span>{dt.links.passwordProtection}</span>
                                   {editingQr.hasPassword && (
                                     <span className="px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-500/30 text-[10px] text-amber-400 font-medium">
-                                      Actif
+                                      {dt.common.active}
                                     </span>
                                   )}
                                 </div>
                                 <p className="text-[11px] text-[#64748B]">
-                                  Exiger un code secret pour déverrouiller le contenu lors du scan
+                                  {language === "fr" ? "Exiger un code secret pour déverrouiller le contenu lors du scan" : "Require a secret code to unlock content when scanned"}
                                 </p>
                               </div>
                             </div>
@@ -693,8 +695,8 @@ export default function QRCodesPage() {
                             <div className="pt-2 border-t border-[#1E293B] space-y-1.5 animate-in fade-in duration-200">
                               <label className="block text-xs font-semibold text-[#94A3B8]">
                                 {editingQr.hasPassword
-                                  ? "Nouveau mot de passe (laisser vide pour conserver l'actuel)"
-                                  : "Définir le mot de passe secret *"}
+                                  ? dt.links.passwordHint
+                                  : (language === "fr" ? "Définir le mot de passe secret *" : "Set secret password *")}
                               </label>
                               <div className="relative">
                                 <input
@@ -703,8 +705,8 @@ export default function QRCodesPage() {
                                   onChange={(e) => setNewPassword(e.target.value)}
                                   placeholder={
                                     editingQr.hasPassword
-                                      ? "•••••••••••• (Inchangé)"
-                                      : "Ex: Secret2026@"
+                                      ? (language === "fr" ? "•••••••••••• (Inchangé)" : "•••••••••••• (Unchanged)")
+                                      : dt.links.passwordPlaceholder
                                   }
                                   className="w-full px-3.5 py-2.5 rounded-xl bg-[#111827] border border-[#263247] text-xs text-[#F5F7FA] focus:outline-none focus:border-neon-lime pr-10 font-mono placeholder-[#64748B]"
                                 />
@@ -712,14 +714,16 @@ export default function QRCodesPage() {
                                   type="button"
                                   onClick={() => setShowPasswordInput(!showPasswordInput)}
                                   className="absolute right-3 top-1/2 -translate-y-1/2 text-[#94A3B8] hover:text-[#F5F7FA] transition-colors cursor-pointer"
-                                  title={showPasswordInput ? "Masquer" : "Afficher"}
+                                  title={showPasswordInput ? (language === "fr" ? "Masquer" : "Hide") : (language === "fr" ? "Afficher" : "Show")}
                                 >
                                   {showPasswordInput ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                                 </button>
                               </div>
                               {editingQr.hasPassword && (
                                 <p className="text-[10px] text-[#64748B]">
-                                  Le QR Code est actuellement protégé. Pour supprimer la protection, désactivez l&apos;interrupteur ci-dessus.
+                                  {language === "fr"
+                                    ? "Le QR Code est actuellement protégé. Pour supprimer la protection, désactivez l'interrupteur ci-dessus."
+                                    : "QR Code is currently protected. To remove protection, turn off switch above."}
                                 </p>
                               )}
                             </div>
@@ -734,7 +738,7 @@ export default function QRCodesPage() {
                               onChange={(e) => setEditingQr({ ...editingQr, isActive: e.target.checked })}
                               className="w-4 h-4 rounded bg-[#111827] border-[#263247] text-neon-lime focus:ring-0 cursor-pointer"
                             />
-                            <span>QR Code actif (décocher pour désactiver temporairement)</span>
+                            <span>{language === "fr" ? "QR Code actif (décocher pour désactiver temporairement)" : "Active QR Code (uncheck to temporarily disable)"}</span>
                           </label>
                         </div>
                       </div>
@@ -742,7 +746,7 @@ export default function QRCodesPage() {
                       {/* Live Preview */}
                       <div className="flex flex-col items-center justify-center p-4 rounded-2xl bg-[#111827] border border-[#263247]/70 text-center space-y-3">
                         <span className="text-[10px] font-mono text-[#64748B] uppercase tracking-wider">
-                          Aperçu en direct
+                          {language === "fr" ? "Aperçu en direct" : "Live Preview"}
                         </span>
                         <div
                           className="p-3 rounded-2xl flex items-center justify-center shadow-inner"
@@ -765,7 +769,7 @@ export default function QRCodesPage() {
                         </div>
                         <div className="space-y-1 w-full">
                           <span className="inline-block px-2 py-0.5 rounded text-[10px] font-semibold text-[#F5F7FA] bg-[#090D16] border border-[#263247]">
-                            {editingQr.isDynamic ? "QR Code Dynamique" : "QR Code Statique"}
+                            {editingQr.isDynamic ? dt.qr.dynamic : dt.qr.static}
                           </span>
                           <p className="text-[10px] text-[#64748B] truncate max-w-full px-2" title={editingQr.content}>
                             {editingQr.content}
@@ -781,7 +785,7 @@ export default function QRCodesPage() {
                         disabled={isSavingEdit}
                         className="px-4 py-2 rounded-xl bg-[#111827] hover:bg-[#151C2B] text-xs font-semibold text-[#94A3B8] hover:text-[#F5F7FA] transition-colors"
                       >
-                        Annuler
+                        {dt.common.cancel}
                       </button>
                       <button
                         type="submit"
@@ -791,7 +795,7 @@ export default function QRCodesPage() {
                         {isSavingEdit ? (
                           <Loader2 className="w-3.5 h-3.5 animate-spin" />
                         ) : null}
-                        <span>Enregistrer les modifications</span>
+                        <span>{dt.common.save}</span>
                       </button>
                     </div>
                   </form>

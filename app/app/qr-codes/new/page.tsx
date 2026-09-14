@@ -31,6 +31,7 @@ import {
   EyeOff,
 } from "lucide-react";
 import { useDashboard } from "@/lib/DashboardContext";
+import { useLanguage } from "@/lib/LanguageContext";
 import {
   qrCodesApi,
   qrContentBuilders,
@@ -58,6 +59,7 @@ const COLOR_PRESETS: ColorPreset[] = [
 export default function NewQRCodePage() {
   const router = useRouter();
   const { showToast } = useDashboard();
+  const { language, dt } = useLanguage();
   const qrRef = useRef<QrCodeCanvasHandle>(null);
 
   const [title, setTitle] = useState("");
@@ -121,7 +123,7 @@ export default function NewQRCodePage() {
     const file = e.target.files?.[0];
     if (!file) return;
     if (file.size > 2 * 1024 * 1024) {
-      showToast("L'image ne doit pas dépasser 2 Mo.", "error");
+      showToast(language === "fr" ? "L'image ne doit pas dépasser 2 Mo." : "Image must not exceed 2 MB.", "error");
       return;
     }
     const reader = new FileReader();
@@ -129,7 +131,12 @@ export default function NewQRCodePage() {
       const res = event.target?.result as string;
       setLogoUrl(res);
       setErrorCorrection("H"); // Upgrade error correction for readability
-      showToast("Logo ajouté ! Tolérance réglée sur Haute (30%)", "success");
+      showToast(
+        language === "fr"
+          ? "Logo ajouté ! Tolérance réglée sur Haute (30%)"
+          : "Logo added! Error correction set to High (30%)",
+        "success"
+      );
     };
     reader.readAsDataURL(file);
   };
@@ -143,17 +150,17 @@ export default function NewQRCodePage() {
       case "URL":
         return url.trim() || "https://blipzy-ecru.vercel.app";
       case "TEXT":
-        return text.trim() || "Scanné avec Blipzy !";
+        return text.trim() || (language === "fr" ? "Scanné avec Blipzy !" : "Scanned with Blipzy!");
       case "WIFI":
         return qrContentBuilders.wifi({
-          ssid: wifiSsid.trim() || "MonWiFi",
+          ssid: wifiSsid.trim() || (language === "fr" ? "MonWiFi" : "MyWiFi"),
           password: wifiPassword,
           encryption: wifiEncryption,
           hidden: wifiHidden,
         });
       case "VCARD":
         return qrContentBuilders.vcard({
-          firstName: vcardFirst.trim() || "Jean",
+          firstName: vcardFirst.trim() || (language === "fr" ? "Jean" : "John"),
           lastName: vcardLast.trim(),
           phone: vcardPhone.trim(),
           email: vcardEmail.trim(),
@@ -205,6 +212,7 @@ export default function NewQRCodePage() {
     phoneNumber,
     smsPhone,
     smsMessage,
+    language,
   ]);
 
   const handleDownloadPreview = async (format: "png" | "svg") => {
@@ -222,9 +230,14 @@ export default function NewQRCodePage() {
         format,
         size: 1024,
       });
-      showToast(`Téléchargement ${format.toUpperCase()} (HD 1024px) démarré !`, "success");
+      showToast(
+        language === "fr"
+          ? `Téléchargement ${format.toUpperCase()} (HD 1024px) démarré !`
+          : `${format.toUpperCase()} HD (1024px) download started!`,
+        "success"
+      );
     } catch {
-      showToast("Erreur lors du téléchargement.", "error");
+      showToast(language === "fr" ? "Erreur lors du téléchargement." : "Download failed.", "error");
     }
   };
 
@@ -275,15 +288,15 @@ export default function NewQRCodePage() {
       setIsSubmitting(true);
       const created = await qrCodesApi.create(payload);
       const createdId = created?.id || (created as any)?.qr?.id;
-      showToast("QR Code créé avec succès !", "success");
+      showToast(language === "fr" ? "QR Code créé avec succès !" : "QR Code created successfully!", "success");
       if (createdId) {
         router.push(`/app/qr-codes/${createdId}`);
       } else {
         router.push("/app/qr-codes");
       }
     } catch (err: any) {
-      setErrorMessage(err?.message || "Impossible de générer le QR Code.");
-      showToast(err?.message || "Erreur de création.", "error");
+      setErrorMessage(err?.message || (language === "fr" ? "Impossible de générer le QR Code." : "Unable to generate QR Code."));
+      showToast(err?.message || (language === "fr" ? "Erreur de création." : "Creation error."), "error");
     } finally {
       setIsSubmitting(false);
     }
@@ -296,16 +309,18 @@ export default function NewQRCodePage() {
         href="/app/qr-codes"
         className="inline-flex items-center gap-2 text-xs font-medium text-[#94A3B8] hover:text-[#F5F7FA] transition-colors"
       >
-        <ArrowLeft className="w-3.5 h-3.5" /> Retour aux QR Codes
+        <ArrowLeft className="w-3.5 h-3.5" /> {language === "fr" ? "Retour aux QR Codes" : "Back to QR Codes"}
       </Link>
 
       {/* Header */}
       <div>
         <h1 className="text-2xl sm:text-3xl font-heading font-bold text-[#F5F7FA]">
-          Créer un QR Code Ultra-Personnalisé
+          {language === "fr" ? "Créer un QR Code Ultra-Personnalisé" : "Create a Custom QR Code"}
         </h1>
         <p className="text-xs sm:text-sm text-[#94A3B8] mt-1">
-          Sélectionnez le type de contenu, appliquez votre style de marque et générez des QR codes scannables haute performance.
+          {language === "fr"
+            ? "Sélectionnez le type de contenu, appliquez votre style de marque et générez des QR codes scannables haute performance."
+            : "Select content type, apply your brand style, and generate high-performance scannable QR codes."}
         </p>
       </div>
 
@@ -324,19 +339,59 @@ export default function NewQRCodePage() {
           <div className="p-6 rounded-3xl bg-[#0D1320] border border-[#263247] space-y-4">
             <h2 className="text-sm font-heading font-bold text-[#F5F7FA] flex items-center gap-2">
               <span className="w-6 h-6 rounded-lg bg-neon-lime/10 text-neon-lime flex items-center justify-center text-xs font-bold">1</span>
-              Type de contenu
+              {language === "fr" ? "Type de contenu" : "Content Type"}
             </h2>
 
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
               {[
-                { id: "URL", label: "Lien Web", icon: Globe, desc: "Site web, court" },
-                { id: "TEXT", label: "Texte", icon: FileText, desc: "Message simple" },
-                { id: "WIFI", label: "Wi-Fi", icon: Wifi, desc: "Connexion directe" },
-                { id: "VCARD", label: "vCard", icon: Contact, desc: "Carte de visite" },
-                { id: "WHATSAPP", label: "WhatsApp", icon: MessageCircle, desc: "Message direct" },
-                { id: "EMAIL", label: "Email", icon: Mail, desc: "Envoi pré-rempli" },
-                { id: "PHONE", label: "Téléphone", icon: Phone, desc: "Appel direct" },
-                { id: "SMS", label: "SMS", icon: MessageSquare, desc: "Texte par SMS" },
+                {
+                  id: "URL",
+                  label: language === "fr" ? "Lien Web" : "Web Link",
+                  icon: Globe,
+                  desc: language === "fr" ? "Site web, court" : "Website, short URL",
+                },
+                {
+                  id: "TEXT",
+                  label: language === "fr" ? "Texte" : "Text",
+                  icon: FileText,
+                  desc: language === "fr" ? "Message simple" : "Plain text message",
+                },
+                {
+                  id: "WIFI",
+                  label: "Wi-Fi",
+                  icon: Wifi,
+                  desc: language === "fr" ? "Connexion directe" : "Direct Wi-Fi join",
+                },
+                {
+                  id: "VCARD",
+                  label: "vCard",
+                  icon: Contact,
+                  desc: language === "fr" ? "Carte de visite" : "Contact card",
+                },
+                {
+                  id: "WHATSAPP",
+                  label: "WhatsApp",
+                  icon: MessageCircle,
+                  desc: language === "fr" ? "Message direct" : "Direct chat",
+                },
+                {
+                  id: "EMAIL",
+                  label: language === "fr" ? "Email" : "Email",
+                  icon: Mail,
+                  desc: language === "fr" ? "Envoi pré-rempli" : "Pre-filled email",
+                },
+                {
+                  id: "PHONE",
+                  label: language === "fr" ? "Téléphone" : "Phone",
+                  icon: Phone,
+                  desc: language === "fr" ? "Appel direct" : "Direct phone call",
+                },
+                {
+                  id: "SMS",
+                  label: "SMS",
+                  icon: MessageSquare,
+                  desc: language === "fr" ? "Texte par SMS" : "Send SMS message",
+                },
               ].map((item) => {
                 const Icon = item.icon;
                 const isSelected = selectedType === item.id;
@@ -345,7 +400,7 @@ export default function NewQRCodePage() {
                     key={item.id}
                     type="button"
                     onClick={() => setSelectedType(item.id as QrCodeType)}
-                    className={`p-3 rounded-2xl border text-left flex flex-col justify-between transition-all ${
+                    className={`p-3 rounded-2xl border text-left flex flex-col justify-between transition-all cursor-pointer ${
                       isSelected
                         ? "bg-neon-lime/10 border-neon-lime text-[#F5F7FA] shadow-[0_0_15px_rgba(199,255,0,0.15)]"
                         : "bg-[#111827] border-[#263247] text-[#94A3B8] hover:border-[#374763] hover:text-[#F5F7FA]"
@@ -366,17 +421,21 @@ export default function NewQRCodePage() {
           <div className="p-6 rounded-3xl bg-[#0D1320] border border-[#263247] space-y-4">
             <h2 className="text-sm font-heading font-bold text-[#F5F7FA] flex items-center gap-2">
               <span className="w-6 h-6 rounded-lg bg-neon-lime/10 text-neon-lime flex items-center justify-center text-xs font-bold">2</span>
-              Informations du QR Code
+              {language === "fr" ? "Informations du QR Code" : "QR Code Details"}
             </h2>
 
             <div>
               <label className="block text-xs font-semibold text-[#F5F7FA] mb-1.5">
-                Nom du QR Code <span className="text-neon-lime">*</span>
+                {language === "fr" ? "Nom du QR Code" : "QR Code Name"} <span className="text-neon-lime">*</span>
               </label>
               <input
                 type="text"
                 required
-                placeholder="ex: Carte de visite PDG, Wi-Fi Salle de Réunion, Promo Instagram"
+                placeholder={
+                  language === "fr"
+                    ? "ex: Carte de visite PDG, Wi-Fi Salle de Réunion, Promo Instagram"
+                    : "e.g. CEO Business Card, Meeting Room Wi-Fi, Instagram Promo"
+                }
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 className="w-full px-3.5 py-2.5 rounded-xl bg-[#111827] border border-[#263247] text-xs text-[#F5F7FA] placeholder-[#64748B] focus:outline-none focus:border-neon-lime"
@@ -387,11 +446,17 @@ export default function NewQRCodePage() {
             <div className="p-4 rounded-2xl bg-[#111827] border border-[#263247] flex items-center justify-between">
               <div>
                 <div className="flex items-center gap-2">
-                  <span className="text-xs font-semibold text-[#F5F7FA]">QR Code Dynamique</span>
-                  <span className="px-2 py-0.5 rounded-full bg-neon-lime/20 text-neon-lime text-[10px] font-bold">Recommandé</span>
+                  <span className="text-xs font-semibold text-[#F5F7FA]">
+                    {language === "fr" ? "QR Code Dynamique" : "Dynamic QR Code"}
+                  </span>
+                  <span className="px-2 py-0.5 rounded-full bg-neon-lime/20 text-neon-lime text-[10px] font-bold">
+                    {language === "fr" ? "Recommandé" : "Recommended"}
+                  </span>
                 </div>
                 <p className="text-[11px] text-[#94A3B8] mt-0.5">
-                  Permet de modifier le lien après impression et d'enregistrer chaque scan (statistiques complètes).
+                  {language === "fr"
+                    ? "Permet de modifier le lien après impression et d'enregistrer chaque scan (statistiques complètes)."
+                    : "Allows changing destination URL after printing and tracks every scan with rich analytics."}
                 </p>
               </div>
               <label className="relative inline-flex items-center cursor-pointer">
@@ -409,7 +474,7 @@ export default function NewQRCodePage() {
             {selectedType === "URL" && (
               <div>
                 <label className="block text-xs font-semibold text-[#F5F7FA] mb-1.5">
-                  URL cible <span className="text-neon-lime">*</span>
+                  {language === "fr" ? "URL cible" : "Target URL"} <span className="text-neon-lime">*</span>
                 </label>
                 <input
                   type="url"
@@ -425,12 +490,16 @@ export default function NewQRCodePage() {
             {selectedType === "TEXT" && (
               <div>
                 <label className="block text-xs font-semibold text-[#F5F7FA] mb-1.5">
-                  Texte à afficher <span className="text-neon-lime">*</span>
+                  {language === "fr" ? "Texte à afficher" : "Text to Display"} <span className="text-neon-lime">*</span>
                 </label>
                 <textarea
                   rows={4}
                   required
-                  placeholder="Entrez votre message ou vos instructions ici..."
+                  placeholder={
+                    language === "fr"
+                      ? "Entrez votre message ou vos instructions ici..."
+                      : "Enter your message or instructions here..."
+                  }
                   value={text}
                   onChange={(e) => setText(e.target.value)}
                   className="w-full px-3.5 py-2.5 rounded-xl bg-[#111827] border border-[#263247] text-xs text-[#F5F7FA] placeholder-[#64748B] focus:outline-none focus:border-neon-lime resize-none"
@@ -443,7 +512,7 @@ export default function NewQRCodePage() {
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
                     <label className="block text-xs font-semibold text-[#F5F7FA] mb-1.5">
-                      Nom du réseau (SSID) <span className="text-neon-lime">*</span>
+                      {language === "fr" ? "Nom du réseau (SSID)" : "Network Name (SSID)"} <span className="text-neon-lime">*</span>
                     </label>
                     <input
                       type="text"
@@ -456,11 +525,11 @@ export default function NewQRCodePage() {
                   </div>
                   <div>
                     <label className="block text-xs font-semibold text-[#F5F7FA] mb-1.5">
-                      Mot de passe
+                      {language === "fr" ? "Mot de passe" : "Password"}
                     </label>
                     <input
                       type="text"
-                      placeholder="Mot de passe du Wi-Fi"
+                      placeholder={language === "fr" ? "Mot de passe du Wi-Fi" : "Wi-Fi Password"}
                       value={wifiPassword}
                       onChange={(e) => setWifiPassword(e.target.value)}
                       className="w-full px-3.5 py-2.5 rounded-xl bg-[#111827] border border-[#263247] text-xs text-[#F5F7FA] placeholder-[#64748B] focus:outline-none focus:border-neon-lime"
@@ -470,7 +539,7 @@ export default function NewQRCodePage() {
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
                     <label className="block text-xs font-semibold text-[#F5F7FA] mb-1.5">
-                      Type de chiffrement
+                      {language === "fr" ? "Type de chiffrement" : "Encryption Type"}
                     </label>
                     <select
                       value={wifiEncryption}
@@ -479,7 +548,7 @@ export default function NewQRCodePage() {
                     >
                       <option value="WPA">WPA / WPA2 / WPA3</option>
                       <option value="WEP">WEP</option>
-                      <option value="nopass">Aucun (Réseau ouvert)</option>
+                      <option value="nopass">{language === "fr" ? "Aucun (Réseau ouvert)" : "None (Open network)"}</option>
                     </select>
                   </div>
                   <div className="flex items-center gap-2 pt-6">
@@ -491,7 +560,7 @@ export default function NewQRCodePage() {
                       className="w-4 h-4 rounded text-neon-lime bg-[#111827] border-[#263247] focus:ring-0"
                     />
                     <label htmlFor="wifiHidden" className="text-xs text-[#F5F7FA] cursor-pointer">
-                      Réseau masqué (SSID caché)
+                      {language === "fr" ? "Réseau masqué (SSID caché)" : "Hidden Network (Hidden SSID)"}
                     </label>
                   </div>
                 </div>
@@ -503,7 +572,7 @@ export default function NewQRCodePage() {
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
                     <label className="block text-xs font-semibold text-[#F5F7FA] mb-1.5">
-                      Prénom <span className="text-neon-lime">*</span>
+                      {language === "fr" ? "Prénom" : "First Name"} <span className="text-neon-lime">*</span>
                     </label>
                     <input
                       type="text"
@@ -515,7 +584,9 @@ export default function NewQRCodePage() {
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-semibold text-[#F5F7FA] mb-1.5">Nom</label>
+                    <label className="block text-xs font-semibold text-[#F5F7FA] mb-1.5">
+                      {language === "fr" ? "Nom" : "Last Name"}
+                    </label>
                     <input
                       type="text"
                       placeholder="Dupont"
@@ -527,7 +598,9 @@ export default function NewQRCodePage() {
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-xs font-semibold text-[#F5F7FA] mb-1.5">Téléphone</label>
+                    <label className="block text-xs font-semibold text-[#F5F7FA] mb-1.5">
+                      {language === "fr" ? "Téléphone" : "Phone"}
+                    </label>
                     <input
                       type="tel"
                       placeholder="+229 97 00 00 00"
@@ -549,7 +622,9 @@ export default function NewQRCodePage() {
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                   <div>
-                    <label className="block text-xs font-semibold text-[#F5F7FA] mb-1.5">Entreprise</label>
+                    <label className="block text-xs font-semibold text-[#F5F7FA] mb-1.5">
+                      {language === "fr" ? "Entreprise" : "Company"}
+                    </label>
                     <input
                       type="text"
                       placeholder="Acme Corp"
@@ -559,17 +634,21 @@ export default function NewQRCodePage() {
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-semibold text-[#F5F7FA] mb-1.5">Poste / Fonction</label>
+                    <label className="block text-xs font-semibold text-[#F5F7FA] mb-1.5">
+                      {language === "fr" ? "Poste / Fonction" : "Job Title"}
+                    </label>
                     <input
                       type="text"
-                      placeholder="Directeur Général"
+                      placeholder="CEO"
                       value={vcardTitle}
                       onChange={(e) => setVcardTitle(e.target.value)}
                       className="w-full px-3.5 py-2.5 rounded-xl bg-[#111827] border border-[#263247] text-xs text-[#F5F7FA] placeholder-[#64748B] focus:outline-none focus:border-neon-lime"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-semibold text-[#F5F7FA] mb-1.5">Site Web</label>
+                    <label className="block text-xs font-semibold text-[#F5F7FA] mb-1.5">
+                      {language === "fr" ? "Site Web" : "Website"}
+                    </label>
                     <input
                       type="url"
                       placeholder="https://monsite.com"
@@ -586,12 +665,12 @@ export default function NewQRCodePage() {
               <div className="space-y-3">
                 <div>
                   <label className="block text-xs font-semibold text-[#F5F7FA] mb-1.5">
-                    Numéro WhatsApp avec indicatif <span className="text-neon-lime">*</span>
+                    {language === "fr" ? "Numéro WhatsApp avec indicatif" : "WhatsApp Number with Country Code"} <span className="text-neon-lime">*</span>
                   </label>
                   <input
                     type="tel"
                     required
-                    placeholder="+22997000000 ou 22997000000"
+                    placeholder="+22997000000"
                     value={waPhone}
                     onChange={(e) => setWaPhone(e.target.value)}
                     className="w-full px-3.5 py-2.5 rounded-xl bg-[#111827] border border-[#263247] text-xs text-[#F5F7FA] placeholder-[#64748B] focus:outline-none focus:border-neon-lime"
@@ -599,11 +678,15 @@ export default function NewQRCodePage() {
                 </div>
                 <div>
                   <label className="block text-xs font-semibold text-[#F5F7FA] mb-1.5">
-                    Message pré-rempli (optionnel)
+                    {language === "fr" ? "Message pré-rempli (optionnel)" : "Pre-filled message (optional)"}
                   </label>
                   <textarea
                     rows={3}
-                    placeholder="Bonjour, je souhaite des informations sur vos services..."
+                    placeholder={
+                      language === "fr"
+                        ? "Bonjour, je souhaite des informations sur vos services..."
+                        : "Hello, I would like more information about your services..."
+                    }
                     value={waMessage}
                     onChange={(e) => setWaMessage(e.target.value)}
                     className="w-full px-3.5 py-2.5 rounded-xl bg-[#111827] border border-[#263247] text-xs text-[#F5F7FA] placeholder-[#64748B] focus:outline-none focus:border-neon-lime resize-none"
@@ -616,7 +699,7 @@ export default function NewQRCodePage() {
               <div className="space-y-3">
                 <div>
                   <label className="block text-xs font-semibold text-[#F5F7FA] mb-1.5">
-                    Adresse email destinataire <span className="text-neon-lime">*</span>
+                    {language === "fr" ? "Adresse email destinataire" : "Recipient Email Address"} <span className="text-neon-lime">*</span>
                   </label>
                   <input
                     type="email"
@@ -628,20 +711,24 @@ export default function NewQRCodePage() {
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-[#F5F7FA] mb-1.5">Objet de l'email</label>
+                  <label className="block text-xs font-semibold text-[#F5F7FA] mb-1.5">
+                    {language === "fr" ? "Objet de l'email" : "Email Subject"}
+                  </label>
                   <input
                     type="text"
-                    placeholder="Demande de devis"
+                    placeholder={language === "fr" ? "Demande de contact" : "Contact Inquiry"}
                     value={mailSubject}
                     onChange={(e) => setMailSubject(e.target.value)}
                     className="w-full px-3.5 py-2.5 rounded-xl bg-[#111827] border border-[#263247] text-xs text-[#F5F7FA] placeholder-[#64748B] focus:outline-none focus:border-neon-lime"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-[#F5F7FA] mb-1.5">Corps du message</label>
+                  <label className="block text-xs font-semibold text-[#F5F7FA] mb-1.5">
+                    {language === "fr" ? "Corps du message" : "Email Body"}
+                  </label>
                   <textarea
                     rows={3}
-                    placeholder="Bonjour, je souhaite..."
+                    placeholder={language === "fr" ? "Bonjour..." : "Hello..."}
                     value={mailBody}
                     onChange={(e) => setMailBody(e.target.value)}
                     className="w-full px-3.5 py-2.5 rounded-xl bg-[#111827] border border-[#263247] text-xs text-[#F5F7FA] placeholder-[#64748B] focus:outline-none focus:border-neon-lime resize-none"
@@ -653,7 +740,7 @@ export default function NewQRCodePage() {
             {selectedType === "PHONE" && (
               <div>
                 <label className="block text-xs font-semibold text-[#F5F7FA] mb-1.5">
-                  Numéro à appeler <span className="text-neon-lime">*</span>
+                  {language === "fr" ? "Numéro à appeler" : "Phone Number to Call"} <span className="text-neon-lime">*</span>
                 </label>
                 <input
                   type="tel"
@@ -670,7 +757,7 @@ export default function NewQRCodePage() {
               <div className="space-y-3">
                 <div>
                   <label className="block text-xs font-semibold text-[#F5F7FA] mb-1.5">
-                    Numéro destinataire <span className="text-neon-lime">*</span>
+                    {language === "fr" ? "Numéro destinataire" : "Recipient Phone Number"} <span className="text-neon-lime">*</span>
                   </label>
                   <input
                     type="tel"
@@ -682,10 +769,12 @@ export default function NewQRCodePage() {
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-[#F5F7FA] mb-1.5">Message SMS</label>
+                  <label className="block text-xs font-semibold text-[#F5F7FA] mb-1.5">
+                    {language === "fr" ? "Message SMS" : "SMS Message"}
+                  </label>
                   <textarea
                     rows={3}
-                    placeholder="Votre message SMS..."
+                    placeholder={language === "fr" ? "Votre message SMS..." : "Your SMS message..."}
                     value={smsMessage}
                     onChange={(e) => setSmsMessage(e.target.value)}
                     className="w-full px-3.5 py-2.5 rounded-xl bg-[#111827] border border-[#263247] text-xs text-[#F5F7FA] placeholder-[#64748B] focus:outline-none focus:border-neon-lime resize-none"
@@ -699,12 +788,14 @@ export default function NewQRCodePage() {
           <div className="p-6 rounded-3xl bg-[#0D1320] border border-[#263247] space-y-5">
             <h2 className="text-sm font-heading font-bold text-[#F5F7FA] flex items-center gap-2">
               <span className="w-6 h-6 rounded-lg bg-neon-lime/10 text-neon-lime flex items-center justify-center text-xs font-bold">3</span>
-              Personnalisation visuelle
+              {language === "fr" ? "Personnalisation visuelle" : "Visual Styling"}
             </h2>
 
             {/* Presets */}
             <div>
-              <label className="block text-xs font-semibold text-[#94A3B8] mb-2">Thèmes rapides</label>
+              <label className="block text-xs font-semibold text-[#94A3B8] mb-2">
+                {language === "fr" ? "Thèmes rapides" : "Quick Themes"}
+              </label>
               <div className="flex flex-wrap gap-2">
                 {COLOR_PRESETS.map((preset) => (
                   <button
@@ -714,7 +805,7 @@ export default function NewQRCodePage() {
                       setForeground(preset.fg);
                       setBackground(preset.bg);
                     }}
-                    className="px-3 py-1.5 rounded-xl bg-[#111827] border border-[#263247] hover:border-neon-lime/40 text-[11px] text-[#F5F7FA] flex items-center gap-2 transition-colors"
+                    className="px-3 py-1.5 rounded-xl bg-[#111827] border border-[#263247] hover:border-neon-lime/40 text-[11px] text-[#F5F7FA] flex items-center gap-2 transition-colors cursor-pointer"
                   >
                     <span
                       className="w-3.5 h-3.5 rounded-full border border-white/20"
@@ -730,7 +821,7 @@ export default function NewQRCodePage() {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
               <div>
                 <label className="block text-xs font-semibold text-[#F5F7FA] mb-1.5">
-                  Couleur du QR Code (Avant-plan)
+                  {language === "fr" ? "Couleur du QR Code (Avant-plan)" : "QR Code Color (Foreground)"}
                 </label>
                 <div className="flex items-center gap-3">
                   <input
@@ -750,7 +841,7 @@ export default function NewQRCodePage() {
 
               <div>
                 <label className="block text-xs font-semibold text-[#F5F7FA] mb-1.5">
-                  Couleur de Fond (Arrière-plan)
+                  {language === "fr" ? "Couleur de Fond (Arrière-plan)" : "Background Color"}
                 </label>
                 <div className="flex items-center gap-3">
                   <input
@@ -771,20 +862,22 @@ export default function NewQRCodePage() {
 
             {/* Dot Style */}
             <div>
-              <label className="block text-xs font-semibold text-[#F5F7FA] mb-2">Style des Motifs (Points)</label>
+              <label className="block text-xs font-semibold text-[#F5F7FA] mb-2">
+                {language === "fr" ? "Style des Motifs (Points)" : "Pattern Style (Dots)"}
+              </label>
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
                 {[
-                  { id: "square", label: "Carré Classique" },
-                  { id: "rounded", label: "Arrondi Moderne" },
-                  { id: "dots", label: "Points Circulaires" },
-                  { id: "classy", label: "Élégant (Classy)" },
-                  { id: "extra-rounded", label: "Ultra Courbé" },
+                  { id: "square", label: language === "fr" ? "Carré Classique" : "Classic Square" },
+                  { id: "rounded", label: language === "fr" ? "Arrondi Moderne" : "Modern Rounded" },
+                  { id: "dots", label: language === "fr" ? "Points Circulaires" : "Circular Dots" },
+                  { id: "classy", label: language === "fr" ? "Élégant (Classy)" : "Classy" },
+                  { id: "extra-rounded", label: language === "fr" ? "Ultra Courbé" : "Extra Rounded" },
                 ].map((st) => (
                   <button
                     key={st.id}
                     type="button"
                     onClick={() => setDotStyle(st.id)}
-                    className={`py-2 px-3 rounded-xl border text-xs font-medium transition-all ${
+                    className={`py-2 px-3 rounded-xl border text-xs font-medium transition-all cursor-pointer ${
                       dotStyle === st.id
                         ? "bg-neon-lime/10 border-neon-lime text-[#F5F7FA]"
                         : "bg-[#111827] border-[#263247] text-[#94A3B8] hover:text-[#F5F7FA]"
@@ -798,18 +891,20 @@ export default function NewQRCodePage() {
 
             {/* Corner Style */}
             <div>
-              <label className="block text-xs font-semibold text-[#F5F7FA] mb-2">Style des Coins (Yeux)</label>
+              <label className="block text-xs font-semibold text-[#F5F7FA] mb-2">
+                {language === "fr" ? "Style des Coins (Yeux)" : "Corner Style (Eyes)"}
+              </label>
               <div className="grid grid-cols-3 gap-2">
                 {[
-                  { id: "square", label: "Carrés" },
-                  { id: "extra-rounded", label: "Adoucis" },
-                  { id: "dot", label: "Cercles" },
+                  { id: "square", label: language === "fr" ? "Carrés" : "Squares" },
+                  { id: "extra-rounded", label: language === "fr" ? "Adoucis" : "Smooth" },
+                  { id: "dot", label: language === "fr" ? "Cercles" : "Circles" },
                 ].map((co) => (
                   <button
                     key={co.id}
                     type="button"
                     onClick={() => setCornerStyle(co.id)}
-                    className={`py-2 px-3 rounded-xl border text-xs font-medium transition-all ${
+                    className={`py-2 px-3 rounded-xl border text-xs font-medium transition-all cursor-pointer ${
                       cornerStyle === co.id
                         ? "bg-neon-lime/10 border-neon-lime text-[#F5F7FA]"
                         : "bg-[#111827] border-[#263247] text-[#94A3B8] hover:text-[#F5F7FA]"
@@ -824,20 +919,20 @@ export default function NewQRCodePage() {
             {/* Error Correction Level */}
             <div>
               <label className="block text-xs font-semibold text-[#F5F7FA] mb-1.5">
-                Tolérance aux erreurs (Niveau de redondance)
+                {language === "fr" ? "Tolérance aux erreurs (Niveau de redondance)" : "Error Correction (Redundancy level)"}
               </label>
               <div className="grid grid-cols-4 gap-2">
                 {[
-                  { id: "L", label: "L (7%)", desc: "Plus simple" },
-                  { id: "M", label: "M (15%)", desc: "Standard" },
-                  { id: "Q", label: "Q (25%)", desc: "Robuste" },
-                  { id: "H", label: "H (30%)", desc: "Maxi" },
+                  { id: "L", label: "L (7%)", desc: language === "fr" ? "Plus simple" : "Simple" },
+                  { id: "M", label: "M (15%)", desc: language === "fr" ? "Standard" : "Standard" },
+                  { id: "Q", label: "Q (25%)", desc: language === "fr" ? "Robuste" : "Robust" },
+                  { id: "H", label: "H (30%)", desc: language === "fr" ? "Maxi" : "Maximum" },
                 ].map((ec) => (
                   <button
                     key={ec.id}
                     type="button"
                     onClick={() => setErrorCorrection(ec.id as any)}
-                    className={`p-2 rounded-xl border text-center transition-all ${
+                    className={`p-2 rounded-xl border text-center transition-all cursor-pointer ${
                       errorCorrection === ec.id
                         ? "bg-neon-lime/10 border-neon-lime text-[#F5F7FA]"
                         : "bg-[#111827] border-[#263247] text-[#94A3B8] hover:text-[#F5F7FA]"
@@ -856,7 +951,7 @@ export default function NewQRCodePage() {
             <div className="flex items-center justify-between">
               <h2 className="text-sm font-heading font-bold text-[#F5F7FA] flex items-center gap-2">
                 <span className="w-6 h-6 rounded-lg bg-neon-lime/10 text-neon-lime flex items-center justify-center text-xs font-bold">4</span>
-                Logo central & Branding (Optionnel)
+                {language === "fr" ? "Logo central & Branding (Optionnel)" : "Center Logo & Branding (Optional)"}
               </h2>
               {logoUrl && (
                 <button
@@ -864,13 +959,15 @@ export default function NewQRCodePage() {
                   onClick={() => setLogoUrl(null)}
                   className="text-xs text-rose-400 hover:underline flex items-center gap-1 cursor-pointer"
                 >
-                  <X className="w-3.5 h-3.5" /> Retirer le logo
+                  <X className="w-3.5 h-3.5" /> {language === "fr" ? "Retirer le logo" : "Remove logo"}
                 </button>
               )}
             </div>
 
             <p className="text-xs text-[#94A3B8]">
-              Insérez le logo de votre entreprise ou une icône reconnaissable au cœur du QR Code.
+              {language === "fr"
+                ? "Insérez le logo de votre entreprise ou une icône reconnaissable au cœur du QR Code."
+                : "Insert your company logo or a recognizable icon in the center of the QR Code."}
             </p>
 
             {/* Custom file upload */}
@@ -889,7 +986,11 @@ export default function NewQRCodePage() {
               <div className="flex-1 space-y-2 text-center sm:text-left">
                 <label className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#0D1320] border border-[#263247] hover:border-neon-lime/40 text-xs font-semibold text-[#F5F7FA] cursor-pointer transition-colors shadow-sm">
                   <Upload className="w-3.5 h-3.5 text-neon-lime" />
-                  <span>{logoUrl ? "Changer le logo" : "Importer une image (PNG, SVG, JPG)"}</span>
+                  <span>
+                    {language === "fr"
+                      ? (logoUrl ? "Changer le logo" : "Importer une image (PNG, SVG, JPG)")
+                      : (logoUrl ? "Change logo" : "Upload an image (PNG, SVG, JPG)")}
+                  </span>
                   <input
                     type="file"
                     accept="image/png,image/jpeg,image/svg+xml,image/webp"
@@ -897,13 +998,19 @@ export default function NewQRCodePage() {
                     className="hidden"
                   />
                 </label>
-                <p className="text-[10px] text-[#64748B]">Taille recommandée : format carré, max 2 Mo.</p>
+                <p className="text-[10px] text-[#64748B]">
+                  {language === "fr"
+                    ? "Taille recommandée : format carré, max 2 Mo."
+                    : "Recommended size: square format, max 2 MB."}
+                </p>
               </div>
             </div>
 
             {/* Preset logos */}
             <div>
-              <label className="block text-xs font-semibold text-[#94A3B8] mb-2">Icônes rapides</label>
+              <label className="block text-xs font-semibold text-[#94A3B8] mb-2">
+                {language === "fr" ? "Icônes rapides" : "Quick Icons"}
+              </label>
               <div className="flex flex-wrap gap-2">
                 {PRESET_LOGOS.map((p) => (
                   <button
@@ -912,7 +1019,10 @@ export default function NewQRCodePage() {
                     onClick={() => {
                       setLogoUrl(p.url);
                       setErrorCorrection("H");
-                      showToast(`Logo ${p.name} sélectionné !`, "success");
+                      showToast(
+                        language === "fr" ? `Logo ${p.name} sélectionné !` : `Logo ${p.name} selected!`,
+                        "success"
+                      );
                     }}
                     className={`px-3 py-1.5 rounded-xl border text-xs font-medium flex items-center gap-2 transition-colors cursor-pointer ${
                       logoUrl === p.url
@@ -936,10 +1046,13 @@ export default function NewQRCodePage() {
                 <span className="w-6 h-6 rounded-lg bg-neon-lime/10 text-neon-lime flex items-center justify-center text-xs font-bold">5</span>
                 <div>
                   <h2 className="text-sm font-heading font-bold text-[#F5F7FA] flex items-center gap-2">
-                    <Lock className="w-4 h-4 text-neon-lime" /> Protection par mot de passe (Optionnel)
+                    <Lock className="w-4 h-4 text-neon-lime" />{" "}
+                    {language === "fr" ? "Protection par mot de passe (Optionnel)" : "Password Protection (Optional)"}
                   </h2>
                   <p className="text-[11px] text-[#94A3B8]">
-                    Restreignez l&apos;accès au contenu aux seules personnes possédant le mot de passe secret.
+                    {language === "fr"
+                      ? "Restreignez l'accès au contenu aux seules personnes possédant le mot de passe secret."
+                      : "Restrict access to content strictly to users who have the secret password."}
                   </p>
                 </div>
               </div>
@@ -961,7 +1074,7 @@ export default function NewQRCodePage() {
             {hasPassword && (
               <div className="pt-3 border-t border-[#1E293B] space-y-2 animate-in fade-in duration-200">
                 <label className="block text-xs font-semibold text-[#94A3B8]">
-                  Définir le mot de passe secret
+                  {language === "fr" ? "Définir le mot de passe secret" : "Set secret password"}
                 </label>
                 <div className="relative">
                   <input
@@ -980,7 +1093,9 @@ export default function NewQRCodePage() {
                   </button>
                 </div>
                 <p className="text-[10px] text-[#64748B]">
-                  Au scan du QR Code, les visiteurs devront impérativement saisir ce mot de passe pour afficher les données.
+                  {language === "fr"
+                    ? "Au scan du QR Code, les visiteurs devront impérativement saisir ce mot de passe pour afficher les données."
+                    : "When scanning the QR Code, visitors must enter this password to view the content."}
                 </p>
               </div>
             )}
@@ -992,7 +1107,7 @@ export default function NewQRCodePage() {
               href="/app/qr-codes"
               className="px-5 py-2.5 rounded-xl border border-[#263247] text-xs font-medium text-[#94A3B8] hover:text-[#F5F7FA] hover:bg-[#111827] transition-colors"
             >
-              Annuler
+              {language === "fr" ? "Annuler" : "Cancel"}
             </Link>
             <button
               type="submit"
@@ -1002,12 +1117,12 @@ export default function NewQRCodePage() {
               {isSubmitting ? (
                 <>
                   <RefreshCw className="w-3.5 h-3.5 animate-spin" />
-                  <span>Création en cours...</span>
+                  <span>{language === "fr" ? "Création en cours..." : "Creating..."}</span>
                 </>
               ) : (
                 <>
                   <Check className="w-4 h-4 stroke-[2.5]" />
-                  <span>Enregistrer & Générer</span>
+                  <span>{language === "fr" ? "Enregistrer & Générer" : "Save & Generate"}</span>
                 </>
               )}
             </button>
@@ -1019,7 +1134,7 @@ export default function NewQRCodePage() {
           <div className="p-6 rounded-3xl bg-[#0D1320] border border-[#263247] flex flex-col items-center text-center relative overflow-hidden shadow-2xl">
             <div className="w-full flex items-center justify-between mb-4">
               <span className="text-[10px] font-semibold uppercase tracking-wider text-[#64748B] font-mono">
-                Aperçu Haute Définition
+                {language === "fr" ? "Aperçu Haute Définition" : "High Definition Preview"}
               </span>
               <span
                 className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold ${
@@ -1028,7 +1143,7 @@ export default function NewQRCodePage() {
                     : "bg-blue-500/20 text-blue-400 border border-blue-500/30"
                 }`}
               >
-                {isDynamic ? "Dynamique" : "Statique"}
+                {isDynamic ? (language === "fr" ? "Dynamique" : "Dynamic") : (language === "fr" ? "Statique" : "Static")}
               </span>
             </div>
 
@@ -1066,16 +1181,16 @@ export default function NewQRCodePage() {
               <button
                 type="button"
                 onClick={() => handleDownloadPreview("png")}
-                className="py-2 px-3 rounded-xl bg-[#111827] border border-[#263247] hover:border-neon-lime/40 text-xs font-medium text-[#F5F7FA] flex items-center justify-center gap-1.5 transition-colors"
+                className="py-2 px-3 rounded-xl bg-[#111827] border border-[#263247] hover:border-neon-lime/40 text-xs font-medium text-[#F5F7FA] flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
               >
-                <Download className="w-3.5 h-3.5 text-neon-lime" /> Télécharger PNG
+                <Download className="w-3.5 h-3.5 text-neon-lime" /> {language === "fr" ? "Télécharger PNG" : "Download PNG"}
               </button>
               <button
                 type="button"
                 onClick={() => handleDownloadPreview("svg")}
-                className="py-2 px-3 rounded-xl bg-[#111827] border border-[#263247] hover:border-neon-lime/40 text-xs font-medium text-[#F5F7FA] flex items-center justify-center gap-1.5 transition-colors"
+                className="py-2 px-3 rounded-xl bg-[#111827] border border-[#263247] hover:border-neon-lime/40 text-xs font-medium text-[#F5F7FA] flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
               >
-                <Download className="w-3.5 h-3.5 text-neon-lime" /> Télécharger SVG
+                <Download className="w-3.5 h-3.5 text-neon-lime" /> {language === "fr" ? "Télécharger SVG" : "Download SVG"}
               </button>
             </div>
           </div>
@@ -1083,10 +1198,12 @@ export default function NewQRCodePage() {
           {/* Value proposition info */}
           <div className="p-5 rounded-3xl bg-[#0D1320]/60 border border-[#1B2535] text-xs text-[#94A3B8] space-y-2">
             <div className="font-semibold text-[#F5F7FA] flex items-center gap-2">
-              <Sparkles className="w-4 h-4 text-neon-lime" /> Scannabilité Garantie
+              <Sparkles className="w-4 h-4 text-neon-lime" /> {language === "fr" ? "Scannabilité Garantie" : "Guaranteed Scannability"}
             </div>
             <p className="text-[11px] leading-relaxed">
-              Ce QR Code est optimisé pour les appareils photo iOS et Android, ainsi que les douchettes de scan professionnelles.
+              {language === "fr"
+                ? "Ce QR Code est optimisé pour les appareils photo iOS et Android, ainsi que les douchettes de scan professionnelles."
+                : "This QR Code is optimized for iOS and Android cameras, as well as professional barcode scanners."}
             </p>
           </div>
         </div>

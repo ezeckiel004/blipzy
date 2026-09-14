@@ -30,9 +30,11 @@ import {
 } from "lucide-react";
 import { filesApi, formatFileSize, getBaseUrl, UserFileQuotas } from "@/lib/filesApi";
 import { downloadStyledQr } from "@/lib/styledQrDownload";
+import { useLanguage } from "@/lib/LanguageContext";
 
 export default function UploadFilePage() {
   const router = useRouter();
+  const { language, dt } = useLanguage();
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   // User limits
@@ -115,7 +117,9 @@ export default function UploadFilePage() {
       const maxAllowedFiles = quotas?.maxAlbumFiles || 15;
       if (combined.length > maxAllowedFiles) {
         setErrorMessage(
-          `Vous ne pouvez pas dépasser ${maxAllowedFiles} fichiers par album avec votre forfait ${quotas?.plan || "FREE"}.`
+          language === "fr"
+            ? `Vous ne pouvez pas dépasser ${maxAllowedFiles} fichiers par album avec votre forfait ${quotas?.plan || "FREE"}.`
+            : `You cannot exceed ${maxAllowedFiles} files per album with your ${quotas?.plan || "FREE"} plan.`
         );
         return;
       }
@@ -124,7 +128,9 @@ export default function UploadFilePage() {
       const maxAllowedSize = (quotas?.maxAlbumTotalSizeMb || 50) * 1024 * 1024;
       if (totalSizeBytes > maxAllowedSize) {
         setErrorMessage(
-          `Le volume total sélectionné (${formatFileSize(totalSizeBytes)}) dépasse la limite de ${quotas?.maxAlbumTotalSizeMb || 50} Mo pour votre forfait ${quotas?.plan || "FREE"}.`
+          language === "fr"
+            ? `Le volume total sélectionné (${formatFileSize(totalSizeBytes)}) dépasse la limite de ${quotas?.maxAlbumTotalSizeMb || 50} Mo pour votre forfait ${quotas?.plan || "FREE"}.`
+            : `Selected total size (${formatFileSize(totalSizeBytes)}) exceeds the limit of ${quotas?.maxAlbumTotalSizeMb || 50} MB for your ${quotas?.plan || "FREE"} plan.`
         );
         return;
       }
@@ -133,7 +139,9 @@ export default function UploadFilePage() {
       const maxAllowedSize = (quotas?.maxFileSizeMb || 25) * 1024 * 1024;
       if (combined[0].size > maxAllowedSize) {
         setErrorMessage(
-          `Ce fichier (${formatFileSize(combined[0].size)}) dépasse la limite de ${quotas?.maxFileSizeMb || 25} Mo pour votre forfait ${quotas?.plan || "FREE"}.`
+          language === "fr"
+            ? `Ce fichier (${formatFileSize(combined[0].size)}) dépasse la limite de ${quotas?.maxFileSizeMb || 25} Mo pour votre forfait ${quotas?.plan || "FREE"}.`
+            : `This file (${formatFileSize(combined[0].size)}) exceeds the limit of ${quotas?.maxFileSizeMb || 25} MB for your ${quotas?.plan || "FREE"} plan.`
         );
         return;
       }
@@ -146,7 +154,7 @@ export default function UploadFilePage() {
       if (combined.length === 1) {
         setTitle(combined[0].name.replace(/\.[^/.]+$/, ""));
       } else {
-        setTitle(`Album Photos (${combined.length} éléments)`);
+        setTitle(language === "fr" ? `Album Photos (${combined.length} éléments)` : `Photo Album (${combined.length} items)`);
       }
     }
   };
@@ -180,12 +188,20 @@ export default function UploadFilePage() {
   const handleUpload = async (e: React.FormEvent) => {
     e.preventDefault();
     if (selectedFiles.length === 0) {
-      setErrorMessage("Veuillez sélectionner au moins un fichier à téléverser.");
+      setErrorMessage(
+        language === "fr"
+          ? "Veuillez sélectionner au moins un fichier à téléverser."
+          : "Please select at least one file to upload."
+      );
       return;
     }
 
     if (hasPassword && (!password || password.trim().length === 0)) {
-      setErrorMessage("Veuillez saisir un mot de passe pour protéger votre partage.");
+      setErrorMessage(
+        language === "fr"
+          ? "Veuillez saisir un mot de passe pour protéger votre partage."
+          : "Please enter a password to protect your share."
+      );
       return;
     }
 
@@ -199,7 +215,7 @@ export default function UploadFilePage() {
         const res = await filesApi.uploadAlbum(
           selectedFiles,
           {
-            title: title.trim() || `Album (${selectedFiles.length} fichiers)`,
+            title: title.trim() || (language === "fr" ? `Album (${selectedFiles.length} fichiers)` : `Album (${selectedFiles.length} files)`),
             description: description.trim() || undefined,
             slug: customSlug.trim() || undefined,
             password: hasPassword ? password.trim() : undefined,
@@ -248,7 +264,7 @@ export default function UploadFilePage() {
         });
       }
     } catch (err: any) {
-      setErrorMessage(err.message || "Erreur lors du téléversement.");
+      setErrorMessage(err.message || (language === "fr" ? "Erreur lors du téléversement." : "Upload error."));
       setIsSubmitting(false);
     }
   };
@@ -298,20 +314,29 @@ export default function UploadFilePage() {
               {uploadSuccess.isAlbum ? (
                 <>
                   <Layers className="w-3.5 h-3.5" />
-                  <span>Album Multi-Fichiers ({uploadSuccess.filesCount} éléments)</span>
+                  <span>
+                    {language === "fr"
+                      ? `Album Multi-Fichiers (${uploadSuccess.filesCount} éléments)`
+                      : `Multi-File Album (${uploadSuccess.filesCount} items)`}
+                  </span>
                 </>
               ) : (
                 <>
                   <FileGeneric className="w-3.5 h-3.5" />
-                  <span>Fichier Individuel</span>
+                  <span>{language === "fr" ? "Fichier Individuel" : "Standalone File"}</span>
                 </>
               )}
             </div>
             <h2 className="text-2xl font-heading font-bold text-[#F5F7FA]">
-              {uploadSuccess.isAlbum ? "Album prêt et partagé !" : "Fichier prêt et partagé !"}
+              {uploadSuccess.isAlbum
+                ? (language === "fr" ? "Album prêt et partagé !" : "Album ready and shared!")
+                : (language === "fr" ? "Fichier prêt et partagé !" : "File ready and shared!")}
             </h2>
             <p className="text-xs sm:text-sm text-[#94A3B8] mt-1 max-w-md mx-auto">
-              <strong className="text-[#F5F7FA]">« {uploadSuccess.title} »</strong> est maintenant hébergé en ligne. Vos destinataires peuvent explorer la galerie, choisir leurs fichiers ou tout télécharger en ZIP !
+              <strong className="text-[#F5F7FA]">« {uploadSuccess.title} »</strong>{" "}
+              {language === "fr"
+                ? "est maintenant hébergé en ligne. Vos destinataires peuvent explorer la galerie, choisir leurs fichiers ou tout télécharger en ZIP !"
+                : "is now hosted online. Your recipients can explore the gallery, select files, or download all in ZIP!"}
             </p>
           </div>
 
@@ -319,7 +344,7 @@ export default function UploadFilePage() {
           <div className="p-4 rounded-2xl bg-[#111827] border border-[#263247] flex items-center justify-between gap-3">
             <div className="min-w-0 text-left">
               <span className="text-[10px] uppercase font-semibold text-[#64748B] block tracking-wider">
-                Lien unique de partage
+                {language === "fr" ? "Lien unique de partage" : "Unique share link"}
               </span>
               <span className="font-mono text-xs sm:text-sm text-neon-lime truncate block mt-0.5">
                 {fullShareUrl}
@@ -328,17 +353,17 @@ export default function UploadFilePage() {
 
             <button
               onClick={copyShareLink}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-neon-lime text-obsidian text-xs font-heading font-semibold hover:bg-lime-hover transition-all shrink-0"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-neon-lime text-obsidian text-xs font-heading font-semibold hover:bg-lime-hover transition-all shrink-0 cursor-pointer"
             >
               {copiedLink ? (
                 <>
                   <CheckCircle2 className="w-3.5 h-3.5" />
-                  <span>Copié !</span>
+                  <span>{language === "fr" ? "Copié !" : "Copied!"}</span>
                 </>
               ) : (
                 <>
                   <Copy className="w-3.5 h-3.5" />
-                  <span>Copier</span>
+                  <span>{language === "fr" ? "Copier" : "Copy"}</span>
                 </>
               )}
             </button>
@@ -348,10 +373,14 @@ export default function UploadFilePage() {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
             <button
               onClick={handleDownloadQr}
-              className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#151C2B] hover:bg-[#1B2535] border border-[#263247] text-xs font-semibold text-[#F5F7FA] transition-colors"
+              className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#151C2B] hover:bg-[#1B2535] border border-[#263247] text-xs font-semibold text-[#F5F7FA] transition-colors cursor-pointer"
             >
               <QrIcon className="w-4 h-4 text-neon-lime" />
-              <span>Télécharger le QR Code de l'album</span>
+              <span>
+                {language === "fr"
+                  ? (uploadSuccess.isAlbum ? "Télécharger le QR Code de l'album" : "Télécharger le QR Code")
+                  : (uploadSuccess.isAlbum ? "Download album QR Code" : "Download QR Code")}
+              </span>
             </button>
 
             <Link
@@ -360,7 +389,11 @@ export default function UploadFilePage() {
               className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#151C2B] hover:bg-[#1B2535] border border-[#263247] text-xs font-semibold text-[#F5F7FA] transition-colors"
             >
               <ExternalLink className="w-4 h-4 text-signal-cyan" />
-              <span>Tester la galerie de téléchargement</span>
+              <span>
+                {language === "fr"
+                  ? (uploadSuccess.isAlbum ? "Tester la galerie de téléchargement" : "Tester la page de téléchargement")
+                  : (uploadSuccess.isAlbum ? "Test download gallery" : "Test download page")}
+              </span>
             </Link>
           </div>
 
@@ -376,16 +409,16 @@ export default function UploadFilePage() {
                 setHasPassword(false);
                 setMode("single");
               }}
-              className="text-xs text-[#94A3B8] hover:text-neon-lime transition-colors"
+              className="text-xs text-[#94A3B8] hover:text-neon-lime transition-colors cursor-pointer"
             >
-              Créer un autre partage
+              {language === "fr" ? "Créer un autre partage" : "Create another share"}
             </button>
             <span className="text-[#64748B]">•</span>
             <Link
               href="/app/files"
               className="text-xs text-[#94A3B8] hover:text-[#F5F7FA] transition-colors"
             >
-              Voir tous mes fichiers & albums
+              {language === "fr" ? "Voir tous mes fichiers & albums" : "View all files & albums"}
             </Link>
           </div>
         </div>
@@ -399,15 +432,17 @@ export default function UploadFilePage() {
         href="/app/files"
         className="inline-flex items-center gap-2 text-xs font-medium text-[#94A3B8] hover:text-[#F5F7FA] transition-colors"
       >
-        <ArrowLeft className="w-3.5 h-3.5" /> Retour aux fichiers
+        <ArrowLeft className="w-3.5 h-3.5" /> {language === "fr" ? "Retour aux fichiers" : "Back to files"}
       </Link>
 
       <div>
         <h1 className="text-2xl font-heading font-bold text-[#F5F7FA]">
-          Partager des fichiers & albums
+          {language === "fr" ? "Partager des fichiers & albums" : "Share Files & Albums"}
         </h1>
         <p className="text-xs sm:text-sm text-[#94A3B8] mt-1">
-          Partagez un document individuel ou un album photo/fichier complet avec galerie interactive, sélection à la carte et téléchargement ZIP.
+          {language === "fr"
+            ? "Partagez un document individuel ou un album photo/fichier complet avec galerie interactive, sélection à la carte et téléchargement ZIP."
+            : "Share a standalone document or full photo/file album with interactive gallery, custom selection, and instant ZIP download."}
         </p>
       </div>
 
@@ -421,27 +456,27 @@ export default function UploadFilePage() {
               setSelectedFiles(selectedFiles.slice(0, 1));
             }
           }}
-          className={`flex items-center gap-2 px-3.5 py-1.5 rounded-xl text-xs font-heading font-semibold transition-all ${
+          className={`flex items-center gap-2 px-3.5 py-1.5 rounded-xl text-xs font-heading font-semibold transition-all cursor-pointer ${
             mode === "single"
               ? "bg-neon-lime text-obsidian shadow-sm"
               : "text-[#94A3B8] hover:text-[#F5F7FA]"
           }`}
         >
           <FileGeneric className="w-3.5 h-3.5" />
-          <span>Fichier unique</span>
+          <span>{language === "fr" ? "Fichier unique" : "Standalone file"}</span>
         </button>
 
         <button
           type="button"
           onClick={() => setMode("album")}
-          className={`flex items-center gap-2 px-3.5 py-1.5 rounded-xl text-xs font-heading font-semibold transition-all ${
+          className={`flex items-center gap-2 px-3.5 py-1.5 rounded-xl text-xs font-heading font-semibold transition-all cursor-pointer ${
             mode === "album"
               ? "bg-neon-lime text-obsidian shadow-sm"
               : "text-[#94A3B8] hover:text-[#F5F7FA]"
           }`}
         >
           <Layers className="w-3.5 h-3.5" />
-          <span>Album Multi-fichiers</span>
+          <span>{language === "fr" ? "Album Multi-fichiers" : "Multi-file album"}</span>
         </button>
       </div>
 
@@ -487,27 +522,41 @@ export default function UploadFilePage() {
               )}
             </div>
             <p className="font-heading font-semibold text-sm sm:text-base text-[#F5F7FA]">
-              {mode === "album"
-                ? "Glissez-déposez plusieurs photos ou fichiers ici"
-                : "Glissez-déposez votre fichier ici, ou "}
-              <span className="text-neon-lime underline">parcourez vos dossiers</span>
+              {mode === "album" ? (
+                language === "fr" ? (
+                  "Glissez-déposez plusieurs photos ou fichiers ici"
+                ) : (
+                  "Drag & drop multiple photos or files here"
+                )
+              ) : (
+                <>
+                  {language === "fr" ? "Glissez-déposez votre fichier ici, ou " : "Drag & drop your file here, or "}
+                  <span className="text-neon-lime underline">
+                    {language === "fr" ? "parcourez vos dossiers" : "browse files"}
+                  </span>
+                </>
+              )}
             </p>
             <p className="text-xs text-[#64748B] mt-1.5">
               {mode === "album" ? (
                 <>
-                  Sélectionnez jusqu'à{" "}
+                  {language === "fr" ? "Sélectionnez jusqu'à " : "Select up to "}
                   <strong className="text-[#94A3B8]">
-                    {quotas?.maxAlbumFiles || 15} fichiers
+                    {quotas?.maxAlbumFiles || 15} {language === "fr" ? "fichiers" : "files"}
                   </strong>{" "}
-                  ({quotas?.maxAlbumTotalSizeMb || 50} Mo au total avec votre plan {quotas?.plan || "Free"})
+                  ({quotas?.maxAlbumTotalSizeMb || 50} {language === "fr" ? "Mo au total avec votre plan" : "MB total on your"}{" "}
+                  {quotas?.plan || "Free"} {language === "fr" ? "" : "plan"})
                 </>
               ) : (
                 <>
-                  PDF, DOCX, ZIP, MP4, MP3, images... (Jusqu'à{" "}
+                  {language === "fr"
+                    ? "PDF, DOCX, ZIP, MP4, MP3, images... (Jusqu'à "
+                    : "PDF, DOCX, ZIP, MP4, MP3, images... (Up to "}
                   <strong className="text-[#94A3B8]">
-                    {quotas ? `${quotas.maxFileSizeMb} Mo` : "25 Mo"}
+                    {quotas ? `${quotas.maxFileSizeMb} ${language === "fr" ? "Mo" : "MB"}` : "25 MB"}
                   </strong>{" "}
-                  avec votre plan {quotas?.plan || "Free"})
+                  {language === "fr" ? "avec votre plan" : "on your"} {quotas?.plan || "Free"}{" "}
+                  {language === "fr" ? "" : "plan"})
                 </>
               )}
             </p>
@@ -519,17 +568,23 @@ export default function UploadFilePage() {
               <div className="flex items-center justify-between text-xs text-[#94A3B8]">
                 <span className="font-semibold text-[#F5F7FA]">
                   {selectedFiles.length}{" "}
-                  {selectedFiles.length > 1 ? "fichiers sélectionnés" : "fichier sélectionné"}{" "}
+                  {language === "fr"
+                    ? selectedFiles.length > 1
+                      ? "fichiers sélectionnés"
+                      : "fichier sélectionné"
+                    : selectedFiles.length > 1
+                    ? "files selected"
+                    : "file selected"}{" "}
                   ({formatFileSize(totalBytesSelected)})
                 </span>
 
                 <button
                   type="button"
                   onClick={() => fileInputRef.current?.click()}
-                  className="inline-flex items-center gap-1 text-neon-lime hover:underline text-xs"
+                  className="inline-flex items-center gap-1 text-neon-lime hover:underline text-xs cursor-pointer"
                 >
                   <Plus className="w-3.5 h-3.5" />
-                  <span>Ajouter d'autres fichiers</span>
+                  <span>{language === "fr" ? "Ajouter d'autres fichiers" : "Add more files"}</span>
                 </button>
               </div>
 
@@ -569,8 +624,8 @@ export default function UploadFilePage() {
                       <button
                         type="button"
                         onClick={() => removeFileAt(idx)}
-                        className="p-1.5 rounded-lg text-[#64748B] hover:text-rose-400 hover:bg-rose-500/10 transition-colors shrink-0"
-                        title="Retirer"
+                        className="p-1.5 rounded-lg text-[#64748B] hover:text-rose-400 hover:bg-rose-500/10 transition-colors shrink-0 cursor-pointer"
+                        title={language === "fr" ? "Retirer" : "Remove"}
                       >
                         <X className="w-4 h-4" />
                       </button>
@@ -585,15 +640,17 @@ export default function UploadFilePage() {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label className="block text-xs font-semibold text-[#F5F7FA] mb-1.5">
-                {mode === "album" ? "Titre de l'album" : "Titre d'affichage"}
+                {mode === "album"
+                  ? (language === "fr" ? "Titre de l'album" : "Album title")
+                  : (language === "fr" ? "Titre d'affichage" : "Display title")}
               </label>
               <input
                 type="text"
                 required
                 placeholder={
                   mode === "album"
-                    ? "ex: Dossier Photos & Projets"
-                    : "ex: Rapport Trimestriel 2026"
+                    ? (language === "fr" ? "ex: Dossier Photos & Projets" : "e.g. Photos & Projects Folder")
+                    : (language === "fr" ? "ex: Rapport Trimestriel 2026" : "e.g. Quarterly Report 2026")
                 }
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
@@ -603,7 +660,7 @@ export default function UploadFilePage() {
 
             <div>
               <label className="block text-xs font-semibold text-[#F5F7FA] mb-1.5">
-                Lien court personnalisé (Optionnel)
+                {language === "fr" ? "Lien court personnalisé (Optionnel)" : "Custom short link (Optional)"}
               </label>
               <div className="relative">
                 <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs text-[#64748B] font-mono">
@@ -626,11 +683,17 @@ export default function UploadFilePage() {
           {mode === "album" && (
             <div>
               <label className="block text-xs font-semibold text-[#F5F7FA] mb-1.5">
-                Description ou note de partage (Optionnel)
+                {language === "fr"
+                  ? "Description ou note de partage (Optionnel)"
+                  : "Description or share note (Optional)"}
               </label>
               <textarea
                 rows={2}
-                placeholder="ex: Retrouvez tous les fichiers et photos de ce dossier ! Téléchargez vos éléments préférés ou tout l'album en ZIP."
+                placeholder={
+                  language === "fr"
+                    ? "ex: Retrouvez tous les fichiers et photos de ce dossier ! Téléchargez vos éléments préférés ou tout l'album en ZIP."
+                    : "e.g. Find all files and photos here! Download your favorite items or the full album as ZIP."
+                }
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
                 className="w-full px-3.5 py-2.5 rounded-xl bg-[#111827] border border-[#263247] text-xs text-[#F5F7FA] placeholder-[#64748B] focus:outline-none focus:border-neon-lime/50 resize-none"
@@ -642,39 +705,49 @@ export default function UploadFilePage() {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-[#1B2535]">
             <div>
               <label className="block text-xs font-semibold text-[#F5F7FA] mb-1.5">
-                Durée de rétention / Expiration
+                {language === "fr" ? "Durée de rétention / Expiration" : "Retention period / Expiration"}
               </label>
               <select
                 value={expiresInDays}
                 onChange={(e) => setExpiresInDays(parseInt(e.target.value, 10))}
                 className="w-full px-3.5 py-2.5 rounded-xl bg-[#111827] border border-[#263247] text-xs text-[#F5F7FA] focus:outline-none focus:border-neon-lime/50"
               >
-                <option value={1}>1 jour</option>
-                <option value={3}>3 jours</option>
-                <option value={7}>7 jours (Défaut Gratuit)</option>
-                {(quotas?.maxRetentionDays || 7) >= 30 && <option value={30}>30 jours (Starter)</option>}
-                {(quotas?.maxRetentionDays || 7) >= 90 && <option value={90}>90 jours (Pro)</option>}
-                {(quotas?.maxRetentionDays || 7) >= 365 && <option value={365}>1 an (Illimité)</option>}
+                <option value={1}>{language === "fr" ? "1 jour" : "1 day"}</option>
+                <option value={3}>{language === "fr" ? "3 jours" : "3 days"}</option>
+                <option value={7}>{language === "fr" ? "7 jours (Défaut Gratuit)" : "7 days (Free Default)"}</option>
+                {(quotas?.maxRetentionDays || 7) >= 30 && (
+                  <option value={30}>{language === "fr" ? "30 jours (Starter)" : "30 days (Starter)"}</option>
+                )}
+                {(quotas?.maxRetentionDays || 7) >= 90 && (
+                  <option value={90}>{language === "fr" ? "90 jours (Pro)" : "90 days (Pro)"}</option>
+                )}
+                {(quotas?.maxRetentionDays || 7) >= 365 && (
+                  <option value={365}>{language === "fr" ? "1 an (Illimité)" : "1 year (Unlimited)"}</option>
+                )}
               </select>
               <p className="text-[11px] text-[#64748B] mt-1">
-                Le partage sera automatiquement désactivé après cette date.
+                {language === "fr"
+                  ? "Le partage sera automatiquement désactivé après cette date."
+                  : "Share will be automatically disabled after this date."}
               </p>
             </div>
 
             <div>
               <label className="block text-xs font-semibold text-[#F5F7FA] mb-1.5">
-                Limite de téléchargements (Optionnel)
+                {language === "fr" ? "Limite de téléchargements (Optionnel)" : "Download Limit (Optional)"}
               </label>
               <input
                 type="number"
                 min="1"
-                placeholder="Illimité"
+                placeholder={language === "fr" ? "Illimité" : "Unlimited"}
                 value={maxDownloads}
                 onChange={(e) => setMaxDownloads(e.target.value)}
                 className="w-full px-3.5 py-2.5 rounded-xl bg-[#111827] border border-[#263247] text-xs text-[#F5F7FA] placeholder-[#64748B] focus:outline-none focus:border-neon-lime/50"
               />
               <p className="text-[11px] text-[#64748B] mt-1">
-                Ex: 100 pour restreindre l'accès après 100 téléchargements.
+                {language === "fr"
+                  ? "Ex: 100 pour restreindre l'accès après 100 téléchargements."
+                  : "e.g. 100 to restrict access after 100 downloads."}
               </p>
             </div>
           </div>
@@ -688,7 +761,9 @@ export default function UploadFilePage() {
                   htmlFor="passwordToggle"
                   className="text-xs font-semibold text-[#F5F7FA] cursor-pointer"
                 >
-                  Protéger par mot de passe / code PIN
+                  {language === "fr"
+                    ? "Protéger par mot de passe / code PIN"
+                    : "Protect with password / PIN code"}
                 </label>
               </div>
 
@@ -706,7 +781,11 @@ export default function UploadFilePage() {
                 <input
                   type={showPassword ? "text" : "password"}
                   required={hasPassword}
-                  placeholder="Définir un mot de passe ou code d'accès..."
+                  placeholder={
+                    language === "fr"
+                      ? "Définir un mot de passe ou code d'accès..."
+                      : "Set a password or access code..."
+                  }
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   className="w-full pr-10 pl-3.5 py-2.5 rounded-xl bg-[#111827] border border-[#263247] text-xs text-[#F5F7FA] placeholder-[#64748B] focus:outline-none focus:border-amber-400/50"
@@ -714,7 +793,7 @@ export default function UploadFilePage() {
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-[#64748B] hover:text-[#F5F7FA] transition-colors"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-[#64748B] hover:text-[#F5F7FA] transition-colors cursor-pointer"
                 >
                   {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                 </button>
@@ -729,8 +808,12 @@ export default function UploadFilePage() {
                 <span className="flex items-center gap-2">
                   <UploadCloud className="w-3.5 h-3.5 text-neon-lime animate-pulse" />
                   {mode === "album"
-                    ? `Téléversement de l'album (${selectedFiles.length} fichiers)...`
-                    : "Téléversement sécurisé en cours..."}
+                    ? (language === "fr"
+                        ? `Téléversement de l'album (${selectedFiles.length} fichiers)...`
+                        : `Uploading album (${selectedFiles.length} files)...`)
+                    : (language === "fr"
+                        ? "Téléversement sécurisé en cours..."
+                        : "Secure upload in progress...")}
                 </span>
                 <span className="font-mono text-neon-lime font-bold">{uploadProgress}%</span>
               </div>
@@ -750,12 +833,12 @@ export default function UploadFilePage() {
             href="/app/files"
             className="px-4 py-2.5 rounded-xl border border-[#263247] text-xs font-medium text-[#94A3B8] hover:text-[#F5F7FA] hover:bg-[#111827] transition-colors"
           >
-            Annuler
+            {language === "fr" ? "Annuler" : "Cancel"}
           </Link>
           <button
             type="submit"
             disabled={isSubmitting || selectedFiles.length === 0}
-            className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-neon-lime text-obsidian text-xs font-heading font-semibold hover:bg-lime-hover transition-all disabled:opacity-50 shadow-[0_0_20px_rgba(199,255,0,0.2)]"
+            className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-neon-lime text-obsidian text-xs font-heading font-semibold hover:bg-lime-hover transition-all disabled:opacity-50 shadow-[0_0_20px_rgba(199,255,0,0.2)] cursor-pointer"
           >
             {mode === "album" ? (
               <Layers className="w-4 h-4 stroke-[2.5]" />
@@ -764,10 +847,14 @@ export default function UploadFilePage() {
             )}
             <span>
               {isSubmitting
-                ? `Téléversement (${uploadProgress}%)...`
+                ? (language === "fr"
+                    ? `Téléversement (${uploadProgress}%)...`
+                    : `Uploading (${uploadProgress}%)...`)
                 : mode === "album"
-                ? `Publier l'Album (${selectedFiles.length} fichiers)`
-                : "Téléverser et Partager"}
+                ? (language === "fr"
+                    ? `Publier l'Album (${selectedFiles.length} fichiers)`
+                    : `Publish Album (${selectedFiles.length} files)`)
+                : (language === "fr" ? "Téléverser et Partager" : "Upload & Share")}
             </span>
           </button>
         </div>
