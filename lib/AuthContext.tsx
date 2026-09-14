@@ -8,7 +8,7 @@ interface AuthContextType {
   isLoading: boolean;
   isAuthenticated: boolean;
   login: (email: string, password: string) => Promise<void>;
-  register: (email: string, password: string, name?: string) => Promise<{ email: string; message: string }>;
+  register: (email: string, password: string, name?: string) => Promise<{ email: string; message: string; isDirectLogin?: boolean }>;
   verifyEmail: (email: string, code: string) => Promise<void>;
   resendCode: (email: string) => Promise<void>;
   logout: () => Promise<void>;
@@ -72,7 +72,18 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const register = async (email: string, password: string, name?: string) => {
     const res = await authApi.register({ email, password, name });
-    return { email: res.email || email, message: res.message };
+    if (res.tokens?.accessToken) {
+      localStorage.setItem("blipzy_token", res.tokens.accessToken);
+    }
+    if (res.user) {
+      setUser(res.user);
+      localStorage.setItem("blipzy_user", JSON.stringify(res.user));
+    }
+    return {
+      email: res.email || email,
+      message: res.message,
+      isDirectLogin: Boolean(res.tokens?.accessToken),
+    };
   };
 
   const verifyEmail = async (email: string, code: string) => {

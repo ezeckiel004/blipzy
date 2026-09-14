@@ -1,20 +1,25 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, Suspense } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { useRouter } from "next/navigation";
-import { ArrowLeft, CheckCircle2, Loader2, AlertCircle, Globe } from "lucide-react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { ArrowLeft, CheckCircle2, Loader2, AlertCircle, Globe, Sparkles } from "lucide-react";
 import { useAuth } from "@/lib/AuthContext";
 import { useLanguage } from "@/lib/LanguageContext";
 
-export default function RegisterPage() {
+function RegisterForm() {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const initialEmail = searchParams.get("email") || "";
+  const isInvited = searchParams.get("invited") === "true";
+  const workspaceName = searchParams.get("workspace") || "";
+
   const { register } = useAuth();
   const { language, toggleLanguage, t } = useLanguage();
 
   const [name, setName] = useState("");
-  const [email, setEmail] = useState("");
+  const [email, setEmail] = useState(initialEmail);
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
@@ -32,7 +37,11 @@ export default function RegisterPage() {
 
     try {
       const res = await register(email, password, name);
-      router.push(`/verify-email?email=${encodeURIComponent(res.email)}`);
+      if (res.isDirectLogin) {
+        router.push("/app/dashboard");
+      } else {
+        router.push(`/verify-email?email=${encodeURIComponent(res.email)}`);
+      }
     } catch (err: any) {
       setError(err?.message || t.register.errorGeneric);
     } finally {
@@ -72,15 +81,40 @@ export default function RegisterPage() {
           />
         </div>
         <h2 className="text-3xl font-heading font-bold tracking-tight text-[#F5F7FA]">
-          {t.register.title}
+          {isInvited
+            ? (language === "fr" ? "Rejoindre l'espace de travail" : "Join the workspace")
+            : t.register.title}
         </h2>
         <p className="mt-2 text-sm text-[#94A3B8]">
-          {t.register.subtitle}
+          {isInvited
+            ? (language === "fr"
+                ? "Créez votre mot de passe pour activer votre accès collaborateur."
+                : "Set your password to activate your team member access.")
+            : t.register.subtitle}
         </p>
       </div>
 
       <div className="mt-8 sm:mx-auto sm:w-full sm:max-w-md px-4">
         <div className="bg-[#0D1320] py-8 px-6 shadow-2xl border border-[#263247] rounded-3xl sm:px-10">
+          {/* Invitation Banner */}
+          {isInvited && (
+            <div className="mb-5 p-4 rounded-2xl bg-neon-lime/10 border border-neon-lime/30 text-xs space-y-1">
+              <div className="flex items-center gap-2 font-heading font-bold text-neon-lime">
+                <Sparkles className="w-4 h-4" />
+                <span>
+                  {language === "fr"
+                    ? `Invitation pour ${workspaceName ? `l'espace "${workspaceName}"` : "cet espace"}`
+                    : `Invitation to join ${workspaceName ? `"${workspaceName}"` : "workspace"}`}
+                </span>
+              </div>
+              <p className="text-[#94A3B8] leading-relaxed">
+                {language === "fr"
+                  ? "Votre adresse email est déjà associée à cet espace. Choisissez votre mot de passe pour finaliser l'accès."
+                  : "Your email address is already linked to this workspace. Choose your password to finalize access."}
+              </p>
+            </div>
+          )}
+
           {error && (
             <div className="mb-5 p-3.5 rounded-2xl bg-red-500/10 border border-red-500/30 flex items-start gap-2.5 text-xs text-red-400">
               <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
@@ -112,14 +146,21 @@ export default function RegisterPage() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder={t.register.emailPlaceholder}
-                className="w-full px-4 py-3 rounded-2xl bg-[#111827] border border-[#263247] focus:outline-none focus:border-neon-lime text-sm text-[#F5F7FA] placeholder-[#64748B] transition-colors"
+                readOnly={Boolean(isInvited && initialEmail)}
+                className={`w-full px-4 py-3 rounded-2xl border text-sm transition-colors ${
+                  isInvited && initialEmail
+                    ? "bg-[#151C2B] border-[#263247] text-[#94A3B8] font-mono cursor-not-allowed"
+                    : "bg-[#111827] border-[#263247] focus:outline-none focus:border-neon-lime text-[#F5F7FA] placeholder-[#64748B]"
+                }`}
                 required
               />
             </div>
 
             <div>
               <label className="block text-xs font-semibold uppercase tracking-wider text-[#94A3B8] mb-1.5">
-                {t.register.passwordLabel}
+                {isInvited
+                  ? (language === "fr" ? "Créez votre mot de passe (8 car. min)" : "Create your password (min 8 chars)")
+                  : t.register.passwordLabel}
               </label>
               <input
                 type="password"
@@ -131,22 +172,26 @@ export default function RegisterPage() {
               />
             </div>
 
-            <div className="py-2">
-              <span className="flex items-center gap-1.5 text-xs text-[#22C55E] font-medium">
-                <CheckCircle2 className="w-3.5 h-3.5" /> {t.register.freeBenefit}
-              </span>
-            </div>
+            {!isInvited && (
+              <div className="py-2">
+                <span className="flex items-center gap-1.5 text-xs text-[#22C55E] font-medium">
+                  <CheckCircle2 className="w-3.5 h-3.5" /> {t.register.freeBenefit}
+                </span>
+              </div>
+            )}
 
             <button
               type="submit"
               disabled={loading}
-              className="w-full flex items-center justify-center gap-2 py-3 px-6 rounded-full bg-neon-lime text-white hover:bg-lime-hover font-semibold text-sm transition-all shadow-[0_4px_16px_rgba(47,111,255,0.3)] disabled:opacity-50 cursor-pointer"
+              className="w-full flex items-center justify-center gap-2 py-3 px-6 rounded-full bg-neon-lime text-obsidian hover:bg-lime-hover font-heading font-bold text-sm transition-all shadow-[0_4px_20px_rgba(199,255,0,0.25)] disabled:opacity-50 cursor-pointer"
             >
               {loading ? (
                 <>
                   <Loader2 className="w-4 h-4 animate-spin" />
                   {t.register.submitting}
                 </>
+              ) : isInvited ? (
+                (language === "fr" ? "Activer mon compte et rejoindre l'espace" : "Activate account & join workspace")
               ) : (
                 t.register.submit
               )}
@@ -155,12 +200,29 @@ export default function RegisterPage() {
 
           <div className="mt-6 pt-4 border-t border-[#1B2535] text-center text-xs text-[#94A3B8]">
             {t.register.hasAccount}{" "}
-            <Link href="/login" className="font-semibold text-neon-lime hover:underline">
+            <Link
+              href={initialEmail ? `/login?email=${encodeURIComponent(initialEmail)}` : "/login"}
+              className="font-semibold text-neon-lime hover:underline"
+            >
               {t.register.logIn}
             </Link>
           </div>
         </div>
       </div>
     </div>
+  );
+}
+
+export default function RegisterPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="min-h-screen bg-[#080B12] flex items-center justify-center text-neon-lime">
+          <Loader2 className="w-8 h-8 animate-spin" />
+        </div>
+      }
+    >
+      <RegisterForm />
+    </Suspense>
   );
 }

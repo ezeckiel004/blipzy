@@ -15,6 +15,10 @@ export interface AuthResponse {
   message: string;
   user?: User;
   accessToken?: string;
+  tokens?: {
+    accessToken: string;
+    refreshToken: string;
+  };
   requiresVerification?: boolean;
   email?: string;
 }

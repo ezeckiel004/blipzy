@@ -1,19 +1,22 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, Suspense } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { ArrowLeft, Loader2, AlertCircle, Globe } from "lucide-react";
 import { useAuth } from "@/lib/AuthContext";
 import { useLanguage } from "@/lib/LanguageContext";
 
-export default function LoginPage() {
+function LoginForm() {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const initialEmail = searchParams.get("email") || "";
+
   const { login } = useAuth();
   const { language, toggleLanguage, t } = useLanguage();
 
-  const [email, setEmail] = useState("");
+  const [email, setEmail] = useState(initialEmail);
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
@@ -73,7 +76,10 @@ export default function LoginPage() {
         </h2>
         <p className="mt-2 text-sm text-[#94A3B8]">
           {t.login.noAccount}{" "}
-          <Link href="/register" className="font-semibold text-neon-lime hover:underline">
+          <Link
+            href={initialEmail ? `/register?email=${encodeURIComponent(initialEmail)}` : "/register"}
+            className="font-semibold text-neon-lime hover:underline"
+          >
             {t.login.signUpFree}
           </Link>
         </p>
@@ -125,7 +131,7 @@ export default function LoginPage() {
             <button
               type="submit"
               disabled={loading}
-              className="w-full flex items-center justify-center gap-2 py-3 px-6 rounded-full bg-neon-lime text-white hover:bg-lime-hover font-semibold text-sm transition-all shadow-[0_4px_16px_rgba(47,111,255,0.3)] disabled:opacity-50 cursor-pointer"
+              className="w-full flex items-center justify-center gap-2 py-3 px-6 rounded-full bg-neon-lime text-obsidian hover:bg-lime-hover font-heading font-bold text-sm transition-all shadow-[0_4px_20px_rgba(199,255,0,0.25)] disabled:opacity-50 cursor-pointer"
             >
               {loading ? (
                 <>
@@ -144,5 +150,19 @@ export default function LoginPage() {
         </div>
       </div>
     </div>
+  );
+}
+
+export default function LoginPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="min-h-screen bg-[#080B12] flex items-center justify-center text-neon-lime">
+          <Loader2 className="w-8 h-8 animate-spin" />
+        </div>
+      }
+    >
+      <LoginForm />
+    </Suspense>
   );
 }
