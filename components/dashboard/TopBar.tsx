@@ -26,6 +26,7 @@ import {
   ArrowRight,
   Sun,
   Moon,
+  Check,
 } from "lucide-react";
 import { useDashboard } from "@/lib/DashboardContext";
 import { useAuth } from "@/lib/AuthContext";
@@ -53,7 +54,16 @@ function formatBytes(bytes?: number): string {
 export function TopBar() {
   const pathname = usePathname();
   const router = useRouter();
-  const { sidebarOpen, setSidebarOpen, activeWorkspace, showToast } = useDashboard();
+  const {
+    sidebarOpen,
+    setSidebarOpen,
+    activeWorkspace,
+    currentWorkspaceId,
+    activeWorkspacePlan,
+    userWorkspaces,
+    switchWorkspace,
+    showToast,
+  } = useDashboard();
   const { user, logout } = useAuth();
   const { language, setLanguage, toggleLanguage, t } = useLanguage();
   const { theme, toggleTheme, setTheme } = useTheme();
@@ -726,6 +736,50 @@ export function TopBar() {
                 <p className="text-[10px] text-[#64748B] truncate mt-0.5">
                   {user?.email || dn.userGreeting}
                 </p>
+              </div>
+
+              {/* Active Workspace display & switcher */}
+              <div className="px-3 py-2 my-1 bg-[#111827] rounded-xl border border-[#1B2535]">
+                <div className="flex items-center justify-between mb-1">
+                  <span className="text-[10px] font-semibold uppercase tracking-wider text-[#64748B]">
+                    Espace Actif
+                  </span>
+                  <span className="text-[9px] font-bold text-neon-lime uppercase px-1.5 py-0.5 rounded bg-neon-lime/10 border border-neon-lime/20">
+                    {activeWorkspacePlan}
+                  </span>
+                </div>
+                <p className="text-xs font-semibold text-[#F5F7FA] truncate">
+                  {activeWorkspace || "Espace Principal"}
+                </p>
+
+                {userWorkspaces && userWorkspaces.length > 1 && (
+                  <div className="mt-2 pt-1.5 border-t border-[#1B2535] space-y-1">
+                    <p className="text-[9px] text-[#64748B] uppercase tracking-wider font-semibold mb-1">
+                      Changer d'espace ({userWorkspaces.length})
+                    </p>
+                    {userWorkspaces.map((ws) => {
+                      const isCurrent = ws.id === currentWorkspaceId || ws.name === activeWorkspace;
+                      return (
+                        <button
+                          key={ws.id}
+                          type="button"
+                          onClick={() => {
+                            switchWorkspace(ws.id);
+                            setUserMenuOpen(false);
+                          }}
+                          className={`w-full flex items-center justify-between px-2 py-1.5 rounded-lg text-left text-xs transition-colors cursor-pointer ${
+                            isCurrent
+                              ? "bg-[#1B2535] text-neon-lime font-semibold"
+                              : "text-[#94A3B8] hover:text-[#F5F7FA] hover:bg-[#151C2B]"
+                          }`}
+                        >
+                          <span className="truncate">{ws.name}</span>
+                          {isCurrent && <Check className="w-3.5 h-3.5 text-neon-lime shrink-0 ml-1" />}
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
               </div>
 
               {/* Language toggle row in dropdown */}

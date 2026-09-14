@@ -131,8 +131,13 @@ export interface FileDownloadRecord {
 }
 
 function getAuthHeader(): Record<string, string> {
-  const token = typeof window !== 'undefined' ? localStorage.getItem('blipzy_token') : null;
-  return token ? { Authorization: `Bearer ${token}` } : {};
+  if (typeof window === 'undefined') return {};
+  const token = localStorage.getItem('blipzy_token');
+  const activeWsId = localStorage.getItem('blipzy_active_workspace_id');
+  const headers: Record<string, string> = {};
+  if (token) headers['Authorization'] = `Bearer ${token}`;
+  if (activeWsId) headers['x-workspace-id'] = activeWsId;
+  return headers;
 }
 
 export function formatFileSize(bytes: number): string {

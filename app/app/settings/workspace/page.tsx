@@ -27,14 +27,25 @@ import { workspaceApi, getBaseDomain, getBaseUrl } from "@/lib/workspaceApi";
 
 export default function WorkspaceSettingsPage() {
   const { user } = useAuth();
-  const { activeWorkspace, setActiveWorkspace, showToast } = useDashboard();
+  const { 
+    activeWorkspace, 
+    setActiveWorkspace, 
+    showToast,
+    currentWorkspaceId,
+    activeWorkspacePlan,
+    activeWorkspaceRole,
+    isWorkspaceOwner,
+    refreshWorkspace
+  } = useDashboard();
   const { language } = useLanguage();
 
-  const userPlan = (user?.plan || "FREE").toUpperCase() as "FREE" | "STARTER" | "PRO" | "BUSINESS";
+  const userPlan = (activeWorkspacePlan || user?.plan || "FREE").toUpperCase() as "FREE" | "STARTER" | "PRO" | "BUSINESS";
   const isFreePlan = userPlan === "FREE";
   const isStarterPlan = userPlan === "STARTER";
   const isProPlan = userPlan === "PRO";
   const isBusinessPlan = userPlan === "BUSINESS";
+
+  const canEditWorkspace = isWorkspaceOwner || activeWorkspaceRole === "ADMIN";
 
   // Navigation interne par onglets
   const [activeTab, setActiveTab] = useState<"general" | "branding" | "domain" | "quotas" | "security">("general");
@@ -69,7 +80,7 @@ export default function WorkspaceSettingsPage() {
   useEffect(() => {
     async function fetchWorkspace() {
       try {
-        const data = await workspaceApi.getCurrentWorkspace();
+        const data = await workspaceApi.getCurrentWorkspace(currentWorkspaceId || undefined);
         if (data?.workspace) {
           setWorkspaceName(data.workspace.name);
           setWorkspaceSlug(data.workspace.slug);
@@ -79,16 +90,26 @@ export default function WorkspaceSettingsPage() {
       }
     }
     fetchWorkspace();
-  }, []);
+  }, [currentWorkspaceId]);
 
   const handleSaveGeneral = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!canEditWorkspace) {
+      showToast(
+        language === "fr"
+          ? "Seuls les propriétaires et administrateurs peuvent modifier les paramètres de l'espace."
+          : "Only owners and admins can modify workspace settings.",
+        "error"
+      );
+      return;
+    }
     try {
       await workspaceApi.updateWorkspace({
         name: workspaceName,
         slug: workspaceSlug,
-      });
+      }, currentWorkspaceId || undefined);
       setActiveWorkspace(workspaceName);
+      await refreshWorkspace();
       showToast(
         language === "fr"
           ? "Paramètres généraux enregistrés avec succès !"
@@ -313,6 +334,17 @@ export default function WorkspaceSettingsPage() {
         </Link>
       </div>
 
+      {!canEditWorkspace && (
+        <div className="p-4 rounded-2xl bg-amber-500/10 border border-amber-500/20 flex items-center gap-3">
+          <AlertCircle className="w-5 h-5 text-amber-400 shrink-0" />
+          <p className="text-xs text-amber-300">
+            {language === "fr"
+              ? `Vous consultez les paramètres de cet espace en tant que ${activeWorkspaceRole || "Collaborateur"}. Seuls les propriétaires et administrateurs peuvent modifier ces paramètres.`
+              : `You are viewing this workspace's settings as ${activeWorkspaceRole || "Collaborator"}. Only owners and administrators can modify these settings.`}
+          </p>
+        </div>
+      )}
+
       {/* Tabs navigation */}
       <div className="flex items-center gap-1.5 p-1 rounded-2xl bg-[#0D1320] border border-[#263247] overflow-x-auto scrollbar-none">
         <button
@@ -506,7 +538,12 @@ export default function WorkspaceSettingsPage() {
             <div className="flex justify-end pt-3">
               <button
                 type="submit"
-                className="px-5 py-2.5 rounded-xl bg-neon-lime text-obsidian text-xs font-heading font-bold hover:bg-lime-hover transition-colors shadow-sm"
+                disabled={!canEditWorkspace}
+                className={`px-5 py-2.5 rounded-xl text-xs font-heading font-bold transition-colors shadow-sm ${
+                  canEditWorkspace
+                    ? "bg-neon-lime text-obsidian hover:bg-lime-hover cursor-pointer"
+                    : "bg-[#151C2B] text-[#64748B] border border-[#263247] cursor-not-allowed"
+                }`}
               >
                 {language === "fr" ? "Enregistrer les modifications" : "Save Changes"}
               </button>

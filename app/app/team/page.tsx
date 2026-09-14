@@ -26,14 +26,24 @@ import { workspaceApi, WorkspaceMemberData } from "@/lib/workspaceApi";
 
 export default function TeamPage() {
   const { user } = useAuth();
-  const { showToast } = useDashboard();
+  const { 
+    showToast, 
+    currentWorkspaceId, 
+    currentWorkspace, 
+    activeWorkspacePlan, 
+    activeWorkspaceRole, 
+    isWorkspaceOwner 
+  } = useDashboard();
   const { language } = useLanguage();
 
-  const userPlan = (user?.plan || "FREE").toUpperCase() as "FREE" | "STARTER" | "PRO" | "BUSINESS";
+  // Effective plan comes from active workspace
+  const userPlan = (activeWorkspacePlan || user?.plan || "FREE").toUpperCase() as "FREE" | "STARTER" | "PRO" | "BUSINESS";
   const isFreePlan = userPlan === "FREE";
   const isStarterPlan = userPlan === "STARTER";
   const isProPlan = userPlan === "PRO";
   const isBusinessPlan = userPlan === "BUSINESS";
+
+  const canManageTeam = isWorkspaceOwner || activeWorkspaceRole === "ADMIN";
 
   // Quotas de sièges selon le modèle économique Blipzy
   const maxSeats = isBusinessPlan ? 3 : isProPlan ? 2 : 1;
@@ -60,9 +70,10 @@ export default function TeamPage() {
     async function loadWorkspaceData() {
       setIsLoading(true);
       try {
-        const data = await workspaceApi.getCurrentWorkspace();
+        const data = await workspaceApi.getCurrentWorkspace(currentWorkspaceId || undefined);
         if (isMounted && data?.members?.length) {
           setMembers(data.members);
+          setIsLoading(false);
           return;
         }
       } catch {
@@ -74,13 +85,13 @@ export default function TeamPage() {
         const defaultOwner: WorkspaceMemberData = {
           id: "member-owner",
           userId: user?.id || "user-owner",
-          name: user?.name || (user?.email ? user.email.split("@")[0] : (language === "fr" ? "Propriétaire" : "Owner")),
-          email: user?.email || "contact@blipzy.com",
+          name: currentWorkspace?.owner?.name || user?.name || (user?.email ? user.email.split("@")[0] : (language === "fr" ? "Propriétaire" : "Owner")),
+          email: currentWorkspace?.owner?.email || user?.email || "contact@blipzy.com",
           role: "OWNER",
           status: "active",
-          avatar: (user?.name?.[0] || user?.email?.[0] || "B").toUpperCase(),
+          avatar: ((currentWorkspace?.owner?.name?.[0] || user?.name?.[0] || user?.email?.[0] || "B")).toUpperCase(),
           joinedAt: user?.createdAt || new Date().toISOString(),
-          isCurrentUser: true,
+          isCurrentUser: isWorkspaceOwner,
           isOwner: true,
         };
 
@@ -141,13 +152,22 @@ export default function TeamPage() {
     return () => {
       isMounted = false;
     };
-  }, [user, isProPlan, isBusinessPlan, language]);
+  }, [user, isProPlan, isBusinessPlan, language, currentWorkspaceId, isWorkspaceOwner, currentWorkspace]);
 
   const usedSeats = members.length;
   const isSeatLimitReached = usedSeats >= maxSeats;
 
   // Clic sur inviter
   const handleOpenInvite = () => {
+    if (!canManageTeam) {
+      showToast(
+        language === "fr"
+          ? "Seuls les propriétaires et administrateurs peuvent inviter des collaborateurs."
+          : "Only workspace owners and administrators can invite collaborators.",
+        "error"
+      );
+      return;
+    }
     if (!isTeamAllowed) {
       setUpgradeModalOpen(true);
       return;
@@ -176,7 +196,7 @@ export default function TeamPage() {
         email: email.trim(),
         name: name.trim() || undefined,
         role,
-      });
+      }, currentWorkspaceId || undefined);
 
       if (res?.member) {
         setMembers((prev) => [...prev, res.member]);
@@ -217,6 +237,16 @@ export default function TeamPage() {
 
   // Retrait d'un membre
   const handleRemoveMember = async (memberId: string, memberEmail: string) => {
+    if (!canManageTeam) {
+      showToast(
+        language === "fr"
+          ? "Seuls les propriétaires et administrateurs peuvent retirer des membres."
+          : "Only owners and admins can remove members.",
+        "error"
+      );
+      return;
+    }
+
     const confirmMsg =
       language === "fr"
         ? `Êtes-vous sûr de vouloir retirer ${memberEmail} de l'espace de travail ?`
@@ -226,7 +256,7 @@ export default function TeamPage() {
     }
 
     try {
-      await workspaceApi.removeMember(memberId);
+      await workspaceApi.removeMember(memberId, currentWorkspaceId || undefined);
       setMembers((prev) => prev.filter((m) => m.id !== memberId));
       showToast(
         language === "fr" ? "Collaborateur retiré de l'espace." : "Collaborator removed from workspace.",
@@ -367,36 +397,45 @@ export default function TeamPage() {
         </div>
 
         {/* Bouton Inviter ou Upgrade */}
-        <button
-          onClick={handleOpenInvite}
-          className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-heading font-semibold transition-all ${
-            isTeamAllowed && !isSeatLimitReached
-              ? "bg-neon-lime text-obsidian hover:bg-lime-hover shadow-[0_0_20px_rgba(199,255,0,0.2)]"
-              : "bg-[#151C2B] text-[#F5F7FA] border border-[#263247] hover:border-neon-lime/40"
-          }`}
-        >
-          {isTeamAllowed ? (
-            isSeatLimitReached ? (
-              <>
-                <Sparkles className="w-4 h-4 text-neon-lime" />
-                <span>{language === "fr" ? "Augmenter les sièges" : "Increase seats"}</span>
-              </>
+        {canManageTeam ? (
+          <button
+            onClick={handleOpenInvite}
+            className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-heading font-semibold transition-all ${
+              isTeamAllowed && !isSeatLimitReached
+                ? "bg-neon-lime text-obsidian hover:bg-lime-hover shadow-[0_0_20px_rgba(199,255,0,0.2)]"
+                : "bg-[#151C2B] text-[#F5F7FA] border border-[#263247] hover:border-neon-lime/40"
+            }`}
+          >
+            {isTeamAllowed ? (
+              isSeatLimitReached ? (
+                <>
+                  <Sparkles className="w-4 h-4 text-neon-lime" />
+                  <span>{language === "fr" ? "Augmenter les sièges" : "Increase seats"}</span>
+                </>
+              ) : (
+                <>
+                  <Plus className="w-4 h-4 stroke-[2.5]" />
+                  <span>{language === "fr" ? "Inviter un membre" : "Invite member"}</span>
+                </>
+              )
             ) : (
               <>
-                <Plus className="w-4 h-4 stroke-[2.5]" />
+                <Lock className="w-3.5 h-3.5 text-neon-lime" />
                 <span>{language === "fr" ? "Inviter un membre" : "Invite member"}</span>
+                <span className="text-[10px] px-1.5 py-0.2 rounded bg-neon-lime/10 text-neon-lime font-bold">
+                  Pro
+                </span>
               </>
-            )
-          ) : (
-            <>
-              <Lock className="w-3.5 h-3.5 text-neon-lime" />
-              <span>{language === "fr" ? "Inviter un membre" : "Invite member"}</span>
-              <span className="text-[10px] px-1.5 py-0.2 rounded bg-neon-lime/10 text-neon-lime font-bold">
-                Pro
-              </span>
-            </>
-          )}
-        </button>
+            )}
+          </button>
+        ) : (
+          <div className="px-3 py-1.5 rounded-xl bg-[#111827] border border-[#263247] text-[11px] text-[#94A3B8] flex items-center gap-1.5">
+            <Shield className="w-3.5 h-3.5 text-signal-cyan" />
+            <span>
+              {language === "fr" ? `Rôle : ${activeWorkspaceRole}` : `Role: ${activeWorkspaceRole}`}
+            </span>
+          </div>
+        )}
       </div>
 
       {/* Cartes de métriques & Quotas de sièges */}
@@ -638,7 +677,7 @@ export default function TeamPage() {
                         <span className="text-[11px] text-[#64748B] italic">
                           {language === "fr" ? "Compte principal" : "Primary account"}
                         </span>
-                      ) : (
+                      ) : canManageTeam ? (
                         <div className="flex items-center justify-end gap-1">
                           {member.status === "invited" && (
                             <button
@@ -657,6 +696,8 @@ export default function TeamPage() {
                             <Trash2 className="w-4 h-4" />
                           </button>
                         </div>
+                      ) : (
+                        <span className="text-[11px] text-[#64748B]">—</span>
                       )}
                     </td>
                   </tr>

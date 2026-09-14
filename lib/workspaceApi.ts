@@ -36,6 +36,20 @@ export interface WorkspaceMemberData {
   isOwner: boolean;
 }
 
+export interface WorkspaceSummary {
+  id: string;
+  name: string;
+  slug: string;
+  role: 'OWNER' | 'ADMIN' | 'EDITOR' | 'VIEWER';
+  isOwner: boolean;
+  plan: 'FREE' | 'STARTER' | 'PRO' | 'BUSINESS';
+  ownerName?: string;
+  ownerEmail?: string;
+  membersCount?: number;
+  createdAt?: string;
+  isActive?: boolean;
+}
+
 export interface WorkspaceDetails {
   workspace: {
     id: string;
@@ -44,8 +58,14 @@ export interface WorkspaceDetails {
     createdAt: string;
     updatedAt: string;
   };
+  owner?: {
+    id: string;
+    name: string;
+    email: string;
+  };
   plan: 'FREE' | 'STARTER' | 'PRO' | 'BUSINESS';
-  currentUserRole: string;
+  currentUserRole: 'OWNER' | 'ADMIN' | 'EDITOR' | 'VIEWER';
+  isOwner: boolean;
   features: {
     maxSeats: number;
     usedSeats: number;
@@ -60,11 +80,21 @@ export interface WorkspaceDetails {
     formsCount: number;
   };
   members: WorkspaceMemberData[];
+  workspaces: WorkspaceSummary[];
 }
 
-function getAuthHeader(): Record<string, string> {
-  const token = typeof window !== 'undefined' ? localStorage.getItem('blipzy_token') : null;
-  return token ? { Authorization: `Bearer ${token}` } : {};
+export function getAuthHeader(): Record<string, string> {
+  if (typeof window === 'undefined') return {};
+  const token = localStorage.getItem('blipzy_token');
+  const activeWsId = localStorage.getItem('blipzy_active_workspace_id');
+  const headers: Record<string, string> = {};
+  if (token) {
+    headers['Authorization'] = `Bearer ${token}`;
+  }
+  if (activeWsId) {
+    headers['x-workspace-id'] = activeWsId;
+  }
+  return headers;
 }
 
 export const workspaceApi = {
@@ -91,10 +121,34 @@ export const workspaceApi = {
   },
 
   /**
+   * Récupère tous les espaces de travail de l'utilisateur (personnel + invité)
+   */
+  async getUserWorkspaces(): Promise<WorkspaceSummary[]> {
+    const res = await fetch(`${API_URL}/workspaces`, {
+      method: 'GET',
+      headers: {
+        'Content-Type': 'application/json',
+        ...getAuthHeader(),
+      },
+      credentials: 'include',
+    });
+
+    const body = await res.json();
+    if (!res.ok) {
+      throw new Error(body?.message || "Impossible de charger les espaces.");
+    }
+    return body.workspaces || body;
+  },
+
+  /**
    * Récupère l'espace de travail courant avec ses membres et quotas selon le plan
    */
-  async getCurrentWorkspace(): Promise<WorkspaceDetails> {
-    const res = await fetch(`${API_URL}/workspaces/current`, {
+  async getCurrentWorkspace(workspaceId?: string): Promise<WorkspaceDetails> {
+    const url = workspaceId
+      ? `${API_URL}/workspaces/current?workspaceId=${encodeURIComponent(workspaceId)}`
+      : `${API_URL}/workspaces/current`;
+
+    const res = await fetch(url, {
       method: 'GET',
       headers: {
         'Content-Type': 'application/json',
@@ -113,15 +167,22 @@ export const workspaceApi = {
   /**
    * Met à jour les paramètres de l'espace de travail
    */
-  async updateWorkspace(payload: {
-    name?: string;
-    slug?: string;
-    customDomain?: string;
-    logoUrl?: string;
-    brandColor?: string;
-    removeBranding?: boolean;
-  }): Promise<{ message: string; workspace: any }> {
-    const res = await fetch(`${API_URL}/workspaces/current`, {
+  async updateWorkspace(
+    payload: {
+      name?: string;
+      slug?: string;
+      customDomain?: string;
+      logoUrl?: string;
+      brandColor?: string;
+      removeBranding?: boolean;
+    },
+    workspaceId?: string,
+  ): Promise<{ message: string; workspace: any }> {
+    const url = workspaceId
+      ? `${API_URL}/workspaces/current?workspaceId=${encodeURIComponent(workspaceId)}`
+      : `${API_URL}/workspaces/current`;
+
+    const res = await fetch(url, {
       method: 'PATCH',
       headers: {
         'Content-Type': 'application/json',
@@ -141,12 +202,19 @@ export const workspaceApi = {
   /**
    * Invite un collaborateur (contrôlé par les quotas du plan)
    */
-  async inviteMember(payload: {
-    email: string;
-    name?: string;
-    role: 'ADMIN' | 'EDITOR' | 'VIEWER';
-  }): Promise<{ message: string; member: WorkspaceMemberData }> {
-    const res = await fetch(`${API_URL}/workspaces/current/members`, {
+  async inviteMember(
+    payload: {
+      email: string;
+      name?: string;
+      role: 'ADMIN' | 'EDITOR' | 'VIEWER';
+    },
+    workspaceId?: string,
+  ): Promise<{ message: string; member: WorkspaceMemberData }> {
+    const url = workspaceId
+      ? `${API_URL}/workspaces/current/members?workspaceId=${encodeURIComponent(workspaceId)}`
+      : `${API_URL}/workspaces/current/members`;
+
+    const res = await fetch(url, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -166,8 +234,12 @@ export const workspaceApi = {
   /**
    * Supprime un collaborateur de l'espace
    */
-  async removeMember(memberId: string): Promise<{ message: string }> {
-    const res = await fetch(`${API_URL}/workspaces/current/members/${memberId}`, {
+  async removeMember(memberId: string, workspaceId?: string): Promise<{ message: string }> {
+    const url = workspaceId
+      ? `${API_URL}/workspaces/current/members/${memberId}?workspaceId=${encodeURIComponent(workspaceId)}`
+      : `${API_URL}/workspaces/current/members/${memberId}`;
+
+    const res = await fetch(url, {
       method: 'DELETE',
       headers: {
         'Content-Type': 'application/json',
@@ -189,8 +261,13 @@ export const workspaceApi = {
   async updateMemberRole(
     memberId: string,
     role: 'ADMIN' | 'EDITOR' | 'VIEWER',
+    workspaceId?: string,
   ): Promise<{ message: string; member: any }> {
-    const res = await fetch(`${API_URL}/workspaces/current/members/${memberId}`, {
+    const url = workspaceId
+      ? `${API_URL}/workspaces/current/members/${memberId}?workspaceId=${encodeURIComponent(workspaceId)}`
+      : `${API_URL}/workspaces/current/members/${memberId}`;
+
+    const res = await fetch(url, {
       method: 'PATCH',
       headers: {
         'Content-Type': 'application/json',

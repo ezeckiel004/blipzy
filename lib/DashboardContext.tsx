@@ -13,6 +13,7 @@ import {
   mockForms,
   mockTeamMembers,
 } from "@/lib/mockData";
+import { workspaceApi, WorkspaceDetails, WorkspaceSummary } from "@/lib/workspaceApi";
 
 interface ToastNotification {
   id: string;
@@ -25,8 +26,18 @@ interface DashboardContextType {
   setSidebarOpen: (open: boolean) => void;
   sidebarCollapsed: boolean;
   setSidebarCollapsed: (collapsed: boolean) => void;
+  // Multi-Workspace
   activeWorkspace: string;
   setActiveWorkspace: (ws: string) => void;
+  currentWorkspace: WorkspaceDetails | null;
+  currentWorkspaceId: string | null;
+  activeWorkspaceRole: 'OWNER' | 'ADMIN' | 'EDITOR' | 'VIEWER';
+  activeWorkspacePlan: 'FREE' | 'STARTER' | 'PRO' | 'BUSINESS';
+  isWorkspaceOwner: boolean;
+  userWorkspaces: WorkspaceSummary[];
+  isLoadingWorkspace: boolean;
+  switchWorkspace: (workspaceId: string) => Promise<void>;
+  refreshWorkspace: () => Promise<void>;
   // Assets
   links: ShortLink[];
   addLink: (link: Omit<ShortLink, "id" | "clicks" | "createdAt">) => void;
@@ -54,7 +65,85 @@ const DashboardContext = createContext<DashboardContextType | undefined>(undefin
 export function DashboardProvider({ children }: { children: React.ReactNode }) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
-  const [activeWorkspace, setActiveWorkspace] = useState("Acme Labs Inc.");
+  const [activeWorkspace, setActiveWorkspace] = useState("Mon Espace Blipzy");
+
+  // Multi-workspace state
+  const [currentWorkspace, setCurrentWorkspace] = useState<WorkspaceDetails | null>(null);
+  const [currentWorkspaceId, setCurrentWorkspaceId] = useState<string | null>(null);
+  const [userWorkspaces, setUserWorkspaces] = useState<WorkspaceSummary[]>([]);
+  const [isLoadingWorkspace, setIsLoadingWorkspace] = useState(true);
+
+  const fetchWorkspace = async (targetId?: string) => {
+    try {
+      setIsLoadingWorkspace(true);
+      const savedId =
+        targetId ||
+        (typeof window !== "undefined"
+          ? localStorage.getItem("blipzy_active_workspace_id")
+          : null) ||
+        undefined;
+
+      const data = await workspaceApi.getCurrentWorkspace(savedId);
+      if (data?.workspace) {
+        setCurrentWorkspace(data);
+        setCurrentWorkspaceId(data.workspace.id);
+        setActiveWorkspace(data.workspace.name);
+        if (typeof window !== "undefined") {
+          localStorage.setItem("blipzy_active_workspace_id", data.workspace.id);
+        }
+        if (data.workspaces && data.workspaces.length > 0) {
+          setUserWorkspaces(data.workspaces);
+        }
+      }
+    } catch (err) {
+      console.warn("Erreur chargement workspace courant:", err);
+    } finally {
+      setIsLoadingWorkspace(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchWorkspace();
+  }, []);
+
+  const switchWorkspace = async (targetId: string) => {
+    if (targetId === currentWorkspaceId) return;
+    try {
+      setIsLoadingWorkspace(true);
+      if (typeof window !== "undefined") {
+        localStorage.setItem("blipzy_active_workspace_id", targetId);
+      }
+      const data = await workspaceApi.getCurrentWorkspace(targetId);
+      if (data?.workspace) {
+        setCurrentWorkspace(data);
+        setCurrentWorkspaceId(data.workspace.id);
+        setActiveWorkspace(data.workspace.name);
+        if (data.workspaces && data.workspaces.length > 0) {
+          setUserWorkspaces(data.workspaces);
+        }
+        showToast(`Espace « ${data.workspace.name} » activé !`);
+        if (typeof window !== "undefined") {
+          window.dispatchEvent(
+            new CustomEvent("blipzy:workspace-changed", {
+              detail: { workspaceId: targetId },
+            })
+          );
+        }
+      }
+    } catch (err: any) {
+      showToast(err?.message || "Impossible de changer d'espace.", "error");
+    } finally {
+      setIsLoadingWorkspace(false);
+    }
+  };
+
+  const refreshWorkspace = async () => {
+    await fetchWorkspace(currentWorkspaceId || undefined);
+  };
+
+  const activeWorkspaceRole = currentWorkspace?.currentUserRole || "OWNER";
+  const activeWorkspacePlan = currentWorkspace?.plan || "FREE";
+  const isWorkspaceOwner = currentWorkspace?.isOwner ?? (activeWorkspaceRole === "OWNER");
 
   const [links, setLinks] = useState<ShortLink[]>(mockLinks);
   const [qrCodes, setQRCodes] = useState<QRCodeItem[]>(mockQRCodes);
@@ -167,6 +256,15 @@ export function DashboardProvider({ children }: { children: React.ReactNode }) {
         setSidebarCollapsed,
         activeWorkspace,
         setActiveWorkspace,
+        currentWorkspace,
+        currentWorkspaceId,
+        activeWorkspaceRole,
+        activeWorkspacePlan,
+        isWorkspaceOwner,
+        userWorkspaces,
+        isLoadingWorkspace,
+        switchWorkspace,
+        refreshWorkspace,
         links,
         addLink,
         deleteLink,
