@@ -251,6 +251,113 @@ export interface TranslationSchema {
     codeLengthError: string;
     codeInvalidError: string;
   };
+
+  // Dashboard Translations
+  dashboardNav: {
+    overview: string;
+    links: string;
+    qrCodes: string;
+    files: string;
+    forms: string;
+    analytics: string;
+    team: string;
+    workspaceSettings: string;
+    billing: string;
+    help: string;
+    sectionMain: string;
+    sectionWorkspace: string;
+    sectionAccount: string;
+    searchPlaceholder: string;
+    searchHint: string;
+    searchEmpty: string;
+    searchSearching: string;
+    searchPages: string;
+    searchActions: string;
+    searchLinks: string;
+    searchQr: string;
+    searchFiles: string;
+    searchForms: string;
+    quickActions: string;
+    newLink: string;
+    newQr: string;
+    uploadFile: string;
+    newForm: string;
+    notifications: string;
+    noNotifications: string;
+    profile: string;
+    logout: string;
+    workspace: (name: string) => string;
+    planTag: (plan: string) => string;
+    upgradeTitle: (plan: string) => string;
+    upgradeDesc: (plan: string) => string;
+    upgradeBtn: string;
+    lockedAlert: (label: string, badge: string) => string;
+    expandSidebar: string;
+    collapseSidebar: string;
+    createAction: string;
+    viewAllResults: string;
+    recentSearches: string;
+    userGreeting: string;
+  };
+  dashboardOverview: {
+    greeting: (name: string) => string;
+    subtitle: string;
+    today: string;
+    days7: string;
+    days30: string;
+    createBtn: string;
+    totalInteractions: string;
+    activeLinks: string;
+    activeQr: string;
+    sharedFiles: string;
+    onlineForms: string;
+    timelineTitle: string;
+    timelineSubtitle: string;
+    tabAll: string;
+    tabClicks: string;
+    tabScans: string;
+    tabDownloads: string;
+    tabSubmissions: string;
+    recentActivity: string;
+    recentActivitySubtitle: string;
+    viewAll: string;
+    noRecentActivity: string;
+    growthVsLastMonth: string;
+    copySuccess: string;
+    quickCreate: string;
+    quickCreateDesc: string;
+    copyLink: string;
+  };
+  dashboardBilling: {
+    title: string;
+    subtitle: string;
+    whatsappSupport: string;
+    activeFormula: string;
+    planPrefix: string;
+    activeBadge: string;
+    realTimeQuotas: string;
+    quotasSubtitle: string;
+    availablePlans: string;
+    availablePlansSubtitle: string;
+    currentPlanBtn: string;
+    choosePlanBtn: string;
+    popularBadge: string;
+    recommendedBadge: string;
+    upgradeModalTitle: (plan: string) => string;
+    upgradeModalDesc: string;
+    paymentMethodLabel: string;
+    whatsappLabel: string;
+    whatsappPlaceholder: string;
+    noteLabel: string;
+    notePlaceholder: string;
+    submitRequest: string;
+    submittingRequest: string;
+    requestSuccess: (plan: string) => string;
+    requestError: string;
+    close: string;
+    seats: string;
+    unlimited: string;
+  };
 }
 
 export const translations: Record<Language, TranslationSchema> = {
@@ -590,7 +697,124 @@ export const translations: Record<Language, TranslationSchema> = {
       codeLengthError: "Veuillez saisir le code complet à 6 chiffres.",
       codeInvalidError: "Code de validation invalide ou expiré.",
     },
+
+    // Dashboard FR
+    dashboardNav: {
+      overview: "Vue d'ensemble",
+      links: "Liens courts",
+      qrCodes: "QR Codes",
+      files: "Fichiers & Albums",
+      forms: "Formulaires",
+      analytics: "Statistiques",
+      team: "Membres d'équipe",
+      workspaceSettings: "Paramètres Workspace",
+      billing: "Facturation & Plans",
+      help: "Centre d'aide",
+      sectionMain: "Principal",
+      sectionWorkspace: "Espace de travail",
+      sectionAccount: "Compte",
+      searchPlaceholder: "Rechercher partout (liens, QR, fichiers, formulaires)...",
+      searchHint: "Appuyez sur ⌘K pour rechercher",
+      searchEmpty: "Aucun résultat trouvé pour votre recherche.",
+      searchSearching: "Recherche en cours...",
+      searchPages: "Pages & Navigation",
+      searchActions: "Actions Rapides",
+      searchLinks: "Liens Courts",
+      searchQr: "QR Codes",
+      searchFiles: "Fichiers & Albums",
+      searchForms: "Formulaires",
+      quickActions: "Actions rapides",
+      newLink: "Nouveau lien court",
+      newQr: "Nouveau QR Code",
+      uploadFile: "Partager un fichier / album",
+      newForm: "Nouveau formulaire",
+      notifications: "Notifications",
+      noNotifications: "Aucune notification pour le moment.",
+      profile: "Mon profil",
+      logout: "Déconnexion",
+      workspace: (name: string) => `Espace ${name}`,
+      planTag: (plan: string) => `Plan ${plan}`,
+      upgradeTitle: (plan: string) =>
+        plan === "PRO" ? "Passez à Business" : plan === "STARTER" ? "Passez à Pro" : "Passez à Starter ou Pro",
+      upgradeDesc: (plan: string) =>
+        plan === "PRO"
+          ? "Débloquez le nom de domaine personnalisé et 3 sièges d'équipe."
+          : plan === "STARTER"
+          ? "Accédez aux membres d'équipe, analytics illimités et QR sans branding."
+          : "Débloquez plus de liens, QR dynamiques et la collaboration d'équipe.",
+      upgradeBtn: "Mettre à niveau",
+      lockedAlert: (label: string, badge: string) =>
+        `Le module "${label}" est verrouillé. Passez au forfait ${badge} pour le débloquer.`,
+      expandSidebar: "Agrandir le menu",
+      collapseSidebar: "Réduire le menu",
+      createAction: "Créer",
+      viewAllResults: "Voir tous les résultats",
+      recentSearches: "Raccourcis suggérés",
+      userGreeting: "Connecté",
+    },
+    dashboardOverview: {
+      greeting: (name: string) => `Bonjour, ${name}`,
+      subtitle: "Voici l'activité en temps réel de vos liens, QR codes, fichiers et formulaires.",
+      today: "Aujourd'hui",
+      days7: "7 jours",
+      days30: "30 jours",
+      createBtn: "Créer",
+      totalInteractions: "Total Interactions",
+      activeLinks: "Liens Actifs",
+      activeQr: "QR Codes",
+      sharedFiles: "Fichiers Partagés",
+      onlineForms: "Formulaires",
+      timelineTitle: "Évolution du trafic",
+      timelineSubtitle: "Clics, scans, téléchargements et soumissions",
+      tabAll: "Tout",
+      tabClicks: "Clics",
+      tabScans: "Scans",
+      tabDownloads: "Fichiers",
+      tabSubmissions: "Formulaires",
+      recentActivity: "Dernières créations & partages",
+      recentActivitySubtitle: "Vos éléments les plus récents sur Blipzy",
+      viewAll: "Tout voir",
+      noRecentActivity: "Aucun élément créé pour le moment. Commencez par créer un lien ou un QR code !",
+      growthVsLastMonth: "ce mois",
+      copySuccess: "Lien copié !",
+      quickCreate: "Création Express",
+      quickCreateDesc: "Générez une ressource en quelques secondes.",
+      copyLink: "Copier le lien",
+    },
+    dashboardBilling: {
+      title: "Facturation & Forfaits",
+      subtitle: "Gérez votre abonnement, consultez vos quotas réels et passez au forfait supérieur en toute simplicité.",
+      whatsappSupport: "Assistance WhatsApp",
+      activeFormula: "Votre formule active",
+      planPrefix: "Plan",
+      activeBadge: "Actif",
+      realTimeQuotas: "Vos quotas d'utilisation en temps réel",
+      quotasSubtitle: "Consommation enregistrée sur votre compte ce mois-ci",
+      availablePlans: "Choisir un forfait supérieur",
+      availablePlansSubtitle: "Débloquez tout le potentiel de Blipzy pour votre activité",
+      currentPlanBtn: "Votre formule actuelle",
+      choosePlanBtn: "Sélectionner ce forfait",
+      popularBadge: "Populaire",
+      recommendedBadge: "Recommandé",
+      upgradeModalTitle: (plan: string) => `Passer au forfait ${plan}`,
+      upgradeModalDesc:
+        "Sélectionnez votre mode de paiement préféré. Dès validation, vos quotas seront débloqués instantanément.",
+      paymentMethodLabel: "Moyen de paiement",
+      whatsappLabel: "Votre numéro WhatsApp (pour confirmation rapide)",
+      whatsappPlaceholder: "Ex: +229 97 00 00 00",
+      noteLabel: "Message ou demande particulière (optionnel)",
+      notePlaceholder: "Précisez toute information utile...",
+      submitRequest: "Envoyer ma demande d'activation",
+      submittingRequest: "Envoi en cours...",
+      requestSuccess: (plan: string) =>
+        `Votre demande pour le plan ${plan} a bien été envoyée à l'administrateur ! Vous serez contacté très rapidement.`,
+      requestError: "Erreur lors de l'envoi de votre demande. Veuillez réessayer.",
+      close: "Fermer",
+      seats: "sièges inclus",
+      unlimited: "Illimité",
+    },
   },
+
   en: {
     common: {
       backToHome: "Back to Home",
@@ -926,6 +1150,122 @@ export const translations: Record<Language, TranslationSchema> = {
       verifySuccess: "Email verified successfully! Redirecting to dashboard...",
       codeLengthError: "Please enter the full 6-digit code.",
       codeInvalidError: "Invalid or expired verification code.",
+    },
+
+    // Dashboard EN
+    dashboardNav: {
+      overview: "Overview",
+      links: "Short Links",
+      qrCodes: "QR Codes",
+      files: "Files & Albums",
+      forms: "Forms",
+      analytics: "Analytics",
+      team: "Team Members",
+      workspaceSettings: "Workspace Settings",
+      billing: "Billing & Plans",
+      help: "Help Center",
+      sectionMain: "Main",
+      sectionWorkspace: "Workspace",
+      sectionAccount: "Account",
+      searchPlaceholder: "Search everywhere (links, QR, files, forms)...",
+      searchHint: "Press ⌘K to search",
+      searchEmpty: "No results found for your search.",
+      searchSearching: "Searching...",
+      searchPages: "Pages & Navigation",
+      searchActions: "Quick Actions",
+      searchLinks: "Short Links",
+      searchQr: "QR Codes",
+      searchFiles: "Files & Albums",
+      searchForms: "Forms",
+      quickActions: "Quick actions",
+      newLink: "New short link",
+      newQr: "New QR Code",
+      uploadFile: "Share file or album",
+      newForm: "New form",
+      notifications: "Notifications",
+      noNotifications: "No notifications right now.",
+      profile: "My Profile",
+      logout: "Log out",
+      workspace: (name: string) => `${name}'s Workspace`,
+      planTag: (plan: string) => `${plan} Plan`,
+      upgradeTitle: (plan: string) =>
+        plan === "PRO" ? "Upgrade to Business" : plan === "STARTER" ? "Upgrade to Pro" : "Upgrade to Starter or Pro",
+      upgradeDesc: (plan: string) =>
+        plan === "PRO"
+          ? "Unlock custom domains and 3 team seats."
+          : plan === "STARTER"
+          ? "Access team members, unlimited analytics and white-label QR codes."
+          : "Unlock more links, dynamic QR codes, and team collaboration.",
+      upgradeBtn: "Upgrade plan",
+      lockedAlert: (label: string, badge: string) =>
+        `The module "${label}" is locked. Upgrade to ${badge} to unlock it.`,
+      expandSidebar: "Expand sidebar",
+      collapseSidebar: "Collapse sidebar",
+      createAction: "Create",
+      viewAllResults: "View all results",
+      recentSearches: "Suggested shortcuts",
+      userGreeting: "Connected",
+    },
+    dashboardOverview: {
+      greeting: (name: string) => `Welcome, ${name}`,
+      subtitle: "Here is live real-time activity for your links, QR codes, files, and forms.",
+      today: "Today",
+      days7: "7 days",
+      days30: "30 days",
+      createBtn: "Create",
+      totalInteractions: "Total Interactions",
+      activeLinks: "Active Links",
+      activeQr: "QR Codes",
+      sharedFiles: "Shared Files",
+      onlineForms: "Forms",
+      timelineTitle: "Traffic Dynamics",
+      timelineSubtitle: "Clicks, scans, downloads, and form submissions",
+      tabAll: "All",
+      tabClicks: "Clicks",
+      tabScans: "Scans",
+      tabDownloads: "Files",
+      tabSubmissions: "Forms",
+      recentActivity: "Recent creations & shares",
+      recentActivitySubtitle: "Your most recently generated Blipzy assets",
+      viewAll: "View all",
+      noRecentActivity: "No assets created yet. Get started by generating a link or QR code!",
+      growthVsLastMonth: "this month",
+      copySuccess: "Link copied!",
+      quickCreate: "Quick Create",
+      quickCreateDesc: "Generate an asset in just a few seconds.",
+      copyLink: "Copy link",
+    },
+    dashboardBilling: {
+      title: "Billing & Plans",
+      subtitle: "Manage your subscription, inspect real-time quotas, and seamlessly upgrade your plan.",
+      whatsappSupport: "WhatsApp Support",
+      activeFormula: "Your Active Subscription",
+      planPrefix: "Plan",
+      activeBadge: "Active",
+      realTimeQuotas: "Your real-time usage quotas",
+      quotasSubtitle: "Usage tracked across your workspace this billing cycle",
+      availablePlans: "Choose an upgraded plan",
+      availablePlansSubtitle: "Unlock the full potential of Blipzy for your brand and team",
+      currentPlanBtn: "Current plan",
+      choosePlanBtn: "Select this plan",
+      popularBadge: "Popular",
+      recommendedBadge: "Recommended",
+      upgradeModalTitle: (plan: string) => `Upgrade to ${plan} Plan`,
+      upgradeModalDesc:
+        "Select your preferred payment method. Upon validation, your higher quotas and features unlock immediately.",
+      paymentMethodLabel: "Payment Method",
+      whatsappLabel: "Your WhatsApp number (for swift confirmation)",
+      whatsappPlaceholder: "e.g. +1 555 000 0000",
+      noteLabel: "Message or special instructions (optional)",
+      notePlaceholder: "Any specific notes or details...",
+      submitRequest: "Send upgrade request",
+      submittingRequest: "Sending request...",
+      requestSuccess: (plan: string) =>
+        `Your request for ${plan} has been sent to the team! We will reach out very shortly.`,
+      requestError: "Error sending request. Please try again.",
+      close: "Close",
+      seats: "seats included",
+      unlimited: "Unlimited",
     },
   },
 };

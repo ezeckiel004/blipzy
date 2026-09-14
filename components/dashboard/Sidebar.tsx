@@ -19,11 +19,11 @@ import {
   ChevronLeft,
   ChevronRight,
   Sparkles,
-  Layers,
   Lock,
 } from "lucide-react";
 import { useDashboard } from "@/lib/DashboardContext";
 import { useAuth } from "@/lib/AuthContext";
+import { useLanguage } from "@/lib/LanguageContext";
 
 export function Sidebar() {
   const pathname = usePathname();
@@ -36,8 +36,10 @@ export function Sidebar() {
     showToast,
   } = useDashboard();
   const { user, logout } = useAuth();
+  const { t } = useLanguage();
+  const dn = t.dashboardNav;
 
-  const userPlan = (user?.plan || "FREE").toUpperCase(); // FREE, STARTER, PRO, BUSINESS
+  const userPlan = (user?.plan || "FREE").toUpperCase();
   const isFreePlan = userPlan === "FREE";
   const isStarterPlan = userPlan === "STARTER";
   const isProPlan = userPlan === "PRO";
@@ -45,23 +47,22 @@ export function Sidebar() {
   const hasTeamAccess = isProPlan || isBusinessPlan;
 
   const mainNav = [
-    { label: "Overview", href: "/app/dashboard", icon: LayoutDashboard },
-    { label: "Links", href: "/app/links", icon: Link2 },
-    { label: "QR Codes", href: "/app/qr-codes", icon: QrCode },
-    { label: "Files", href: "/app/files", icon: Files },
-    { label: "Forms", href: "/app/forms", icon: FileSpreadsheet },
+    { label: dn.overview, href: "/app/dashboard", icon: LayoutDashboard },
+    { label: dn.links, href: "/app/links", icon: Link2 },
+    { label: dn.qrCodes, href: "/app/qr-codes", icon: QrCode },
+    { label: dn.files, href: "/app/files", icon: Files },
+    { label: dn.forms, href: "/app/forms", icon: FileSpreadsheet },
     {
-      label: "Analytics",
+      label: dn.analytics,
       href: "/app/analytics",
       icon: BarChart3,
       planBadge: isFreePlan ? "Starter" : undefined,
     },
   ];
 
-  // La gestion des membres d'équipe requiert Pro/Business, et les réglages de workspace avancés requièrent au moins Starter
   const workspaceNav = [
     {
-      label: "Team members",
+      label: dn.team,
       href: "/app/team",
       icon: Users,
       minPlan: "PRO",
@@ -69,7 +70,7 @@ export function Sidebar() {
       planBadge: !hasTeamAccess ? "Pro" : undefined,
     },
     {
-      label: "Workspace settings",
+      label: dn.workspaceSettings,
       href: "/app/settings/workspace",
       icon: Settings,
       minPlan: "STARTER",
@@ -79,8 +80,8 @@ export function Sidebar() {
   ];
 
   const accountNav = [
-    { label: "Billing & Plans", href: "/app/billing", icon: CreditCard },
-    { label: "Help center", href: "/app/help", icon: LifeBuoy },
+    { label: dn.billing, href: "/app/billing", icon: CreditCard },
+    { label: dn.help, href: "/app/help", icon: LifeBuoy },
   ];
 
   return (
@@ -126,8 +127,8 @@ export function Sidebar() {
           {/* Desktop collapse button */}
           <button
             onClick={() => setSidebarCollapsed(!sidebarCollapsed)}
-            className="hidden lg:flex w-7 h-7 rounded-lg bg-[#111827] border border-[#263247] text-[#94A3B8] hover:text-[#F5F7FA] hover:border-[#2F6FFF]/40 items-center justify-center transition-colors"
-            title={sidebarCollapsed ? "Agrandir" : "Réduire"}
+            className="hidden lg:flex w-7 h-7 rounded-lg bg-[#111827] border border-[#263247] text-[#94A3B8] hover:text-[#F5F7FA] hover:border-[#2F6FFF]/40 items-center justify-center transition-colors cursor-pointer"
+            title={sidebarCollapsed ? dn.expandSidebar : dn.collapseSidebar}
           >
             {sidebarCollapsed ? (
               <ChevronRight className="w-3.5 h-3.5" />
@@ -147,22 +148,24 @@ export function Sidebar() {
                 </div>
                 <div className="min-w-0">
                   <p className="text-xs font-semibold text-[#F5F7FA] truncate">
-                    {user?.name ? `Espace ${user.name.split(" ")[0]}` : activeWorkspace}
+                    {user?.name ? dn.workspace(user.name.split(" ")[0]) : activeWorkspace}
                   </p>
                   <p className="text-[10px] text-[#64748B] truncate">
-                    Plan {userPlan} • {isBusinessPlan ? "Équipe (3 sièges)" : isProPlan ? "Duo Pro (2 sièges)" : isStarterPlan ? "Starter Solo" : "Solo Gratuit"}
+                    {dn.planTag(userPlan)}
                   </p>
                 </div>
               </div>
-              <span className={`px-1.5 py-0.5 rounded text-[9px] font-bold uppercase tracking-wider ${
-                isBusinessPlan
-                  ? "bg-purple-500/10 text-purple-400 border border-purple-500/30"
-                  : isProPlan
-                  ? "bg-neon-lime/10 text-neon-lime border border-neon-lime/30"
-                  : isStarterPlan
-                  ? "bg-signal-cyan/10 text-signal-cyan border border-signal-cyan/30"
-                  : "bg-[#1B2535] text-[#94A3B8] border border-[#263247]"
-              }`}>
+              <span
+                className={`px-1.5 py-0.5 rounded text-[9px] font-bold uppercase tracking-wider ${
+                  isBusinessPlan
+                    ? "bg-purple-500/10 text-purple-400 border border-purple-500/30"
+                    : isProPlan
+                    ? "bg-neon-lime/10 text-neon-lime border border-neon-lime/30"
+                    : isStarterPlan
+                    ? "bg-signal-cyan/10 text-signal-cyan border border-signal-cyan/30"
+                    : "bg-[#1B2535] text-[#94A3B8] border border-[#263247]"
+                }`}
+              >
                 {userPlan}
               </span>
             </div>
@@ -171,7 +174,7 @@ export function Sidebar() {
           <div className="py-3 flex justify-center border-b border-[#1B2535]">
             <div
               className="w-9 h-9 rounded-xl bg-[#111827] border border-[#263247] flex items-center justify-center text-neon-lime font-heading font-bold text-xs cursor-pointer hover:border-neon-lime/40"
-              title={`${activeWorkspace} (Plan ${userPlan})`}
+              title={`${activeWorkspace} (${dn.planTag(userPlan)})`}
             >
               {user?.name ? user.name[0].toUpperCase() : activeWorkspace[0]}
             </div>
@@ -184,7 +187,7 @@ export function Sidebar() {
           <div className="space-y-1">
             {!sidebarCollapsed && (
               <p className="px-3 text-[10px] font-semibold uppercase tracking-wider text-[#64748B] mb-2 font-mono">
-                Principal
+                {dn.sectionMain}
               </p>
             )}
             {mainNav.map((item) => {
@@ -234,7 +237,7 @@ export function Sidebar() {
           <div className="space-y-1">
             {!sidebarCollapsed && (
               <p className="px-3 text-[10px] font-semibold uppercase tracking-wider text-[#64748B] mb-2 font-mono">
-                Espace de travail
+                {dn.sectionWorkspace}
               </p>
             )}
             {workspaceNav.map((item) => {
@@ -248,15 +251,12 @@ export function Sidebar() {
                     key={item.href}
                     type="button"
                     onClick={() => {
-                      showToast(
-                        `Le module "${item.label}" est verrouillé. Passez au forfait ${item.planBadge} pour le débloquer.`,
-                        "error"
-                      );
+                      showToast(dn.lockedAlert(item.label, item.planBadge || "Pro"), "error");
                     }}
                     className={`group relative flex items-center justify-between w-full px-3 py-2 rounded-xl text-xs font-medium transition-all duration-150 text-[#64748B] hover:text-[#94A3B8] hover:bg-[#111827]/40 cursor-not-allowed opacity-65 hover:opacity-100 ${
                       sidebarCollapsed ? "justify-center px-0" : ""
                     }`}
-                    title={`${item.label} (Verrouillé - Forfait ${item.planBadge} requis)`}
+                    title={`${item.label} (${item.planBadge})`}
                   >
                     <div className="flex items-center gap-3 min-w-0">
                       <Icon className="w-4 h-4 shrink-0 text-[#64748B] group-hover:text-[#94A3B8]" />
@@ -307,7 +307,7 @@ export function Sidebar() {
           <div className="space-y-1">
             {!sidebarCollapsed && (
               <p className="px-3 text-[10px] font-semibold uppercase tracking-wider text-[#64748B] mb-2 font-mono">
-                Compte
+                {dn.sectionAccount}
               </p>
             )}
             {accountNav.map((item) => {
@@ -342,9 +342,9 @@ export function Sidebar() {
           </div>
         </div>
 
-        {/* Upgrade Card (inspiration style) */}
-        {!isBusinessPlan && (
-          !sidebarCollapsed ? (
+        {/* Upgrade Card */}
+        {!isBusinessPlan &&
+          (!sidebarCollapsed ? (
             <div className="p-3">
               <div className="p-3.5 rounded-2xl bg-[#111827] border border-[#263247] relative overflow-hidden">
                 <div className="flex items-center gap-2 mb-1.5">
@@ -352,25 +352,17 @@ export function Sidebar() {
                     <Sparkles className="w-3 h-3" />
                   </span>
                   <span className="text-xs font-heading font-bold text-[#F5F7FA]">
-                    {isProPlan
-                      ? "Passez à Business"
-                      : isStarterPlan
-                      ? "Passez à Pro"
-                      : "Passez à Starter ou Pro"}
+                    {dn.upgradeTitle(userPlan)}
                   </span>
                 </div>
                 <p className="text-[11px] text-[#94A3B8] mb-3 leading-relaxed">
-                  {isProPlan
-                    ? "Débloquez le nom de domaine personnalisé et 3 sièges d'équipe."
-                    : isStarterPlan
-                    ? "Accédez aux membres d'équipe, analytics illimités et QR sans branding."
-                    : "Débloquez plus de liens, QR dynamiques et la collaboration d'équipe."}
+                  {dn.upgradeDesc(userPlan)}
                 </p>
                 <Link
                   href="/app/billing"
                   className="block text-center w-full py-1.5 px-3 rounded-xl bg-neon-lime text-obsidian text-xs font-heading font-semibold hover:bg-lime-hover transition-colors shadow-sm"
                 >
-                  Mettre à niveau
+                  {dn.upgradeBtn}
                 </Link>
               </div>
             </div>
@@ -379,13 +371,12 @@ export function Sidebar() {
               <Link
                 href="/app/billing"
                 className="w-9 h-9 rounded-xl bg-neon-lime/10 border border-neon-lime/30 text-neon-lime flex items-center justify-center hover:bg-neon-lime hover:text-obsidian transition-colors"
-                title="Mettre à niveau"
+                title={dn.upgradeBtn}
               >
                 <Sparkles className="w-4 h-4" />
               </Link>
             </div>
-          )
-        )}
+          ))}
 
         {/* Bottom User Profile */}
         <div className="p-3 border-t border-[#1B2535]">
@@ -404,7 +395,7 @@ export function Sidebar() {
                     {user?.name || "Membre Blipzy"}
                   </p>
                   <p className="text-[10px] text-[#64748B] truncate">
-                    {user?.email || "Connecté"}
+                    {user?.email || dn.userGreeting}
                   </p>
                 </div>
               )}
@@ -414,11 +405,11 @@ export function Sidebar() {
               <button
                 type="button"
                 onClick={async () => {
-                  showToast("Déconnexion...", "info");
+                  showToast(dn.logout + "...", "info");
                   await logout();
                 }}
                 className="w-7 h-7 rounded-lg text-[#94A3B8] hover:text-[#EF4444] hover:bg-[#151C2B] flex items-center justify-center transition-colors cursor-pointer"
-                title="Déconnexion"
+                title={dn.logout}
               >
                 <LogOut className="w-3.5 h-3.5" />
               </button>

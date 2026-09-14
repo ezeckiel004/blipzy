@@ -21,15 +21,13 @@ import {
   X,
   Loader2,
   Layers,
-  ExternalLink,
-  CornerDownLeft,
   BarChart3,
-  FileText,
-  Sparkles,
+  Globe,
   ArrowRight,
 } from "lucide-react";
 import { useDashboard } from "@/lib/DashboardContext";
 import { useAuth } from "@/lib/AuthContext";
+import { useLanguage } from "@/lib/LanguageContext";
 import { searchApi, GlobalSearchResponse } from "@/lib/searchApi";
 
 interface NavShortcut {
@@ -42,28 +40,11 @@ interface NavShortcut {
   badge?: string;
 }
 
-const QUICK_SHORTCUTS: NavShortcut[] = [
-  { id: "p-dash", title: "Tableau de bord", subtitle: "Vue d'ensemble et statistiques", url: "/app/dashboard", type: "page", icon: Layers },
-  { id: "p-links", title: "Liens courts", subtitle: "Gérer et suivre vos liens", url: "/app/links", type: "page", icon: Link2 },
-  { id: "p-qr", title: "QR Codes", subtitle: "Codes QR dynamiques et statiques", url: "/app/qr-codes", type: "page", icon: QrCode },
-  { id: "p-files", title: "Fichiers & Albums", subtitle: "Vos fichiers et albums partagés", url: "/app/files", type: "page", icon: Files },
-  { id: "p-forms", title: "Formulaires", subtitle: "Collecte de données et réponses", url: "/app/forms", type: "page", icon: FileSpreadsheet },
-  { id: "p-analytics", title: "Statistiques & Analytics", subtitle: "Rapports de clics et conversions", url: "/app/analytics", type: "page", icon: BarChart3 },
-  { id: "a-new-link", title: "Nouveau lien court", subtitle: "Créer un lien de redirection", url: "/app/links/new", type: "action", icon: Plus, badge: "Créer" },
-  { id: "a-new-qr", title: "Nouveau QR Code", subtitle: "Générer un QR code personnalisé", url: "/app/qr-codes/new", type: "action", icon: Plus, badge: "Créer" },
-  { id: "a-upload-file", title: "Partager un fichier", subtitle: "Téléverser fichier ou album", url: "/app/files/upload", type: "action", icon: Plus, badge: "Créer" },
-  { id: "a-new-form", title: "Créer un formulaire", subtitle: "Nouveau formulaire interactif", url: "/app/forms/new", type: "action", icon: Plus, badge: "Créer" },
-  { id: "p-profile", title: "Mon profil", subtitle: "Informations et sécurité du compte", url: "/app/settings/profile", type: "page", icon: User },
-  { id: "p-workspace", title: "Paramètres Workspace", subtitle: "Membres et configuration", url: "/app/settings/workspace", type: "page", icon: Settings },
-  { id: "p-billing", title: "Facturation & Plans", subtitle: "Gérer votre abonnement", url: "/app/billing", type: "page", icon: CreditCard },
-  { id: "p-help", title: "Centre d'aide", subtitle: "Support et documentation", url: "/app/help", type: "page", icon: HelpCircle },
-];
-
 function formatBytes(bytes?: number): string {
   if (!bytes || bytes <= 0) return "";
-  if (bytes < 1024) return `${bytes} o`;
-  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} Ko`;
-  return `${(bytes / (1024 * 1024)).toFixed(1)} Mo`;
+  if (bytes < 1024) return `${bytes} B`;
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 }
 
 export function TopBar() {
@@ -71,6 +52,8 @@ export function TopBar() {
   const router = useRouter();
   const { sidebarOpen, setSidebarOpen, activeWorkspace, showToast } = useDashboard();
   const { user, logout } = useAuth();
+  const { language, setLanguage, toggleLanguage, t } = useLanguage();
+  const dn = t.dashboardNav;
 
   const [createMenuOpen, setCreateMenuOpen] = useState(false);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
@@ -90,6 +73,26 @@ export function TopBar() {
   const searchContainerRef = useRef<HTMLDivElement>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
   const mobileSearchInputRef = useRef<HTMLInputElement>(null);
+
+  const QUICK_SHORTCUTS: NavShortcut[] = useMemo(
+    () => [
+      { id: "p-dash", title: dn.overview, subtitle: "blipzy.co/app/dashboard", url: "/app/dashboard", type: "page", icon: Layers },
+      { id: "p-links", title: dn.links, subtitle: "blipzy.co/app/links", url: "/app/links", type: "page", icon: Link2 },
+      { id: "p-qr", title: dn.qrCodes, subtitle: "blipzy.co/app/qr-codes", url: "/app/qr-codes", type: "page", icon: QrCode },
+      { id: "p-files", title: dn.files, subtitle: "blipzy.co/app/files", url: "/app/files", type: "page", icon: Files },
+      { id: "p-forms", title: dn.forms, subtitle: "blipzy.co/app/forms", url: "/app/forms", type: "page", icon: FileSpreadsheet },
+      { id: "p-analytics", title: dn.analytics, subtitle: "blipzy.co/app/analytics", url: "/app/analytics", type: "page", icon: BarChart3 },
+      { id: "a-new-link", title: dn.newLink, subtitle: dn.createAction, url: "/app/links/new", type: "action", icon: Plus, badge: dn.createAction },
+      { id: "a-new-qr", title: dn.newQr, subtitle: dn.createAction, url: "/app/qr-codes/new", type: "action", icon: Plus, badge: dn.createAction },
+      { id: "a-upload-file", title: dn.uploadFile, subtitle: dn.createAction, url: "/app/files/upload", type: "action", icon: Plus, badge: dn.createAction },
+      { id: "a-new-form", title: dn.newForm, subtitle: dn.createAction, url: "/app/forms/new", type: "action", icon: Plus, badge: dn.createAction },
+      { id: "p-profile", title: dn.profile, subtitle: "blipzy.co/app/settings/profile", url: "/app/settings/profile", type: "page", icon: User },
+      { id: "p-workspace", title: dn.workspaceSettings, subtitle: "blipzy.co/app/settings/workspace", url: "/app/settings/workspace", type: "page", icon: Settings },
+      { id: "p-billing", title: dn.billing, subtitle: "blipzy.co/app/billing", url: "/app/billing", type: "page", icon: CreditCard },
+      { id: "p-help", title: dn.help, subtitle: "blipzy.co/app/help", url: "/app/help", type: "page", icon: HelpCircle },
+    ],
+    [dn]
+  );
 
   // Close popups on click outside
   useEffect(() => {
@@ -166,7 +169,7 @@ export function TopBar() {
         s.title.toLowerCase().includes(q) ||
         s.subtitle.toLowerCase().includes(q)
     );
-  }, [searchQuery]);
+  }, [searchQuery, QUICK_SHORTCUTS]);
 
   // Flatten currently visible list for keyboard navigation
   const flatNavList = useMemo(() => {
@@ -193,7 +196,7 @@ export function TopBar() {
       list.push(...filteredShortcuts.map((s) => ({ id: s.id, url: s.url })));
     }
     return list;
-  }, [searchQuery, searchResults, filteredShortcuts]);
+  }, [searchQuery, searchResults, filteredShortcuts, QUICK_SHORTCUTS]);
 
   const handleNavigate = (url: string) => {
     setIsSearchFocused(false);
@@ -222,16 +225,17 @@ export function TopBar() {
 
   // Compute breadcrumb title based on pathname
   const getPageTitle = () => {
-    if (pathname === "/app/dashboard") return "Overview";
-    if (pathname.startsWith("/app/links")) return "Links";
-    if (pathname.startsWith("/app/qr-codes")) return "QR Codes";
-    if (pathname.startsWith("/app/files")) return "Files";
-    if (pathname.startsWith("/app/forms")) return "Forms";
-    if (pathname.startsWith("/app/analytics")) return "Analytics";
-    if (pathname.startsWith("/app/team")) return "Team";
-    if (pathname.startsWith("/app/settings")) return "Settings";
-    if (pathname.startsWith("/app/billing")) return "Billing";
-    return "Dashboard";
+    if (pathname === "/app/dashboard") return dn.overview;
+    if (pathname.startsWith("/app/links")) return dn.links;
+    if (pathname.startsWith("/app/qr-codes")) return dn.qrCodes;
+    if (pathname.startsWith("/app/files")) return dn.files;
+    if (pathname.startsWith("/app/forms")) return dn.forms;
+    if (pathname.startsWith("/app/analytics")) return dn.analytics;
+    if (pathname.startsWith("/app/team")) return dn.team;
+    if (pathname.startsWith("/app/settings")) return dn.workspaceSettings;
+    if (pathname.startsWith("/app/billing")) return dn.billing;
+    if (pathname.startsWith("/app/help")) return dn.help;
+    return dn.overview;
   };
 
   const hasAnyResults =
@@ -248,7 +252,7 @@ export function TopBar() {
       <div className="flex items-center gap-3 min-w-0">
         <button
           onClick={() => setSidebarOpen(!sidebarOpen)}
-          className="lg:hidden p-2 rounded-xl bg-[#111827] border border-[#263247] text-[#94A3B8] hover:text-[#F5F7FA]"
+          className="lg:hidden p-2 rounded-xl bg-[#111827] border border-[#263247] text-[#94A3B8] hover:text-[#F5F7FA] cursor-pointer"
           aria-label="Toggle menu"
         >
           <Menu className="w-4 h-4" />
@@ -256,7 +260,7 @@ export function TopBar() {
 
         <div className="flex items-center gap-2 text-xs text-[#64748B] truncate">
           <span className="hidden sm:inline-block font-medium text-[#94A3B8]">
-            {user?.name ? `Espace ${user.name.split(" ")[0]}` : activeWorkspace}
+            {user?.name ? dn.workspace(user.name.split(" ")[0]) : activeWorkspace}
           </span>
           <span
             className={`hidden sm:inline-block px-1.5 py-0.2 rounded text-[9px] font-bold uppercase tracking-wider ${
@@ -283,7 +287,7 @@ export function TopBar() {
           <input
             ref={searchInputRef}
             type="text"
-            placeholder="Rechercher des liens, QR codes, fichiers, formulaires..."
+            placeholder={dn.searchPlaceholder}
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             onFocus={() => setIsSearchFocused(true)}
@@ -301,8 +305,8 @@ export function TopBar() {
                   setSearchQuery("");
                   searchInputRef.current?.focus();
                 }}
-                className="p-1 rounded-md text-[#64748B] hover:text-[#F5F7FA] hover:bg-[#151C2B] transition-colors"
-                title="Effacer"
+                className="p-1 rounded-md text-[#64748B] hover:text-[#F5F7FA] hover:bg-[#151C2B] transition-colors cursor-pointer"
+                title="Clear"
               >
                 <X className="w-3 h-3" />
               </button>
@@ -321,7 +325,7 @@ export function TopBar() {
             {isSearching && !searchResults && (
               <div className="p-6 text-center text-xs text-[#94A3B8] flex items-center justify-center gap-2">
                 <Loader2 className="w-4 h-4 animate-spin text-neon-lime" />
-                <span>Recherche dans votre espace Blipzy...</span>
+                <span>{dn.searchSearching}</span>
               </div>
             )}
 
@@ -333,10 +337,9 @@ export function TopBar() {
                   <div className="p-2 space-y-1">
                     <div className="px-2.5 py-1 text-[10px] font-mono uppercase tracking-wider text-[#64748B] flex items-center gap-1.5">
                       <Link2 className="w-3 h-3 text-neon-lime" />
-                      <span>Liens Courts ({searchResults.links.length})</span>
+                      <span>{dn.searchLinks} ({searchResults.links.length})</span>
                     </div>
-                    {searchResults.links.map((link, idx) => {
-                      const itemIndex = idx;
+                    {searchResults.links.map((link) => {
                       const isSelected = flatNavList[selectedIndex]?.id === `link-${link.id}`;
                       return (
                         <button
@@ -355,7 +358,7 @@ export function TopBar() {
                                 {link.title}
                               </p>
                               <p className="text-[11px] text-[#64748B] truncate font-mono">
-                                /r/{link.slug} • {link.subtitle}
+                                {link.subtitle}
                               </p>
                             </div>
                           </div>
@@ -375,7 +378,7 @@ export function TopBar() {
                   <div className="p-2 space-y-1">
                     <div className="px-2.5 py-1 text-[10px] font-mono uppercase tracking-wider text-[#64748B] flex items-center gap-1.5">
                       <QrCode className="w-3 h-3 text-signal-cyan" />
-                      <span>QR Codes ({searchResults.qrCodes.length})</span>
+                      <span>{dn.searchQr} ({searchResults.qrCodes.length})</span>
                     </div>
                     {searchResults.qrCodes.map((qr) => {
                       const isSelected = flatNavList[selectedIndex]?.id === `qr-${qr.id}`;
@@ -396,7 +399,7 @@ export function TopBar() {
                                 {qr.title}
                               </p>
                               <p className="text-[11px] text-[#64748B] truncate font-mono">
-                                Type : {qr.qrType || "URL"} • {qr.subtitle}
+                                {qr.subtitle}
                               </p>
                             </div>
                           </div>
@@ -411,12 +414,14 @@ export function TopBar() {
                   </div>
                 )}
 
-                {/* Fichiers */}
-                {searchResults && searchResults.files.length > 0 && (
+                {/* Fichiers & Albums */}
+                {searchResults && (searchResults.files.length > 0 || searchResults.albums.length > 0) && (
                   <div className="p-2 space-y-1">
                     <div className="px-2.5 py-1 text-[10px] font-mono uppercase tracking-wider text-[#64748B] flex items-center gap-1.5">
                       <Files className="w-3 h-3 text-[#8B5CF6]" />
-                      <span>Fichiers Partagés ({searchResults.files.length})</span>
+                      <span>
+                        {dn.searchFiles} ({searchResults.files.length + searchResults.albums.length})
+                      </span>
                     </div>
                     {searchResults.files.map((file) => {
                       const isSelected = flatNavList[selectedIndex]?.id === `file-${file.id}`;
@@ -437,7 +442,7 @@ export function TopBar() {
                                 {file.title}
                               </p>
                               <p className="text-[11px] text-[#64748B] truncate font-mono">
-                                {file.subtitle} {file.fileSize ? `• ${formatBytes(file.fileSize)}` : ""}
+                                {file.subtitle}
                               </p>
                             </div>
                           </div>
@@ -452,51 +457,12 @@ export function TopBar() {
                   </div>
                 )}
 
-                {/* Albums */}
-                {searchResults && searchResults.albums.length > 0 && (
-                  <div className="p-2 space-y-1">
-                    <div className="px-2.5 py-1 text-[10px] font-mono uppercase tracking-wider text-[#64748B] flex items-center gap-1.5">
-                      <Layers className="w-3 h-3 text-amber-400" />
-                      <span>Albums ({searchResults.albums.length})</span>
-                    </div>
-                    {searchResults.albums.map((album) => {
-                      const isSelected = flatNavList[selectedIndex]?.id === `album-${album.id}`;
-                      return (
-                        <button
-                          key={album.id}
-                          onClick={() => handleNavigate(album.url)}
-                          className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-left transition-colors group cursor-pointer ${
-                            isSelected ? "bg-[#151C2B] text-amber-400" : "hover:bg-[#151C2B]/80 text-[#F5F7FA]"
-                          }`}
-                        >
-                          <div className="flex items-center gap-2.5 min-w-0">
-                            <div className="w-7 h-7 rounded-lg bg-amber-400/10 border border-amber-400/20 flex items-center justify-center text-amber-400 shrink-0">
-                              <Layers className="w-3.5 h-3.5" />
-                            </div>
-                            <div className="min-w-0">
-                              <p className="text-xs font-semibold truncate group-hover:text-amber-400 transition-colors">
-                                {album.title}
-                              </p>
-                              <p className="text-[11px] text-[#64748B] truncate font-mono">
-                                {album.subtitle}
-                              </p>
-                            </div>
-                          </div>
-                          <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-[#111827] border border-[#263247] text-amber-400 shrink-0 ml-2">
-                            Album
-                          </span>
-                        </button>
-                      );
-                    })}
-                  </div>
-                )}
-
                 {/* Formulaires */}
                 {searchResults && searchResults.forms.length > 0 && (
                   <div className="p-2 space-y-1">
                     <div className="px-2.5 py-1 text-[10px] font-mono uppercase tracking-wider text-[#64748B] flex items-center gap-1.5">
                       <FileSpreadsheet className="w-3 h-3 text-[#F59E0B]" />
-                      <span>Formulaires ({searchResults.forms.length})</span>
+                      <span>{dn.searchForms} ({searchResults.forms.length})</span>
                     </div>
                     {searchResults.forms.map((form) => {
                       const isSelected = flatNavList[selectedIndex]?.id === `form-${form.id}`;
@@ -539,31 +505,8 @@ export function TopBar() {
                       <Search className="w-5 h-5" />
                     </div>
                     <p className="text-xs font-semibold text-[#F5F7FA]">
-                      Aucun résultat pour « {searchQuery} »
+                      {dn.searchEmpty}
                     </p>
-                    <p className="text-[11px] text-[#64748B] max-w-xs mx-auto">
-                      Vérifiez l'orthographe ou créez un nouvel élément à l'aide des raccourcis ci-dessous.
-                    </p>
-                    <div className="pt-3 flex flex-wrap items-center justify-center gap-2">
-                      <button
-                        onClick={() => handleNavigate("/app/links/new")}
-                        className="px-2.5 py-1 rounded-lg bg-[#111827] hover:bg-[#151C2B] border border-[#263247] text-[11px] text-neon-lime hover:border-neon-lime/40 transition-colors"
-                      >
-                        + Créer un lien
-                      </button>
-                      <button
-                        onClick={() => handleNavigate("/app/qr-codes/new")}
-                        className="px-2.5 py-1 rounded-lg bg-[#111827] hover:bg-[#151C2B] border border-[#263247] text-[11px] text-signal-cyan hover:border-signal-cyan/40 transition-colors"
-                      >
-                        + Créer un QR
-                      </button>
-                      <button
-                        onClick={() => handleNavigate("/app/files/upload")}
-                        className="px-2.5 py-1 rounded-lg bg-[#111827] hover:bg-[#151C2B] border border-[#263247] text-[11px] text-[#8B5CF6] hover:border-[#8B5CF6]/40 transition-colors"
-                      >
-                        + Uploader fichier
-                      </button>
-                    </div>
                   </div>
                 )}
               </>
@@ -573,7 +516,7 @@ export function TopBar() {
             {filteredShortcuts.length > 0 && (
               <div className="p-2 space-y-1">
                 <div className="px-2.5 py-1 text-[10px] font-mono uppercase tracking-wider text-[#64748B]">
-                  {searchQuery.trim() ? "Pages & Actions" : "Accès Rapide & Navigation"}
+                  {searchQuery.trim() ? dn.searchPages : dn.recentSearches}
                 </div>
                 {filteredShortcuts.slice(0, searchQuery.trim() ? 4 : 8).map((item) => {
                   const Icon = item.icon;
@@ -599,62 +542,52 @@ export function TopBar() {
                           </p>
                         </div>
                       </div>
-                      <div className="flex items-center gap-1.5 shrink-0 ml-2">
-                        {item.badge && (
-                          <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-neon-lime/10 border border-neon-lime/30 text-neon-lime">
-                            {item.badge}
-                          </span>
-                        )}
-                        <ArrowRight className="w-3.5 h-3.5 text-[#64748B] group-hover:text-neon-lime group-hover:translate-x-0.5 transition-all" />
-                      </div>
+                      {item.badge && (
+                        <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-[#111827] border border-[#263247] text-[#94A3B8] shrink-0 ml-2">
+                          {item.badge}
+                        </span>
+                      )}
                     </button>
                   );
                 })}
               </div>
             )}
-
-            {/* Bottom Keyboard Shortcuts Footer */}
-            <div className="p-2.5 bg-[#080B12] flex items-center justify-between text-[10px] text-[#64748B] font-mono select-none">
-              <div className="flex items-center gap-3">
-                <span className="flex items-center gap-1">
-                  <kbd className="px-1.5 py-0.5 rounded bg-[#111827] border border-[#263247]">↑</kbd>
-                  <kbd className="px-1.5 py-0.5 rounded bg-[#111827] border border-[#263247]">↓</kbd>
-                  <span>naviguer</span>
-                </span>
-                <span className="flex items-center gap-1">
-                  <kbd className="px-1.5 py-0.5 rounded bg-[#111827] border border-[#263247]">↵</kbd>
-                  <span>sélectionner</span>
-                </span>
-              </div>
-              <span className="flex items-center gap-1">
-                <kbd className="px-1.5 py-0.5 rounded bg-[#111827] border border-[#263247]">Échap</kbd>
-                <span>fermer</span>
-              </span>
-            </div>
           </div>
         )}
       </div>
 
       {/* Right Actions */}
-      <div className="flex items-center gap-2 sm:gap-3">
+      <div className="flex items-center gap-2 sm:gap-2.5">
         {/* Mobile Search Icon Button */}
         <button
           onClick={() => {
             setMobileSearchOpen(true);
             setTimeout(() => mobileSearchInputRef.current?.focus(), 50);
           }}
-          className="md:hidden w-8 h-8 rounded-xl bg-[#111827] border border-[#263247] text-[#94A3B8] hover:text-[#F5F7FA] flex items-center justify-center transition-colors"
-          title="Rechercher"
-          aria-label="Rechercher"
+          className="md:hidden w-8 h-8 rounded-xl bg-[#111827] border border-[#263247] text-[#94A3B8] hover:text-[#F5F7FA] flex items-center justify-center transition-colors cursor-pointer"
+          title={dn.searchPlaceholder}
+          aria-label={dn.searchPlaceholder}
         >
           <Search className="w-4 h-4" />
+        </button>
+
+        {/* Global Language Switcher Pill */}
+        <button
+          onClick={toggleLanguage}
+          type="button"
+          className="flex items-center gap-1.5 py-1.5 px-2.5 sm:px-3 rounded-xl bg-[#111827] border border-[#263247] hover:border-[#344158] text-xs font-semibold text-[#F5F7FA] transition-colors cursor-pointer"
+          title={t.nav.switchLanguage}
+          aria-label={t.nav.switchLanguage}
+        >
+          <Globe className="w-3.5 h-3.5 text-neon-lime" />
+          <span className="uppercase font-bold tracking-wider">{language}</span>
         </button>
 
         {/* Help Center Link */}
         <Link
           href="/app/help"
           className="w-8 h-8 rounded-xl bg-[#111827] border border-[#263247] text-[#94A3B8] hover:text-[#F5F7FA] flex items-center justify-center transition-colors hidden sm:flex"
-          title="Centre d'aide"
+          title={dn.help}
         >
           <HelpCircle className="w-4 h-4" />
         </Link>
@@ -663,8 +596,8 @@ export function TopBar() {
         <div className="relative" ref={notifRef}>
           <button
             onClick={() => setNotifMenuOpen(!notifMenuOpen)}
-            className="relative w-8 h-8 rounded-xl bg-[#111827] border border-[#263247] text-[#94A3B8] hover:text-[#F5F7FA] flex items-center justify-center transition-colors"
-            title="Notifications"
+            className="relative w-8 h-8 rounded-xl bg-[#111827] border border-[#263247] text-[#94A3B8] hover:text-[#F5F7FA] flex items-center justify-center transition-colors cursor-pointer"
+            title={dn.notifications}
           >
             <Bell className="w-4 h-4" />
             <span className="absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full bg-neon-lime ring-2 ring-[#080B12]" />
@@ -674,26 +607,15 @@ export function TopBar() {
             <div className="absolute right-0 mt-2 w-80 rounded-2xl bg-[#111827] border border-[#263247] shadow-2xl p-3 z-50 text-xs animate-in fade-in zoom-in-95">
               <div className="flex items-center justify-between pb-2 border-b border-[#1B2535] mb-2">
                 <span className="font-heading font-semibold text-[#F5F7FA]">
-                  Notifications
-                </span>
-                <span className="text-[10px] text-neon-lime cursor-pointer hover:underline">
-                  Tout marquer comme lu
+                  {dn.notifications}
                 </span>
               </div>
               <div className="space-y-2">
                 <div className="p-2 rounded-lg bg-[#0D1320] border border-[#263247]">
-                  <p className="font-medium text-[#F5F7FA]">Nouveau palier atteint !</p>
+                  <p className="font-medium text-[#F5F7FA]">Blipzy Updates</p>
                   <p className="text-[11px] text-[#94A3B8] mt-0.5">
-                    Votre lien « Promo Été 2026 » a dépassé 10 000 clics.
+                    {dn.noNotifications}
                   </p>
-                  <span className="text-[9px] text-[#64748B] mt-1 block">Il y a 35 min</span>
-                </div>
-                <div className="p-2 rounded-lg bg-[#0D1320] border border-[#263247]">
-                  <p className="font-medium text-[#F5F7FA]">Nouvelle réponse formulaire</p>
-                  <p className="text-[11px] text-[#94A3B8] mt-0.5">
-                    1 candidat a soumis le formulaire « Beta Testeur ».
-                  </p>
-                  <span className="text-[9px] text-[#64748B] mt-1 block">Il y a 2h</span>
                 </div>
               </div>
             </div>
@@ -704,10 +626,10 @@ export function TopBar() {
         <div className="relative" ref={createRef}>
           <button
             onClick={() => setCreateMenuOpen(!createMenuOpen)}
-            className="flex items-center gap-1.5 py-1.5 px-3 rounded-xl bg-neon-lime text-obsidian font-heading font-semibold text-xs hover:bg-lime-hover transition-colors shadow-[0_0_15px_rgba(199,255,0,0.2)]"
+            className="flex items-center gap-1.5 py-1.5 px-3 rounded-xl bg-neon-lime text-obsidian font-heading font-semibold text-xs hover:bg-lime-hover transition-colors shadow-[0_0_15px_rgba(199,255,0,0.2)] cursor-pointer"
           >
             <Plus className="w-3.5 h-3.5 stroke-[2.5]" />
-            <span className="hidden sm:inline">Créer</span>
+            <span className="hidden sm:inline">{dn.createAction}</span>
             <ChevronDown className="w-3 h-3 ml-0.5" />
           </button>
 
@@ -719,7 +641,7 @@ export function TopBar() {
                 className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-[#94A3B8] hover:text-[#F5F7FA] hover:bg-[#151C2B] transition-colors"
               >
                 <Link2 className="w-4 h-4 text-neon-lime" />
-                <span>Nouveau lien court</span>
+                <span>{dn.newLink}</span>
               </Link>
               <Link
                 href="/app/qr-codes/new"
@@ -727,7 +649,7 @@ export function TopBar() {
                 className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-[#94A3B8] hover:text-[#F5F7FA] hover:bg-[#151C2B] transition-colors"
               >
                 <QrCode className="w-4 h-4 text-signal-cyan" />
-                <span>Nouveau QR code</span>
+                <span>{dn.newQr}</span>
               </Link>
               <Link
                 href="/app/files/upload"
@@ -735,7 +657,7 @@ export function TopBar() {
                 className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-[#94A3B8] hover:text-[#F5F7FA] hover:bg-[#151C2B] transition-colors"
               >
                 <Files className="w-4 h-4 text-[#8B5CF6]" />
-                <span>Partager un fichier</span>
+                <span>{dn.uploadFile}</span>
               </Link>
               <Link
                 href="/app/forms/new"
@@ -743,7 +665,7 @@ export function TopBar() {
                 className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-[#94A3B8] hover:text-[#F5F7FA] hover:bg-[#151C2B] transition-colors"
               >
                 <FileSpreadsheet className="w-4 h-4 text-[#F59E0B]" />
-                <span>Créer un formulaire</span>
+                <span>{dn.newForm}</span>
               </Link>
             </div>
           )}
@@ -753,7 +675,7 @@ export function TopBar() {
         <div className="relative" ref={userRef}>
           <button
             onClick={() => setUserMenuOpen(!userMenuOpen)}
-            className="w-8 h-8 rounded-full bg-[#151C2B] border border-[#263247] flex items-center justify-center text-xs font-bold text-neon-lime hover:border-neon-lime/40 transition-colors uppercase"
+            className="w-8 h-8 rounded-full bg-[#151C2B] border border-[#263247] flex items-center justify-center text-xs font-bold text-neon-lime hover:border-neon-lime/40 transition-colors uppercase cursor-pointer"
             aria-label="Menu utilisateur"
           >
             {user?.name ? user.name.substring(0, 2) : user?.email ? user.email.substring(0, 2) : "BZ"}
@@ -779,8 +701,36 @@ export function TopBar() {
                   </span>
                 </div>
                 <p className="text-[10px] text-[#64748B] truncate mt-0.5">
-                  {user?.email || "Connecté"}
+                  {user?.email || dn.userGreeting}
                 </p>
+              </div>
+
+              {/* Language toggle row in dropdown */}
+              <div className="flex items-center justify-between px-3 py-1.5 my-1 bg-[#0D1320] rounded-xl border border-[#1B2535]">
+                <span className="text-xs text-[#94A3B8] flex items-center gap-1.5 font-medium">
+                  <Globe className="w-3.5 h-3.5 text-neon-lime" />
+                  {t.nav.language}
+                </span>
+                <div className="flex items-center gap-1">
+                  <button
+                    type="button"
+                    onClick={() => setLanguage("fr")}
+                    className={`px-2 py-0.5 rounded text-[10px] font-bold transition-all cursor-pointer ${
+                      language === "fr" ? "bg-neon-lime text-obsidian shadow-sm" : "text-[#94A3B8] hover:text-white"
+                    }`}
+                  >
+                    FR
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setLanguage("en")}
+                    className={`px-2 py-0.5 rounded text-[10px] font-bold transition-all cursor-pointer ${
+                      language === "en" ? "bg-neon-lime text-obsidian shadow-sm" : "text-[#94A3B8] hover:text-white"
+                    }`}
+                  >
+                    EN
+                  </button>
+                </div>
               </div>
 
               <Link
@@ -789,7 +739,7 @@ export function TopBar() {
                 className="flex items-center gap-2.5 px-3 py-1.5 rounded-xl text-xs text-[#94A3B8] hover:text-[#F5F7FA] hover:bg-[#151C2B] transition-colors"
               >
                 <User className="w-3.5 h-3.5 text-neon-lime" />
-                Mon profil
+                {dn.profile}
               </Link>
               <Link
                 href="/app/settings/workspace"
@@ -797,7 +747,7 @@ export function TopBar() {
                 className="flex items-center gap-2.5 px-3 py-1.5 rounded-xl text-xs text-[#94A3B8] hover:text-[#F5F7FA] hover:bg-[#151C2B] transition-colors"
               >
                 <Settings className="w-3.5 h-3.5 text-signal-cyan" />
-                Paramètres workspace
+                {dn.workspaceSettings}
               </Link>
               <Link
                 href="/app/billing"
@@ -805,7 +755,7 @@ export function TopBar() {
                 className="flex items-center gap-2.5 px-3 py-1.5 rounded-xl text-xs text-[#94A3B8] hover:text-[#F5F7FA] hover:bg-[#151C2B] transition-colors"
               >
                 <CreditCard className="w-3.5 h-3.5 text-[#8B5CF6]" />
-                Facturation &amp; Plans
+                {dn.billing}
               </Link>
 
               <div className="my-1 border-t border-[#1B2535]" />
@@ -814,13 +764,13 @@ export function TopBar() {
                 type="button"
                 onClick={async () => {
                   setUserMenuOpen(false);
-                  showToast("Déconnexion en cours...", "info");
+                  showToast(dn.logout + "...", "info");
                   await logout();
                 }}
                 className="w-full flex items-center gap-2.5 px-3 py-1.5 rounded-xl text-xs text-[#EF4444] hover:bg-[#EF4444]/10 transition-colors text-left cursor-pointer"
               >
                 <LogOut className="w-3.5 h-3.5" />
-                Déconnexion
+                {dn.logout}
               </button>
             </div>
           )}
@@ -836,7 +786,7 @@ export function TopBar() {
               <input
                 ref={mobileSearchInputRef}
                 type="text"
-                placeholder="Rechercher des liens, QR codes, fichiers..."
+                placeholder={dn.searchPlaceholder}
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 className="w-full pl-9 pr-8 py-2 rounded-xl bg-[#0D1320] border border-[#263247] text-xs text-[#F5F7FA] placeholder-[#64748B] focus:outline-none focus:border-neon-lime"
@@ -865,14 +815,14 @@ export function TopBar() {
             {isSearching && (
               <div className="p-4 text-center text-xs text-[#94A3B8] flex items-center justify-center gap-2">
                 <Loader2 className="w-4 h-4 animate-spin text-neon-lime" />
-                <span>Recherche...</span>
+                <span>{dn.searchSearching}</span>
               </div>
             )}
 
             {/* Results */}
             {searchResults?.links?.length ? (
               <div className="space-y-1">
-                <p className="text-[10px] font-mono uppercase text-[#64748B] px-1">Liens Courts</p>
+                <p className="text-[10px] font-mono uppercase text-[#64748B] px-1">{dn.searchLinks}</p>
                 {searchResults.links.map((l) => (
                   <button
                     key={l.id}
@@ -888,7 +838,7 @@ export function TopBar() {
 
             {searchResults?.qrCodes?.length ? (
               <div className="space-y-1">
-                <p className="text-[10px] font-mono uppercase text-[#64748B] px-1">QR Codes</p>
+                <p className="text-[10px] font-mono uppercase text-[#64748B] px-1">{dn.searchQr}</p>
                 {searchResults.qrCodes.map((q) => (
                   <button
                     key={q.id}
@@ -904,7 +854,7 @@ export function TopBar() {
 
             {searchResults?.files?.length ? (
               <div className="space-y-1">
-                <p className="text-[10px] font-mono uppercase text-[#64748B] px-1">Fichiers</p>
+                <p className="text-[10px] font-mono uppercase text-[#64748B] px-1">{dn.searchFiles}</p>
                 {searchResults.files.map((f) => (
                   <button
                     key={f.id}
@@ -920,7 +870,7 @@ export function TopBar() {
 
             {searchResults?.forms?.length ? (
               <div className="space-y-1">
-                <p className="text-[10px] font-mono uppercase text-[#64748B] px-1">Formulaires</p>
+                <p className="text-[10px] font-mono uppercase text-[#64748B] px-1">{dn.searchForms}</p>
                 {searchResults.forms.map((fm) => (
                   <button
                     key={fm.id}
@@ -936,7 +886,7 @@ export function TopBar() {
 
             {/* Quick shortcuts */}
             <div className="space-y-1 pt-2">
-              <p className="text-[10px] font-mono uppercase text-[#64748B] px-1">Raccourcis</p>
+              <p className="text-[10px] font-mono uppercase text-[#64748B] px-1">{dn.recentSearches}</p>
               {filteredShortcuts.slice(0, 6).map((s) => (
                 <button
                   key={s.id}

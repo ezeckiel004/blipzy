@@ -23,7 +23,7 @@ export const BLIPZY_PLANS: Record<'FREE' | 'STARTER' | 'PRO' | 'BUSINESS', PlanD
   FREE: {
     name: 'FREE',
     label: 'Gratuit',
-    price: '0 FCFA',
+    price: '$0',
     period: 'Gratuit à vie',
     description: 'Idéal pour tester la plateforme sans aucun engagement ni carte bancaire.',
     limits: {
@@ -47,8 +47,8 @@ export const BLIPZY_PLANS: Record<'FREE' | 'STARTER' | 'PRO' | 'BUSINESS', PlanD
   STARTER: {
     name: 'STARTER',
     label: 'Starter',
-    price: '2 500 FCFA',
-    period: 'par mois (~4 €)',
+    price: '$4',
+    period: 'par mois',
     description: 'Pour les indépendants, commerçants locaux et professionnels actifs.',
     badge: 'Populaire',
     popular: true,
@@ -74,8 +74,8 @@ export const BLIPZY_PLANS: Record<'FREE' | 'STARTER' | 'PRO' | 'BUSINESS', PlanD
   PRO: {
     name: 'PRO',
     label: 'Pro',
-    price: '7 000 FCFA',
-    period: 'par mois (~11 €)',
+    price: '$12',
+    period: 'par mois',
     description: 'Pour les créateurs, organisateurs réguliers d’événements et PME.',
     badge: 'Recommandé',
     limits: {
@@ -100,8 +100,8 @@ export const BLIPZY_PLANS: Record<'FREE' | 'STARTER' | 'PRO' | 'BUSINESS', PlanD
   BUSINESS: {
     name: 'BUSINESS',
     label: 'Business / Agence',
-    price: '20 000 FCFA',
-    period: 'par mois (~30 €)',
+    price: '$35',
+    period: 'par mois',
     description: 'Pour les agences, associations d’envergure, écoles et structures exigeantes.',
     limits: {
       links: 'Illimité',
