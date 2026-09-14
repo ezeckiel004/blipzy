@@ -24,10 +24,13 @@ import {
   BarChart3,
   Globe,
   ArrowRight,
+  Sun,
+  Moon,
 } from "lucide-react";
 import { useDashboard } from "@/lib/DashboardContext";
 import { useAuth } from "@/lib/AuthContext";
 import { useLanguage } from "@/lib/LanguageContext";
+import { useTheme } from "@/lib/ThemeContext";
 import { searchApi, GlobalSearchResponse } from "@/lib/searchApi";
 
 interface NavShortcut {
@@ -53,6 +56,7 @@ export function TopBar() {
   const { sidebarOpen, setSidebarOpen, activeWorkspace, showToast } = useDashboard();
   const { user, logout } = useAuth();
   const { language, setLanguage, toggleLanguage, t } = useLanguage();
+  const { theme, toggleTheme, setTheme } = useTheme();
   const dn = t.dashboardNav;
 
   const [createMenuOpen, setCreateMenuOpen] = useState(false);
@@ -583,6 +587,25 @@ export function TopBar() {
           <span className="uppercase font-bold tracking-wider">{language}</span>
         </button>
 
+        {/* Global Theme Toggle Button */}
+        <button
+          onClick={toggleTheme}
+          type="button"
+          className="w-8 h-8 rounded-xl bg-[#111827] border border-[#263247] hover:border-[#344158] text-[#F5F7FA] flex items-center justify-center transition-colors cursor-pointer"
+          title={
+            theme === "dark"
+              ? (language === "fr" ? "Passer en mode clair" : "Switch to light mode")
+              : (language === "fr" ? "Passer en mode sombre" : "Switch to dark mode")
+          }
+          aria-label="Toggle theme"
+        >
+          {theme === "dark" ? (
+            <Sun className="w-4 h-4 text-amber-400" />
+          ) : (
+            <Moon className="w-4 h-4 text-indigo-400" />
+          )}
+        </button>
+
         {/* Help Center Link */}
         <Link
           href="/app/help"
@@ -729,6 +752,40 @@ export function TopBar() {
                     }`}
                   >
                     EN
+                  </button>
+                </div>
+              </div>
+
+              {/* Theme toggle row in dropdown */}
+              <div className="flex items-center justify-between px-3 py-1.5 my-1 bg-[#0D1320] rounded-xl border border-[#1B2535]">
+                <span className="text-xs text-[#94A3B8] flex items-center gap-1.5 font-medium">
+                  {theme === "dark" ? (
+                    <Moon className="w-3.5 h-3.5 text-indigo-400" />
+                  ) : (
+                    <Sun className="w-3.5 h-3.5 text-amber-400" />
+                  )}
+                  {language === "fr" ? "Thème" : "Theme"}
+                </span>
+                <div className="flex items-center gap-1">
+                  <button
+                    type="button"
+                    onClick={() => setTheme("light")}
+                    className={`px-2 py-0.5 rounded text-[10px] font-bold transition-all cursor-pointer flex items-center gap-1 ${
+                      theme === "light" ? "bg-neon-lime text-obsidian shadow-sm" : "text-[#94A3B8] hover:text-white"
+                    }`}
+                  >
+                    <Sun className="w-2.5 h-2.5" />
+                    <span>{language === "fr" ? "Clair" : "Light"}</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setTheme("dark")}
+                    className={`px-2 py-0.5 rounded text-[10px] font-bold transition-all cursor-pointer flex items-center gap-1 ${
+                      theme === "dark" ? "bg-neon-lime text-obsidian shadow-sm" : "text-[#94A3B8] hover:text-white"
+                    }`}
+                  >
+                    <Moon className="w-2.5 h-2.5" />
+                    <span>{language === "fr" ? "Sombre" : "Dark"}</span>
                   </button>
                 </div>
               </div>

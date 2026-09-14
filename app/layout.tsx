@@ -3,6 +3,8 @@ import { Space_Grotesk, Inter } from "next/font/google";
 import { LoadingOverlay } from "@/components/ui/LoadingOverlay";
 import { AuthProvider } from "@/lib/AuthContext";
 import { LanguageProvider } from "@/lib/LanguageContext";
+import { ThemeProvider } from "@/lib/ThemeContext";
+import { ScrollToTop } from "@/components/marketing/ScrollToTop";
 import "./globals.css";
 
 const spaceGrotesk = Space_Grotesk({
@@ -97,20 +99,42 @@ export default function RootLayout({
   return (
     <html
       lang="fr"
+      suppressHydrationWarning
       className={`${spaceGrotesk.variable} ${inter.variable} h-full antialiased dark`}
     >
       <head>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `
+              try {
+                var savedTheme = localStorage.getItem('blipzy_theme');
+                if (savedTheme === 'light') {
+                  document.documentElement.classList.remove('dark');
+                  document.documentElement.classList.add('light');
+                  document.documentElement.style.colorScheme = 'light';
+                } else {
+                  document.documentElement.classList.remove('light');
+                  document.documentElement.classList.add('dark');
+                  document.documentElement.style.colorScheme = 'dark';
+                }
+              } catch (e) {}
+            `,
+          }}
+        />
         <link rel="icon" href="/blipzy-icon.png" type="image/png" sizes="any" />
         <link rel="shortcut icon" href="/blipzy-icon.png" type="image/png" />
         <link rel="apple-touch-icon" href="/blipzy-icon.png" />
       </head>
       <body className="min-h-full flex flex-col bg-obsidian text-[#F5F7FA] font-sans selection:bg-neon-lime selection:text-obsidian">
-        <AuthProvider>
-          <LanguageProvider>
-            <LoadingOverlay />
-            {children}
-          </LanguageProvider>
-        </AuthProvider>
+        <ThemeProvider>
+          <AuthProvider>
+            <LanguageProvider>
+              <LoadingOverlay />
+              {children}
+              <ScrollToTop />
+            </LanguageProvider>
+          </AuthProvider>
+        </ThemeProvider>
       </body>
     </html>
   );

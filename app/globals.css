@@ -139,3 +139,154 @@ h4,
 .bg-gradient-signal {
   background-image: var(--gradient-signal);
 }
+
+/* ==========================================================================
+   LIGHT MODE SYSTEM OVERRIDES
+   ========================================================================== */
+html.light,
+html.light body {
+  background-color: #F8FAFC !important;
+  color: #0F172A !important;
+}
+
+html.light ::-webkit-scrollbar-track {
+  background: #F1F5F9;
+}
+
+html.light ::-webkit-scrollbar-thumb {
+  background: #CBD5E1;
+}
+
+html.light ::-webkit-scrollbar-thumb:hover {
+  background: #94A3B8;
+}
+
+/* Backgrounds */
+html.light .bg-obsidian,
+html.light .bg-\[\#080B12\] {
+  background-color: #F8FAFC !important;
+}
+
+html.light .bg-\[\#080B12\]\/80 {
+  background-color: rgba(248, 250, 252, 0.85) !important;
+}
+
+html.light .bg-\[\#0D1320\] {
+  background-color: #FFFFFF !important;
+}
+
+html.light .bg-\[\#0D1320\]\/90 {
+  background-color: rgba(255, 255, 255, 0.92) !important;
+}
+
+html.light .bg-\[\#111827\] {
+  background-color: #F1F5F9 !important;
+}
+
+html.light .bg-\[\#111827\]\/80 {
+  background-color: rgba(241, 245, 249, 0.85) !important;
+}
+
+html.light .bg-\[\#111827\]\/60,
+html.light .bg-\[\#111827\]\/50,
+html.light .bg-\[\#111827\]\/40 {
+  background-color: rgba(241, 245, 249, 0.6) !important;
+}
+
+html.light .bg-\[\#151C2B\],
+html.light .bg-\[\#172033\] {
+  background-color: #E2E8F0 !important;
+}
+
+html.light .bg-\[\#090D16\] {
+  background-color: #F8FAFC !important;
+}
+
+html.light .isolate {
+  background-color: #F8FAFC !important;
+}
+
+/* Borders & Dividers */
+html.light .border-\[\#263247\],
+html.light .border-\[\#1B2535\] {
+  border-color: #E2E8F0 !important;
+}
+
+html.light .border-\[\#344158\] {
+  border-color: #CBD5E1 !important;
+}
+
+html.light .divide-\[\#1B2535\] > :not([hidden]) ~ :not([hidden]),
+html.light .divide-\[\#263247\] > :not([hidden]) ~ :not([hidden]) {
+  border-color: #E2E8F0 !important;
+}
+
+/* Typography */
+html.light .text-\[\#F5F7FA\],
+html.light .text-soft-white {
+  color: #0F172A !important;
+}
+
+html.light .text-\[\#94A3B8\],
+html.light .text-slate-subtle {
+  color: #475569 !important;
+}
+
+html.light .text-\[\#64748B\],
+html.light .text-muted-slate {
+  color: #64748B !important;
+}
+
+/* Inputs, Selects, Textareas */
+html.light input:not([type="checkbox"]):not([type="radio"]),
+html.light select,
+html.light textarea {
+  background-color: #FFFFFF !important;
+  color: #0F172A !important;
+  border-color: #CBD5E1 !important;
+}
+
+html.light input:not([type="checkbox"]):not([type="radio"]):focus,
+html.light select:focus,
+html.light textarea:focus {
+  border-color: #2F6FFF !important;
+  box-shadow: 0 0 0 2px rgba(47, 111, 255, 0.15) !important;
+}
+
+html.light input:disabled,
+html.light select:disabled,
+html.light textarea:disabled {
+  background-color: #F1F5F9 !important;
+  color: #94A3B8 !important;
+  border-color: #E2E8F0 !important;
+}
+
+html.light input::placeholder,
+html.light textarea::placeholder {
+  color: #94A3B8 !important;
+}
+
+/* Tables */
+html.light table tbody tr:hover {
+  background-color: rgba(241, 245, 249, 0.7) !important;
+}
+
+/* Buttons with neon-lime (#2F6FFF electric blue) background */
+html.light .bg-neon-lime {
+  color: #FFFFFF !important;
+}
+
+html.light .bg-neon-lime:hover {
+  color: #FFFFFF !important;
+}
+
+/* Shadow adjustments */
+html.light .shadow-2xl,
+html.light .shadow-xl {
+  box-shadow: 0 20px 25px -5px rgba(15, 23, 42, 0.08), 0 8px 10px -6px rgba(15, 23, 42, 0.04) !important;
+}
+
+html.light .shadow-md,
+html.light .shadow-sm {
+  box-shadow: 0 2px 4px 0 rgba(15, 23, 42, 0.05) !important;
+}
