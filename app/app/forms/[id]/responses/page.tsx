@@ -23,9 +23,17 @@ import { formsApi, FormDetailResponse, getBaseUrl } from "@/lib/formsApi";
 import { downloadStyledQr } from "@/lib/styledQrDownload";
 import { useLanguage } from "@/lib/LanguageContext";
 
-export default function FormResponsesPage() {
-  const params = useParams();
-  const formId = params.id as string;
+export default function FormResponsesPage(props: {
+  params?: Promise<{ id: string }> | { id: string };
+}) {
+  const resolvedParams = props.params
+    ? (typeof (props.params as any).then === "function"
+      ? React.use(props.params as Promise<{ id: string }>)
+      : (props.params as { id: string }))
+    : null;
+  const clientParams = useParams();
+  const rawId = resolvedParams?.id || (clientParams?.id as string | string[] | undefined);
+  const formId = (Array.isArray(rawId) ? rawId[0] : (rawId || "")).trim();
   const { language } = useLanguage();
 
   const [data, setData] = useState<FormDetailResponse | null>(null);
