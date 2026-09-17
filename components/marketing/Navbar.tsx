@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
@@ -8,12 +8,25 @@ import { Menu, X, Globe, Sun, Moon } from "lucide-react";
 import { RollingTextButton } from "@/components/ui/RollingTextButton";
 import { useLanguage } from "@/lib/LanguageContext";
 import { useTheme } from "@/lib/ThemeContext";
+import { useAuth } from "@/lib/AuthContext";
 
 export function Navbar() {
   const pathname = usePathname();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const { language, setLanguage, toggleLanguage, t } = useLanguage();
   const { theme, toggleTheme, setTheme } = useTheme();
+  const { isAuthenticated, user } = useAuth();
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  const isUserLoggedIn =
+    mounted &&
+    (isAuthenticated ||
+      !!user ||
+      (typeof window !== "undefined" && !!localStorage.getItem("blipzy_token")));
 
   const navItems = [
     { label: t.nav.home, href: "/" },
@@ -95,20 +108,32 @@ export function Navbar() {
             <span className="uppercase tracking-wider">{language}</span>
           </button>
 
-          <RollingTextButton
-            href="/login"
-            size="sm"
-            variant="ghost"
-          >
-            {t.nav.login}
-          </RollingTextButton>
-          <RollingTextButton
-            href="/register"
-            size="sm"
-            variant="primary"
-          >
-            {t.nav.signup}
-          </RollingTextButton>
+          {isUserLoggedIn ? (
+            <RollingTextButton
+              href="/app/dashboard"
+              size="sm"
+              variant="primary"
+            >
+              {t.nav.myAccount}
+            </RollingTextButton>
+          ) : (
+            <>
+              <RollingTextButton
+                href="/login"
+                size="sm"
+                variant="ghost"
+              >
+                {t.nav.login}
+              </RollingTextButton>
+              <RollingTextButton
+                href="/register"
+                size="sm"
+                variant="primary"
+              >
+                {t.nav.signup}
+              </RollingTextButton>
+            </>
+          )}
         </div>
 
         {/* Mobile menu toggle */}
@@ -242,24 +267,38 @@ export function Navbar() {
           </div>
 
           <div className="pt-3 border-t border-[#1B2535] flex flex-col gap-2.5">
-            <RollingTextButton
-              href="/login"
-              onClick={() => setMobileMenuOpen(false)}
-              fullWidth
-              size="md"
-              variant="secondary"
-            >
-              {t.nav.login}
-            </RollingTextButton>
-            <RollingTextButton
-              href="/register"
-              onClick={() => setMobileMenuOpen(false)}
-              fullWidth
-              size="md"
-              variant="primary"
-            >
-              {t.nav.signup}
-            </RollingTextButton>
+            {isUserLoggedIn ? (
+              <RollingTextButton
+                href="/app/dashboard"
+                onClick={() => setMobileMenuOpen(false)}
+                fullWidth
+                size="md"
+                variant="primary"
+              >
+                {t.nav.myAccount}
+              </RollingTextButton>
+            ) : (
+              <>
+                <RollingTextButton
+                  href="/login"
+                  onClick={() => setMobileMenuOpen(false)}
+                  fullWidth
+                  size="md"
+                  variant="secondary"
+                >
+                  {t.nav.login}
+                </RollingTextButton>
+                <RollingTextButton
+                  href="/register"
+                  onClick={() => setMobileMenuOpen(false)}
+                  fullWidth
+                  size="md"
+                  variant="primary"
+                >
+                  {t.nav.signup}
+                </RollingTextButton>
+              </>
+            )}
           </div>
         </div>
       )}

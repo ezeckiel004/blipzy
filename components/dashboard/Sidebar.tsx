@@ -47,7 +47,7 @@ export function Sidebar() {
     showToast,
   } = useDashboard();
   const { user, logout } = useAuth();
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const dn = t.dashboardNav;
 
   const [workspaceMenuOpen, setWorkspaceMenuOpen] = useState(false);
@@ -132,9 +132,10 @@ export function Sidebar() {
         {/* Brand Header */}
         <div className="h-16 px-4 flex items-center justify-between border-b border-[#1B2535]">
           <Link
-            href="/app/dashboard"
+            href="/"
             className="flex items-center gap-3 overflow-hidden group"
             onClick={() => setSidebarOpen(false)}
+            title={language === "fr" ? "Retour au site public" : "Back to public site"}
           >
             <div className="relative w-9 h-9 shrink-0 flex items-center justify-center transition-transform duration-200 group-hover:scale-105 drop-shadow-[0_0_12px_rgba(199,255,0,0.25)]">
               <Image

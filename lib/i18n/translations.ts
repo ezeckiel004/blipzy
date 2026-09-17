@@ -13,6 +13,7 @@ export interface TranslationSchema {
     pricing: string;
     login: string;
     signup: string;
+    myAccount: string;
     language: string;
     switchLanguage: string;
   };
@@ -374,6 +375,7 @@ export const translations: Record<Language, TranslationSchema> = {
       pricing: "Tarifs",
       login: "Connexion",
       signup: "S'inscrire",
+      myAccount: "Mon compte",
       language: "Langue",
       switchLanguage: "Passer en anglais",
     },
@@ -828,6 +830,7 @@ export const translations: Record<Language, TranslationSchema> = {
       pricing: "Pricing",
       login: "Log in",
       signup: "Sign up",
+      myAccount: "My account",
       language: "Language",
       switchLanguage: "Switch to French",
     },
