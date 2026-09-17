@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, use } from "react";
+import React, { useState, useEffect } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
 import {
@@ -131,13 +131,9 @@ function SignaturePad({
   );
 }
 
-export default function PublicFormSubmissionPage(props: {
-  params?: Promise<{ slug: string }>;
-}) {
-  // Support both Next.js 16 Promise params and useParams client hook
-  const resolvedParams = props.params ? use(props.params) : null;
+export default function PublicFormSubmissionPage() {
   const clientParams = useParams();
-  const rawSlug = resolvedParams?.slug || (clientParams?.slug as string | string[] | undefined);
+  const rawSlug = clientParams?.slug as string | string[] | undefined;
   const slug = (Array.isArray(rawSlug) ? rawSlug[0] : (rawSlug || "")).trim();
 
   const [form, setForm] = useState<PublicFormInfo | null>(null);

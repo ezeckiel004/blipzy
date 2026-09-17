@@ -36,16 +36,9 @@ import { formsApi, FormDetailResponse, FormFieldDefinition, getBaseUrl } from "@
 import { downloadStyledQr } from "@/lib/styledQrDownload";
 import { useLanguage } from "@/lib/LanguageContext";
 
-export default function FormResponsesPage(props: {
-  params?: Promise<{ id: string }> | { id: string };
-}) {
-  const resolvedParams = props.params
-    ? (typeof (props.params as any).then === "function"
-      ? React.use(props.params as Promise<{ id: string }>)
-      : (props.params as { id: string }))
-    : null;
-  const clientParams = useParams();
-  const rawId = resolvedParams?.id || (clientParams?.id as string | string[] | undefined);
+export default function FormResponsesPage() {
+  const params = useParams();
+  const rawId = params?.id as string | string[] | undefined;
   const formId = (Array.isArray(rawId) ? rawId[0] : (rawId || "")).trim();
   const { language } = useLanguage();
 
@@ -187,32 +180,105 @@ export default function FormResponsesPage(props: {
     );
   }
 
-  const { form, stats } = data;
+  const form = data?.form || ({} as any);
+  const stats = data?.stats || {
+    totalViews: 0,
+    totalSubmissions: 0,
+    completionRate: 0,
+    submissionsOverTime: [],
+    recentSubmissions: [],
+  };
+
+  const formatDate = (dateStr?: string | Date | null) => {
+    if (!dateStr) return "-";
+    try {
+      const d = new Date(dateStr);
+      if (isNaN(d.getTime())) return "-";
+      return d.toLocaleString(language === "fr" ? "fr-FR" : "en-US", {
+        day: "2-digit",
+        month: "2-digit",
+        year: "numeric",
+        hour: "2-digit",
+        minute: "2-digit",
+      });
+    } catch {
+      return "-";
+    }
+  };
+
+  const formatDetailedDate = (dateStr?: string | Date | null) => {
+    if (!dateStr) return "-";
+    try {
+      const d = new Date(dateStr);
+      if (isNaN(d.getTime())) return "-";
+      return d.toLocaleString(language === "fr" ? "fr-FR" : "en-US", {
+        weekday: "long",
+        day: "numeric",
+        month: "long",
+        year: "numeric",
+        hour: "2-digit",
+        minute: "2-digit",
+      });
+    } catch {
+      return "-";
+    }
+  };
+
+  const formatIp = (ip?: string | null) => {
+    if (!ip || typeof ip !== "string") return language === "fr" ? "Anonyme" : "Anonymous";
+    return ip.length > 7 ? `${ip.slice(0, 7)}***` : ip;
+  };
 
   // Safely parse fields config
   const fields: FormFieldDefinition[] = React.useMemo(() => {
     if (!form) return [];
-    if (Array.isArray(form.fieldsConfig)) return form.fieldsConfig;
-    if (typeof form.fieldsConfig === "string") {
+    let list: any[] = [];
+    if (Array.isArray(form.fieldsConfig)) {
+      list = form.fieldsConfig;
+    } else if (typeof form.fieldsConfig === "string") {
       try {
         const parsed = JSON.parse(form.fieldsConfig);
-        if (Array.isArray(parsed)) return parsed;
+        if (Array.isArray(parsed)) list = parsed;
       } catch {
-        return [];
+        list = [];
       }
     }
-    return [];
+    return list
+      .filter((f) => f && typeof f === "object" && !Array.isArray(f))
+      .map((f, i) => ({
+        id: String(f.id || `field-${i + 1}`),
+        label: String(f.label || f.name || f.title || `Question ${i + 1}`).trim(),
+        type: (f.type || "text") as FormFieldDefinition["type"],
+        required: Boolean(f.required),
+        placeholder: f.placeholder ? String(f.placeholder) : "",
+        options: Array.isArray(f.options) ? f.options.map(String) : undefined,
+        helpText: f.helpText ? String(f.helpText) : undefined,
+        min: typeof f.min === "number" ? f.min : undefined,
+        max: typeof f.max === "number" ? f.max : undefined,
+        accept: f.accept ? String(f.accept) : undefined,
+      }));
   }, [form]);
 
-  // Filter submissions by search term
-  const filteredSubmissions = stats.recentSubmissions.filter((sub) => {
+  // Filter submissions safely
+  const recentSubmissions = Array.isArray(stats?.recentSubmissions) ? stats.recentSubmissions : [];
+
+  const filteredSubmissions = recentSubmissions.filter((sub) => {
+    if (!sub || typeof sub !== "object") return false;
     if (!search) return true;
-    const values = Object.values(sub.data || {}).join(" ").toLowerCase();
-    return values.includes(search.toLowerCase());
+    try {
+      const values = Object.values(sub.data || {}).join(" ").toLowerCase();
+      return values.includes(search.toLowerCase());
+    } catch {
+      return true;
+    }
   });
 
   const selectedSubmission =
-    selectedSubmissionIndex !== null ? filteredSubmissions[selectedSubmissionIndex] : null;
+    selectedSubmissionIndex !== null &&
+    selectedSubmissionIndex >= 0 &&
+    selectedSubmissionIndex < filteredSubmissions.length
+      ? filteredSubmissions[selectedSubmissionIndex]
+      : null;
 
   // Keyboard navigation for drawer
   useEffect(() => {
@@ -237,8 +303,8 @@ export default function FormResponsesPage(props: {
   const copySubmissionAsText = () => {
     if (!selectedSubmission) return;
     const lines: string[] = [
-      `=== RÉPONSE AU FORMULAIRE : ${form.title} ===`,
-      `Date : ${new Date(selectedSubmission.createdAt).toLocaleString("fr-FR")}`,
+      `=== RÉPONSE AU FORMULAIRE : ${form.title || ""} ===`,
+      `Date : ${formatDetailedDate(selectedSubmission.createdAt)}`,
       `IP : ${selectedSubmission.ipAddress || "Anonyme"}`,
       `----------------------------------------`,
     ];
@@ -479,16 +545,7 @@ export default function FormResponsesPage(props: {
                       </td>
 
                       <td className="py-3.5 px-4 font-mono text-[#F5F7FA] whitespace-nowrap">
-                        {new Date(sub.createdAt).toLocaleString(
-                          language === "fr" ? "fr-FR" : "en-US",
-                          {
-                            day: "2-digit",
-                            month: "2-digit",
-                            year: "numeric",
-                            hour: "2-digit",
-                            minute: "2-digit",
-                          }
-                        )}
+                        {formatDate(sub.createdAt)}
                       </td>
 
                       {fields.map((f) => {
@@ -542,9 +599,7 @@ export default function FormResponsesPage(props: {
                       })}
 
                       <td className="py-3.5 px-4 text-right font-mono text-[#64748B] whitespace-nowrap">
-                        {sub.ipAddress
-                          ? `${sub.ipAddress.slice(0, 7)}***`
-                          : (language === "fr" ? "Anonyme" : "Anonymous")}
+                        {formatIp(sub.ipAddress)}
                       </td>
 
                       <td className="py-3.5 px-4 text-center whitespace-nowrap">
@@ -597,18 +652,7 @@ export default function FormResponsesPage(props: {
                   <div className="flex items-center gap-2 text-xs text-[#94A3B8] mt-1">
                     <Clock className="w-3.5 h-3.5 text-neon-lime" />
                     <span>
-                      {new Date(selectedSubmission.createdAt).toLocaleString(
-                        language === "fr" ? "fr-FR" : "en-US",
-                        {
-                          weekday: "long",
-                          day: "numeric",
-                          month: "long",
-                          year: "numeric",
-                          hour: "2-digit",
-                          minute: "2-digit",
-                          second: "2-digit",
-                        }
-                      )}
+                      {formatDetailedDate(selectedSubmission.createdAt)}
                     </span>
                   </div>
                 </div>
@@ -934,7 +978,7 @@ export default function FormResponsesPage(props: {
                   <span>
                     IP :{" "}
                     <strong className="text-[#94A3B8] font-mono">
-                      {selectedSubmission.ipAddress || (language === "fr" ? "Anonyme" : "Anonymous")}
+                      {formatIp(selectedSubmission.ipAddress)}
                     </strong>
                   </span>
                   <span>•</span>
@@ -944,7 +988,7 @@ export default function FormResponsesPage(props: {
                 </div>
 
                 <div className="font-mono text-[10px] text-[#64748B]">
-                  ID: {selectedSubmission.id.slice(0, 8)}...
+                  ID: {selectedSubmission.id ? `${selectedSubmission.id.slice(0, 8)}...` : "—"}
                 </div>
               </div>
             </div>

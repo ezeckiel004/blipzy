@@ -42,17 +42,10 @@ import { formsApi, FormFieldDefinition, FormItem, getBaseUrl } from "@/lib/forms
 import { downloadStyledQr } from "@/lib/styledQrDownload";
 import { useLanguage } from "@/lib/LanguageContext";
 
-export default function EditFormPage(props: {
-  params?: Promise<{ id: string }> | { id: string };
-}) {
-  const resolvedParams = props.params
-    ? (typeof (props.params as any).then === "function"
-      ? React.use(props.params as Promise<{ id: string }>)
-      : (props.params as { id: string }))
-    : null;
-  const clientParams = useParams();
-  const rawId = resolvedParams?.id || (clientParams?.id as string | string[] | undefined);
-  const formId = (Array.isArray(rawId) ? rawId[0] : (rawId || "")).trim();
+export default function EditFormPage() {
+  const params = useParams();
+  const rawId = params?.id;
+  const formId = (Array.isArray(rawId) ? rawId[0] : (rawId as string) || "").trim();
   const router = useRouter();
   const { language } = useLanguage();
 
