@@ -12,14 +12,36 @@ export interface FormFieldOption {
   value: string;
 }
 
+export type FormFieldType =
+  | 'text'
+  | 'textarea'
+  | 'email'
+  | 'phone'
+  | 'number'
+  | 'select'
+  | 'radio'
+  | 'checkbox'
+  | 'rating'
+  | 'opinion_scale'
+  | 'yes_no'
+  | 'date'
+  | 'time'
+  | 'url'
+  | 'file'
+  | 'signature'
+  | 'section';
+
 export interface FormFieldDefinition {
   id: string;
   label: string;
-  type: 'text' | 'textarea' | 'email' | 'phone' | 'number' | 'date' | 'url' | 'select' | 'radio' | 'checkbox' | 'file';
+  type: FormFieldType;
   required?: boolean;
   placeholder?: string;
   options?: string[];
   helpText?: string;
+  min?: number;
+  max?: number;
+  accept?: string;
 }
 
 export interface FormItem {

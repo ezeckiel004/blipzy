@@ -27,6 +27,15 @@ import {
   UploadCloud,
   FileText,
   Loader2,
+  Star,
+  BarChart3,
+  ToggleLeft,
+  Calendar,
+  Clock,
+  Globe,
+  PenTool,
+  SeparatorHorizontal,
+  Hash,
 } from "lucide-react";
 import { formsApi, FormFieldDefinition, getBaseUrl, UserFormQuotas } from "@/lib/formsApi";
 import { downloadStyledQr } from "@/lib/styledQrDownload";
@@ -99,17 +108,23 @@ export default function NewFormPage() {
   const addField = (type: FormFieldDefinition["type"]) => {
     const newId = `field-${Date.now()}`;
     const defaultLabels: Record<FormFieldDefinition["type"], string> = {
-      text: language === "fr" ? "Nouveau champ texte" : "New text field",
-      textarea: language === "fr" ? "Zone de texte détaillée" : "Detailed text area",
+      text: language === "fr" ? "Texte court" : "Short text",
+      textarea: language === "fr" ? "Message ou paragraphe détaillé" : "Detailed message or paragraph",
       email: language === "fr" ? "Adresse email" : "Email address",
-      phone: language === "fr" ? "Numéro de téléphone" : "Phone number",
-      number: language === "fr" ? "Nombre / Chiffre" : "Number",
+      phone: language === "fr" ? "Numéro de téléphone / WhatsApp" : "Phone number / WhatsApp",
+      number: language === "fr" ? "Nombre / Quantité" : "Number / Quantity",
       date: language === "fr" ? "Date" : "Date",
-      url: language === "fr" ? "Lien URL" : "URL link",
-      select: language === "fr" ? "Sélectionnez une option" : "Select an option",
-      radio: language === "fr" ? "Choisissez une réponse" : "Choose an answer",
-      checkbox: language === "fr" ? "Sélectionnez vos options" : "Select your options",
-      file: language === "fr" ? "Pièce jointe / Fichier" : "Attachment / File",
+      time: language === "fr" ? "Heure" : "Time",
+      url: language === "fr" ? "Site web / Lien URL" : "Website / URL link",
+      select: language === "fr" ? "Liste déroulante" : "Dropdown menu",
+      radio: language === "fr" ? "Choix unique" : "Single choice",
+      checkbox: language === "fr" ? "Choix multiples" : "Multiple choices",
+      rating: language === "fr" ? "Évaluation (Étoiles)" : "Rating (Stars)",
+      opinion_scale: language === "fr" ? "Échelle de satisfaction (0 à 10)" : "Opinion Scale (0 to 10)",
+      yes_no: language === "fr" ? "Question Oui / Non" : "Yes / No Question",
+      file: language === "fr" ? "Pièce jointe / Document" : "Attachment / Document",
+      signature: language === "fr" ? "Signature manuscrite" : "Handwritten signature",
+      section: language === "fr" ? "Titre de section" : "Section Header",
     };
 
     const newField: FormFieldDefinition = {
@@ -117,10 +132,17 @@ export default function NewFormPage() {
       label: defaultLabels[type],
       type,
       required: false,
-      placeholder: "",
+      placeholder:
+        type === "section"
+          ? language === "fr"
+            ? "Sous-titre ou consignes relatives à cette section..."
+            : "Subtitle or instructions for this section..."
+          : "",
       options: ["select", "radio", "checkbox"].includes(type)
         ? ["Option 1", "Option 2", "Option 3"]
         : undefined,
+      min: type === "rating" ? 1 : type === "opinion_scale" ? 0 : undefined,
+      max: type === "rating" ? 5 : type === "opinion_scale" ? 10 : undefined,
     };
 
     setFields([...fields, newField]);
@@ -519,14 +541,30 @@ export default function NewFormPage() {
             {fields.map((field, idx) => (
               <div
                 key={field.id}
-                className="p-4 rounded-2xl bg-[#111827] border border-[#263247] space-y-3 transition-all group"
+                className={`p-4 rounded-2xl border space-y-3 transition-all group ${
+                  field.type === "section"
+                    ? "bg-[#161F30]/80 border-signal-cyan/40 shadow-[0_0_15px_rgba(0,212,255,0.05)]"
+                    : "bg-[#111827] border-[#263247]"
+                }`}
               >
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
                     <span className="w-6 h-6 rounded-lg bg-[#151C2B] border border-[#263247] text-[11px] font-mono text-[#94A3B8] flex items-center justify-center">
                       {idx + 1}
                     </span>
-                    <span className="text-[11px] uppercase font-semibold text-neon-lime tracking-wide">
+                    <span
+                      className={`text-[11px] uppercase font-semibold tracking-wide px-2 py-0.5 rounded-md ${
+                        field.type === "section"
+                          ? "bg-signal-cyan/10 text-signal-cyan border border-signal-cyan/20"
+                          : field.type === "rating" || field.type === "opinion_scale"
+                          ? "bg-amber-400/10 text-amber-400 border border-amber-400/20"
+                          : field.type === "yes_no"
+                          ? "bg-emerald-400/10 text-emerald-400 border border-emerald-400/20"
+                          : field.type === "signature"
+                          ? "bg-pink-400/10 text-pink-400 border border-pink-400/20"
+                          : "bg-neon-lime/10 text-neon-lime border border-neon-lime/20"
+                      }`}
+                    >
                       {field.type}
                     </span>
                   </div>
@@ -564,7 +602,9 @@ export default function NewFormPage() {
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
                     <label className="block text-[11px] font-medium text-[#94A3B8] mb-1">
-                      {language === "fr" ? "Intitulé de la question" : "Question label"}
+                      {field.type === "section"
+                        ? (language === "fr" ? "Titre de la section" : "Section Title")
+                        : (language === "fr" ? "Intitulé de la question" : "Question label")}
                     </label>
                     <input
                       type="text"
@@ -576,21 +616,101 @@ export default function NewFormPage() {
 
                   <div>
                     <label className="block text-[11px] font-medium text-[#94A3B8] mb-1">
-                      {language === "fr" ? "Texte indicatif (Placeholder)" : "Placeholder text"}
+                      {field.type === "section"
+                        ? (language === "fr" ? "Sous-titre / Explications" : "Subtitle / Explanation")
+                        : (language === "fr" ? "Texte indicatif (Placeholder)" : "Placeholder text")}
                     </label>
                     <input
                       type="text"
                       value={field.placeholder || ""}
                       onChange={(e) => updateField(field.id, { placeholder: e.target.value })}
                       placeholder={
-                        language === "fr"
-                          ? "Texte affiché en gris dans le champ..."
-                          : "Gray hint text inside input..."
+                        field.type === "section"
+                          ? (language === "fr" ? "Explication courte pour guider le répondant..." : "Short guidance for the respondent...")
+                          : (language === "fr" ? "Texte affiché en gris dans le champ..." : "Gray hint text inside input...")
                       }
                       className="w-full px-3 py-2 rounded-xl bg-[#0D1320] border border-[#263247] text-xs text-[#F5F7FA] focus:outline-none focus:border-neon-lime"
                     />
                   </div>
                 </div>
+
+                {/* Specific preview/configs per type */}
+                {field.type === "rating" && (
+                  <div className="p-3 rounded-xl bg-[#0D1320] border border-[#263247] flex items-center justify-between gap-3 text-xs">
+                    <div className="flex items-center gap-1 text-amber-400">
+                      {[1, 2, 3, 4, 5].map((s) => (
+                        <Star key={s} className="w-5 h-5 fill-amber-400 stroke-amber-400" />
+                      ))}
+                    </div>
+                    <span className="text-[11px] text-[#94A3B8]">
+                      {language === "fr" ? "Échelle standard de 1 à 5 étoiles" : "Standard 1 to 5 stars scale"}
+                    </span>
+                  </div>
+                )}
+
+                {field.type === "opinion_scale" && (
+                  <div className="p-3 rounded-xl bg-[#0D1320] border border-[#263247] space-y-2">
+                    <div className="flex items-center gap-1.5 overflow-x-auto py-1">
+                      {[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((num) => (
+                        <span
+                          key={num}
+                          className="w-7 h-7 rounded-lg bg-[#151C2B] border border-[#263247] text-[11px] font-mono text-[#F5F7FA] flex items-center justify-center shrink-0"
+                        >
+                          {num}
+                        </span>
+                      ))}
+                    </div>
+                    <div className="flex justify-between text-[10px] text-[#64748B]">
+                      <span>{language === "fr" ? "0 = Pas du tout probable" : "0 = Not likely at all"}</span>
+                      <span>{language === "fr" ? "10 = Très probable" : "10 = Extremely likely"}</span>
+                    </div>
+                  </div>
+                )}
+
+                {field.type === "yes_no" && (
+                  <div className="p-3 rounded-xl bg-[#0D1320] border border-[#263247] flex items-center gap-3">
+                    <div className="flex items-center gap-2">
+                      <span className="px-3 py-1 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs font-semibold">
+                        {language === "fr" ? "✓ Oui" : "✓ Yes"}
+                      </span>
+                      <span className="px-3 py-1 rounded-lg bg-rose-500/10 border border-rose-500/20 text-rose-400 text-xs font-semibold">
+                        {language === "fr" ? "✕ Non" : "✕ No"}
+                      </span>
+                    </div>
+                    <span className="text-[11px] text-[#94A3B8]">
+                      {language === "fr" ? "Sélection instantanée en un clic" : "Instant one-click toggle"}
+                    </span>
+                  </div>
+                )}
+
+                {field.type === "signature" && (
+                  <div className="p-3 rounded-xl bg-[#0D1320] border border-[#263247] flex items-center justify-between gap-3 text-xs">
+                    <div className="flex items-center gap-2 text-pink-400">
+                      <PenTool className="w-4 h-4" />
+                      <span className="text-xs font-medium text-[#F5F7FA]">
+                        {language === "fr" ? "Pavé de signature tactile & souris" : "Touch & mouse signature pad"}
+                      </span>
+                    </div>
+                    <span className="text-[11px] text-[#94A3B8]">
+                      {language === "fr" ? "Enregistré en haute fidélité" : "Saved in high fidelity"}
+                    </span>
+                  </div>
+                )}
+
+                {field.type === "file" && (
+                  <div className="pt-2 border-t border-[#1B2535]">
+                    <label className="block text-[11px] font-medium text-[#94A3B8] mb-1">
+                      {language === "fr" ? "Extensions acceptées (ex: .pdf, .jpg, .png)" : "Accepted file extensions (e.g. .pdf, .jpg, .png)"}
+                    </label>
+                    <input
+                      type="text"
+                      value={field.accept || ""}
+                      onChange={(e) => updateField(field.id, { accept: e.target.value })}
+                      placeholder=".pdf, .png, .jpg, .docx"
+                      className="w-full px-3 py-1.5 rounded-lg bg-[#0D1320] border border-[#263247] text-xs text-[#F5F7FA] focus:outline-none focus:border-neon-lime font-mono"
+                    />
+                  </div>
+                )}
 
                 {/* Options editor for choice fields */}
                 {["select", "radio", "checkbox"].includes(field.type) && (
@@ -633,91 +753,223 @@ export default function NewFormPage() {
                   </div>
                 )}
 
-                <div className="flex items-center justify-between pt-2 border-t border-[#1B2535]">
-                  <label className="flex items-center gap-2 cursor-pointer">
-                    <input
-                      type="checkbox"
-                      checked={field.required || false}
-                      onChange={(e) => updateField(field.id, { required: e.target.checked })}
-                      className="w-4 h-4 rounded border-[#263247] bg-[#0D1320] text-neon-lime focus:ring-0"
-                    />
-                    <span className="text-xs text-[#94A3B8]">
-                      {language === "fr" ? "Réponse obligatoire" : "Required question"}
-                    </span>
-                  </label>
-                </div>
+                {/* Required toggle (only for interactive fields, not for section) */}
+                {field.type !== "section" && (
+                  <div className="flex items-center justify-between pt-2 border-t border-[#1B2535]">
+                    <label className="flex items-center gap-2 cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={field.required || false}
+                        onChange={(e) => updateField(field.id, { required: e.target.checked })}
+                        className="w-4 h-4 rounded border-[#263247] bg-[#0D1320] text-neon-lime focus:ring-0"
+                      />
+                      <span className="text-xs text-[#94A3B8]">
+                        {language === "fr" ? "Réponse obligatoire" : "Required question"}
+                      </span>
+                    </label>
+                  </div>
+                )}
               </div>
             ))}
           </div>
 
-          {/* Add Field Toolbar */}
-          <div className="p-4 rounded-2xl bg-[#111827] border border-dashed border-[#263247] space-y-2">
-            <span className="text-xs font-semibold text-[#F5F7FA] block">
-              {language === "fr" ? "Ajouter un type de champ :" : "Add a field type:"}
-            </span>
-            <div className="flex flex-wrap gap-2">
-              <button
-                type="button"
-                onClick={() => addField("text")}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#0D1320] hover:bg-[#151C2B] border border-[#263247] text-xs text-[#F5F7FA] transition-colors"
-              >
-                <Type className="w-3.5 h-3.5 text-neon-lime" />
-                <span>{language === "fr" ? "Texte court" : "Short text"}</span>
-              </button>
+          {/* Add Field Toolbar - Categorized 17 Types */}
+          <div className="p-5 rounded-2xl bg-[#111827] border border-dashed border-[#263247] space-y-4">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-heading font-semibold text-[#F5F7FA] flex items-center gap-2">
+                <Plus className="w-4 h-4 text-neon-lime" />
+                <span>{language === "fr" ? "Ajouter un champ (17 types disponibles) :" : "Add a field (17 types available):"}</span>
+              </span>
+              <span className="text-[11px] text-[#64748B]">
+                {language === "fr" ? "Inspiré de Typeform & Tally" : "Typeform & Tally inspired"}
+              </span>
+            </div>
 
-              <button
-                type="button"
-                onClick={() => addField("textarea")}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#0D1320] hover:bg-[#151C2B] border border-[#263247] text-xs text-[#F5F7FA] transition-colors"
-              >
-                <AlignLeft className="w-3.5 h-3.5 text-signal-cyan" />
-                <span>{language === "fr" ? "Texte long" : "Long text"}</span>
-              </button>
+            <div className="space-y-3">
+              {/* Category 1: Textes & Contacts */}
+              <div>
+                <span className="text-[10px] uppercase font-semibold text-[#64748B] tracking-wider block mb-1.5">
+                  {language === "fr" ? "Texte & Coordonnées" : "Text & Contact"}
+                </span>
+                <div className="flex flex-wrap gap-2">
+                  <button
+                    type="button"
+                    onClick={() => addField("text")}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#0D1320] hover:bg-[#151C2B] border border-[#263247] text-xs text-[#F5F7FA] transition-colors"
+                  >
+                    <Type className="w-3.5 h-3.5 text-neon-lime" />
+                    <span>{language === "fr" ? "Texte court" : "Short text"}</span>
+                  </button>
 
-              <button
-                type="button"
-                onClick={() => addField("email")}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#0D1320] hover:bg-[#151C2B] border border-[#263247] text-xs text-[#F5F7FA] transition-colors"
-              >
-                <Mail className="w-3.5 h-3.5 text-red-400" />
-                <span>Email</span>
-              </button>
+                  <button
+                    type="button"
+                    onClick={() => addField("textarea")}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#0D1320] hover:bg-[#151C2B] border border-[#263247] text-xs text-[#F5F7FA] transition-colors"
+                  >
+                    <AlignLeft className="w-3.5 h-3.5 text-signal-cyan" />
+                    <span>{language === "fr" ? "Texte long" : "Long text"}</span>
+                  </button>
 
-              <button
-                type="button"
-                onClick={() => addField("phone")}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#0D1320] hover:bg-[#151C2B] border border-[#263247] text-xs text-[#F5F7FA] transition-colors"
-              >
-                <Phone className="w-3.5 h-3.5 text-emerald-400" />
-                <span>{language === "fr" ? "Téléphone" : "Phone"}</span>
-              </button>
+                  <button
+                    type="button"
+                    onClick={() => addField("email")}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#0D1320] hover:bg-[#151C2B] border border-[#263247] text-xs text-[#F5F7FA] transition-colors"
+                  >
+                    <Mail className="w-3.5 h-3.5 text-red-400" />
+                    <span>Email</span>
+                  </button>
 
-              <button
-                type="button"
-                onClick={() => addField("radio")}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#0D1320] hover:bg-[#151C2B] border border-[#263247] text-xs text-[#F5F7FA] transition-colors"
-              >
-                <CheckSquare className="w-3.5 h-3.5 text-amber-400" />
-                <span>{language === "fr" ? "Choix unique" : "Single choice"}</span>
-              </button>
+                  <button
+                    type="button"
+                    onClick={() => addField("phone")}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#0D1320] hover:bg-[#151C2B] border border-[#263247] text-xs text-[#F5F7FA] transition-colors"
+                  >
+                    <Phone className="w-3.5 h-3.5 text-emerald-400" />
+                    <span>{language === "fr" ? "Téléphone" : "Phone"}</span>
+                  </button>
 
-              <button
-                type="button"
-                onClick={() => addField("checkbox")}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#0D1320] hover:bg-[#151C2B] border border-[#263247] text-xs text-[#F5F7FA] transition-colors"
-              >
-                <List className="w-3.5 h-3.5 text-purple-400" />
-                <span>{language === "fr" ? "Choix multiple" : "Multiple choice"}</span>
-              </button>
+                  <button
+                    type="button"
+                    onClick={() => addField("url")}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#0D1320] hover:bg-[#151C2B] border border-[#263247] text-xs text-[#F5F7FA] transition-colors"
+                  >
+                    <Globe className="w-3.5 h-3.5 text-blue-400" />
+                    <span>{language === "fr" ? "Site web / URL" : "Website / URL"}</span>
+                  </button>
+                </div>
+              </div>
 
-              <button
-                type="button"
-                onClick={() => addField("file")}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#0D1320] hover:bg-[#151C2B] border border-[#263247] text-xs text-[#F5F7FA] transition-colors"
-              >
-                <UploadCloud className="w-3.5 h-3.5 text-pink-400" />
-                <span>{language === "fr" ? "Pièce jointe" : "Attachment"}</span>
-              </button>
+              {/* Category 2: Choix & Sélections */}
+              <div>
+                <span className="text-[10px] uppercase font-semibold text-[#64748B] tracking-wider block mb-1.5">
+                  {language === "fr" ? "Choix & Réponses fermées" : "Choices & Selection"}
+                </span>
+                <div className="flex flex-wrap gap-2">
+                  <button
+                    type="button"
+                    onClick={() => addField("radio")}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#0D1320] hover:bg-[#151C2B] border border-[#263247] text-xs text-[#F5F7FA] transition-colors"
+                  >
+                    <CheckSquare className="w-3.5 h-3.5 text-amber-400" />
+                    <span>{language === "fr" ? "Choix unique" : "Single choice"}</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => addField("checkbox")}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#0D1320] hover:bg-[#151C2B] border border-[#263247] text-xs text-[#F5F7FA] transition-colors"
+                  >
+                    <List className="w-3.5 h-3.5 text-purple-400" />
+                    <span>{language === "fr" ? "Choix multiple" : "Multiple choice"}</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => addField("select")}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#0D1320] hover:bg-[#151C2B] border border-[#263247] text-xs text-[#F5F7FA] transition-colors"
+                  >
+                    <ChevronDown className="w-3.5 h-3.5 text-cyan-400" />
+                    <span>{language === "fr" ? "Liste déroulante" : "Dropdown"}</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => addField("yes_no")}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#0D1320] hover:bg-[#151C2B] border border-[#263247] text-xs text-[#F5F7FA] transition-colors"
+                  >
+                    <ToggleLeft className="w-3.5 h-3.5 text-emerald-400" />
+                    <span>{language === "fr" ? "Oui / Non" : "Yes / No"}</span>
+                  </button>
+                </div>
+              </div>
+
+              {/* Category 3: Évaluations & Mesures */}
+              <div>
+                <span className="text-[10px] uppercase font-semibold text-[#64748B] tracking-wider block mb-1.5">
+                  {language === "fr" ? "Évaluations, Avis & Chiffres" : "Ratings & Numbers"}
+                </span>
+                <div className="flex flex-wrap gap-2">
+                  <button
+                    type="button"
+                    onClick={() => addField("rating")}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#0D1320] hover:bg-[#151C2B] border border-[#263247] text-xs text-[#F5F7FA] transition-colors"
+                  >
+                    <Star className="w-3.5 h-3.5 text-amber-400 fill-amber-400" />
+                    <span>{language === "fr" ? "Étoiles (1-5)" : "Stars (1-5)"}</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => addField("opinion_scale")}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#0D1320] hover:bg-[#151C2B] border border-[#263247] text-xs text-[#F5F7FA] transition-colors"
+                  >
+                    <BarChart3 className="w-3.5 h-3.5 text-orange-400" />
+                    <span>{language === "fr" ? "Échelle NPS (0-10)" : "NPS Scale (0-10)"}</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => addField("number")}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#0D1320] hover:bg-[#151C2B] border border-[#263247] text-xs text-[#F5F7FA] transition-colors"
+                  >
+                    <Hash className="w-3.5 h-3.5 text-indigo-400" />
+                    <span>{language === "fr" ? "Nombre" : "Number"}</span>
+                  </button>
+                </div>
+              </div>
+
+              {/* Category 4: Date, Médias & Structure */}
+              <div>
+                <span className="text-[10px] uppercase font-semibold text-[#64748B] tracking-wider block mb-1.5">
+                  {language === "fr" ? "Temps, Médias & Structure" : "Time, Media & Structure"}
+                </span>
+                <div className="flex flex-wrap gap-2">
+                  <button
+                    type="button"
+                    onClick={() => addField("date")}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#0D1320] hover:bg-[#151C2B] border border-[#263247] text-xs text-[#F5F7FA] transition-colors"
+                  >
+                    <Calendar className="w-3.5 h-3.5 text-teal-400" />
+                    <span>{language === "fr" ? "Date" : "Date"}</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => addField("time")}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#0D1320] hover:bg-[#151C2B] border border-[#263247] text-xs text-[#F5F7FA] transition-colors"
+                  >
+                    <Clock className="w-3.5 h-3.5 text-sky-400" />
+                    <span>{language === "fr" ? "Heure" : "Time"}</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => addField("signature")}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#0D1320] hover:bg-[#151C2B] border border-[#263247] text-xs text-[#F5F7FA] transition-colors"
+                  >
+                    <PenTool className="w-3.5 h-3.5 text-pink-400" />
+                    <span>{language === "fr" ? "Signature" : "Signature"}</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => addField("file")}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#0D1320] hover:bg-[#151C2B] border border-[#263247] text-xs text-[#F5F7FA] transition-colors"
+                  >
+                    <UploadCloud className="w-3.5 h-3.5 text-fuchsia-400" />
+                    <span>{language === "fr" ? "Pièce jointe" : "Attachment"}</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => addField("section")}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#161F30] hover:bg-[#1B2535] border border-signal-cyan/40 text-xs text-signal-cyan transition-colors"
+                  >
+                    <SeparatorHorizontal className="w-3.5 h-3.5" />
+                    <span>{language === "fr" ? "Titre de section" : "Section Header"}</span>
+                  </button>
+                </div>
+              </div>
             </div>
           </div>
         </div>

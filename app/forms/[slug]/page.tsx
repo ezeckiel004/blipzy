@@ -16,8 +16,120 @@ import {
   RefreshCw,
   X,
   Lock,
+  Star,
+  Check,
+  RotateCcw,
+  PenTool,
+  Clock,
+  Calendar,
+  Globe,
+  Hash,
 } from "lucide-react";
 import { formsApi, PublicFormInfo, FormFieldDefinition } from "@/lib/formsApi";
+
+// Interactive Signature Canvas Component
+function SignaturePad({
+  value,
+  onChange,
+}: {
+  value?: string;
+  onChange: (val: string) => void;
+}) {
+  const canvasRef = React.useRef<HTMLCanvasElement | null>(null);
+  const [isDrawing, setIsDrawing] = React.useState(false);
+  const [hasDrawn, setHasDrawn] = React.useState(Boolean(value));
+
+  const startDrawing = (e: React.PointerEvent<HTMLCanvasElement>) => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+
+    canvas.setPointerCapture(e.pointerId);
+    setIsDrawing(true);
+    const rect = canvas.getBoundingClientRect();
+    const x = e.clientX - rect.left;
+    const y = e.clientY - rect.top;
+
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    ctx.strokeStyle = "#C7FF00";
+    ctx.lineWidth = 2.5;
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+  };
+
+  const draw = (e: React.PointerEvent<HTMLCanvasElement>) => {
+    if (!isDrawing) return;
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+
+    const rect = canvas.getBoundingClientRect();
+    const x = e.clientX - rect.left;
+    const y = e.clientY - rect.top;
+
+    ctx.lineTo(x, y);
+    ctx.stroke();
+    setHasDrawn(true);
+  };
+
+  const stopDrawing = () => {
+    if (!isDrawing) return;
+    setIsDrawing(false);
+    const canvas = canvasRef.current;
+    if (canvas) {
+      const dataUrl = canvas.toDataURL("image/png");
+      onChange(dataUrl);
+    }
+  };
+
+  const clearCanvas = () => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    setHasDrawn(false);
+    onChange("");
+  };
+
+  return (
+    <div className="space-y-2">
+      <div className="relative rounded-2xl border border-[#263247] bg-[#0D1320] overflow-hidden group">
+        <canvas
+          ref={canvasRef}
+          width={500}
+          height={160}
+          onPointerDown={startDrawing}
+          onPointerMove={draw}
+          onPointerUp={stopDrawing}
+          onPointerCancel={stopDrawing}
+          className="w-full h-40 touch-none cursor-crosshair block"
+        />
+        {!hasDrawn && (
+          <div className="absolute inset-0 flex items-center justify-center pointer-events-none text-xs text-[#64748B] gap-2">
+            <PenTool className="w-4 h-4 text-[#64748B]" />
+            <span>Signez ici avec votre doigt ou la souris</span>
+          </div>
+        )}
+      </div>
+
+      <div className="flex items-center justify-between text-xs text-[#64748B]">
+        <span className="text-[11px]">Tracé manuscrit sécurisé</span>
+        <button
+          type="button"
+          onClick={clearCanvas}
+          className="inline-flex items-center gap-1 text-[11px] text-[#94A3B8] hover:text-rose-400 transition-colors"
+        >
+          <RotateCcw className="w-3.5 h-3.5" />
+          <span>Effacer</span>
+        </button>
+      </div>
+    </div>
+  );
+}
 
 export default function PublicFormSubmissionPage(props: {
   params?: Promise<{ slug: string }>;
@@ -100,10 +212,13 @@ export default function PublicFormSubmissionPage(props: {
         id: String(item.id || `field-${idx + 1}`),
         label: String(item.label || item.title || item.name || item.question || `Question ${idx + 1}`).trim(),
         type: (item.type || "text") as FormFieldDefinition["type"],
-        required: Boolean(item.required),
+        required: item.type === "section" ? false : Boolean(item.required),
         placeholder: item.placeholder ? String(item.placeholder) : "",
         options: Array.isArray(item.options) ? item.options.map(String) : undefined,
         helpText: item.helpText ? String(item.helpText) : undefined,
+        min: typeof item.min === "number" ? item.min : undefined,
+        max: typeof item.max === "number" ? item.max : undefined,
+        accept: item.accept ? String(item.accept) : undefined,
       }));
   }, [form]);
 
@@ -123,8 +238,9 @@ export default function PublicFormSubmissionPage(props: {
     e.preventDefault();
     if (!form) return;
 
-    // Validate required fields
+    // Validate required fields (ignoring visual sections)
     for (const field of fields) {
+      if (field.type === "section") continue;
       if (field.required) {
         const val = formData[field.id];
         if (
@@ -338,8 +454,31 @@ export default function PublicFormSubmissionPage(props: {
               </div>
             ) : (
               fields.map((field) => {
+                // RENDER SECTION DIVIDER
+                if (field.type === "section") {
+                  return (
+                    <div
+                      key={field.id}
+                      className="pt-6 pb-2 border-b border-[#263247] space-y-1 text-left"
+                    >
+                      <h3 className="text-base sm:text-lg font-heading font-bold text-[#F5F7FA] tracking-tight">
+                        {field.label}
+                      </h3>
+                      {field.placeholder && (
+                        <p className="text-xs sm:text-sm text-[#94A3B8] leading-relaxed">
+                          {field.placeholder}
+                        </p>
+                      )}
+                      {field.helpText && (
+                        <p className="text-xs text-[#64748B]">{field.helpText}</p>
+                      )}
+                    </div>
+                  );
+                }
+
+                // STANDARD QUESTION CARD
                 return (
-                  <div key={field.id} className="space-y-1.5">
+                  <div key={field.id} className="space-y-2 text-left">
                     <label className="block text-xs font-semibold text-[#F5F7FA]">
                       {field.label}{" "}
                       {field.required && (
@@ -353,15 +492,10 @@ export default function PublicFormSubmissionPage(props: {
                       <p className="text-[11px] text-[#94A3B8]">{field.helpText}</p>
                     )}
 
-                    {(field.type === "text" ||
-                      field.type === "number" ||
-                      field.type === "date" ||
-                      field.type === "url" ||
-                      !["textarea", "email", "phone", "select", "radio", "checkbox", "file"].includes(
-                        field.type as any
-                      )) && (
+                    {/* Standard Text Inputs */}
+                    {(field.type === "text" || field.type === "url" || field.type === "date" || field.type === "time") && (
                       <input
-                        type={["number", "date", "url"].includes(field.type) ? field.type : "text"}
+                        type={field.type === "time" ? "time" : field.type === "date" ? "date" : field.type === "url" ? "url" : "text"}
                         required={field.required}
                         placeholder={field.placeholder || "Votre réponse..."}
                         value={formData[field.id] || ""}
@@ -370,6 +504,21 @@ export default function PublicFormSubmissionPage(props: {
                       />
                     )}
 
+                    {/* Number input */}
+                    {field.type === "number" && (
+                      <input
+                        type="number"
+                        min={field.min}
+                        max={field.max}
+                        required={field.required}
+                        placeholder={field.placeholder || "0"}
+                        value={formData[field.id] || ""}
+                        onChange={(e) => handleInputChange(field.id, e.target.value)}
+                        className="w-full px-3.5 py-2.5 rounded-xl bg-[#111827] border border-[#263247] text-xs text-[#F5F7FA] placeholder-[#64748B] focus:outline-none focus:border-neon-lime transition-colors font-mono"
+                      />
+                    )}
+
+                    {/* Textarea */}
                     {field.type === "textarea" && (
                       <textarea
                         rows={3}
@@ -381,6 +530,7 @@ export default function PublicFormSubmissionPage(props: {
                       />
                     )}
 
+                    {/* Email */}
                     {field.type === "email" && (
                       <input
                         type="email"
@@ -392,6 +542,7 @@ export default function PublicFormSubmissionPage(props: {
                       />
                     )}
 
+                    {/* Phone */}
                     {field.type === "phone" && (
                       <input
                         type="tel"
@@ -403,6 +554,100 @@ export default function PublicFormSubmissionPage(props: {
                       />
                     )}
 
+                    {/* Star Rating (1 to 5) */}
+                    {field.type === "rating" && (
+                      <div className="flex items-center gap-2 pt-1">
+                        {[1, 2, 3, 4, 5].map((starValue) => {
+                          const currentVal = Number(formData[field.id]) || 0;
+                          const isFilled = starValue <= currentVal;
+
+                          return (
+                            <button
+                              key={starValue}
+                              type="button"
+                              onClick={() => handleInputChange(field.id, starValue)}
+                              className="p-1 rounded-lg hover:scale-110 transition-transform focus:outline-none"
+                              title={`${starValue} / 5`}
+                            >
+                              <Star
+                                className={`w-7 h-7 transition-colors ${
+                                  isFilled
+                                    ? "text-amber-400 fill-amber-400 drop-shadow-[0_0_8px_rgba(251,191,36,0.5)]"
+                                    : "text-[#334155] hover:text-amber-400/60"
+                                }`}
+                              />
+                            </button>
+                          );
+                        })}
+                        {formData[field.id] && (
+                          <span className="text-xs font-semibold text-amber-400 ml-2">
+                            {formData[field.id]} / 5
+                          </span>
+                        )}
+                      </div>
+                    )}
+
+                    {/* Opinion Scale (0 to 10 NPS style) */}
+                    {field.type === "opinion_scale" && (
+                      <div className="space-y-2 pt-1">
+                        <div className="grid grid-cols-11 gap-1 sm:gap-1.5">
+                          {[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((num) => {
+                            const isSelected = formData[field.id] === num;
+                            return (
+                              <button
+                                key={num}
+                                type="button"
+                                onClick={() => handleInputChange(field.id, num)}
+                                className={`h-10 rounded-xl font-mono text-xs font-semibold border transition-all ${
+                                  isSelected
+                                    ? "bg-neon-lime text-obsidian border-neon-lime shadow-[0_0_15px_rgba(199,255,0,0.3)] scale-105"
+                                    : "bg-[#111827] border-[#263247] text-[#F5F7FA] hover:border-neon-lime/40"
+                                }`}
+                              >
+                                {num}
+                              </button>
+                            );
+                          })}
+                        </div>
+                        <div className="flex justify-between text-[10px] text-[#64748B] px-1">
+                          <span>0 = Pas du tout probable</span>
+                          <span>10 = Très probable</span>
+                        </div>
+                      </div>
+                    )}
+
+                    {/* Yes / No Buttons */}
+                    {field.type === "yes_no" && (
+                      <div className="grid grid-cols-2 gap-3 pt-1">
+                        <button
+                          type="button"
+                          onClick={() => handleInputChange(field.id, "Oui")}
+                          className={`flex items-center justify-center gap-2 py-3 rounded-xl border text-xs font-semibold transition-all ${
+                            formData[field.id] === "Oui"
+                              ? "bg-emerald-500/20 border-emerald-400 text-emerald-300 shadow-[0_0_15px_rgba(16,185,129,0.2)]"
+                              : "bg-[#111827] border-[#263247] text-[#94A3B8] hover:border-emerald-500/40"
+                          }`}
+                        >
+                          <Check className="w-4 h-4 text-emerald-400" />
+                          <span>Oui</span>
+                        </button>
+
+                        <button
+                          type="button"
+                          onClick={() => handleInputChange(field.id, "Non")}
+                          className={`flex items-center justify-center gap-2 py-3 rounded-xl border text-xs font-semibold transition-all ${
+                            formData[field.id] === "Non"
+                              ? "bg-rose-500/20 border-rose-400 text-rose-300 shadow-[0_0_15px_rgba(244,63,94,0.2)]"
+                              : "bg-[#111827] border-[#263247] text-[#94A3B8] hover:border-rose-500/40"
+                          }`}
+                        >
+                          <X className="w-4 h-4 text-rose-400" />
+                          <span>Non</span>
+                        </button>
+                      </div>
+                    )}
+
+                    {/* Select Dropdown */}
                     {field.type === "select" && (
                       <select
                         required={field.required}
@@ -419,6 +664,7 @@ export default function PublicFormSubmissionPage(props: {
                       </select>
                     )}
 
+                    {/* Single Choice Radio */}
                     {field.type === "radio" && (
                       <div className="space-y-2 pt-1">
                         {field.options?.map((opt, i) => {
@@ -448,6 +694,7 @@ export default function PublicFormSubmissionPage(props: {
                       </div>
                     )}
 
+                    {/* Multiple Choice Checkbox */}
                     {field.type === "checkbox" && (
                       <div className="space-y-2 pt-1">
                         {field.options?.map((opt, i) => {
@@ -479,6 +726,7 @@ export default function PublicFormSubmissionPage(props: {
                       </div>
                     )}
 
+                    {/* File Attachment */}
                     {field.type === "file" && (
                       <div className="p-4 rounded-xl bg-[#111827] border border-dashed border-[#263247] text-center space-y-2">
                         {formData[field.id] ? (
@@ -503,6 +751,7 @@ export default function PublicFormSubmissionPage(props: {
                             <UploadCloud className="w-6 h-6 text-neon-lime mx-auto" />
                             <input
                               type="file"
+                              accept={field.accept}
                               onChange={(e) => {
                                 const file = e.target.files?.[0];
                                 if (file) {
@@ -514,6 +763,14 @@ export default function PublicFormSubmissionPage(props: {
                           </>
                         )}
                       </div>
+                    )}
+
+                    {/* Handwritten Signature Pad */}
+                    {field.type === "signature" && (
+                      <SignaturePad
+                        value={formData[field.id]}
+                        onChange={(val) => handleInputChange(field.id, val)}
+                      />
                     )}
                   </div>
                 );

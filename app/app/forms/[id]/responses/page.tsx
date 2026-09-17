@@ -18,8 +18,21 @@ import {
   Eye,
   Percent,
   QrCode as QrIcon,
+  X,
+  ChevronLeft,
+  ChevronRight,
+  Star,
+  Check,
+  Printer,
+  Mail,
+  Phone,
+  Globe,
+  PenTool,
+  FileText,
+  Sparkles,
+  Code2,
 } from "lucide-react";
-import { formsApi, FormDetailResponse, getBaseUrl } from "@/lib/formsApi";
+import { formsApi, FormDetailResponse, FormFieldDefinition, getBaseUrl } from "@/lib/formsApi";
 import { downloadStyledQr } from "@/lib/styledQrDownload";
 import { useLanguage } from "@/lib/LanguageContext";
 
@@ -42,6 +55,11 @@ export default function FormResponsesPage(props: {
   const [search, setSearch] = useState("");
   const [copied, setCopied] = useState(false);
   const [isExporting, setIsExporting] = useState(false);
+
+  // Selected Submission State for Slide-over Drawer
+  const [selectedSubmissionIndex, setSelectedSubmissionIndex] = useState<number | null>(null);
+  const [copiedDetail, setCopiedDetail] = useState(false);
+  const [copiedJson, setCopiedJson] = useState(false);
 
   useEffect(() => {
     if (!formId) return;
@@ -170,7 +188,21 @@ export default function FormResponsesPage(props: {
   }
 
   const { form, stats } = data;
-  const fields = form.fieldsConfig || [];
+
+  // Safely parse fields config
+  const fields: FormFieldDefinition[] = React.useMemo(() => {
+    if (!form) return [];
+    if (Array.isArray(form.fieldsConfig)) return form.fieldsConfig;
+    if (typeof form.fieldsConfig === "string") {
+      try {
+        const parsed = JSON.parse(form.fieldsConfig);
+        if (Array.isArray(parsed)) return parsed;
+      } catch {
+        return [];
+      }
+    }
+    return [];
+  }, [form]);
 
   // Filter submissions by search term
   const filteredSubmissions = stats.recentSubmissions.filter((sub) => {
@@ -178,6 +210,63 @@ export default function FormResponsesPage(props: {
     const values = Object.values(sub.data || {}).join(" ").toLowerCase();
     return values.includes(search.toLowerCase());
   });
+
+  const selectedSubmission =
+    selectedSubmissionIndex !== null ? filteredSubmissions[selectedSubmissionIndex] : null;
+
+  // Keyboard navigation for drawer
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (selectedSubmissionIndex === null) return;
+
+      if (e.key === "Escape") {
+        setSelectedSubmissionIndex(null);
+      } else if (e.key === "ArrowLeft") {
+        setSelectedSubmissionIndex((prev) => (prev !== null && prev > 0 ? prev - 1 : prev));
+      } else if (e.key === "ArrowRight") {
+        setSelectedSubmissionIndex((prev) =>
+          prev !== null && prev < filteredSubmissions.length - 1 ? prev + 1 : prev
+        );
+      }
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [selectedSubmissionIndex, filteredSubmissions.length]);
+
+  const copySubmissionAsText = () => {
+    if (!selectedSubmission) return;
+    const lines: string[] = [
+      `=== RÉPONSE AU FORMULAIRE : ${form.title} ===`,
+      `Date : ${new Date(selectedSubmission.createdAt).toLocaleString("fr-FR")}`,
+      `IP : ${selectedSubmission.ipAddress || "Anonyme"}`,
+      `----------------------------------------`,
+    ];
+
+    fields.forEach((f, idx) => {
+      if (f.type === "section") {
+        lines.push(`\n[SECTION] ${f.label}`);
+      } else {
+        const val = selectedSubmission.data?.[f.id];
+        let strVal = "Non renseigné";
+        if (val !== undefined && val !== null && val !== "") {
+          strVal = Array.isArray(val) ? val.join(", ") : String(val);
+        }
+        lines.push(`${idx + 1}. ${f.label} : ${strVal}`);
+      }
+    });
+
+    navigator.clipboard.writeText(lines.join("\n"));
+    setCopiedDetail(true);
+    setTimeout(() => setCopiedDetail(false), 2000);
+  };
+
+  const copySubmissionAsJson = () => {
+    if (!selectedSubmission) return;
+    navigator.clipboard.writeText(JSON.stringify(selectedSubmission, null, 2));
+    setCopiedJson(true);
+    setTimeout(() => setCopiedJson(false), 2000);
+  };
 
   return (
     <div className="space-y-6 max-w-7xl mx-auto">
@@ -353,6 +442,7 @@ export default function FormResponsesPage(props: {
             <table className="w-full text-left text-xs">
               <thead>
                 <tr className="border-b border-[#1B2535] text-[#64748B] font-semibold uppercase tracking-wider text-[10px] bg-[#111827]/60">
+                  <th className="py-3.5 px-4 whitespace-nowrap w-12 text-center">#</th>
                   <th className="py-3.5 px-4 whitespace-nowrap">
                     {language === "fr" ? "Date & Heure" : "Date & Time"}
                   </th>
@@ -361,20 +451,33 @@ export default function FormResponsesPage(props: {
                       {f.label}
                     </th>
                   ))}
-                  <th className="py-3.5 px-4 text-right whitespace-nowrap">
+                  <th className="py-3.5 px-4 whitespace-nowrap text-right">
                     {language === "fr" ? "Adresse IP" : "IP Address"}
+                  </th>
+                  <th className="py-3.5 px-4 text-center whitespace-nowrap w-24">
+                    Action
                   </th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#1B2535]">
-                {filteredSubmissions.map((sub) => {
+                {filteredSubmissions.map((sub, idx) => {
                   const subData = sub.data || {};
+                  const isSelected = selectedSubmissionIndex === idx;
 
                   return (
                     <tr
                       key={sub.id}
-                      className="hover:bg-[#111827]/50 transition-colors group"
+                      onClick={() => setSelectedSubmissionIndex(idx)}
+                      className={`cursor-pointer transition-all ${
+                        isSelected
+                          ? "bg-[#151C2B] border-l-4 border-l-neon-lime"
+                          : "hover:bg-[#111827]/80 group"
+                      }`}
                     >
+                      <td className="py-3.5 px-4 font-mono text-[#64748B] text-center whitespace-nowrap">
+                        {idx + 1}
+                      </td>
+
                       <td className="py-3.5 px-4 font-mono text-[#F5F7FA] whitespace-nowrap">
                         {new Date(sub.createdAt).toLocaleString(
                           language === "fr" ? "fr-FR" : "en-US",
@@ -393,7 +496,13 @@ export default function FormResponsesPage(props: {
                         let displayValue = "-";
 
                         if (val !== undefined && val !== null) {
-                          if (Array.isArray(val)) {
+                          if (f.type === "rating") {
+                            displayValue = `★ ${val}/5`;
+                          } else if (f.type === "opinion_scale") {
+                            displayValue = `${val}/10`;
+                          } else if (f.type === "signature") {
+                            displayValue = language === "fr" ? "[Signature jointe]" : "[Signature attached]";
+                          } else if (Array.isArray(val)) {
                             displayValue = val.join(", ");
                           } else if (typeof val === "boolean") {
                             displayValue = val
@@ -410,7 +519,24 @@ export default function FormResponsesPage(props: {
                             className="py-3.5 px-4 text-[#94A3B8] max-w-xs truncate"
                             title={displayValue}
                           >
-                            {displayValue}
+                            {f.type === "rating" && val ? (
+                              <span className="inline-flex items-center gap-1 font-semibold text-amber-400">
+                                <Star className="w-3.5 h-3.5 fill-amber-400" />
+                                <span>{val}/5</span>
+                              </span>
+                            ) : f.type === "yes_no" && val ? (
+                              <span
+                                className={`px-2 py-0.5 rounded text-[10px] font-semibold ${
+                                  val === "Oui"
+                                    ? "bg-emerald-500/10 text-emerald-400"
+                                    : "bg-rose-500/10 text-rose-400"
+                                }`}
+                              >
+                                {val}
+                              </span>
+                            ) : (
+                              displayValue
+                            )}
                           </td>
                         );
                       })}
@@ -420,6 +546,20 @@ export default function FormResponsesPage(props: {
                           ? `${sub.ipAddress.slice(0, 7)}***`
                           : (language === "fr" ? "Anonyme" : "Anonymous")}
                       </td>
+
+                      <td className="py-3.5 px-4 text-center whitespace-nowrap">
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setSelectedSubmissionIndex(idx);
+                          }}
+                          className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#151C2B] group-hover:bg-neon-lime group-hover:text-obsidian border border-[#263247] text-[11px] font-semibold text-[#F5F7FA] transition-all"
+                        >
+                          <Eye className="w-3.5 h-3.5" />
+                          <span>{language === "fr" ? "Détails" : "Details"}</span>
+                        </button>
+                      </td>
                     </tr>
                   );
                 })}
@@ -428,6 +568,389 @@ export default function FormResponsesPage(props: {
           </div>
         )}
       </div>
+
+      {/* SLIDE-OVER RESPONSE DRAWER */}
+      {selectedSubmission && selectedSubmissionIndex !== null && (
+        <div className="fixed inset-0 z-50 overflow-hidden">
+          {/* Backdrop */}
+          <div
+            className="fixed inset-0 bg-black/70 backdrop-blur-sm transition-opacity animate-in fade-in duration-200"
+            onClick={() => setSelectedSubmissionIndex(null)}
+          />
+
+          <div className="fixed inset-y-0 right-0 max-w-full flex pl-6 sm:pl-10">
+            <div className="w-screen max-w-2xl bg-[#0D1320] border-l border-[#263247] shadow-2xl flex flex-col animate-in slide-in-from-right duration-300">
+              {/* Drawer Header */}
+              <div className="p-6 border-b border-[#1B2535] bg-[#0A0E17]/80 backdrop-blur-md flex items-center justify-between gap-4 sticky top-0 z-10">
+                <div>
+                  <div className="flex items-center gap-2.5">
+                    <h2 className="text-lg font-heading font-bold text-[#F5F7FA]">
+                      {language === "fr"
+                        ? `Réponse #${selectedSubmissionIndex + 1}`
+                        : `Response #${selectedSubmissionIndex + 1}`}
+                    </h2>
+                    <span className="text-xs text-[#64748B] font-mono">
+                      sur {filteredSubmissions.length}
+                    </span>
+                  </div>
+
+                  <div className="flex items-center gap-2 text-xs text-[#94A3B8] mt-1">
+                    <Clock className="w-3.5 h-3.5 text-neon-lime" />
+                    <span>
+                      {new Date(selectedSubmission.createdAt).toLocaleString(
+                        language === "fr" ? "fr-FR" : "en-US",
+                        {
+                          weekday: "long",
+                          day: "numeric",
+                          month: "long",
+                          year: "numeric",
+                          hour: "2-digit",
+                          minute: "2-digit",
+                          second: "2-digit",
+                        }
+                      )}
+                    </span>
+                  </div>
+                </div>
+
+                {/* Navigation & Close */}
+                <div className="flex items-center gap-1.5">
+                  <button
+                    onClick={() =>
+                      setSelectedSubmissionIndex((prev) => (prev !== null && prev > 0 ? prev - 1 : prev))
+                    }
+                    disabled={selectedSubmissionIndex === 0}
+                    className="p-2 rounded-xl bg-[#151C2B] hover:bg-[#1B2535] border border-[#263247] text-[#94A3B8] hover:text-[#F5F7FA] disabled:opacity-30 transition-colors"
+                    title={language === "fr" ? "Réponse précédente (Flèche gauche)" : "Previous response (Left arrow)"}
+                  >
+                    <ChevronLeft className="w-4 h-4" />
+                  </button>
+
+                  <button
+                    onClick={() =>
+                      setSelectedSubmissionIndex((prev) =>
+                        prev !== null && prev < filteredSubmissions.length - 1 ? prev + 1 : prev
+                      )
+                    }
+                    disabled={selectedSubmissionIndex === filteredSubmissions.length - 1}
+                    className="p-2 rounded-xl bg-[#151C2B] hover:bg-[#1B2535] border border-[#263247] text-[#94A3B8] hover:text-[#F5F7FA] disabled:opacity-30 transition-colors"
+                    title={language === "fr" ? "Réponse suivante (Flèche droite)" : "Next response (Right arrow)"}
+                  >
+                    <ChevronRight className="w-4 h-4" />
+                  </button>
+
+                  <button
+                    onClick={() => setSelectedSubmissionIndex(null)}
+                    className="p-2 rounded-xl bg-[#151C2B] hover:bg-[#1B2535] border border-[#263247] text-[#94A3B8] hover:text-[#F5F7FA] ml-2 transition-colors"
+                    title={language === "fr" ? "Fermer (Échap)" : "Close (Esc)"}
+                  >
+                    <X className="w-4 h-4" />
+                  </button>
+                </div>
+              </div>
+
+              {/* Quick Actions Bar */}
+              <div className="px-6 py-3 border-b border-[#1B2535] bg-[#111827]/60 flex items-center justify-between gap-2 text-xs flex-wrap">
+                <div className="flex items-center gap-2">
+                  <button
+                    onClick={copySubmissionAsText}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#151C2B] hover:bg-[#1B2535] border border-[#263247] text-[#F5F7FA] transition-colors"
+                  >
+                    {copiedDetail ? (
+                      <>
+                        <CheckCircle2 className="w-3.5 h-3.5 text-neon-lime" />
+                        <span className="text-neon-lime">{language === "fr" ? "Copié !" : "Copied!"}</span>
+                      </>
+                    ) : (
+                      <>
+                        <Copy className="w-3.5 h-3.5 text-[#94A3B8]" />
+                        <span>{language === "fr" ? "Copier le texte" : "Copy text"}</span>
+                      </>
+                    )}
+                  </button>
+
+                  <button
+                    onClick={copySubmissionAsJson}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#151C2B] hover:bg-[#1B2535] border border-[#263247] text-[#F5F7FA] transition-colors"
+                  >
+                    {copiedJson ? (
+                      <>
+                        <CheckCircle2 className="w-3.5 h-3.5 text-neon-lime" />
+                        <span className="text-neon-lime">JSON {language === "fr" ? "Copié !" : "Copied!"}</span>
+                      </>
+                    ) : (
+                      <>
+                        <Code2 className="w-3.5 h-3.5 text-[#94A3B8]" />
+                        <span>Copier JSON</span>
+                      </>
+                    )}
+                  </button>
+                </div>
+
+                <button
+                  onClick={() => window.print()}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#151C2B] hover:bg-[#1B2535] border border-[#263247] text-[#94A3B8] hover:text-[#F5F7FA] transition-colors"
+                >
+                  <Printer className="w-3.5 h-3.5" />
+                  <span>{language === "fr" ? "Imprimer" : "Print"}</span>
+                </button>
+              </div>
+
+              {/* Drawer Scrollable Content */}
+              <div className="flex-1 overflow-y-auto p-6 space-y-4">
+                {fields.map((field, idx) => {
+                  const val = selectedSubmission.data?.[field.id];
+                  const hasVal = val !== undefined && val !== null && val !== "" && (!Array.isArray(val) || val.length > 0);
+
+                  // SECTION SEPARATOR
+                  if (field.type === "section") {
+                    return (
+                      <div
+                        key={field.id}
+                        className="pt-4 pb-2 border-b border-[#263247] space-y-0.5"
+                      >
+                        <h4 className="text-sm font-heading font-bold text-signal-cyan">
+                          {field.label}
+                        </h4>
+                        {field.placeholder && (
+                          <p className="text-xs text-[#64748B]">{field.placeholder}</p>
+                        )}
+                      </div>
+                    );
+                  }
+
+                  return (
+                    <div
+                      key={field.id}
+                      className="p-4 rounded-2xl bg-[#111827] border border-[#263247] space-y-2 hover:border-[#334155] transition-colors"
+                    >
+                      {/* Question Label and Badge */}
+                      <div className="flex items-center justify-between gap-2">
+                        <div className="flex items-center gap-2 min-w-0">
+                          <span className="w-5 h-5 rounded-md bg-[#151C2B] text-[10px] font-mono text-[#64748B] flex items-center justify-center shrink-0">
+                            {idx + 1}
+                          </span>
+                          <span className="text-xs font-semibold text-[#F5F7FA] truncate">
+                            {field.label}
+                          </span>
+                        </div>
+                        <span className="text-[10px] uppercase font-semibold text-[#64748B] bg-[#0D1320] px-2 py-0.5 rounded border border-[#263247] shrink-0 font-mono">
+                          {field.type}
+                        </span>
+                      </div>
+
+                      {/* Response Rendering by Field Type */}
+                      <div className="pt-1">
+                        {!hasVal ? (
+                          <span className="text-xs text-[#64748B] italic">
+                            {language === "fr" ? "Aucune réponse fournie" : "No response provided"}
+                          </span>
+                        ) : field.type === "rating" ? (
+                          <div className="flex items-center gap-3 p-3 rounded-xl bg-[#0D1320] border border-[#263247]">
+                            <div className="flex items-center gap-1 text-amber-400">
+                              {[1, 2, 3, 4, 5].map((s) => (
+                                <Star
+                                  key={s}
+                                  className={`w-5 h-5 ${
+                                    s <= Number(val)
+                                      ? "fill-amber-400 text-amber-400 drop-shadow-[0_0_6px_rgba(251,191,36,0.4)]"
+                                      : "text-[#334155]"
+                                  }`}
+                                />
+                              ))}
+                            </div>
+                            <span className="text-xs font-heading font-bold text-amber-400">
+                              {val} / 5
+                            </span>
+                          </div>
+                        ) : field.type === "opinion_scale" ? (
+                          <div className="p-3 rounded-xl bg-[#0D1320] border border-[#263247] space-y-2">
+                            <div className="flex items-center justify-between">
+                              <span className="text-xs font-semibold text-[#F5F7FA]">
+                                Score NPS : {val} / 10
+                              </span>
+                              <span
+                                className={`px-2.5 py-0.5 rounded-full text-[10px] font-semibold ${
+                                  Number(val) >= 9
+                                    ? "bg-emerald-500/10 text-emerald-400 border border-emerald-500/20"
+                                    : Number(val) >= 7
+                                    ? "bg-amber-500/10 text-amber-400 border border-amber-500/20"
+                                    : "bg-rose-500/10 text-rose-400 border border-rose-500/20"
+                                }`}
+                              >
+                                {Number(val) >= 9
+                                  ? (language === "fr" ? "Promoteur" : "Promoter")
+                                  : Number(val) >= 7
+                                  ? (language === "fr" ? "Passif" : "Passive")
+                                  : (language === "fr" ? "Détracteur" : "Detractor")}
+                              </span>
+                            </div>
+                            <div className="grid grid-cols-11 gap-1">
+                              {[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((num) => (
+                                <div
+                                  key={num}
+                                  className={`h-7 rounded text-[10px] font-mono flex items-center justify-center ${
+                                    num === Number(val)
+                                      ? "bg-neon-lime text-obsidian font-bold shadow-[0_0_10px_rgba(199,255,0,0.3)]"
+                                      : "bg-[#151C2B] text-[#64748B]"
+                                  }`}
+                                >
+                                  {num}
+                                </div>
+                              ))}
+                            </div>
+                          </div>
+                        ) : field.type === "yes_no" ? (
+                          <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl border text-xs font-semibold">
+                            {val === "Oui" || val === true ? (
+                              <span className="inline-flex items-center gap-1.5 text-emerald-400">
+                                <Check className="w-4 h-4 stroke-[3]" />
+                                <span>{language === "fr" ? "Oui" : "Yes"}</span>
+                              </span>
+                            ) : (
+                              <span className="inline-flex items-center gap-1.5 text-rose-400">
+                                <X className="w-4 h-4 stroke-[3]" />
+                                <span>{language === "fr" ? "Non" : "No"}</span>
+                              </span>
+                            )}
+                          </div>
+                        ) : field.type === "signature" ? (
+                          <div className="p-3 rounded-xl bg-[#0D1320] border border-[#263247] space-y-2">
+                            <div className="bg-[#05080E] rounded-lg p-2 border border-[#1B2535] flex items-center justify-center overflow-hidden">
+                              {typeof val === "string" && val.startsWith("data:image") ? (
+                                <img
+                                  src={val}
+                                  alt="Signature"
+                                  className="max-h-28 object-contain filter invert dark:invert-0"
+                                />
+                              ) : (
+                                <span className="text-xs text-[#94A3B8] font-mono py-4">
+                                  {String(val)}
+                                </span>
+                              )}
+                            </div>
+                            <div className="flex items-center justify-between text-[10px] text-[#64748B]">
+                              <span className="inline-flex items-center gap-1">
+                                <PenTool className="w-3 h-3 text-pink-400" />
+                                <span>{language === "fr" ? "Signature électronique vérifiée" : "Verified digital signature"}</span>
+                              </span>
+                            </div>
+                          </div>
+                        ) : field.type === "checkbox" && Array.isArray(val) ? (
+                          <div className="flex flex-wrap gap-1.5">
+                            {val.map((item, i) => (
+                              <span
+                                key={i}
+                                className="px-2.5 py-1 rounded-lg bg-[#0D1320] border border-neon-lime/30 text-neon-lime text-xs font-medium"
+                              >
+                                ✓ {item}
+                              </span>
+                            ))}
+                          </div>
+                        ) : field.type === "radio" || field.type === "select" ? (
+                          <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#0D1320] border border-[#263247] text-xs font-semibold text-[#F5F7FA]">
+                            <span className="w-2 h-2 rounded-full bg-neon-lime" />
+                            <span>{String(val)}</span>
+                          </span>
+                        ) : field.type === "email" ? (
+                          <div className="flex items-center justify-between p-2.5 rounded-xl bg-[#0D1320] border border-[#263247]">
+                            <a
+                              href={`mailto:${val}`}
+                              className="text-xs font-mono text-neon-lime hover:underline truncate"
+                            >
+                              {String(val)}
+                            </a>
+                            <a
+                              href={`mailto:${val}`}
+                              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#151C2B] hover:bg-[#1B2535] text-[11px] text-[#F5F7FA] transition-colors shrink-0 ml-2"
+                            >
+                              <Mail className="w-3 h-3" />
+                              <span>{language === "fr" ? "Écrire" : "Email"}</span>
+                            </a>
+                          </div>
+                        ) : field.type === "phone" ? (
+                          <div className="flex items-center justify-between p-2.5 rounded-xl bg-[#0D1320] border border-[#263247]">
+                            <a
+                              href={`tel:${val}`}
+                              className="text-xs font-mono text-signal-cyan hover:underline truncate"
+                            >
+                              {String(val)}
+                            </a>
+                            <div className="flex items-center gap-1.5 shrink-0 ml-2">
+                              <a
+                                href={`https://wa.me/${String(val).replace(/[^0-9]/g, "")}`}
+                                target="_blank"
+                                rel="noreferrer"
+                                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-[11px] text-emerald-400 hover:bg-emerald-500/20 transition-colors"
+                              >
+                                WhatsApp
+                              </a>
+                              <a
+                                href={`tel:${val}`}
+                                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#151C2B] hover:bg-[#1B2535] text-[11px] text-[#F5F7FA] transition-colors"
+                              >
+                                <Phone className="w-3 h-3" />
+                                <span>{language === "fr" ? "Appeler" : "Call"}</span>
+                              </a>
+                            </div>
+                          </div>
+                        ) : field.type === "url" ? (
+                          <div className="flex items-center justify-between p-2.5 rounded-xl bg-[#0D1320] border border-[#263247]">
+                            <a
+                              href={String(val).startsWith("http") ? String(val) : `https://${val}`}
+                              target="_blank"
+                              rel="noreferrer"
+                              className="text-xs text-signal-cyan hover:underline truncate font-mono"
+                            >
+                              {String(val)}
+                            </a>
+                            <ExternalLink className="w-3.5 h-3.5 text-signal-cyan shrink-0 ml-2" />
+                          </div>
+                        ) : field.type === "file" ? (
+                          <div className="flex items-center gap-2 p-2.5 rounded-xl bg-[#0D1320] border border-[#263247]">
+                            <FileText className="w-4 h-4 text-neon-lime shrink-0" />
+                            <span className="text-xs text-[#F5F7FA] font-mono truncate">
+                              {String(val)}
+                            </span>
+                          </div>
+                        ) : field.type === "textarea" ? (
+                          <div className="p-3.5 rounded-xl bg-[#0D1320] border border-[#263247] text-xs text-[#F5F7FA] whitespace-pre-wrap leading-relaxed">
+                            {String(val)}
+                          </div>
+                        ) : (
+                          <div className="text-xs text-[#F5F7FA] font-medium py-1">
+                            {String(val)}
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+
+              {/* Drawer Footer - Tech Metadata */}
+              <div className="p-4 border-t border-[#1B2535] bg-[#0A0E17] text-[11px] text-[#64748B] flex items-center justify-between gap-3">
+                <div className="flex items-center gap-3">
+                  <span>
+                    IP :{" "}
+                    <strong className="text-[#94A3B8] font-mono">
+                      {selectedSubmission.ipAddress || (language === "fr" ? "Anonyme" : "Anonymous")}
+                    </strong>
+                  </span>
+                  <span>•</span>
+                  <span className="truncate max-w-[220px]" title={selectedSubmission.userAgent || ""}>
+                    {selectedSubmission.userAgent || "Web Client"}
+                  </span>
+                </div>
+
+                <div className="font-mono text-[10px] text-[#64748B]">
+                  ID: {selectedSubmission.id.slice(0, 8)}...
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
