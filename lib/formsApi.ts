@@ -57,6 +57,10 @@ export interface FormItem {
   viewsCount: number;
   submissionsCount: number;
   userId: string;
+  isExamMode?: boolean;
+  timeLimitMinutes?: number | null;
+  maxViolations?: number;
+  blockCopyPaste?: boolean;
   createdAt: string;
   updatedAt: string;
   _count?: {
@@ -70,6 +74,9 @@ export interface FormSubmissionItem {
   data: Record<string, any>;
   ipAddress: string | null;
   userAgent: string | null;
+  tabSwitchCount?: number;
+  isDisqualified?: boolean;
+  durationSeconds?: number;
   createdAt: string;
 }
 
@@ -99,6 +106,10 @@ export interface PublicFormInfo {
   fieldsConfig: FormFieldDefinition[];
   submitButtonText: string;
   isPublished: boolean;
+  isExamMode?: boolean;
+  timeLimitMinutes?: number | null;
+  maxViolations?: number;
+  blockCopyPaste?: boolean;
   creatorName: string;
 }
 
@@ -192,6 +203,10 @@ export const formsApi = {
     successMessage?: string;
     redirectUrl?: string;
     isPublished?: boolean;
+    isExamMode?: boolean;
+    timeLimitMinutes?: number | null;
+    maxViolations?: number;
+    blockCopyPaste?: boolean;
   }): Promise<{ form: FormItem; id: string; slug: string }> {
     const res = await fetch(`${API_URL}/forms`, {
       method: 'POST',
@@ -228,6 +243,10 @@ export const formsApi = {
       successMessage?: string;
       redirectUrl?: string;
       isPublished?: boolean;
+      isExamMode?: boolean;
+      timeLimitMinutes?: number | null;
+      maxViolations?: number;
+      blockCopyPaste?: boolean;
     },
   ): Promise<FormItem> {
     const res = await fetch(`${API_URL}/forms/${id}`, {
@@ -306,6 +325,10 @@ export const formsApi = {
           fieldsConfig,
           submitButtonText: data.submitButtonText || 'Envoyer',
           isPublished: data.isPublished !== false,
+          isExamMode: Boolean(data.isExamMode),
+          timeLimitMinutes: data.timeLimitMinutes ?? null,
+          maxViolations: data.maxViolations ?? 3,
+          blockCopyPaste: Boolean(data.blockCopyPaste),
           creatorName: data.creatorName || 'Blipzy',
         };
       }
@@ -343,6 +366,10 @@ export const formsApi = {
         fieldsConfig: adaptedFields,
         submitButtonText: 'Envoyer ma réponse',
         isPublished: true,
+        isExamMode: false,
+        timeLimitMinutes: null,
+        maxViolations: 3,
+        blockCopyPaste: false,
         creatorName: 'Équipe Blipzy',
       };
     }
@@ -356,6 +383,12 @@ export const formsApi = {
   async submit(
     slug: string,
     data: Record<string, any>,
+    examMetrics?: {
+      tabSwitchCount?: number;
+      isDisqualified?: boolean;
+      durationSeconds?: number;
+      violations?: Array<{ type: string; timestamp: string; message?: string }>;
+    },
   ): Promise<{ success: boolean; message: string; redirectUrl?: string | null }> {
     const cleanSlug = (slug || '').trim();
 
@@ -365,7 +398,7 @@ export const formsApi = {
         headers: {
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify({ data }),
+        body: JSON.stringify({ data, examMetrics }),
       });
 
       if (res.ok) {

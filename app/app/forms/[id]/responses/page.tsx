@@ -29,6 +29,10 @@ import {
   PenTool,
   FileText,
   Code2,
+  GraduationCap,
+  ShieldAlert,
+  ShieldCheck,
+  AlertTriangle,
 } from "lucide-react";
 import { formsApi, FormDetailResponse, FormFieldDefinition, getBaseUrl } from "@/lib/formsApi";
 import { downloadStyledQr } from "@/lib/styledQrDownload";
@@ -576,6 +580,16 @@ export default function FormResponsesPage() {
                       {f.label}
                     </th>
                   ))}
+                  {form?.isExamMode && (
+                    <>
+                      <th className="py-3.5 px-4 whitespace-nowrap text-signal-cyan">
+                        {language === "fr" ? "Surveillance" : "Proctoring"}
+                      </th>
+                      <th className="py-3.5 px-4 whitespace-nowrap">
+                        {language === "fr" ? "Durée" : "Duration"}
+                      </th>
+                    </>
+                  )}
                   <th className="py-3.5 px-4 whitespace-nowrap text-right">
                     {language === "fr" ? "Adresse IP" : "IP Address"}
                   </th>
@@ -638,6 +652,32 @@ export default function FormResponsesPage() {
                           </td>
                         );
                       })}
+
+                      {form?.isExamMode && (
+                        <>
+                          <td className="py-3.5 px-4 whitespace-nowrap">
+                            {sub.isDisqualified ? (
+                              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-rose-500/15 text-rose-400 border border-rose-500/30">
+                                <AlertTriangle className="w-3 h-3" />
+                                <span>{language === "fr" ? `Disqualifié (${sub.tabSwitchCount || 0} sorties)` : `Disqualified (${sub.tabSwitchCount || 0} exits)`}</span>
+                              </span>
+                            ) : (sub.tabSwitchCount || 0) > 0 ? (
+                              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-amber-500/15 text-amber-400 border border-amber-500/30">
+                                <ShieldAlert className="w-3 h-3" />
+                                <span>{sub.tabSwitchCount} {language === "fr" ? "sortie(s)" : "switch(es)"}</span>
+                              </span>
+                            ) : (
+                              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
+                                <ShieldCheck className="w-3 h-3" />
+                                <span>{language === "fr" ? "100% Intègre" : "100% Clean"}</span>
+                              </span>
+                            )}
+                          </td>
+                          <td className="py-3.5 px-4 whitespace-nowrap text-[#94A3B8] font-mono text-[11px]">
+                            {sub.durationSeconds ? `${Math.floor(sub.durationSeconds / 60)}m ${sub.durationSeconds % 60}s` : "-"}
+                          </td>
+                        </>
+                      )}
 
                       <td className="py-3.5 px-4 text-right font-mono text-[#64748B] whitespace-nowrap">
                         {formatIp(sub?.ipAddress)}
@@ -783,6 +823,93 @@ export default function FormResponsesPage() {
 
               {/* Drawer Scrollable Content */}
               <div className="flex-1 overflow-y-auto p-6 space-y-4">
+                {/* Exam Proctoring Report Card (if Exam Mode) */}
+                {form?.isExamMode && selectedSubmission && (
+                  <div className="p-5 rounded-2xl bg-[#0B1528] border border-signal-cyan/30 space-y-3.5 shadow-[0_0_25px_rgba(0,212,255,0.05)]">
+                    <div className="flex items-center justify-between gap-2 pb-3 border-b border-[#1E293B]">
+                      <div className="flex items-center gap-2">
+                        <GraduationCap className="w-4 h-4 text-signal-cyan" />
+                        <h4 className="text-xs font-heading font-bold text-[#F5F7FA] uppercase tracking-wider">
+                          {language === "fr" ? "Rapport d'intégrité de l'épreuve" : "Exam Proctoring Report"}
+                        </h4>
+                      </div>
+
+                      {selectedSubmission.isDisqualified ? (
+                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-rose-500/20 text-rose-400 border border-rose-500/40">
+                          <AlertTriangle className="w-3 h-3" />
+                          <span>{language === "fr" ? "Disqualifié / Soumis d'office" : "Disqualified"}</span>
+                        </span>
+                      ) : (selectedSubmission.tabSwitchCount || 0) > 0 ? (
+                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-amber-500/20 text-amber-400 border border-amber-500/40">
+                          <ShieldAlert className="w-3 h-3" />
+                          <span>{selectedSubmission.tabSwitchCount} {language === "fr" ? "sortie(s)" : "switch(es)"}</span>
+                        </span>
+                      ) : (
+                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/20 text-emerald-400 border border-emerald-500/40">
+                          <ShieldCheck className="w-3 h-3" />
+                          <span>{language === "fr" ? "100% Intègre (0 sortie)" : "100% Clean"}</span>
+                        </span>
+                      )}
+                    </div>
+
+                    <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 text-xs">
+                      <div className="p-2.5 rounded-xl bg-[#111827] border border-[#263247] space-y-1">
+                        <span className="text-[10px] text-[#64748B] block">
+                          {language === "fr" ? "Durée de composition" : "Duration"}
+                        </span>
+                        <span className="font-mono font-bold text-[#F5F7FA]">
+                          {selectedSubmission.durationSeconds
+                            ? `${Math.floor(selectedSubmission.durationSeconds / 60)}m ${selectedSubmission.durationSeconds % 60}s`
+                            : "-"}
+                        </span>
+                      </div>
+
+                      <div className="p-2.5 rounded-xl bg-[#111827] border border-[#263247] space-y-1">
+                        <span className="text-[10px] text-[#64748B] block">
+                          {language === "fr" ? "Sorties d'écran détectées" : "Screen exits detected"}
+                        </span>
+                        <span className={`font-mono font-bold ${(selectedSubmission.tabSwitchCount || 0) > 0 ? "text-amber-400" : "text-emerald-400"}`}>
+                          {selectedSubmission.tabSwitchCount || 0} / {form.maxViolations || 3}
+                        </span>
+                      </div>
+
+                      <div className="p-2.5 rounded-xl bg-[#111827] border border-[#263247] space-y-1 col-span-2 sm:col-span-1">
+                        <span className="text-[10px] text-[#64748B] block">
+                          {language === "fr" ? "Protection Presse-papier" : "Clipboard Lock"}
+                        </span>
+                        <span className="font-semibold text-signal-cyan text-[11px]">
+                          {form.blockCopyPaste ? (language === "fr" ? "Anti-ChatGPT Actif" : "Active") : (language === "fr" ? "Désactivé" : "Disabled")}
+                        </span>
+                      </div>
+                    </div>
+
+                    {/* Detailed Infractions Log if available */}
+                    {Array.isArray(getSubData(selectedSubmission)?._examMetrics?.violations) &&
+                      getSubData(selectedSubmission)._examMetrics.violations.length > 0 && (
+                        <div className="pt-2 border-t border-[#1E293B] space-y-2">
+                          <span className="text-[10px] uppercase font-bold text-[#64748B] tracking-wider block">
+                            {language === "fr" ? "Journal des incidents horodatés :" : "Incident Log:"}
+                          </span>
+                          <div className="space-y-1.5 max-h-32 overflow-y-auto">
+                            {getSubData(selectedSubmission)._examMetrics.violations.map((v: any, vIdx: number) => (
+                              <div
+                                key={vIdx}
+                                className="flex items-center justify-between gap-2 p-2 rounded-lg bg-[#111827] text-[11px] border border-[#263247]"
+                              >
+                                <span className="text-rose-400 font-medium truncate">
+                                  {v.message || v.type}
+                                </span>
+                                <span className="text-[#64748B] font-mono text-[10px] shrink-0">
+                                  {v.timestamp ? new Date(v.timestamp).toLocaleTimeString() : ""}
+                                </span>
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                      )}
+                  </div>
+                )}
+
                 {fields.map((field, idx) => {
                   const subData = getSubData(selectedSubmission);
                   const val = subData[field.id];

@@ -24,6 +24,11 @@ import {
   Calendar,
   Globe,
   Hash,
+  GraduationCap,
+  ShieldAlert,
+  ShieldCheck,
+  Maximize2,
+  AlertTriangle,
 } from "lucide-react";
 import { formsApi, PublicFormInfo, FormFieldDefinition } from "@/lib/formsApi";
 
@@ -151,6 +156,42 @@ export default function PublicFormSubmissionPage() {
     redirectUrl?: string | null;
   } | null>(null);
 
+  // Exam Mode States
+  const [examStarted, setExamStarted] = useState(false);
+  const [examStartTime, setExamStartTime] = useState<number | null>(null);
+  const [remainingSeconds, setRemainingSeconds] = useState<number | null>(null);
+  const [violationsCount, setViolationsCount] = useState<number>(0);
+  const [violationsLog, setViolationsLog] = useState<
+    Array<{ type: string; timestamp: string; message: string }>
+  >([]);
+  const [showViolationModal, setShowViolationModal] = useState<boolean>(false);
+  const [violationModalMessage, setViolationModalMessage] = useState<string>("");
+  const [isDisqualified, setIsDisqualified] = useState<boolean>(false);
+  const [isFullscreen, setIsFullscreen] = useState<boolean>(false);
+
+  // Stale-closure safety refs
+  const formDataRef = React.useRef(formData);
+  useEffect(() => {
+    formDataRef.current = formData;
+  }, [formData]);
+
+  const violationsCountRef = React.useRef(violationsCount);
+  useEffect(() => {
+    violationsCountRef.current = violationsCount;
+  }, [violationsCount]);
+
+  const violationsLogRef = React.useRef(violationsLog);
+  useEffect(() => {
+    violationsLogRef.current = violationsLog;
+  }, [violationsLog]);
+
+  const examStartTimeRef = React.useRef(examStartTime);
+  useEffect(() => {
+    examStartTimeRef.current = examStartTime;
+  }, [examStartTime]);
+
+  const submittingRef = React.useRef(false);
+
   // Timer for server spin-up indicator (Render cold start)
   useEffect(() => {
     let timer: NodeJS.Timeout;
@@ -183,6 +224,207 @@ export default function PublicFormSubmissionPage() {
         setLoading(false);
       });
   }, [slug, retryKey]);
+
+  // Perform Final Submit (Standard or Auto-Submit on violation / time expired)
+  const performFinalSubmit = async (disqualified = false, reason = "Soumission normale") => {
+    if (submittingRef.current || submitted) return;
+    submittingRef.current = true;
+    setSubmitting(true);
+    setSubmissionError(null);
+
+    const now = Date.now();
+    const duration = examStartTimeRef.current
+      ? Math.round((now - examStartTimeRef.current) / 1000)
+      : 0;
+
+    const examMetrics = form?.isExamMode
+      ? {
+          tabSwitchCount: violationsCountRef.current,
+          isDisqualified: disqualified,
+          durationSeconds: duration,
+          violations: violationsLogRef.current,
+        }
+      : undefined;
+
+    try {
+      if (typeof document !== "undefined" && document.fullscreenElement) {
+        await document.exitFullscreen().catch(() => {});
+      }
+    } catch {}
+
+    try {
+      const res = await formsApi.submit(slug, formDataRef.current, examMetrics);
+      setSubmitted({
+        message: disqualified
+          ? "Épreuve clôturée pour non-respect du règlement (dépassement des sorties d'écran autorisées). Votre composition a été transmise à votre enseignant."
+          : (res.message || "Votre composition a été enregistrée avec succès !"),
+        redirectUrl: res.redirectUrl,
+      });
+
+      if (res.redirectUrl) {
+        setTimeout(() => {
+          window.location.href = res.redirectUrl!;
+        }, 3000);
+      }
+    } catch (err: any) {
+      setSubmissionError(err.message || "Erreur lors de l'envoi de votre réponse.");
+      setSubmitting(false);
+      submittingRef.current = false;
+    }
+  };
+
+  // Start Exam in Fullscreen
+  const handleStartExam = async () => {
+    try {
+      if (typeof document !== "undefined" && document.documentElement.requestFullscreen) {
+        await document.documentElement.requestFullscreen().catch(() => {});
+      }
+    } catch (e) {
+      console.warn("Fullscreen request failed:", e);
+    }
+    const now = Date.now();
+    setExamStarted(true);
+    setExamStartTime(now);
+    if (form?.timeLimitMinutes) {
+      setRemainingSeconds(form.timeLimitMinutes * 60);
+    }
+    setIsFullscreen(true);
+  };
+
+  // Resume Fullscreen from violation modal
+  const resumeFullscreen = async () => {
+    try {
+      if (typeof document !== "undefined" && !document.fullscreenElement && document.documentElement.requestFullscreen) {
+        await document.documentElement.requestFullscreen().catch(() => {});
+      }
+    } catch {}
+    setShowViolationModal(false);
+  };
+
+  // Live Timer Countdown Effect
+  useEffect(() => {
+    if (!examStarted || remainingSeconds === null || submitted) return;
+
+    const timer = setInterval(() => {
+      setRemainingSeconds((prev) => {
+        if (prev === null) return null;
+        if (prev <= 1) {
+          clearInterval(timer);
+          performFinalSubmit(false, "Temps écoulé");
+          return 0;
+        }
+        return prev - 1;
+      });
+    }, 1000);
+
+    return () => clearInterval(timer);
+  }, [examStarted, remainingSeconds, submitted]);
+
+  // Anti-Cheat Event Listeners Effect
+  useEffect(() => {
+    if (!examStarted || !form?.isExamMode || submitted) return;
+
+    const maxV = form.maxViolations || 3;
+
+    const handleViolation = (type: string, msg: string) => {
+      if (submitted || submittingRef.current) return;
+      const timestamp = new Date().toISOString();
+      const newViolation = { type, timestamp, message: msg };
+      const nextCount = violationsCountRef.current + 1;
+
+      setViolationsCount(nextCount);
+      setViolationsLog((prev) => [...prev, newViolation]);
+
+      if (nextCount >= maxV) {
+        setIsDisqualified(true);
+        setShowViolationModal(false);
+        performFinalSubmit(true, `Limite autorisée atteinte (${nextCount}/${maxV})`);
+      } else {
+        setViolationModalMessage(
+          `Vous avez quitté l'environnement de l'épreuve ! Avertissement ${nextCount}/${maxV}. Veuillez vous recentrer immédiatement sur votre composition.`
+        );
+        setShowViolationModal(true);
+      }
+    };
+
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === "hidden") {
+        handleViolation("tab_switch", "Changement d'onglet ou minimisation de la fenêtre.");
+      }
+    };
+
+    const handleBlur = () => {
+      handleViolation("window_blur", "Perte de focus de la fenêtre de composition.");
+    };
+
+    const handleFullscreenChange = () => {
+      const isFs = Boolean(document.fullscreenElement);
+      setIsFullscreen(isFs);
+      if (!isFs && !submittingRef.current && !submitted) {
+        handleViolation("fullscreen_exit", "Sortie du mode plein écran.");
+      }
+    };
+
+    const handleBeforeUnload = (e: BeforeUnloadEvent) => {
+      e.preventDefault();
+      e.returnValue = "Attention : Si vous quittez cette page, vos réponses seront perdues.";
+      return e.returnValue;
+    };
+
+    document.addEventListener("visibilitychange", handleVisibilityChange);
+    window.addEventListener("blur", handleBlur);
+    document.addEventListener("fullscreenchange", handleFullscreenChange);
+    window.addEventListener("beforeunload", handleBeforeUnload);
+
+    // Anti-Copy / Paste / Context Menu if enabled
+    const preventCopy = (e: ClipboardEvent) => {
+      if (form.blockCopyPaste) {
+        e.preventDefault();
+      }
+    };
+    const preventPaste = (e: ClipboardEvent) => {
+      if (form.blockCopyPaste) {
+        e.preventDefault();
+      }
+    };
+    const preventContextMenu = (e: MouseEvent) => {
+      if (form.blockCopyPaste) {
+        e.preventDefault();
+      }
+    };
+    const preventKeys = (e: KeyboardEvent) => {
+      if (!form.blockCopyPaste) return;
+      if (
+        e.key === "F12" ||
+        (e.ctrlKey && (e.key === "u" || e.key === "U")) ||
+        (e.ctrlKey && e.shiftKey && (e.key === "i" || e.key === "I")) ||
+        (e.ctrlKey && (e.key === "c" || e.key === "C")) ||
+        (e.ctrlKey && (e.key === "v" || e.key === "V"))
+      ) {
+        e.preventDefault();
+      }
+    };
+
+    if (form.blockCopyPaste) {
+      document.addEventListener("copy", preventCopy);
+      document.addEventListener("paste", preventPaste);
+      document.addEventListener("contextmenu", preventContextMenu);
+      document.addEventListener("keydown", preventKeys);
+    }
+
+    return () => {
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
+      window.removeEventListener("blur", handleBlur);
+      document.removeEventListener("fullscreenchange", handleFullscreenChange);
+      window.removeEventListener("beforeunload", handleBeforeUnload);
+      if (form.blockCopyPaste) {
+        document.removeEventListener("copy", preventCopy);
+        document.removeEventListener("paste", preventPaste);
+        document.removeEventListener("contextmenu", preventContextMenu);
+        document.removeEventListener("keydown", preventKeys);
+      }
+    };
+  }, [examStarted, form, submitted]);
 
   // Safely extract and sanitize fieldsConfig as a guaranteed array with valid labels
   const fields: FormFieldDefinition[] = React.useMemo(() => {
@@ -251,25 +493,7 @@ export default function PublicFormSubmissionPage() {
       }
     }
 
-    setSubmissionError(null);
-    setSubmitting(true);
-
-    try {
-      const res = await formsApi.submit(slug, formData);
-      setSubmitted({
-        message: res.message || "Votre réponse a été enregistrée avec succès !",
-        redirectUrl: res.redirectUrl,
-      });
-
-      if (res.redirectUrl) {
-        setTimeout(() => {
-          window.location.href = res.redirectUrl!;
-        }, 2500);
-      }
-    } catch (err: any) {
-      setSubmissionError(err.message || "Erreur lors de l'envoi de votre réponse.");
-      setSubmitting(false);
-    }
+    await performFinalSubmit(false, "Soumission manuelle");
   };
 
   // LOADING STATE
@@ -392,9 +616,203 @@ export default function PublicFormSubmissionPage() {
     );
   }
 
+  // PRE-EXAM LOBBY SCREEN (If Exam Mode and Not Yet Started)
+  if (form.isExamMode && !examStarted) {
+    return (
+      <div className="min-h-screen bg-[#080B12] text-[#F5F7FA] flex flex-col justify-between p-4 sm:p-8">
+        <header className="max-w-xl mx-auto w-full flex items-center justify-between pb-6">
+          <Link href="/" className="flex items-center gap-2.5 group">
+            <div className="w-8 h-8 rounded-xl bg-signal-cyan/10 border border-signal-cyan/20 flex items-center justify-center text-signal-cyan group-hover:scale-105 transition-transform">
+              <GraduationCap className="w-4 h-4" />
+            </div>
+            <span className="font-heading font-bold text-base text-[#F5F7FA]">
+              Blipzy <span className="text-signal-cyan">Exam</span>
+            </span>
+          </Link>
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#111827] border border-[#263247] text-[11px] text-signal-cyan font-mono">
+            <ShieldCheck className="w-3 h-3 text-signal-cyan" />
+            <span>Mode Verrouillé</span>
+          </span>
+        </header>
+
+        <main className="max-w-xl w-full mx-auto my-auto">
+          <div className="p-6 sm:p-8 rounded-3xl bg-[#0D1320] border border-signal-cyan/40 shadow-[0_0_50px_rgba(0,212,255,0.08)] space-y-6">
+            <div className="text-center space-y-2">
+              <div className="w-16 h-16 rounded-2xl bg-signal-cyan/10 border border-signal-cyan/30 text-signal-cyan flex items-center justify-center mx-auto shadow-[0_0_25px_rgba(0,212,255,0.2)]">
+                <GraduationCap className="w-8 h-8" />
+              </div>
+              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-signal-cyan/10 border border-signal-cyan/25 text-[11px] font-semibold text-signal-cyan">
+                <span>Épreuve Surveillée Anti-Triche</span>
+              </div>
+              <h1 className="text-xl sm:text-2xl font-heading font-bold text-[#F5F7FA]">
+                {form.title}
+              </h1>
+              {form.creatorName && (
+                <p className="text-xs text-[#64748B]">
+                  Organisée par <span className="text-[#94A3B8] font-semibold">{form.creatorName}</span>
+                </p>
+              )}
+              {form.description && (
+                <p className="text-xs text-[#94A3B8] leading-relaxed pt-1">
+                  {form.description}
+                </p>
+              )}
+            </div>
+
+            {/* Security Rules Card */}
+            <div className="p-4 rounded-2xl bg-[#111827] border border-[#263247] space-y-3">
+              <h3 className="text-xs font-heading font-bold text-[#F5F7FA] uppercase tracking-wider flex items-center gap-2">
+                <ShieldAlert className="w-3.5 h-3.5 text-amber-400" />
+                <span>Règles strictes de l&apos;épreuve :</span>
+              </h3>
+              <ul className="text-xs text-[#94A3B8] space-y-2">
+                <li className="flex items-start gap-2.5">
+                  <span className="text-signal-cyan font-bold">•</span>
+                  <span><strong>Plein écran obligatoire :</strong> Vous devez rester en plein écran tout au long de la composition.</span>
+                </li>
+                <li className="flex items-start gap-2.5">
+                  <span className="text-signal-cyan font-bold">•</span>
+                  <span><strong>Surveillance des sorties :</strong> Tout changement d&apos;onglet ou de fenêtre est consigné. Au-delà de <strong>{form.maxViolations || 3} avertissements</strong>, votre copie sera automatiquement soumise.</span>
+                </li>
+                <li className="flex items-start gap-2.5">
+                  <span className="text-signal-cyan font-bold">•</span>
+                  <span>
+                    <strong>Chronomètre :</strong>{" "}
+                    {form.timeLimitMinutes
+                      ? `Durée maximale de ${form.timeLimitMinutes} minutes. À la fin du temps, vos réponses seront transmises d'office.`
+                      : "Aucune limite de temps imposée."}
+                  </span>
+                </li>
+                {form.blockCopyPaste && (
+                  <li className="flex items-start gap-2.5">
+                    <span className="text-signal-cyan font-bold">•</span>
+                    <span><strong>Anti-ChatGPT :</strong> Le copier-coller et le clic droit sont strictement désactivés sur ce formulaire.</span>
+                  </li>
+                )}
+              </ul>
+            </div>
+
+            <button
+              onClick={handleStartExam}
+              className="w-full py-3.5 px-6 rounded-2xl bg-signal-cyan text-obsidian font-heading font-bold text-xs sm:text-sm hover:brightness-110 transition-all shadow-[0_0_30px_rgba(0,212,255,0.3)] flex items-center justify-center gap-2"
+            >
+              <Maximize2 className="w-4 h-4" />
+              <span>Passer en plein écran et démarrer l&apos;épreuve</span>
+            </button>
+            <p className="text-[11px] text-center text-[#64748B]">
+              En cliquant, vous acceptez la surveillance de l&apos;évaluation et l&apos;envoi du rapport d&apos;intégrité.
+            </p>
+          </div>
+        </main>
+
+        <footer className="text-center text-xs text-[#64748B] py-4">
+          Propulsé par{" "}
+          <Link href="/" className="text-signal-cyan hover:underline font-semibold">
+            Blipzy
+          </Link>{" "}
+          • Mode Examen Sécurisé
+        </footer>
+      </div>
+    );
+  }
+
   // FORM FILLING SCREEN
   return (
     <div className="min-h-screen bg-[#080B12] text-[#F5F7FA] flex flex-col justify-between p-4 sm:p-8">
+      {/* VIOLATION MODAL ALERT */}
+      {showViolationModal && (
+        <div className="fixed inset-0 z-50 bg-black/90 backdrop-blur-md flex items-center justify-center p-4 animate-in fade-in duration-200">
+          <div className="max-w-md w-full p-6 sm:p-8 rounded-3xl bg-[#0F172A] border-2 border-rose-500 shadow-[0_0_60px_rgba(244,63,94,0.3)] text-center space-y-5">
+            <div className="w-16 h-16 rounded-2xl bg-rose-500/20 border border-rose-500/40 text-rose-400 flex items-center justify-center mx-auto animate-bounce">
+              <AlertTriangle className="w-8 h-8" />
+            </div>
+
+            <div className="space-y-2">
+              <span className="px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider bg-rose-500/20 text-rose-400 border border-rose-500/40">
+                Avertissement {violationsCount} / {form.maxViolations || 3}
+              </span>
+              <h2 className="text-lg font-heading font-bold text-[#F5F7FA]">
+                Sortie de l&apos;épreuve détectée !
+              </h2>
+              <p className="text-xs text-[#94A3B8] leading-relaxed">
+                {violationModalMessage}
+              </p>
+            </div>
+
+            <div className="p-3.5 rounded-2xl bg-[#111827] border border-rose-500/20 text-[11px] text-rose-300 space-y-1 text-left">
+              <span className="font-bold block text-rose-400">Rappel du règlement :</span>
+              <span>
+                Tout changement d&apos;application, d&apos;onglet ou sortie de plein écran est strictement surveillé. Au <strong>{form.maxViolations || 3}ᵉ avertissement</strong>, votre composition sera clôturée et transmise d&apos;office.
+              </span>
+            </div>
+
+            <button
+              onClick={resumeFullscreen}
+              className="w-full py-3 px-5 rounded-xl bg-rose-500 hover:bg-rose-600 text-white font-heading font-bold text-xs transition-colors shadow-[0_0_20px_rgba(244,63,94,0.3)] flex items-center justify-center gap-2"
+            >
+              <Maximize2 className="w-4 h-4" />
+              <span>Réactiver le plein écran et continuer</span>
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* Exam Active Floating Bar */}
+      {form.isExamMode && (
+        <div className="sticky top-0 z-40 bg-[#080B12]/95 backdrop-blur-md border-b border-[#1B2535] py-2.5 px-4 sm:px-8 mb-6 -mx-4 sm:-mx-8">
+          <div className="max-w-2xl mx-auto flex items-center justify-between gap-3">
+            <div className="flex items-center gap-2">
+              <span className="relative flex h-2.5 w-2.5">
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-rose-400 opacity-75"></span>
+                <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-rose-500"></span>
+              </span>
+              <span className="text-xs font-bold text-[#F5F7FA] uppercase tracking-wider hidden sm:inline">
+                Épreuve en cours
+              </span>
+            </div>
+
+            {/* Timer */}
+            {remainingSeconds !== null && (
+              <div className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-mono font-bold ${
+                remainingSeconds <= 300
+                  ? "bg-rose-500/20 text-rose-400 border border-rose-500/40 animate-pulse"
+                  : remainingSeconds <= 600
+                  ? "bg-amber-500/20 text-amber-400 border border-amber-500/40"
+                  : "bg-signal-cyan/15 text-signal-cyan border border-signal-cyan/30"
+              }`}>
+                <Clock className="w-3.5 h-3.5" />
+                <span>{Math.floor(remainingSeconds / 60)}:{(remainingSeconds % 60).toString().padStart(2, "0")}</span>
+              </div>
+            )}
+
+            {/* Violations badge */}
+            <div className="flex items-center gap-2">
+              <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold ${
+                violationsCount === 0
+                  ? "bg-emerald-500/15 text-emerald-400 border border-emerald-500/30"
+                  : violationsCount >= (form.maxViolations || 3)
+                  ? "bg-rose-500/20 text-rose-400 border border-rose-500/40"
+                  : "bg-amber-500/15 text-amber-400 border border-amber-500/30"
+              }`}>
+                <ShieldAlert className="w-3 h-3" />
+                <span>Sorties : {violationsCount} / {form.maxViolations || 3}</span>
+              </span>
+
+              {!isFullscreen && (
+                <button
+                  type="button"
+                  onClick={resumeFullscreen}
+                  className="px-2.5 py-1 rounded-lg bg-signal-cyan text-obsidian text-[11px] font-bold hover:brightness-110 flex items-center gap-1"
+                >
+                  <Maximize2 className="w-3 h-3" />
+                  <span className="hidden sm:inline">Plein écran</span>
+                </button>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Top Header */}
       <header className="max-w-2xl mx-auto w-full flex items-center justify-between pb-6">
         <Link href="/" className="flex items-center gap-2.5 group">
@@ -413,7 +831,13 @@ export default function PublicFormSubmissionPage() {
       </header>
 
       {/* Main Form Box */}
-      <main className="max-w-2xl w-full mx-auto my-auto">
+      <main
+        className="max-w-2xl w-full mx-auto my-auto"
+        onCopy={form.blockCopyPaste ? (e) => e.preventDefault() : undefined}
+        onPaste={form.blockCopyPaste ? (e) => e.preventDefault() : undefined}
+        onCut={form.blockCopyPaste ? (e) => e.preventDefault() : undefined}
+        onContextMenu={form.blockCopyPaste ? (e) => e.preventDefault() : undefined}
+      >
         <div className="p-6 sm:p-8 rounded-3xl bg-[#0D1320] border border-[#263247] shadow-[0_20px_60px_rgba(0,0,0,0.6)] space-y-6">
           {/* Header Info */}
           <div className="space-y-2 pb-5 border-b border-[#1B2535]">

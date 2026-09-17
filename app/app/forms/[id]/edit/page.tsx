@@ -37,6 +37,8 @@ import {
   PenTool,
   SeparatorHorizontal,
   Hash,
+  GraduationCap,
+  ShieldAlert,
 } from "lucide-react";
 import { formsApi, FormFieldDefinition, FormItem, getBaseUrl } from "@/lib/formsApi";
 import { downloadStyledQr } from "@/lib/styledQrDownload";
@@ -65,6 +67,12 @@ export default function EditFormPage() {
   const [isPublished, setIsPublished] = useState(true);
   const [fields, setFields] = useState<FormFieldDefinition[]>([]);
 
+  // Exam Mode states
+  const [isExamMode, setIsExamMode] = useState(false);
+  const [timeLimitMinutes, setTimeLimitMinutes] = useState<number | "">("");
+  const [maxViolations, setMaxViolations] = useState<number>(3);
+  const [blockCopyPaste, setBlockCopyPaste] = useState(false);
+
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [successToast, setSuccessToast] = useState<string | null>(null);
@@ -91,6 +99,10 @@ export default function EditFormPage() {
         );
         setRedirectUrl(f.redirectUrl || "");
         setIsPublished(f.isPublished !== false);
+        setIsExamMode(Boolean(f.isExamMode));
+        setTimeLimitMinutes(f.timeLimitMinutes ?? "");
+        setMaxViolations(f.maxViolations ?? 3);
+        setBlockCopyPaste(Boolean(f.blockCopyPaste));
 
         let parsedFields: FormFieldDefinition[] = [];
         if (typeof f.fieldsConfig === "string") {
@@ -273,6 +285,10 @@ export default function EditFormPage() {
           (language === "fr" ? "Merci pour votre réponse !" : "Thank you for your response!"),
         redirectUrl: redirectUrl.trim() || undefined,
         isPublished,
+        isExamMode,
+        timeLimitMinutes: isExamMode && timeLimitMinutes ? Number(timeLimitMinutes) : null,
+        maxViolations: isExamMode ? Number(maxViolations) : 3,
+        blockCopyPaste: isExamMode ? blockCopyPaste : false,
       });
 
       setForm(updated);
@@ -941,6 +957,131 @@ export default function EditFormPage() {
               </div>
             </div>
           </div>
+        </div>
+
+        {/* Section: Mode Examen & Composition (Anti-Triche) */}
+        <div className={`p-6 rounded-3xl border transition-all space-y-5 ${
+          isExamMode
+            ? "bg-[#0B1528] border-signal-cyan/50 shadow-[0_0_30px_rgba(0,212,255,0.08)]"
+            : "bg-[#0D1320] border-[#263247]"
+        }`}>
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="flex items-start gap-3.5">
+              <div className={`w-10 h-10 rounded-2xl flex items-center justify-center shrink-0 transition-colors ${
+                isExamMode ? "bg-signal-cyan/20 text-signal-cyan border border-signal-cyan/40" : "bg-[#161F30] text-[#64748B] border border-[#263247]"
+              }`}>
+                <GraduationCap className="w-5 h-5" />
+              </div>
+              <div>
+                <div className="flex items-center gap-2">
+                  <h2 className="font-heading font-bold text-sm text-[#F5F7FA]">
+                    {language === "fr" ? "Mode Examen & Composition (Anti-Triche)" : "Exam & Lockdown Mode (Anti-Cheat)"}
+                  </h2>
+                  <span className="text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded-full bg-signal-cyan/15 text-signal-cyan border border-signal-cyan/30">
+                    Profs & Écoles
+                  </span>
+                </div>
+                <p className="text-xs text-[#94A3B8] mt-1 max-w-xl">
+                  {language === "fr"
+                    ? "Force le plein écran, surveille les changements d'onglets (ChatGPT, Google), bloque le copier-coller et chronomètre l'épreuve avec soumission automatique."
+                    : "Enforce fullscreen, monitor tab switching (ChatGPT, Google), block copy-paste, and timer with auto-submit."}
+                </p>
+              </div>
+            </div>
+
+            <label className="relative inline-flex items-center cursor-pointer shrink-0">
+              <input
+                type="checkbox"
+                checked={isExamMode}
+                onChange={(e) => setIsExamMode(e.target.checked)}
+                className="sr-only peer"
+              />
+              <div className="w-11 h-6 bg-[#1B2535] peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-signal-cyan"></div>
+            </label>
+          </div>
+
+          {/* Exam Options (revealed when enabled) */}
+          {isExamMode && (
+            <div className="pt-4 border-t border-[#1B2535] space-y-4 animate-in fade-in slide-in-from-top-2 duration-300">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                {/* Durée de l'épreuve */}
+                <div className="space-y-1.5">
+                  <label className="block text-xs font-semibold text-[#F5F7FA]">
+                    {language === "fr" ? "Durée de l'épreuve (Chronomètre)" : "Exam Duration (Timer)"}
+                  </label>
+                  <div className="relative">
+                    <Clock className="w-4 h-4 text-[#64748B] absolute left-3 top-1/2 -translate-y-1/2" />
+                    <input
+                      type="number"
+                      min="1"
+                      placeholder={language === "fr" ? "Ex: 60 (vide = illimité)" : "E.g. 60 (blank = unlimited)"}
+                      value={timeLimitMinutes}
+                      onChange={(e) => setTimeLimitMinutes(e.target.value === "" ? "" : Number(e.target.value))}
+                      className="w-full pl-9 pr-16 py-2.5 rounded-xl bg-[#111827] border border-[#263247] text-xs text-[#F5F7FA] placeholder-[#64748B] focus:outline-none focus:border-signal-cyan"
+                    />
+                    <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-[#64748B]">
+                      minutes
+                    </span>
+                  </div>
+                  <p className="text-[11px] text-[#64748B]">
+                    {timeLimitMinutes
+                      ? language === "fr"
+                        ? `À l'expiration des ${timeLimitMinutes} min, la copie sera soumise automatiquement.`
+                        : `At the end of ${timeLimitMinutes} min, answers will be submitted automatically.`
+                      : language === "fr"
+                      ? "Aucune limite de temps imposée."
+                      : "No time limit enforced."}
+                  </p>
+                </div>
+
+                {/* Seuil de tolérance sorties */}
+                <div className="space-y-1.5">
+                  <label className="block text-xs font-semibold text-[#F5F7FA]">
+                    {language === "fr" ? "Sorties d'onglets tolérées avant soumission d'office" : "Allowed tab switches before auto-submit"}
+                  </label>
+                  <div className="relative">
+                    <ShieldAlert className="w-4 h-4 text-[#64748B] absolute left-3 top-1/2 -translate-y-1/2" />
+                    <select
+                      value={maxViolations}
+                      onChange={(e) => setMaxViolations(Number(e.target.value))}
+                      className="w-full pl-9 pr-3.5 py-2.5 rounded-xl bg-[#111827] border border-[#263247] text-xs text-[#F5F7FA] focus:outline-none focus:border-signal-cyan"
+                    >
+                      <option value={1}>1 avertissement (Strict - dès la 1ère sortie)</option>
+                      <option value={2}>2 avertissements</option>
+                      <option value={3}>3 avertissements (Recommandé)</option>
+                      <option value={5}>5 avertissements</option>
+                      <option value={10}>10 avertissements (Souple)</option>
+                    </select>
+                  </div>
+                  <p className="text-[11px] text-[#64748B]">
+                    {language === "fr"
+                      ? "Si l'élève quitte le plein écran ou change d'application au-delà de ce seuil, sa composition est immédiatement transmise."
+                      : "If candidate leaves fullscreen or switches app past this limit, exam is closed."}
+                  </p>
+                </div>
+              </div>
+
+              {/* Anti-copier / coller toggle */}
+              <div className="p-3.5 rounded-2xl bg-[#111827] border border-[#263247] flex items-center justify-between">
+                <div className="space-y-0.5">
+                  <span className="text-xs font-semibold text-[#F5F7FA] block">
+                    {language === "fr" ? "Bloquer le Copier-Coller & Clic Droit (Anti-ChatGPT)" : "Block Copy-Paste & Right-Click (Anti-ChatGPT)"}
+                  </span>
+                  <span className="text-[11px] text-[#94A3B8] block">
+                    {language === "fr"
+                      ? "Interdit de coller du texte pré-généré par IA ou de copier les questions pour les chercher ailleurs."
+                      : "Prevents pasting AI-generated text or copying exam questions."}
+                  </span>
+                </div>
+                <input
+                  type="checkbox"
+                  checked={blockCopyPaste}
+                  onChange={(e) => setBlockCopyPaste(e.target.checked)}
+                  className="w-4 h-4 rounded border-[#263247] bg-[#0D1320] text-signal-cyan focus:ring-0 cursor-pointer"
+                />
+              </div>
+            </div>
+          )}
         </div>
 
         {/* Section 3: Comportement après soumission */}
