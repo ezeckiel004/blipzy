@@ -379,7 +379,7 @@ export default function FormsPage() {
                         {language === "fr" ? "Vues" : "Views"}
                       </span>
                       <span className="font-heading font-bold text-base text-[#F5F7FA]">
-                        {form.viewsCount.toLocaleString()}
+                        {Number(form.viewsCount || 0).toLocaleString()}
                       </span>
                     </div>
                   </div>
@@ -389,11 +389,12 @@ export default function FormsPage() {
                 <div className="pt-3 border-t border-[#1B2535] flex items-center justify-between gap-2">
                   <Link
                     href={`/app/forms/${form.id}/responses`}
+                    prefetch={false}
                     className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#151C2B] hover:bg-[#1B2535] border border-[#263247] text-xs font-semibold text-[#F5F7FA] transition-colors"
                   >
                     <BarChart3 className="w-3.5 h-3.5 text-neon-lime" />
                     <span>
-                      {language === "fr" ? "Réponses" : "Responses"} ({form.submissionsCount})
+                      {language === "fr" ? "Réponses" : "Responses"} ({Number(form.submissionsCount || 0)})
                     </span>
                   </Link>
 
@@ -425,6 +426,7 @@ export default function FormsPage() {
 
                     <Link
                       href={`/app/forms/${form.id}/edit`}
+                      prefetch={false}
                       className="p-2 rounded-lg text-[#94A3B8] hover:text-neon-lime hover:bg-[#151C2B] transition-colors"
                       title={language === "fr" ? "Modifier le formulaire" : "Edit form"}
                     >

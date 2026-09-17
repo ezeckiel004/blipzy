@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useMemo } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import {
@@ -26,15 +26,52 @@ import {
   Printer,
   Mail,
   Phone,
-  Globe,
   PenTool,
   FileText,
-  Sparkles,
   Code2,
 } from "lucide-react";
 import { formsApi, FormDetailResponse, FormFieldDefinition, getBaseUrl } from "@/lib/formsApi";
 import { downloadStyledQr } from "@/lib/styledQrDownload";
 import { useLanguage } from "@/lib/LanguageContext";
+
+// Safe helper for parsing submission data (handles object, JSON string, or null)
+function getSubData(sub: any): Record<string, any> {
+  if (!sub || typeof sub !== "object") return {};
+  if (sub.data && typeof sub.data === "object" && !Array.isArray(sub.data)) {
+    return sub.data;
+  }
+  if (typeof sub.data === "string") {
+    try {
+      const parsed = JSON.parse(sub.data);
+      if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
+        return parsed;
+      }
+    } catch {
+      return {};
+    }
+  }
+  return {};
+}
+
+// Safe value formatter for table and drawer
+function formatFieldValue(val: any, fieldType: string, lang: string): string {
+  if (val === undefined || val === null || val === "") return "-";
+  if (fieldType === "rating") return `★ ${val}/5`;
+  if (fieldType === "opinion_scale") return `${val}/10`;
+  if (fieldType === "signature") return lang === "fr" ? "[Signature jointe]" : "[Signature attached]";
+  if (Array.isArray(val)) return val.map(String).join(", ");
+  if (typeof val === "boolean") {
+    return val ? (lang === "fr" ? "Oui" : "Yes") : (lang === "fr" ? "Non" : "No");
+  }
+  if (typeof val === "object") {
+    try {
+      return JSON.stringify(val);
+    } catch {
+      return String(val);
+    }
+  }
+  return String(val);
+}
 
 export default function FormResponsesPage() {
   const params = useParams();
@@ -55,19 +92,35 @@ export default function FormResponsesPage() {
   const [copiedJson, setCopiedJson] = useState(false);
 
   useEffect(() => {
-    if (!formId) return;
+    if (!formId) {
+      setLoading(false);
+      setError(language === "fr" ? "Identifiant de formulaire manquant." : "Missing form identifier.");
+      return;
+    }
+
+    setLoading(true);
+    setError(null);
 
     formsApi
       .getOne(formId)
-      .then((res) => {
-        setData(res);
+      .then((res: any) => {
+        const formData = res?.form || res?.data?.form || (res?.id ? res : null);
+        const statsData = res?.stats || res?.data?.stats || {
+          totalViews: formData?.viewsCount || 0,
+          totalSubmissions: formData?.submissionsCount || 0,
+          completionRate: 0,
+          submissionsOverTime: [],
+          recentSubmissions: [],
+        };
+        setData({ form: formData, stats: statsData });
       })
       .catch((err) => {
+        console.error("Failed to load form responses:", err);
         setError(
           err.message ||
             (language === "fr"
-              ? "Impossible de charger les réponses."
-              : "Failed to load responses.")
+              ? "Impossible de charger les réponses de ce formulaire."
+              : "Failed to load responses for this form.")
         );
       })
       .finally(() => {
@@ -75,20 +128,29 @@ export default function FormResponsesPage() {
       });
   }, [formId, language]);
 
+  const form = data?.form || ({} as any);
+  const stats = data?.stats || {
+    totalViews: 0,
+    totalSubmissions: 0,
+    completionRate: 0,
+    submissionsOverTime: [],
+    recentSubmissions: [],
+  };
+
   const copyFormLink = () => {
-    if (!data) return;
-    const fullUrl = `${getBaseUrl()}/forms/${data.form.slug}`;
+    if (!form?.slug) return;
+    const fullUrl = `${getBaseUrl()}/forms/${form.slug}`;
     navigator.clipboard.writeText(fullUrl);
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
   };
 
   const handleDownloadQr = async () => {
-    if (!data) return;
-    const fullUrl = `${getBaseUrl()}/forms/${data.form.slug}`;
+    if (!form?.slug) return;
+    const fullUrl = `${getBaseUrl()}/forms/${form.slug}`;
     try {
       await downloadStyledQr({
-        title: `blipzy-form-${data.form.slug}`,
+        title: `blipzy-form-${form.slug}`,
         data: fullUrl,
         foreground: "#080B12",
         background: "#FFFFFF",
@@ -103,7 +165,7 @@ export default function FormResponsesPage() {
   };
 
   const handleExportCSV = async () => {
-    if (!data) return;
+    if (!formId || !form?.slug) return;
     setIsExporting(true);
 
     try {
@@ -126,7 +188,7 @@ export default function FormResponsesPage() {
       const url = window.URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = `responses-${data.form.slug}.csv`;
+      a.download = `responses-${form.slug}.csv`;
       document.body.appendChild(a);
       a.click();
       a.remove();
@@ -141,52 +203,6 @@ export default function FormResponsesPage() {
     } finally {
       setIsExporting(false);
     }
-  };
-
-  if (loading) {
-    return (
-      <div className="p-20 text-center space-y-3">
-        <Loader2 className="w-8 h-8 text-neon-lime animate-spin mx-auto" />
-        <p className="text-xs text-[#94A3B8]">
-          {language === "fr"
-            ? "Chargement des réponses et statistiques..."
-            : "Loading responses and statistics..."}
-        </p>
-      </div>
-    );
-  }
-
-  if (error || !data) {
-    return (
-      <div className="max-w-xl mx-auto p-8 rounded-3xl bg-[#0D1320] border border-[#263247] text-center space-y-4">
-        <AlertCircle className="w-10 h-10 text-rose-400 mx-auto" />
-        <h2 className="text-lg font-heading font-bold text-[#F5F7FA]">
-          {language === "fr" ? "Formulaire introuvable" : "Form not found"}
-        </h2>
-        <p className="text-xs text-[#94A3B8]">
-          {error ||
-            (language === "fr"
-              ? "Ce formulaire n'existe pas ou a été supprimé."
-              : "This form does not exist or has been deleted.")}
-        </p>
-        <Link
-          href="/app/forms"
-          className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#111827] border border-[#263247] text-xs font-semibold text-[#F5F7FA] hover:bg-[#151C2B] transition-colors"
-        >
-          <ArrowLeft className="w-3.5 h-3.5" />{" "}
-          {language === "fr" ? "Retour aux formulaires" : "Back to forms"}
-        </Link>
-      </div>
-    );
-  }
-
-  const form = data?.form || ({} as any);
-  const stats = data?.stats || {
-    totalViews: 0,
-    totalSubmissions: 0,
-    completionRate: 0,
-    submissionsOverTime: [],
-    recentSubmissions: [],
   };
 
   const formatDate = (dateStr?: string | Date | null) => {
@@ -230,7 +246,7 @@ export default function FormResponsesPage() {
   };
 
   // Safely parse fields config
-  const fields: FormFieldDefinition[] = React.useMemo(() => {
+  const fields: FormFieldDefinition[] = useMemo(() => {
     if (!form) return [];
     let list: any[] = [];
     if (Array.isArray(form.fieldsConfig)) {
@@ -262,16 +278,19 @@ export default function FormResponsesPage() {
   // Filter submissions safely
   const recentSubmissions = Array.isArray(stats?.recentSubmissions) ? stats.recentSubmissions : [];
 
-  const filteredSubmissions = recentSubmissions.filter((sub) => {
-    if (!sub || typeof sub !== "object") return false;
-    if (!search) return true;
-    try {
-      const values = Object.values(sub.data || {}).join(" ").toLowerCase();
-      return values.includes(search.toLowerCase());
-    } catch {
-      return true;
-    }
-  });
+  const filteredSubmissions = useMemo(() => {
+    return recentSubmissions.filter((sub) => {
+      if (!sub || typeof sub !== "object") return false;
+      if (!search.trim()) return true;
+      try {
+        const subData = getSubData(sub);
+        const values = Object.values(subData).map((v) => (typeof v === "object" ? JSON.stringify(v) : String(v))).join(" ").toLowerCase();
+        return values.includes(search.toLowerCase());
+      } catch {
+        return true;
+      }
+    });
+  }, [recentSubmissions, search]);
 
   const selectedSubmission =
     selectedSubmissionIndex !== null &&
@@ -302,6 +321,7 @@ export default function FormResponsesPage() {
 
   const copySubmissionAsText = () => {
     if (!selectedSubmission) return;
+    const subData = getSubData(selectedSubmission);
     const lines: string[] = [
       `=== RÉPONSE AU FORMULAIRE : ${form.title || ""} ===`,
       `Date : ${formatDetailedDate(selectedSubmission.createdAt)}`,
@@ -313,12 +333,8 @@ export default function FormResponsesPage() {
       if (f.type === "section") {
         lines.push(`\n[SECTION] ${f.label}`);
       } else {
-        const val = selectedSubmission.data?.[f.id];
-        let strVal = "Non renseigné";
-        if (val !== undefined && val !== null && val !== "") {
-          strVal = Array.isArray(val) ? val.join(", ") : String(val);
-        }
-        lines.push(`${idx + 1}. ${f.label} : ${strVal}`);
+        const val = subData[f.id];
+        lines.push(`${idx + 1}. ${f.label} : ${formatFieldValue(val, f.type, language)}`);
       }
     });
 
@@ -333,6 +349,43 @@ export default function FormResponsesPage() {
     setCopiedJson(true);
     setTimeout(() => setCopiedJson(false), 2000);
   };
+
+  if (loading) {
+    return (
+      <div className="p-20 text-center space-y-3">
+        <Loader2 className="w-8 h-8 text-neon-lime animate-spin mx-auto" />
+        <p className="text-xs text-[#94A3B8]">
+          {language === "fr"
+            ? "Chargement des réponses et statistiques..."
+            : "Loading responses and statistics..."}
+        </p>
+      </div>
+    );
+  }
+
+  if (error || !data) {
+    return (
+      <div className="max-w-xl mx-auto p-8 rounded-3xl bg-[#0D1320] border border-[#263247] text-center space-y-4">
+        <AlertCircle className="w-10 h-10 text-rose-400 mx-auto" />
+        <h2 className="text-lg font-heading font-bold text-[#F5F7FA]">
+          {language === "fr" ? "Formulaire introuvable" : "Form not found"}
+        </h2>
+        <p className="text-xs text-[#94A3B8]">
+          {error ||
+            (language === "fr"
+              ? "Ce formulaire n'existe pas ou a été supprimé."
+              : "This form does not exist or has been deleted.")}
+        </p>
+        <Link
+          href="/app/forms"
+          className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#111827] border border-[#263247] text-xs font-semibold text-[#F5F7FA] hover:bg-[#151C2B] transition-colors"
+        >
+          <ArrowLeft className="w-3.5 h-3.5" />{" "}
+          {language === "fr" ? "Retour aux formulaires" : "Back to forms"}
+        </Link>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-6 max-w-7xl mx-auto">
@@ -350,23 +403,26 @@ export default function FormResponsesPage() {
         <div>
           <div className="flex items-center gap-2.5">
             <h1 className="text-xl sm:text-2xl font-heading font-bold text-[#F5F7FA]">
-              {language === "fr" ? `Réponses : ${form.title}` : `Responses: ${form.title}`}
+              {language === "fr" ? `Réponses : ${form.title || ""}` : `Responses: ${form.title || ""}`}
             </h1>
-            <span className="px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-neon-lime/10 text-neon-lime border border-neon-lime/20 font-mono">
-              /forms/{form.slug}
-            </span>
+            {form.slug && (
+              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-neon-lime/10 text-neon-lime border border-neon-lime/20 font-mono">
+                /forms/{form.slug}
+              </span>
+            )}
           </div>
           <p className="text-xs sm:text-sm text-[#94A3B8] mt-1">
             {language === "fr"
-              ? `${stats.totalSubmissions} réponses collectées • Taux de complétion de ${stats.completionRate}%`
-              : `${stats.totalSubmissions} responses collected • Completion rate ${stats.completionRate}%`}
+              ? `${Number(stats?.totalSubmissions || 0)} réponses collectées • Taux de complétion de ${Number(stats?.completionRate || 0)}%`
+              : `${Number(stats?.totalSubmissions || 0)} responses collected • Completion rate ${Number(stats?.completionRate || 0)}%`}
           </p>
         </div>
 
         <div className="flex items-center gap-2 flex-wrap">
           <button
             onClick={copyFormLink}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#111827] hover:bg-[#151C2B] border border-[#263247] text-xs font-semibold text-[#F5F7FA] transition-colors"
+            disabled={!form?.slug}
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#111827] hover:bg-[#151C2B] border border-[#263247] text-xs font-semibold text-[#F5F7FA] transition-colors disabled:opacity-40"
           >
             {copied ? (
               <>
@@ -383,25 +439,28 @@ export default function FormResponsesPage() {
 
           <button
             onClick={handleDownloadQr}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#111827] hover:bg-[#151C2B] border border-[#263247] text-xs font-semibold text-[#F5F7FA] transition-colors"
+            disabled={!form?.slug}
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#111827] hover:bg-[#151C2B] border border-[#263247] text-xs font-semibold text-[#F5F7FA] transition-colors disabled:opacity-40"
             title={language === "fr" ? "Télécharger le QR Code" : "Download QR Code"}
           >
             <QrIcon className="w-3.5 h-3.5 text-neon-lime" />
             <span>QR Code</span>
           </button>
 
-          <Link
-            href={`/forms/${form.slug}`}
-            target="_blank"
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#111827] hover:bg-[#151C2B] border border-[#263247] text-xs font-semibold text-signal-cyan transition-colors"
-          >
-            <ExternalLink className="w-3.5 h-3.5" />
-            <span>{language === "fr" ? "Formulaire public" : "Public form"}</span>
-          </Link>
+          {form?.slug && (
+            <Link
+              href={`/forms/${form.slug}`}
+              target="_blank"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#111827] hover:bg-[#151C2B] border border-[#263247] text-xs font-semibold text-signal-cyan transition-colors"
+            >
+              <ExternalLink className="w-3.5 h-3.5" />
+              <span>{language === "fr" ? "Formulaire public" : "Public form"}</span>
+            </Link>
+          )}
 
           <button
             onClick={handleExportCSV}
-            disabled={isExporting || stats.totalSubmissions === 0}
+            disabled={isExporting || Number(stats?.totalSubmissions || 0) === 0}
             className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-neon-lime text-obsidian text-xs font-heading font-semibold hover:bg-lime-hover transition-colors disabled:opacity-50 shadow-[0_0_20px_rgba(199,255,0,0.2)]"
           >
             {isExporting ? (
@@ -422,7 +481,7 @@ export default function FormResponsesPage() {
             <Users className="w-4 h-4 text-neon-lime" />
           </div>
           <p className="font-heading font-bold text-2xl text-[#F5F7FA]">
-            {stats.totalSubmissions.toLocaleString()}
+            {Number(stats?.totalSubmissions || 0).toLocaleString()}
           </p>
           <p className="text-[11px] text-[#64748B]">
             {language === "fr" ? "Soumissions enregistrées" : "Recorded submissions"}
@@ -435,7 +494,7 @@ export default function FormResponsesPage() {
             <Eye className="w-4 h-4 text-signal-cyan" />
           </div>
           <p className="font-heading font-bold text-2xl text-[#F5F7FA]">
-            {stats.totalViews.toLocaleString()}
+            {Number(stats?.totalViews || 0).toLocaleString()}
           </p>
           <p className="text-[11px] text-[#64748B]">
             {language === "fr" ? "Visiteurs uniques sur le lien" : "Unique link visitors"}
@@ -448,7 +507,7 @@ export default function FormResponsesPage() {
             <Percent className="w-4 h-4 text-purple-400" />
           </div>
           <p className="font-heading font-bold text-2xl text-[#F5F7FA]">
-            {stats.completionRate}%
+            {Number(stats?.completionRate || 0)}%
           </p>
           <p className="text-[11px] text-[#64748B]">
             {language === "fr" ? "Rapport réponses / vues" : "Responses / views ratio"}
@@ -512,8 +571,8 @@ export default function FormResponsesPage() {
                   <th className="py-3.5 px-4 whitespace-nowrap">
                     {language === "fr" ? "Date & Heure" : "Date & Time"}
                   </th>
-                  {fields.map((f) => (
-                    <th key={f.id} className="py-3.5 px-4 whitespace-nowrap">
+                  {fields.map((f, fIdx) => (
+                    <th key={`${f.id}-${fIdx}`} className="py-3.5 px-4 whitespace-nowrap">
                       {f.label}
                     </th>
                   ))}
@@ -527,12 +586,12 @@ export default function FormResponsesPage() {
               </thead>
               <tbody className="divide-y divide-[#1B2535]">
                 {filteredSubmissions.map((sub, idx) => {
-                  const subData = sub.data || {};
+                  const subData = getSubData(sub);
                   const isSelected = selectedSubmissionIndex === idx;
 
                   return (
                     <tr
-                      key={sub.id}
+                      key={sub?.id || `sub-${idx}`}
                       onClick={() => setSelectedSubmissionIndex(idx)}
                       className={`cursor-pointer transition-all ${
                         isSelected
@@ -545,34 +604,16 @@ export default function FormResponsesPage() {
                       </td>
 
                       <td className="py-3.5 px-4 font-mono text-[#F5F7FA] whitespace-nowrap">
-                        {formatDate(sub.createdAt)}
+                        {formatDate(sub?.createdAt)}
                       </td>
 
-                      {fields.map((f) => {
+                      {fields.map((f, fIdx) => {
                         const val = subData[f.id];
-                        let displayValue = "-";
-
-                        if (val !== undefined && val !== null) {
-                          if (f.type === "rating") {
-                            displayValue = `★ ${val}/5`;
-                          } else if (f.type === "opinion_scale") {
-                            displayValue = `${val}/10`;
-                          } else if (f.type === "signature") {
-                            displayValue = language === "fr" ? "[Signature jointe]" : "[Signature attached]";
-                          } else if (Array.isArray(val)) {
-                            displayValue = val.join(", ");
-                          } else if (typeof val === "boolean") {
-                            displayValue = val
-                              ? (language === "fr" ? "Oui" : "Yes")
-                              : (language === "fr" ? "Non" : "No");
-                          } else {
-                            displayValue = String(val);
-                          }
-                        }
+                        const displayValue = formatFieldValue(val, f.type, language);
 
                         return (
                           <td
-                            key={f.id}
+                            key={`${f.id}-${fIdx}`}
                             className="py-3.5 px-4 text-[#94A3B8] max-w-xs truncate"
                             title={displayValue}
                           >
@@ -581,15 +622,15 @@ export default function FormResponsesPage() {
                                 <Star className="w-3.5 h-3.5 fill-amber-400" />
                                 <span>{val}/5</span>
                               </span>
-                            ) : f.type === "yes_no" && val ? (
+                            ) : f.type === "yes_no" && val !== undefined && val !== null ? (
                               <span
                                 className={`px-2 py-0.5 rounded text-[10px] font-semibold ${
-                                  val === "Oui"
+                                  val === "Oui" || val === true || val === "Yes"
                                     ? "bg-emerald-500/10 text-emerald-400"
                                     : "bg-rose-500/10 text-rose-400"
                                 }`}
                               >
-                                {val}
+                                {displayValue}
                               </span>
                             ) : (
                               displayValue
@@ -599,7 +640,7 @@ export default function FormResponsesPage() {
                       })}
 
                       <td className="py-3.5 px-4 text-right font-mono text-[#64748B] whitespace-nowrap">
-                        {formatIp(sub.ipAddress)}
+                        {formatIp(sub?.ipAddress)}
                       </td>
 
                       <td className="py-3.5 px-4 text-center whitespace-nowrap">
@@ -693,8 +734,8 @@ export default function FormResponsesPage() {
                 </div>
               </div>
 
-              {/* Quick Actions Bar */}
-              <div className="px-6 py-3 border-b border-[#1B2535] bg-[#111827]/60 flex items-center justify-between gap-2 text-xs flex-wrap">
+              {/* Drawer Toolbar */}
+              <div className="px-6 py-3 border-b border-[#1B2535] bg-[#111827]/50 flex items-center justify-between gap-2 text-xs">
                 <div className="flex items-center gap-2">
                   <button
                     onClick={copySubmissionAsText}
@@ -743,14 +784,15 @@ export default function FormResponsesPage() {
               {/* Drawer Scrollable Content */}
               <div className="flex-1 overflow-y-auto p-6 space-y-4">
                 {fields.map((field, idx) => {
-                  const val = selectedSubmission.data?.[field.id];
+                  const subData = getSubData(selectedSubmission);
+                  const val = subData[field.id];
                   const hasVal = val !== undefined && val !== null && val !== "" && (!Array.isArray(val) || val.length > 0);
 
                   // SECTION SEPARATOR
                   if (field.type === "section") {
                     return (
                       <div
-                        key={field.id}
+                        key={`${field.id}-${idx}`}
                         className="pt-4 pb-2 border-b border-[#263247] space-y-0.5"
                       >
                         <h4 className="text-sm font-heading font-bold text-signal-cyan">
@@ -765,7 +807,7 @@ export default function FormResponsesPage() {
 
                   return (
                     <div
-                      key={field.id}
+                      key={`${field.id}-${idx}`}
                       className="p-4 rounded-2xl bg-[#111827] border border-[#263247] space-y-2 hover:border-[#334155] transition-colors"
                     >
                       {/* Question Label and Badge */}
@@ -796,7 +838,7 @@ export default function FormResponsesPage() {
                                 <Star
                                   key={s}
                                   className={`w-5 h-5 ${
-                                    s <= Number(val)
+                                    s <= Number(val || 0)
                                       ? "fill-amber-400 text-amber-400 drop-shadow-[0_0_6px_rgba(251,191,36,0.4)]"
                                       : "text-[#334155]"
                                   }`}
@@ -804,7 +846,7 @@ export default function FormResponsesPage() {
                               ))}
                             </div>
                             <span className="text-xs font-heading font-bold text-amber-400">
-                              {val} / 5
+                              {Number(val || 0)} / 5
                             </span>
                           </div>
                         ) : field.type === "opinion_scale" ? (
@@ -815,16 +857,16 @@ export default function FormResponsesPage() {
                               </span>
                               <span
                                 className={`px-2.5 py-0.5 rounded-full text-[10px] font-semibold ${
-                                  Number(val) >= 9
+                                  Number(val || 0) >= 9
                                     ? "bg-emerald-500/10 text-emerald-400 border border-emerald-500/20"
-                                    : Number(val) >= 7
+                                    : Number(val || 0) >= 7
                                     ? "bg-amber-500/10 text-amber-400 border border-amber-500/20"
                                     : "bg-rose-500/10 text-rose-400 border border-rose-500/20"
                                 }`}
                               >
-                                {Number(val) >= 9
+                                {Number(val || 0) >= 9
                                   ? (language === "fr" ? "Promoteur" : "Promoter")
-                                  : Number(val) >= 7
+                                  : Number(val || 0) >= 7
                                   ? (language === "fr" ? "Passif" : "Passive")
                                   : (language === "fr" ? "Détracteur" : "Detractor")}
                               </span>
@@ -846,7 +888,7 @@ export default function FormResponsesPage() {
                           </div>
                         ) : field.type === "yes_no" ? (
                           <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl border text-xs font-semibold">
-                            {val === "Oui" || val === true ? (
+                            {val === "Oui" || val === true || val === "Yes" ? (
                               <span className="inline-flex items-center gap-1.5 text-emerald-400">
                                 <Check className="w-4 h-4 stroke-[3]" />
                                 <span>{language === "fr" ? "Oui" : "Yes"}</span>
@@ -887,7 +929,7 @@ export default function FormResponsesPage() {
                                 key={i}
                                 className="px-2.5 py-1 rounded-lg bg-[#0D1320] border border-neon-lime/30 text-neon-lime text-xs font-medium"
                               >
-                                ✓ {item}
+                                ✓ {String(item)}
                               </span>
                             ))}
                           </div>
