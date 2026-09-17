@@ -190,6 +190,12 @@ export default function PublicFormSubmissionPage() {
     examStartTimeRef.current = examStartTime;
   }, [examStartTime]);
 
+  const showViolationModalRef = React.useRef(showViolationModal);
+  useEffect(() => {
+    showViolationModalRef.current = showViolationModal;
+  }, [showViolationModal]);
+
+  const lastViolationTimeRef = React.useRef(0);
   const submittingRef = React.useRef(false);
 
   // Timer for server spin-up indicator (Render cold start)
@@ -285,6 +291,8 @@ export default function PublicFormSubmissionPage() {
     const now = Date.now();
     setExamStarted(true);
     setExamStartTime(now);
+    examStartTimeRef.current = now;
+    lastViolationTimeRef.current = now + 1500; // grace period upon starting
     if (form?.timeLimitMinutes) {
       setRemainingSeconds(form.timeLimitMinutes * 60);
     }
@@ -299,6 +307,8 @@ export default function PublicFormSubmissionPage() {
       }
     } catch {}
     setShowViolationModal(false);
+    showViolationModalRef.current = false;
+    lastViolationTimeRef.current = Date.now() + 1500; // grace period to refocus
   };
 
   // Live Timer Countdown Effect
@@ -327,23 +337,37 @@ export default function PublicFormSubmissionPage() {
     const maxV = form.maxViolations || 3;
 
     const handleViolation = (type: string, msg: string) => {
-      if (submitted || submittingRef.current) return;
+      if (submitted || submittingRef.current || showViolationModalRef.current) return;
+
+      const nowMs = Date.now();
+      if (nowMs < lastViolationTimeRef.current || nowMs - lastViolationTimeRef.current < 1200) {
+        return;
+      }
+      lastViolationTimeRef.current = nowMs;
+
       const timestamp = new Date().toISOString();
       const newViolation = { type, timestamp, message: msg };
       const nextCount = violationsCountRef.current + 1;
 
+      // Update refs synchronously so performFinalSubmit has exact data
+      violationsCountRef.current = nextCount;
+      const nextLog = [...violationsLogRef.current, newViolation];
+      violationsLogRef.current = nextLog;
+
       setViolationsCount(nextCount);
-      setViolationsLog((prev) => [...prev, newViolation]);
+      setViolationsLog(nextLog);
 
       if (nextCount >= maxV) {
         setIsDisqualified(true);
         setShowViolationModal(false);
+        showViolationModalRef.current = false;
         performFinalSubmit(true, `Limite autorisée atteinte (${nextCount}/${maxV})`);
       } else {
         setViolationModalMessage(
           `Vous avez quitté l'environnement de l'épreuve ! Avertissement ${nextCount}/${maxV}. Veuillez vous recentrer immédiatement sur votre composition.`
         );
         setShowViolationModal(true);
+        showViolationModalRef.current = true;
       }
     };
 
