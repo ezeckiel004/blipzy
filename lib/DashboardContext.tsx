@@ -31,6 +31,8 @@ interface DashboardContextType {
   setActiveWorkspace: (ws: string) => void;
   currentWorkspace: WorkspaceDetails | null;
   currentWorkspaceId: string | null;
+  workspaceLogoUrl: string | null;
+  workspaceBrandColor: string | null;
   activeWorkspaceRole: 'OWNER' | 'ADMIN' | 'EDITOR' | 'VIEWER';
   activeWorkspacePlan: 'FREE' | 'STARTER' | 'PRO' | 'BUSINESS';
   isWorkspaceOwner: boolean;
@@ -144,6 +146,19 @@ export function DashboardProvider({ children }: { children: React.ReactNode }) {
   const activeWorkspaceRole = currentWorkspace?.currentUserRole || "OWNER";
   const activeWorkspacePlan = currentWorkspace?.plan || "FREE";
   const isWorkspaceOwner = currentWorkspace?.isOwner ?? (activeWorkspaceRole === "OWNER");
+  const workspaceLogoUrl = currentWorkspace?.workspace?.logoUrl || null;
+  const workspaceBrandColor = currentWorkspace?.workspace?.brandColor || null;
+
+  // Apply workspace brand color dynamically if defined
+  useEffect(() => {
+    if (typeof document !== "undefined") {
+      if (workspaceBrandColor) {
+        document.documentElement.style.setProperty("--workspace-accent", workspaceBrandColor);
+      } else {
+        document.documentElement.style.removeProperty("--workspace-accent");
+      }
+    }
+  }, [workspaceBrandColor]);
 
   const [links, setLinks] = useState<ShortLink[]>(mockLinks);
   const [qrCodes, setQRCodes] = useState<QRCodeItem[]>(mockQRCodes);
@@ -258,6 +273,8 @@ export function DashboardProvider({ children }: { children: React.ReactNode }) {
         setActiveWorkspace,
         currentWorkspace,
         currentWorkspaceId,
+        workspaceLogoUrl,
+        workspaceBrandColor,
         activeWorkspaceRole,
         activeWorkspacePlan,
         isWorkspaceOwner,

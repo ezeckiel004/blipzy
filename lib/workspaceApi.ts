@@ -40,6 +40,8 @@ export interface WorkspaceSummary {
   id: string;
   name: string;
   slug: string;
+  logoUrl?: string | null;
+  brandColor?: string | null;
   role: 'OWNER' | 'ADMIN' | 'EDITOR' | 'VIEWER';
   isOwner: boolean;
   plan: 'FREE' | 'STARTER' | 'PRO' | 'BUSINESS';
@@ -55,6 +57,11 @@ export interface WorkspaceDetails {
     id: string;
     name: string;
     slug: string;
+    logoUrl?: string | null;
+    brandColor?: string | null;
+    customDomain?: string | null;
+    hideBranding?: boolean;
+    footerText?: string | null;
     createdAt: string;
     updatedAt: string;
   };
@@ -172,9 +179,11 @@ export const workspaceApi = {
       name?: string;
       slug?: string;
       customDomain?: string;
-      logoUrl?: string;
-      brandColor?: string;
+      logoUrl?: string | null;
+      brandColor?: string | null;
       removeBranding?: boolean;
+      hideBranding?: boolean;
+      footerText?: string | null;
     },
     workspaceId?: string,
   ): Promise<{ message: string; workspace: any }> {

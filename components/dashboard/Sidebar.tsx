@@ -38,6 +38,8 @@ export function Sidebar() {
     activeWorkspace,
     currentWorkspace,
     currentWorkspaceId,
+    workspaceLogoUrl,
+    workspaceBrandColor,
     activeWorkspaceRole,
     activeWorkspacePlan,
     isWorkspaceOwner,
@@ -133,23 +135,59 @@ export function Sidebar() {
         <div className="h-16 px-4 flex items-center justify-between border-b border-[#1B2535]">
           <Link
             href="/"
-            className="flex items-center gap-3 overflow-hidden group"
+            className="flex items-center gap-3 overflow-hidden group min-w-0"
             onClick={() => setSidebarOpen(false)}
             title={language === "fr" ? "Retour au site public" : "Back to public site"}
           >
-            <div className="relative w-9 h-9 shrink-0 flex items-center justify-center transition-transform duration-200 group-hover:scale-105 drop-shadow-[0_0_12px_rgba(199,255,0,0.25)]">
-              <Image
-                src="/blipzy-icon.png"
-                alt="Blipzy"
-                width={36}
-                height={36}
-                className="w-full h-full object-contain"
-                priority
-              />
+            <div
+              className="relative w-9 h-9 shrink-0 flex items-center justify-center rounded-xl overflow-hidden transition-transform duration-200 group-hover:scale-105"
+              style={{
+                boxShadow: workspaceBrandColor
+                  ? `0 0 14px ${workspaceBrandColor}40`
+                  : "0 0 12px rgba(199,255,0,0.25)",
+              }}
+            >
+              {workspaceLogoUrl ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={workspaceLogoUrl}
+                  alt={activeWorkspace}
+                  className="w-full h-full object-contain"
+                />
+              ) : (
+                <Image
+                  src="/blipzy-icon.png"
+                  alt="Blipzy"
+                  width={36}
+                  height={36}
+                  className="w-full h-full object-contain"
+                  priority
+                />
+              )}
             </div>
             {!sidebarCollapsed && (
-              <span className="font-heading font-bold text-xl tracking-tight text-[#F5F7FA] truncate">
-                Blipzy<span className="text-neon-lime">.</span>
+              <span className="font-heading font-bold text-lg tracking-tight text-[#F5F7FA] truncate">
+                {workspaceLogoUrl ? (
+                  <>
+                    <span className="truncate">{activeWorkspace}</span>
+                    <span
+                      className="ml-0.5"
+                      style={{ color: workspaceBrandColor || "#C7FF00" }}
+                    >
+                      .
+                    </span>
+                  </>
+                ) : (
+                  <>
+                    Blipzy
+                    <span
+                      className="ml-0.5"
+                      style={{ color: workspaceBrandColor || "#C7FF00" }}
+                    >
+                      .
+                    </span>
+                  </>
+                )}
               </span>
             )}
           </Link>
@@ -185,8 +223,12 @@ export function Sidebar() {
                 }`}
               >
                 <div className="flex items-center gap-2.5 min-w-0 flex-1">
-                  <div className="w-7 h-7 rounded-lg bg-[#151C2B] border border-[#263247] flex items-center justify-center text-neon-lime font-heading font-bold text-xs shrink-0 group-hover:border-neon-lime/40 transition-colors">
-                    {(activeWorkspace || "B")[0].toUpperCase()}
+                  <div className="w-7 h-7 rounded-lg bg-[#151C2B] border border-[#263247] flex items-center justify-center font-heading font-bold text-xs shrink-0 group-hover:border-neon-lime/40 transition-colors overflow-hidden">
+                    {workspaceLogoUrl ? (
+                      <img src={workspaceLogoUrl} alt={activeWorkspace || "Workspace"} className="w-full h-full object-cover" />
+                    ) : (
+                      <span className="text-neon-lime">{(activeWorkspace || "B")[0].toUpperCase()}</span>
+                    )}
                   </div>
                   <div className="min-w-0 flex-1">
                     <p className="text-xs font-semibold text-[#F5F7FA] truncate">
@@ -231,14 +273,18 @@ export function Sidebar() {
               <button
                 type="button"
                 onClick={() => setWorkspaceMenuOpen(!workspaceMenuOpen)}
-                className={`w-9 h-9 rounded-xl bg-[#111827] border flex items-center justify-center text-neon-lime font-heading font-bold text-xs cursor-pointer transition-all ${
+                className={`w-9 h-9 rounded-xl bg-[#111827] border flex items-center justify-center text-neon-lime font-heading font-bold text-xs cursor-pointer transition-all overflow-hidden ${
                   workspaceMenuOpen
                     ? "border-neon-lime ring-1 ring-neon-lime/40"
                     : "border-[#263247] hover:border-neon-lime/40"
                 }`}
                 title={`${activeWorkspace} (${dn.planTag(effectivePlan)})`}
               >
-                {(activeWorkspace || "B")[0].toUpperCase()}
+                {workspaceLogoUrl ? (
+                  <img src={workspaceLogoUrl} alt={activeWorkspace || "Workspace"} className="w-full h-full object-cover" />
+                ) : (
+                  (activeWorkspace || "B")[0].toUpperCase()
+                )}
               </button>
             </div>
           )}
@@ -285,13 +331,17 @@ export function Sidebar() {
                     >
                       <div className="flex items-center gap-2.5 min-w-0 flex-1">
                         <div
-                          className={`w-7 h-7 rounded-lg flex items-center justify-center font-bold text-xs shrink-0 ${
+                          className={`w-7 h-7 rounded-lg flex items-center justify-center font-bold text-xs shrink-0 overflow-hidden ${
                             isCurrent
                               ? "bg-neon-lime/20 text-neon-lime border border-neon-lime/40"
                               : "bg-[#151C2B] text-[#94A3B8] border border-[#263247]"
                           }`}
                         >
-                          {initials}
+                          {ws.logoUrl ? (
+                            <img src={ws.logoUrl} alt={ws.name} className="w-full h-full object-cover" />
+                          ) : (
+                            initials
+                          )}
                         </div>
                         <div className="min-w-0 flex-1">
                           <p className="text-xs font-semibold truncate leading-snug">
@@ -382,7 +432,10 @@ export function Sidebar() {
                 >
                   <div className="flex items-center gap-3 min-w-0">
                     {isActive && (
-                      <span className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-5 rounded-r-full bg-neon-lime shadow-[0_0_8px_#2F6FFF]" />
+                      <span
+                        className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-5 rounded-r-full bg-neon-lime shadow-[0_0_8px_#2F6FFF]"
+                        style={workspaceBrandColor ? { backgroundColor: workspaceBrandColor, boxShadow: `0 0 8px ${workspaceBrandColor}` } : undefined}
+                      />
                     )}
                     <Icon
                       className={`w-4 h-4 shrink-0 transition-colors ${
@@ -390,6 +443,7 @@ export function Sidebar() {
                           ? "text-neon-lime"
                           : "text-[#94A3B8] group-hover:text-[#F5F7FA]"
                       }`}
+                      style={isActive && workspaceBrandColor ? { color: workspaceBrandColor } : undefined}
                     />
                     {!sidebarCollapsed && <span className="truncate">{item.label}</span>}
                   </div>
@@ -458,7 +512,10 @@ export function Sidebar() {
                 >
                   <div className="flex items-center gap-3 min-w-0">
                     {isActive && (
-                      <span className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-5 rounded-r-full bg-neon-lime" />
+                      <span
+                        className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-5 rounded-r-full bg-neon-lime"
+                        style={workspaceBrandColor ? { backgroundColor: workspaceBrandColor, boxShadow: `0 0 8px ${workspaceBrandColor}` } : undefined}
+                      />
                     )}
                     <Icon
                       className={`w-4 h-4 shrink-0 transition-colors ${
@@ -466,6 +523,7 @@ export function Sidebar() {
                           ? "text-neon-lime"
                           : "text-[#94A3B8] group-hover:text-[#F5F7FA]"
                       }`}
+                      style={isActive && workspaceBrandColor ? { color: workspaceBrandColor } : undefined}
                     />
                     {!sidebarCollapsed && <span className="truncate">{item.label}</span>}
                   </div>
@@ -497,7 +555,10 @@ export function Sidebar() {
                   title={sidebarCollapsed ? item.label : undefined}
                 >
                   {isActive && (
-                    <span className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-5 rounded-r-full bg-neon-lime" />
+                    <span
+                      className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-5 rounded-r-full bg-neon-lime"
+                      style={workspaceBrandColor ? { backgroundColor: workspaceBrandColor, boxShadow: `0 0 8px ${workspaceBrandColor}` } : undefined}
+                    />
                   )}
                   <Icon
                     className={`w-4 h-4 shrink-0 transition-colors ${
@@ -505,6 +566,7 @@ export function Sidebar() {
                         ? "text-neon-lime"
                         : "text-[#94A3B8] group-hover:text-[#F5F7FA]"
                     }`}
+                    style={isActive && workspaceBrandColor ? { color: workspaceBrandColor } : undefined}
                   />
                   {!sidebarCollapsed && <span className="truncate">{item.label}</span>}
                 </Link>

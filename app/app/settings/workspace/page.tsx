@@ -19,6 +19,9 @@ import {
   RefreshCw,
   Clock,
   ArrowRight,
+  Upload,
+  Trash2,
+  Image as ImageIcon,
 } from "lucide-react";
 import { useAuth } from "@/lib/AuthContext";
 import { useDashboard } from "@/lib/DashboardContext";
@@ -68,6 +71,7 @@ export default function WorkspaceSettingsPage() {
   const [timezone, setTimezone] = useState("UTC");
 
   // Branding state
+  const [logoUrl, setLogoUrl] = useState<string | null>(null);
   const [brandColor, setBrandColor] = useState("#C7FF00");
   const [hideBlipzyBranding, setHideBlipzyBranding] = useState(isStarterPlan || isProPlan || isBusinessPlan);
   const [footerMessage, setFooterMessage] = useState("Tous droits réservés.");
@@ -84,6 +88,16 @@ export default function WorkspaceSettingsPage() {
         if (data?.workspace) {
           setWorkspaceName(data.workspace.name);
           setWorkspaceSlug(data.workspace.slug);
+          if (data.workspace.logoUrl !== undefined) setLogoUrl(data.workspace.logoUrl);
+          if (data.workspace.brandColor) setBrandColor(data.workspace.brandColor);
+          if (data.workspace.hideBranding !== undefined && data.workspace.hideBranding !== null) {
+            setHideBlipzyBranding(data.workspace.hideBranding);
+          }
+          if (data.workspace.footerText) setFooterMessage(data.workspace.footerText);
+          if (data.workspace.customDomain) {
+            setCustomDomain(data.workspace.customDomain);
+            setDnsStatus("active");
+          }
         }
       } catch {
         // Fallback local
@@ -91,6 +105,27 @@ export default function WorkspaceSettingsPage() {
     }
     fetchWorkspace();
   }, [currentWorkspaceId]);
+
+  const handleLogoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    if (file.size > 2 * 1024 * 1024) {
+      showToast(
+        language === "fr"
+          ? "Le fichier est trop volumineux (max 2 Mo)."
+          : "File is too large (max 2 MB).",
+        "error"
+      );
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = () => {
+      setLogoUrl(reader.result as string);
+    };
+    reader.readAsDataURL(file);
+  };
 
   const handleSaveGeneral = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -125,7 +160,7 @@ export default function WorkspaceSettingsPage() {
     }
   };
 
-  const handleSaveBranding = (e: React.FormEvent) => {
+  const handleSaveBranding = async (e: React.FormEvent) => {
     e.preventDefault();
     if (isFreePlan) {
       showToast(
@@ -136,14 +171,39 @@ export default function WorkspaceSettingsPage() {
       );
       return;
     }
-    showToast(
-      language === "fr"
-        ? "Identité de marque mise à jour avec succès !"
-        : "Brand identity updated successfully!"
-    );
+    if (!canEditWorkspace) {
+      showToast(
+        language === "fr"
+          ? "Seuls les propriétaires et administrateurs peuvent modifier le branding."
+          : "Only owners and admins can modify branding.",
+        "error"
+      );
+      return;
+    }
+
+    try {
+      await workspaceApi.updateWorkspace({
+        logoUrl: logoUrl,
+        brandColor: brandColor,
+        hideBranding: hideBlipzyBranding,
+        footerText: footerMessage,
+      }, currentWorkspaceId || undefined);
+      await refreshWorkspace();
+      showToast(
+        language === "fr"
+          ? "Identité de marque mise à jour avec succès !"
+          : "Brand identity updated successfully!",
+        "success"
+      );
+    } catch (err: any) {
+      showToast(
+        err?.message || (language === "fr" ? "Erreur lors de la mise à jour." : "Error updating branding."),
+        "error"
+      );
+    }
   };
 
-  const handleCheckDns = () => {
+  const handleCheckDns = async () => {
     if (!customDomain) {
       showToast(
         language === "fr"
@@ -153,16 +213,36 @@ export default function WorkspaceSettingsPage() {
       );
       return;
     }
+    if (!canEditWorkspace) {
+      showToast(
+        language === "fr"
+          ? "Seuls les propriétaires et administrateurs peuvent modifier le domaine."
+          : "Only owners and admins can modify domain.",
+        "error"
+      );
+      return;
+    }
+
     setDnsStatus("checking");
-    setTimeout(() => {
+    try {
+      await workspaceApi.updateWorkspace({
+        customDomain: customDomain.trim(),
+      }, currentWorkspaceId || undefined);
+      await refreshWorkspace();
       setDnsStatus("active");
       showToast(
         language === "fr"
-          ? "Nom de domaine vérifié et sécurisé avec SSL Cloudflare !"
-          : "Domain name verified and secured with Cloudflare SSL!",
+          ? "Nom de domaine vérifié et enregistré avec succès !"
+          : "Domain name verified and saved successfully!",
         "success"
       );
-    }, 1800);
+    } catch (err: any) {
+      setDnsStatus("not_configured");
+      showToast(
+        err?.message || (language === "fr" ? "Erreur lors de la configuration du domaine." : "Error setting up domain."),
+        "error"
+      );
+    }
   };
 
   const handleExportData = () => {
@@ -606,6 +686,70 @@ export default function WorkspaceSettingsPage() {
 
             {/* Options de branding */}
             <div className="space-y-5">
+              {/* Logo d'organisation / Entreprise */}
+              <div className="p-4 rounded-2xl bg-[#111827] border border-[#263247] space-y-4">
+                <div className="flex items-start justify-between">
+                  <div>
+                    <p className="text-xs font-semibold text-[#F5F7FA]">
+                      {language === "fr" ? "Logo de votre organisation" : "Organization Logo"}
+                    </p>
+                    <p className="text-[11px] text-[#64748B] mt-0.5">
+                      {language === "fr"
+                        ? "Affiché dans le menu du Dashboard, en haut de vos formulaires et sur votre portail public."
+                        : "Displayed in the Dashboard navigation, on top of forms, and on your public portal."}
+                    </p>
+                  </div>
+                  {logoUrl && (
+                    <button
+                      type="button"
+                      onClick={() => setLogoUrl(null)}
+                      disabled={isFreePlan}
+                      className="inline-flex items-center gap-1 text-[11px] text-rose-400 hover:text-rose-300 font-medium transition-colors"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                      <span>{language === "fr" ? "Supprimer le logo" : "Remove logo"}</span>
+                    </button>
+                  )}
+                </div>
+
+                <div className="flex flex-col sm:flex-row items-center gap-4">
+                  <div className="w-16 h-16 rounded-2xl bg-[#0D1320] border-2 border-dashed border-[#263247] flex items-center justify-center overflow-hidden shrink-0 relative group">
+                    {logoUrl ? (
+                      <img src={logoUrl} alt="Logo Workspace" className="w-full h-full object-contain p-1.5" />
+                    ) : (
+                      <ImageIcon className="w-6 h-6 text-[#64748B]" />
+                    )}
+                  </div>
+
+                  <div className="flex-1 w-full space-y-1.5">
+                    <label
+                      htmlFor="logo-upload-input"
+                      className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
+                        !isFreePlan
+                          ? "bg-[#1B2535] text-[#F5F7FA] hover:bg-[#263247] border border-[#334155]"
+                          : "bg-[#151C2B] text-[#64748B] border border-[#263247] cursor-not-allowed opacity-50"
+                      }`}
+                    >
+                      <Upload className="w-3.5 h-3.5 text-neon-lime" />
+                      <span>{language === "fr" ? "Téléverser un logo (PNG, SVG, JPG)" : "Upload logo (PNG, SVG, JPG)"}</span>
+                    </label>
+                    <input
+                      id="logo-upload-input"
+                      type="file"
+                      accept="image/png,image/jpeg,image/svg+xml,image/webp"
+                      disabled={isFreePlan}
+                      onChange={handleLogoUpload}
+                      className="hidden"
+                    />
+                    <p className="text-[10px] text-[#64748B]">
+                      {language === "fr"
+                        ? "Format recommandé : carré ou transparent (SVG ou PNG), max 2 Mo."
+                        : "Recommended format: square or transparent (SVG or PNG), max 2 MB."}
+                    </p>
+                  </div>
+                </div>
+              </div>
+
               {/* Suppression du logo Blipzy */}
               <div className="flex items-center justify-between p-4 rounded-2xl bg-[#111827] border border-[#263247]">
                 <div>
@@ -635,36 +779,53 @@ export default function WorkspaceSettingsPage() {
                   </p>
                   <p className="text-[11px] text-[#64748B] mt-0.5">
                     {language === "fr"
-                      ? "Appliquée aux boutons d'envoi de formulaires et éléments interactifs."
-                      : "Applied to form submit buttons and interactive elements."}
+                      ? "Appliquée à l'interface, vos boutons d'action et éléments interactifs."
+                      : "Applied across your dashboard, action buttons, and interactive elements."}
                   </p>
                 </div>
 
-                <div className="flex items-center gap-3 pt-1">
+                <div className="flex flex-wrap items-center gap-3 pt-1">
                   {[
                     { label: language === "fr" ? "Lime Néon" : "Neon Lime", hex: "#C7FF00" },
                     { label: language === "fr" ? "Cyan Signal" : "Signal Cyan", hex: "#00E5FF" },
                     { label: language === "fr" ? "Violet Royal" : "Royal Purple", hex: "#8B5CF6" },
                     { label: language === "fr" ? "Indigo Tech" : "Tech Indigo", hex: "#6366F1" },
+                    { label: language === "fr" ? "Rose Vif" : "Hot Pink", hex: "#EC4899" },
                     { label: language === "fr" ? "Orange Énergie" : "Energy Orange", hex: "#F97316" },
+                    { label: language === "fr" ? "Émeraude" : "Emerald", hex: "#10B981" },
                   ].map((c) => (
                     <button
                       key={c.hex}
                       type="button"
                       disabled={isFreePlan}
                       onClick={() => setBrandColor(c.hex)}
-                      className={`w-7 h-7 rounded-full border-2 transition-all flex items-center justify-center ${
-                        brandColor === c.hex
-                          ? "border-[#F5F7FA] scale-110 shadow-lg"
+                      className={`w-7 h-7 rounded-full border-2 transition-all flex items-center justify-center cursor-pointer ${
+                        brandColor.toLowerCase() === c.hex.toLowerCase()
+                          ? "border-[#F5F7FA] scale-110 shadow-lg ring-2 ring-white/20"
                           : "border-transparent opacity-80 hover:opacity-100"
                       } ${isFreePlan ? "opacity-30 cursor-not-allowed" : ""}`}
                       style={{ backgroundColor: c.hex }}
                       title={c.label}
                     />
                   ))}
-                  <span className="text-xs font-mono text-[#94A3B8] ml-2">
-                    {brandColor}
-                  </span>
+
+                  <div className="flex items-center gap-2 ml-2 pl-3 border-l border-[#263247]">
+                    <input
+                      type="color"
+                      disabled={isFreePlan}
+                      value={brandColor.startsWith("#") && brandColor.length === 7 ? brandColor : "#C7FF00"}
+                      onChange={(e) => setBrandColor(e.target.value)}
+                      className="w-7 h-7 rounded-lg border border-[#263247] cursor-pointer bg-transparent p-0"
+                      title={language === "fr" ? "Choisir une couleur sur mesure" : "Pick custom color"}
+                    />
+                    <input
+                      type="text"
+                      disabled={isFreePlan}
+                      value={brandColor}
+                      onChange={(e) => setBrandColor(e.target.value)}
+                      className="w-20 px-2 py-1 rounded-lg bg-[#0D1320] border border-[#263247] text-xs font-mono text-[#F5F7FA] focus:outline-none focus:border-neon-lime uppercase"
+                    />
+                  </div>
                 </div>
               </div>
 
@@ -681,6 +842,45 @@ export default function WorkspaceSettingsPage() {
                   placeholder={language === "fr" ? "ex: © 2026 Votre Entreprise — Tous droits réservés" : "e.g. © 2026 Your Company — All rights reserved"}
                   className="w-full px-3.5 py-2.5 rounded-xl bg-[#111827] border border-[#263247] text-xs text-[#F5F7FA] focus:outline-none focus:border-neon-lime disabled:opacity-40"
                 />
+              </div>
+
+              {/* Aperçu en direct de votre identité visuelle */}
+              <div className="p-4 rounded-2xl bg-[#0B0F19] border border-[#1E293B] space-y-3">
+                <p className="text-[11px] font-semibold text-[#64748B] uppercase tracking-wider font-mono">
+                  {language === "fr" ? "Aperçu en direct de votre identité" : "Live Brand Preview"}
+                </p>
+                <div className="p-4 rounded-xl bg-[#111827] border border-[#263247] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                  <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 rounded-xl bg-[#151C2B] border border-[#263247] flex items-center justify-center overflow-hidden font-heading font-bold text-sm">
+                      {logoUrl ? (
+                        <img src={logoUrl} alt="Preview Logo" className="w-full h-full object-contain p-1" />
+                      ) : (
+                        <span style={{ color: brandColor }}>{(workspaceName || "B")[0].toUpperCase()}</span>
+                      )}
+                    </div>
+                    <div>
+                      <p className="text-sm font-heading font-bold text-[#F5F7FA]">
+                        {workspaceName || "Mon Espace Blipzy"}
+                      </p>
+                      <p className="text-[11px] text-[#64748B]">
+                        {hideBlipzyBranding
+                          ? (footerMessage || "Marque 100% blanche")
+                          : `${footerMessage} • Propulsé par Blipzy`}
+                      </p>
+                    </div>
+                  </div>
+
+                  <button
+                    type="button"
+                    style={{
+                      backgroundColor: brandColor,
+                      color: "#0B0F19",
+                    }}
+                    className="px-4 py-2 rounded-xl text-xs font-heading font-bold shadow-md hover:opacity-90 transition-opacity self-start sm:self-auto cursor-default"
+                  >
+                    {language === "fr" ? "Bouton d'action" : "Action Button"}
+                  </button>
+                </div>
               </div>
             </div>
 
