@@ -10,7 +10,7 @@ import { ToastContainer } from "@/components/dashboard/ToastContainer";
 import { Loader2 } from "lucide-react";
 
 function ShellContent({ children }: { children: React.ReactNode }) {
-  const { sidebarCollapsed } = useDashboard();
+  const { sidebarCollapsed, currentWorkspaceId } = useDashboard();
   const { isAuthenticated, isLoading } = useAuth();
   const router = useRouter();
 
@@ -47,7 +47,10 @@ function ShellContent({ children }: { children: React.ReactNode }) {
         }`}
       >
         <TopBar />
-        <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto">
+        <main
+          key={currentWorkspaceId || "default-workspace"}
+          className="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto"
+        >
           {children}
         </main>
       </div>

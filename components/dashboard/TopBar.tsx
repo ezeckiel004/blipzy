@@ -274,18 +274,18 @@ export function TopBar() {
 
         <div className="flex items-center gap-2 text-xs text-[#64748B] truncate">
           <span className="hidden sm:inline-block font-medium text-[#94A3B8]">
-            {user?.name ? dn.workspace(user.name.split(" ")[0]) : activeWorkspace}
+            {activeWorkspace || (user?.name ? dn.workspace(user.name.split(" ")[0]) : "Espace")}
           </span>
           <span
             className={`hidden sm:inline-block px-1.5 py-0.2 rounded text-[9px] font-bold uppercase tracking-wider ${
-              (user?.plan || "FREE").toUpperCase() === "PRO"
+              (activeWorkspacePlan || user?.plan || "FREE").toUpperCase() === "PRO"
                 ? "bg-neon-lime/10 text-neon-lime border border-neon-lime/30"
-                : (user?.plan || "FREE").toUpperCase() === "STARTER"
+                : (activeWorkspacePlan || user?.plan || "FREE").toUpperCase() === "STARTER"
                 ? "bg-signal-cyan/10 text-signal-cyan border border-signal-cyan/30"
                 : "bg-[#1B2535] text-[#94A3B8] border border-[#263247]"
             }`}
           >
-            {(user?.plan || "FREE").toUpperCase()}
+            {(activeWorkspacePlan || user?.plan || "FREE").toUpperCase()}
           </span>
           <span className="hidden sm:inline-block text-[#64748B]">/</span>
           <span className="font-heading font-semibold text-sm text-[#F5F7FA]">
@@ -723,14 +723,14 @@ export function TopBar() {
                   </p>
                   <span
                     className={`px-1.5 py-0.2 rounded text-[9px] font-bold uppercase tracking-wider ${
-                      (user?.plan || "FREE").toUpperCase() === "PRO"
+                      (activeWorkspacePlan || user?.plan || "FREE").toUpperCase() === "PRO"
                         ? "bg-neon-lime/10 text-neon-lime border border-neon-lime/30"
-                        : (user?.plan || "FREE").toUpperCase() === "STARTER"
+                        : (activeWorkspacePlan || user?.plan || "FREE").toUpperCase() === "STARTER"
                         ? "bg-signal-cyan/10 text-signal-cyan border border-signal-cyan/30"
                         : "bg-[#1B2535] text-[#94A3B8] border border-[#263247]"
                     }`}
                   >
-                    {(user?.plan || "FREE").toUpperCase()}
+                    {(activeWorkspacePlan || user?.plan || "FREE").toUpperCase()}
                   </span>
                 </div>
                 <p className="text-[10px] text-[#64748B] truncate mt-0.5">
