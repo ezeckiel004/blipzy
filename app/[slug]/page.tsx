@@ -90,17 +90,36 @@ export default async function WorkspacePublicPage({ params }: WorkspacePublicPag
     .slice(0, 2)
     .toUpperCase() || "BZ";
 
+  const brandColor = data?.workspace?.brandColor || "#2F6FFF";
+  const logoUrl = data?.workspace?.logoUrl;
+  const hideBranding = !!data?.workspace?.hideBranding;
+  const footerText = data?.workspace?.footerText;
+
   return (
-    <div className="min-h-screen bg-[#080B12] text-[#F5F7FA] selection:bg-neon-lime selection:text-obsidian flex flex-col justify-between">
+    <div
+      style={{
+        "--workspace-accent": brandColor,
+        "--color-neon-lime": brandColor,
+      } as React.CSSProperties}
+      className="min-h-screen bg-[#080B12] text-[#F5F7FA] selection:bg-neon-lime selection:text-obsidian flex flex-col justify-between"
+    >
       {/* Top Header */}
       <header className="border-b border-[#1B2535] bg-[#080B12]/80 backdrop-blur-xl sticky top-0 z-50">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
           <Link href="/" className="flex items-center gap-2.5 group">
-            <div className="w-8 h-8 rounded-xl bg-neon-lime flex items-center justify-center text-obsidian font-heading font-black text-base shadow-sm group-hover:scale-105 transition-transform">
-              B
-            </div>
+            {hideBranding && logoUrl ? (
+              <img
+                src={logoUrl}
+                alt={workspaceName}
+                className="w-8 h-8 rounded-xl object-contain bg-white/5 p-1 border border-white/10"
+              />
+            ) : (
+              <div className="w-8 h-8 rounded-xl bg-neon-lime flex items-center justify-center text-obsidian font-heading font-black text-base shadow-sm group-hover:scale-105 transition-transform">
+                B
+              </div>
+            )}
             <span className="font-heading font-black text-lg tracking-wider text-[#F5F7FA]">
-              BLIPZY
+              {hideBranding ? workspaceName : "BLIPZY"}
             </span>
           </Link>
 
@@ -121,10 +140,21 @@ export default async function WorkspacePublicPage({ params }: WorkspacePublicPag
         {/* Workspace Identity Card */}
         <div className="relative p-6 sm:p-8 rounded-3xl bg-[#0D1320] border border-[#263247] overflow-hidden shadow-2xl text-center space-y-4">
           {/* Subtle background glow */}
-          <div className="absolute -top-24 left-1/2 -translate-x-1/2 w-64 h-64 bg-neon-lime/10 rounded-full blur-3xl pointer-events-none" />
+          <div
+            className="absolute -top-24 left-1/2 -translate-x-1/2 w-64 h-64 rounded-full blur-3xl pointer-events-none opacity-20"
+            style={{ backgroundColor: brandColor }}
+          />
 
-          <div className="w-20 h-20 rounded-2xl bg-gradient-to-br from-[#151C2B] to-[#1E293B] border-2 border-neon-lime/30 flex items-center justify-center text-2xl font-heading font-extrabold text-neon-lime mx-auto shadow-lg">
-            {initials}
+          <div className="w-20 h-20 rounded-2xl bg-gradient-to-br from-[#151C2B] to-[#1E293B] border-2 border-neon-lime/30 flex items-center justify-center text-2xl font-heading font-extrabold text-neon-lime mx-auto shadow-lg overflow-hidden">
+            {logoUrl ? (
+              <img
+                src={logoUrl}
+                alt={workspaceName}
+                className="w-full h-full object-contain p-2"
+              />
+            ) : (
+              initials
+            )}
           </div>
 
           <div className="space-y-1.5">
@@ -149,18 +179,20 @@ export default async function WorkspacePublicPage({ params }: WorkspacePublicPag
           <div className="pt-2 flex flex-wrap items-center justify-center gap-3">
             <Link
               href="/app/dashboard"
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-neon-lime text-obsidian text-xs font-heading font-bold hover:bg-lime-hover transition-colors shadow-[0_0_20px_rgba(199,255,0,0.2)]"
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-neon-lime text-obsidian text-xs font-heading font-bold hover:bg-lime-hover transition-colors shadow-lg"
             >
               <span>Gérer cet espace (Membres)</span>
               <ArrowRight className="w-3.5 h-3.5" />
             </Link>
-            <Link
-              href="/register"
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#111827] border border-[#263247] hover:border-neon-lime/40 text-xs font-heading font-semibold text-[#F5F7FA] transition-colors"
-            >
-              <Sparkles className="w-3.5 h-3.5 text-signal-cyan" />
-              <span>Créer mon propre espace Blipzy</span>
-            </Link>
+            {!hideBranding && (
+              <Link
+                href="/register"
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#111827] border border-[#263247] hover:border-neon-lime/40 text-xs font-heading font-semibold text-[#F5F7FA] transition-colors"
+              >
+                <Sparkles className="w-3.5 h-3.5 text-signal-cyan" />
+                <span>Créer mon propre espace Blipzy</span>
+              </Link>
+            )}
           </div>
         </div>
 
@@ -273,9 +305,13 @@ export default async function WorkspacePublicPage({ params }: WorkspacePublicPag
       {/* Footer */}
       <footer className="border-t border-[#1B2535] py-6 text-center text-xs text-[#64748B]">
         <div className="max-w-4xl mx-auto px-4 space-y-1">
-          <p>
-            Propulsé par <Link href="/" className="text-neon-lime hover:underline font-semibold">Blipzy</Link> • One link. More possibilities.
-          </p>
+          {hideBranding ? (
+            <p>{footerText || workspaceName}</p>
+          ) : (
+            <p>
+              Propulsé par <Link href="/" className="text-neon-lime hover:underline font-semibold">Blipzy</Link> • One link. More possibilities.
+            </p>
+          )}
         </div>
       </footer>
     </div>

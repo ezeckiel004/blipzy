@@ -111,6 +111,15 @@ export interface PublicFormInfo {
   maxViolations?: number;
   blockCopyPaste?: boolean;
   creatorName: string;
+  workspace?: {
+    id: string;
+    name: string;
+    slug: string;
+    logoUrl: string | null;
+    brandColor: string | null;
+    hideBranding: boolean;
+    footerText: string | null;
+  } | null;
 }
 
 function getAuthHeader(): Record<string, string> {
@@ -330,6 +339,7 @@ export const formsApi = {
           maxViolations: data.maxViolations ?? 3,
           blockCopyPaste: Boolean(data.blockCopyPaste),
           creatorName: data.creatorName || 'Blipzy',
+          workspace: data.workspace || null,
         };
       }
     } catch (err) {

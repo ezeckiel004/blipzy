@@ -78,6 +78,11 @@ export default function PublicFileDownloadPage() {
         if (!data.hasPassword) {
           setIsUnlocked(true);
         }
+        if (data.workspace?.brandColor && typeof document !== "undefined") {
+          document.documentElement.style.setProperty("--workspace-accent", data.workspace.brandColor);
+          document.documentElement.style.setProperty("--color-neon-lime", data.workspace.brandColor);
+          document.documentElement.style.setProperty("--workspace-accent-hover", data.workspace.brandColor);
+        }
       })
       .catch((err) => {
         setError(err.message || "Partage introuvable.");
@@ -288,12 +293,22 @@ export default function PublicFileDownloadPage() {
     return (
       <div className="min-h-screen bg-[#080B12] text-[#F5F7FA] flex flex-col justify-between p-4 sm:p-6">
         <div className="flex items-center justify-between max-w-5xl mx-auto w-full pt-2">
-          <Link href="/" className="flex items-center gap-2 group">
-            <div className="w-8 h-8 rounded-xl bg-neon-lime/10 border border-neon-lime/20 flex items-center justify-center text-neon-lime">
-              {isAlbum ? <Layers className="w-4 h-4" /> : <HardDrive className="w-4 h-4" />}
-            </div>
+          <Link href="/" className="flex items-center gap-2.5 group">
+            {shareData.workspace?.logoUrl ? (
+              <div className="w-8 h-8 rounded-xl bg-[#111827] border border-[#263247] flex items-center justify-center overflow-hidden shrink-0">
+                <img src={shareData.workspace.logoUrl} alt={shareData.workspace.name} className="w-full h-full object-contain p-1" />
+              </div>
+            ) : (
+              <div className="w-8 h-8 rounded-xl bg-neon-lime/10 border border-neon-lime/20 flex items-center justify-center text-neon-lime">
+                {isAlbum ? <Layers className="w-4 h-4" /> : <HardDrive className="w-4 h-4" />}
+              </div>
+            )}
             <span className="font-heading font-bold text-base text-[#F5F7FA]">
-              Blipzy <span className="text-neon-lime">{isAlbum ? "Album" : "Files"}</span>
+              {shareData.workspace?.name || (
+                <>
+                  Blipzy <span className="text-neon-lime">{isAlbum ? "Album" : "Files"}</span>
+                </>
+              )}
             </span>
           </Link>
         </div>
@@ -366,7 +381,14 @@ export default function PublicFileDownloadPage() {
         </div>
 
         <div className="text-center text-xs text-[#64748B] py-4">
-          Propulsé par <Link href="/" className="text-neon-lime hover:underline">Blipzy</Link> • Stockage Cloud Haute Performance
+          {shareData.workspace?.hideBranding ? (
+            <p>{shareData.workspace.footerText || shareData.workspace.name || ""}</p>
+          ) : (
+            <p>
+              {shareData.workspace?.footerText ? `${shareData.workspace.footerText} • ` : ""}
+              Propulsé par <Link href="/" className="text-neon-lime hover:underline">Blipzy</Link> • Stockage Cloud Haute Performance
+            </p>
+          )}
         </div>
       </div>
     );
@@ -393,12 +415,22 @@ export default function PublicFileDownloadPage() {
         {/* Top Navbar */}
         <header className="max-w-6xl mx-auto w-full flex items-center justify-between pb-6 border-b border-[#1B2535]">
           <Link href="/" className="flex items-center gap-2.5 group">
-            <div className="w-9 h-9 rounded-xl bg-neon-lime/10 border border-neon-lime/20 flex items-center justify-center text-neon-lime group-hover:scale-105 transition-transform">
-              <Layers className="w-5 h-5" />
-            </div>
+            {shareData.workspace?.logoUrl ? (
+              <div className="w-9 h-9 rounded-xl bg-[#111827] border border-[#263247] flex items-center justify-center overflow-hidden shrink-0 group-hover:scale-105 transition-transform">
+                <img src={shareData.workspace.logoUrl} alt={shareData.workspace.name} className="w-full h-full object-contain p-1" />
+              </div>
+            ) : (
+              <div className="w-9 h-9 rounded-xl bg-neon-lime/10 border border-neon-lime/20 flex items-center justify-center text-neon-lime group-hover:scale-105 transition-transform">
+                <Layers className="w-5 h-5" />
+              </div>
+            )}
             <div>
               <span className="font-heading font-bold text-base text-[#F5F7FA] block leading-none">
-                Blipzy <span className="text-neon-lime">Album</span>
+                {shareData.workspace?.name || (
+                  <>
+                    Blipzy <span className="text-neon-lime">Album</span>
+                  </>
+                )}
               </span>
               <span className="text-[10px] text-[#64748B] font-mono">Galerie d'album</span>
             </div>
@@ -726,9 +758,14 @@ export default function PublicFileDownloadPage() {
 
         {/* Footer */}
         <footer className="max-w-6xl mx-auto w-full pt-8 text-center text-xs text-[#64748B] space-y-2 border-t border-[#1B2535]">
-          <p>
-            Propulsé par <Link href="/" className="text-neon-lime font-semibold hover:underline">Blipzy</Link> • Partagez vos albums et fichiers sans limite.
-          </p>
+          {shareData.workspace?.hideBranding ? (
+            <p>{shareData.workspace.footerText || shareData.workspace.name || ""}</p>
+          ) : (
+            <p>
+              {shareData.workspace?.footerText ? `${shareData.workspace.footerText} • ` : ""}
+              Propulsé par <Link href="/" className="text-neon-lime font-semibold hover:underline">Blipzy</Link> • Partagez vos albums et fichiers sans limite.
+            </p>
+          )}
         </footer>
       </div>
     );
@@ -750,12 +787,22 @@ export default function PublicFileDownloadPage() {
       {/* Top Navbar */}
       <header className="max-w-4xl mx-auto w-full flex items-center justify-between pb-8">
         <Link href="/" className="flex items-center gap-2.5 group">
-          <div className="w-9 h-9 rounded-xl bg-neon-lime/10 border border-neon-lime/20 flex items-center justify-center text-neon-lime group-hover:scale-105 transition-transform">
-            <HardDrive className="w-5 h-5" />
-          </div>
+          {file.workspace?.logoUrl ? (
+            <div className="w-9 h-9 rounded-xl bg-[#111827] border border-[#263247] flex items-center justify-center overflow-hidden shrink-0 group-hover:scale-105 transition-transform">
+              <img src={file.workspace.logoUrl} alt={file.workspace.name} className="w-full h-full object-contain p-1" />
+            </div>
+          ) : (
+            <div className="w-9 h-9 rounded-xl bg-neon-lime/10 border border-neon-lime/20 flex items-center justify-center text-neon-lime group-hover:scale-105 transition-transform">
+              <HardDrive className="w-5 h-5" />
+            </div>
+          )}
           <div>
             <span className="font-heading font-bold text-base text-[#F5F7FA] block leading-none">
-              Blipzy <span className="text-neon-lime">Files</span>
+              {file.workspace?.name || (
+                <>
+                  Blipzy <span className="text-neon-lime">Files</span>
+                </>
+              )}
             </span>
             <span className="text-[10px] text-[#64748B] font-mono">Transfert sécurisé</span>
           </div>
@@ -908,9 +955,14 @@ export default function PublicFileDownloadPage() {
 
       {/* Footer */}
       <footer className="max-w-4xl mx-auto w-full pt-8 text-center text-xs text-[#64748B] space-y-2">
-        <p>
-          Propulsé par <Link href="/" className="text-neon-lime font-semibold hover:underline">Blipzy</Link> • La plateforme tout-en-un de liens courts, QR codes et transfert de fichiers.
-        </p>
+        {file.workspace?.hideBranding ? (
+          <p>{file.workspace.footerText || file.workspace.name || ""}</p>
+        ) : (
+          <p>
+            {file.workspace?.footerText ? `${file.workspace.footerText} • ` : ""}
+            Propulsé par <Link href="/" className="text-neon-lime font-semibold hover:underline">Blipzy</Link> • La plateforme tout-en-un de liens courts, QR codes et transfert de fichiers.
+          </p>
+        )}
       </footer>
     </div>
   );

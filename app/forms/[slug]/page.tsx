@@ -221,6 +221,11 @@ export default function PublicFormSubmissionPage() {
       .getPublic(slug)
       .then((data) => {
         setForm(data);
+        if (data?.workspace?.brandColor && typeof document !== "undefined") {
+          document.documentElement.style.setProperty("--workspace-accent", data.workspace.brandColor);
+          document.documentElement.style.setProperty("--color-neon-lime", data.workspace.brandColor);
+          document.documentElement.style.setProperty("--workspace-accent-hover", data.workspace.brandColor);
+        }
       })
       .catch((err) => {
         console.error("Erreur de récupération du formulaire:", err);
@@ -840,11 +845,21 @@ export default function PublicFormSubmissionPage() {
       {/* Top Header */}
       <header className="max-w-2xl mx-auto w-full flex items-center justify-between pb-6">
         <Link href="/" className="flex items-center gap-2.5 group">
-          <div className="w-8 h-8 rounded-xl bg-neon-lime/10 border border-neon-lime/20 flex items-center justify-center text-neon-lime group-hover:scale-105 transition-transform">
-            <FileSpreadsheet className="w-4 h-4" />
-          </div>
+          {form.workspace?.logoUrl ? (
+            <div className="w-8 h-8 rounded-xl bg-[#111827] border border-[#263247] flex items-center justify-center overflow-hidden shrink-0 group-hover:scale-105 transition-transform">
+              <img src={form.workspace.logoUrl} alt={form.workspace.name} className="w-full h-full object-contain p-1" />
+            </div>
+          ) : (
+            <div className="w-8 h-8 rounded-xl bg-neon-lime/10 border border-neon-lime/20 flex items-center justify-center text-neon-lime group-hover:scale-105 transition-transform">
+              <FileSpreadsheet className="w-4 h-4" />
+            </div>
+          )}
           <span className="font-heading font-bold text-base text-[#F5F7FA]">
-            Blipzy <span className="text-neon-lime">Forms</span>
+            {form.workspace?.name || (
+              <>
+                Blipzy <span className="text-neon-lime">Forms</span>
+              </>
+            )}
           </span>
         </Link>
 
@@ -1249,11 +1264,18 @@ export default function PublicFormSubmissionPage() {
 
       {/* Footer */}
       <footer className="max-w-2xl mx-auto w-full pt-8 text-center text-xs text-[#64748B]">
-        Propulsé par{" "}
-        <Link href="/" className="text-neon-lime font-semibold hover:underline">
-          Blipzy
-        </Link>{" "}
-        • Formulaires sans code pour WhatsApp et le web
+        {form.workspace?.hideBranding ? (
+          <p>{form.workspace.footerText || form.workspace.name || ""}</p>
+        ) : (
+          <p>
+            {form.workspace?.footerText ? `${form.workspace.footerText} • ` : ""}
+            Propulsé par{" "}
+            <Link href="/" className="text-neon-lime font-semibold hover:underline">
+              Blipzy
+            </Link>{" "}
+            • Formulaires sans code pour WhatsApp et le web
+          </p>
+        )}
       </footer>
     </div>
   );

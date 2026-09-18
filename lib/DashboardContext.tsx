@@ -149,13 +149,17 @@ export function DashboardProvider({ children }: { children: React.ReactNode }) {
   const workspaceLogoUrl = currentWorkspace?.workspace?.logoUrl || null;
   const workspaceBrandColor = currentWorkspace?.workspace?.brandColor || null;
 
-  // Apply workspace brand color dynamically if defined
+  // Apply workspace brand color dynamically across all dashboard elements
   useEffect(() => {
     if (typeof document !== "undefined") {
       if (workspaceBrandColor) {
         document.documentElement.style.setProperty("--workspace-accent", workspaceBrandColor);
+        document.documentElement.style.setProperty("--color-neon-lime", workspaceBrandColor);
+        document.documentElement.style.setProperty("--workspace-accent-hover", workspaceBrandColor);
       } else {
         document.documentElement.style.removeProperty("--workspace-accent");
+        document.documentElement.style.removeProperty("--color-neon-lime");
+        document.documentElement.style.removeProperty("--workspace-accent-hover");
       }
     }
   }, [workspaceBrandColor]);

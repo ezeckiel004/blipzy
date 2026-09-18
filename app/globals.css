@@ -13,11 +13,11 @@
   --color-graphite: #111827;
   --color-elevated-navy: #172033;
 
-  /* Identité de marque : bleu électrique (#2F6FFF) avec dégradé vers cyan (#38BDF8) */
-  --color-neon-lime: #2F6FFF;
-  --color-lime-hover: #5C8FFF;
+  /* Identité de marque : dynamique selon l'espace de travail avec repli par défaut (#2F6FFF) */
+  --color-neon-lime: var(--workspace-accent, #2F6FFF);
+  --color-lime-hover: var(--workspace-accent-hover, #5C8FFF);
   --color-signal-cyan: #38BDF8;
-  --gradient-signal: linear-gradient(135deg, #2F6FFF, #38BDF8);
+  --gradient-signal: linear-gradient(135deg, var(--workspace-accent, #2F6FFF), #38BDF8);
 
   /* Typography Colors */
   --color-soft-white: #F5F7FA;
@@ -39,6 +39,8 @@
 :root {
   --background: #080B12;
   --foreground: #F5F7FA;
+  --workspace-accent: #2F6FFF;
+  --workspace-accent-hover: #5C8FFF;
 }
 
 body {

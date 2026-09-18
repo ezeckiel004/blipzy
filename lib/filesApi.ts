@@ -95,6 +95,15 @@ export interface PublicFileInfo {
   ownerName: string;
   createdAt: string;
   album?: { id: string; title: string; slug: string } | null;
+  workspace?: {
+    id: string;
+    name: string;
+    slug: string;
+    logoUrl: string | null;
+    brandColor: string | null;
+    hideBranding: boolean;
+    footerText: string | null;
+  } | null;
 }
 
 export interface PublicAlbumInfo {
@@ -115,6 +124,15 @@ export interface PublicAlbumInfo {
   totalFiles: number;
   totalSize: number;
   files: PublicAlbumFileItem[];
+  workspace?: {
+    id: string;
+    name: string;
+    slug: string;
+    logoUrl: string | null;
+    brandColor: string | null;
+    hideBranding: boolean;
+    footerText: string | null;
+  } | null;
 }
 
 export type PublicShareInfo = PublicFileInfo | PublicAlbumInfo;

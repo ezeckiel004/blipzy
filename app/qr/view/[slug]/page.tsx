@@ -40,6 +40,15 @@ interface PublicQrData {
   createdAt?: string;
   hasPassword?: boolean;
   isProtected?: boolean;
+  workspace?: {
+    id: string;
+    name: string;
+    slug: string;
+    logoUrl: string | null;
+    brandColor: string | null;
+    hideBranding: boolean;
+    footerText: string | null;
+  } | null;
 }
 
 export default function QrPublicViewPage() {
@@ -75,6 +84,17 @@ export default function QrPublicViewPage() {
         if (!qr || (!qr.id && !qr.type && !qr.content)) {
           throw new Error("Impossible de charger les données de ce QR Code.");
         }
+
+        const effectiveLogo = qr?.logoUrl || qr?.workspace?.logoUrl;
+        if (effectiveLogo) {
+          qr.logoUrl = effectiveLogo;
+        }
+        if (qr?.workspace?.brandColor && typeof document !== "undefined") {
+          document.documentElement.style.setProperty("--workspace-accent", qr.workspace.brandColor);
+          document.documentElement.style.setProperty("--color-neon-lime", qr.workspace.brandColor);
+          document.documentElement.style.setProperty("--workspace-accent-hover", qr.workspace.brandColor);
+        }
+
         setData(qr);
       } catch (err: any) {
         setError(err?.message || "Erreur de chargement du QR code.");
@@ -338,23 +358,23 @@ export default function QrPublicViewPage() {
       <div className="max-w-md w-full mx-auto my-auto space-y-6 pt-2 pb-6">
         {/* Brand Top Header */}
         <div className="text-center space-y-2">
-          {data.logoUrl ? (
+          {data.logoUrl || data.workspace?.logoUrl ? (
             <div className="w-14 h-14 mx-auto rounded-2xl bg-[#0D1320] border border-[#263247] p-2 flex items-center justify-center shadow-lg">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src={data.logoUrl}
-                alt="Logo"
+                src={data.logoUrl || data.workspace?.logoUrl || ""}
+                alt={data.workspace?.name || "Logo"}
                 className="max-w-full max-h-full object-contain rounded-lg"
               />
             </div>
-          ) : (
+          ) : !data.workspace?.hideBranding ? (
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-neon-lime/10 border border-neon-lime/20 text-neon-lime text-[11px] font-semibold">
               <Sparkles className="w-3.5 h-3.5" />
-              <span>Propulsé par Blipzy</span>
+              <span>{data.workspace?.name || "Propulsé par Blipzy"}</span>
             </div>
-          )}
+          ) : null}
           <h1 className="text-xl sm:text-2xl font-heading font-bold text-[#F5F7FA]">
-            {data.title || "QR Code Blipzy"}
+            {data.title || data.workspace?.name || "QR Code Blipzy"}
           </h1>
         </div>
 
@@ -886,7 +906,11 @@ export default function QrPublicViewPage() {
 
       {/* Footer */}
       <footer className="text-center pt-6 text-[11px] text-[#64748B]">
-        Blipzy • Plateforme de liens courts et QR codes intelligents
+        {data?.workspace?.hideBranding ? (
+          data?.workspace?.footerText || data?.workspace?.name || ""
+        ) : (
+          <>Blipzy • Plateforme de liens courts et QR codes intelligents</>
+        )}
       </footer>
     </div>
   );

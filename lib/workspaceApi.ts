@@ -109,7 +109,16 @@ export const workspaceApi = {
    * Récupère un espace de travail public via son slug
    */
   async getPublicWorkspace(slug: string): Promise<{
-    workspace: { id: string; name: string; slug: string; createdAt: string };
+    workspace: {
+      id: string;
+      name: string;
+      slug: string;
+      logoUrl?: string | null;
+      brandColor?: string | null;
+      hideBranding?: boolean;
+      footerText?: string | null;
+      createdAt: string;
+    };
     links: Array<{ id: string; title: string; slug: string; clicks: number }>;
     forms: Array<{ id: string; title: string; slug: string; submissionsCount: number }>;
     files: Array<{ id: string; title: string; slug: string; fileSize: number; downloadsCount: number }>;
