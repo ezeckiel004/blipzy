@@ -110,19 +110,57 @@ export default function WorkspaceSettingsPage() {
     const file = e.target.files?.[0];
     if (!file) return;
 
-    if (file.size > 2 * 1024 * 1024) {
+    if (file.size > 5 * 1024 * 1024) {
       showToast(
         language === "fr"
-          ? "Le fichier est trop volumineux (max 2 Mo)."
-          : "File is too large (max 2 MB).",
+          ? "Le fichier est trop volumineux (max 5 Mo)."
+          : "File is too large (max 5 MB).",
         "error"
       );
       return;
     }
 
     const reader = new FileReader();
-    reader.onload = () => {
-      setLogoUrl(reader.result as string);
+    reader.onload = (event) => {
+      const dataUrl = event.target?.result as string;
+      if (!dataUrl) return;
+
+      // Optimiser et redimensionner le logo à max 256x256 via Canvas pour préserver les performances
+      const img = new Image();
+      img.onload = () => {
+        try {
+          const canvas = document.createElement("canvas");
+          const MAX_SIZE = 256;
+          let width = img.width;
+          let height = img.height;
+
+          if (width > height) {
+            if (width > MAX_SIZE) {
+              height = Math.round((height * MAX_SIZE) / width);
+              width = MAX_SIZE;
+            }
+          } else {
+            if (height > MAX_SIZE) {
+              width = Math.round((width * MAX_SIZE) / height);
+              height = MAX_SIZE;
+            }
+          }
+
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext("2d");
+          if (ctx) {
+            ctx.drawImage(img, 0, 0, width, height);
+            const optimized = canvas.toDataURL("image/png", 0.92);
+            setLogoUrl(optimized);
+          } else {
+            setLogoUrl(dataUrl);
+          }
+        } catch {
+          setLogoUrl(dataUrl);
+        }
+      };
+      img.src = dataUrl;
     };
     reader.readAsDataURL(file);
   };
