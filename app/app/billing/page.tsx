@@ -14,6 +14,11 @@ import {
   QrCode,
   Files,
   FileSpreadsheet,
+  Clock,
+  Gift,
+  PhoneCall,
+  ExternalLink,
+  AlertCircle,
 } from "lucide-react";
 import { useAuth } from "@/lib/AuthContext";
 import { useLanguage } from "@/lib/LanguageContext";
@@ -28,17 +33,36 @@ export default function BillingPage() {
   const [stats, setStats] = useState<OverviewAnalyticsData | null>(null);
   const [loadingStats, setLoadingStats] = useState(true);
 
-  // Upgrade Modal state
+  // Upgrade & Payment Modal State
   const [selectedPlan, setSelectedPlan] = useState<PlanDetails | null>(null);
-  const [paymentMethod, setPaymentMethod] = useState("Credit / Debit Card (Visa, Mastercard)");
+  const [paymentMode, setPaymentMode] = useState<"SEBPAY" | "SUPPORT">("SEBPAY");
+  
+  // SebPay Form State
+  const [country, setCountry] = useState("BJ");
+  const [operator, setOperator] = useState("mtn");
+  const [phone, setPhone] = useState("");
+  const [paymentPendingRef, setPaymentPendingRef] = useState<string | null>(null);
+  const [providerLink, setProviderLink] = useState<string | null>(null);
+  
+  // Support Form State
   const [whatsappNumber, setWhatsappNumber] = useState("");
   const [note, setNote] = useState("");
+
+  // Common Modal State
   const [submitting, setSubmitting] = useState(false);
+  const [trialSubmitting, setTrialSubmitting] = useState<string | null>(null);
   const [requestSuccess, setRequestSuccess] = useState<string | null>(null);
   const [requestError, setRequestError] = useState<string | null>(null);
 
   const currentPlanKey = (user?.plan?.toUpperCase() || "FREE") as "FREE" | "STARTER" | "PRO" | "BUSINESS";
   const activePlan = BLIPZY_PLANS[currentPlanKey] || BLIPZY_PLANS.FREE;
+
+  // Calcul des jours d'essai restants
+  const trialEndsDate = user?.trialEndsAt ? new Date(user.trialEndsAt) : null;
+  const now = new Date();
+  const trialDaysRemaining = trialEndsDate
+    ? Math.max(0, Math.ceil((trialEndsDate.getTime() - now.getTime()) / (1000 * 60 * 60 * 24)))
+    : 0;
 
   useEffect(() => {
     analyticsApi
@@ -48,41 +72,141 @@ export default function BillingPage() {
       .finally(() => setLoadingStats(false));
   }, []);
 
+  // Polling du statut du paiement SebPay si une référence est active
+  useEffect(() => {
+    if (!paymentPendingRef) return;
+
+    const interval = setInterval(async () => {
+      try {
+        const res = await billingApi.checkPaymentStatus(paymentPendingRef);
+        if (res.status === "APPROVED") {
+          setRequestSuccess("Félicitations ! Votre paiement SebPay a été validé. Votre abonnement est activé !");
+          setPaymentPendingRef(null);
+          setTimeout(() => {
+            window.location.reload();
+          }, 2000);
+        } else if (res.status === "REJECTED" || res.status === "FAILED") {
+          setRequestError("La transaction a été déclinée ou annulée sur votre téléphone. Veuillez réessayer.");
+          setPaymentPendingRef(null);
+        }
+      } catch (err) {
+        console.error("Erreur polling SebPay:", err);
+      }
+    }, 3500);
+
+    return () => clearInterval(interval);
+  }, [paymentPendingRef]);
+
   const handleOpenPlanModal = (plan: PlanDetails) => {
     setSelectedPlan(plan);
     setRequestSuccess(null);
     setRequestError(null);
+    setPaymentPendingRef(null);
+    setProviderLink(null);
+    setPhone("");
     setWhatsappNumber("");
     setNote("");
   };
 
-  const handleConfirmRequest = async (e: React.FormEvent) => {
+  // Activation de la période d'essai de 30 jours
+  const handleActivateTrial = async (plan: PlanDetails) => {
+    setTrialSubmitting(plan.name);
+    try {
+      const res = await billingApi.activateTrial(plan.name);
+      alert(res.message || `Votre période d'essai gratuit de 30 jours pour le plan ${plan.label} est activée !`);
+      window.location.reload();
+    } catch (err: any) {
+      alert(err.message || "Erreur lors de l'activation de l'essai gratuit.");
+    } finally {
+      setTrialSubmitting(null);
+    }
+  };
+
+  // Traitement du paiement SebPay ou demande manuelle
+  const handleConfirmModalAction = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!selectedPlan) return;
 
     setSubmitting(true);
     setRequestError(null);
 
-    try {
-      const res = await billingApi.requestPlanChange({
-        requestedPlan: selectedPlan.name,
-        paymentMethod,
-        whatsappNumber: whatsappNumber.trim() || undefined,
-        note: note.trim() || undefined,
-      });
+    if (paymentMode === "SEBPAY") {
+      if (!phone.trim()) {
+        setRequestError("Veuillez saisir votre numéro de téléphone Mobile Money.");
+        setSubmitting(false);
+        return;
+      }
 
-      setRequestSuccess(
-        res.message || b.requestSuccess(selectedPlan.label)
-      );
-    } catch (err: any) {
-      setRequestError(err.message || b.requestError);
-    } finally {
-      setSubmitting(false);
+      try {
+        const res = await billingApi.initiatePayment({
+          plan: selectedPlan.name,
+          phone: phone.trim(),
+          operator,
+          country,
+        });
+
+        if (res.status === "APPROVED") {
+          setRequestSuccess("Paiement validé avec succès ! Votre abonnement est actif.");
+          setTimeout(() => window.location.reload(), 1500);
+        } else {
+          setPaymentPendingRef(res.externalReference);
+          if (res.providerLink) {
+            setProviderLink(res.providerLink);
+          }
+          setRequestSuccess(res.message);
+        }
+      } catch (err: any) {
+        setRequestError(err.message || "Erreur lors de l'initialisation du paiement SebPay.");
+      } finally {
+        setSubmitting(false);
+      }
+    } else {
+      // Mode Support / Virement / Devis
+      try {
+        const res = await billingApi.requestPlanChange({
+          requestedPlan: selectedPlan.name,
+          paymentMethod: "Demande directe / Support",
+          whatsappNumber: whatsappNumber.trim() || undefined,
+          note: note.trim() || undefined,
+        });
+
+        setRequestSuccess(res.message || b.requestSuccess(selectedPlan.label));
+      } catch (err: any) {
+        setRequestError(err.message || b.requestError);
+      } finally {
+        setSubmitting(false);
+      }
     }
   };
 
   return (
     <div className="space-y-8 max-w-6xl mx-auto">
+      {/* Banner Trial actif */}
+      {user?.planStatus === "TRIAL" && (
+        <div className="p-4 rounded-2xl bg-gradient-to-r from-neon-lime/20 via-signal-cyan/20 to-purple-500/20 border border-neon-lime/40 text-[#F5F7FA] flex flex-col sm:flex-row items-center justify-between gap-4 shadow-lg animate-in fade-in">
+          <div className="flex items-center gap-3">
+            <div className="p-2.5 rounded-xl bg-neon-lime text-obsidian font-bold">
+              <Gift className="w-6 h-6 animate-bounce" />
+            </div>
+            <div>
+              <p className="font-heading font-bold text-sm sm:text-base text-[#F5F7FA]">
+                🎉 Période d’essai gratuite de 30 jours active (Plan {activePlan.label})
+              </p>
+              <p className="text-xs text-[#94A3B8]">
+                Profitez de toutes les fonctionnalités avancées pendant encore{" "}
+                <span className="text-neon-lime font-bold font-mono">{trialDaysRemaining} jour(s)</span>.
+              </p>
+            </div>
+          </div>
+          <button
+            onClick={() => handleOpenPlanModal(activePlan)}
+            className="py-2 px-4 rounded-xl bg-neon-lime text-obsidian text-xs font-bold hover:bg-lime-hover transition-colors shrink-0 shadow-md"
+          >
+            Souscrire maintenant
+          </button>
+        </div>
+      )}
+
       {/* Header */}
       <div className="pb-6 border-b border-[#1B2535] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
@@ -122,7 +246,7 @@ export default function BillingPage() {
               </h2>
               <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-neon-lime/10 text-neon-lime border border-neon-lime/20 text-xs font-semibold">
                 <ShieldCheck className="w-3.5 h-3.5" />
-                {b.activeBadge}
+                {user?.planStatus === "TRIAL" ? "Essai 30j gratuit" : b.activeBadge}
               </span>
             </div>
             <p className="text-xs text-[#94A3B8] mt-1">
@@ -259,13 +383,14 @@ export default function BillingPage() {
             {b.availablePlans}
           </h2>
           <p className="text-xs sm:text-sm text-[#94A3B8]">
-            {b.availablePlansSubtitle}
+            Profitez de <span className="text-neon-lime font-bold">30 jours d’essai gratuit</span> sans engagement sur tous nos plans payants !
           </p>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 pt-2">
           {Object.values(BLIPZY_PLANS).map((plan) => {
             const isCurrent = plan.name === currentPlanKey;
+            const canStartTrial = !user?.hasUsedTrial && plan.name !== "FREE";
 
             return (
               <div
@@ -305,9 +430,17 @@ export default function BillingPage() {
                     </span>
                   </div>
 
-                  <p className="text-xs text-[#94A3B8] mb-6 leading-relaxed">
+                  <p className="text-xs text-[#94A3B8] mb-4 leading-relaxed">
                     {plan.description}
                   </p>
+
+                  {/* Badge 30j essai gratuit */}
+                  {plan.name !== "FREE" && (
+                    <div className="mb-4 inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-neon-lime/10 border border-neon-lime/30 text-neon-lime text-[11px] font-bold">
+                      <Gift className="w-3.5 h-3.5 shrink-0" />
+                      <span>30 jours d’essai gratuit inclus</span>
+                    </div>
+                  )}
 
                   {/* Feature list */}
                   <div className="space-y-2.5 pt-4 border-t border-[#1B2535] text-xs">
@@ -320,7 +453,27 @@ export default function BillingPage() {
                   </div>
                 </div>
 
-                <div className="mt-8 pt-4">
+                <div className="mt-8 pt-4 space-y-2">
+                  {canStartTrial && (
+                    <button
+                      onClick={() => handleActivateTrial(plan)}
+                      disabled={trialSubmitting === plan.name}
+                      className="w-full py-2.5 px-3 rounded-xl bg-gradient-to-r from-neon-lime to-emerald-400 text-obsidian text-xs font-heading font-bold hover:brightness-110 transition-all cursor-pointer shadow-md flex items-center justify-center gap-1.5"
+                    >
+                      {trialSubmitting === plan.name ? (
+                        <>
+                          <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                          <span>Activation...</span>
+                        </>
+                      ) : (
+                        <>
+                          <Gift className="w-3.5 h-3.5" />
+                          <span>Tester 30 jours (0$)</span>
+                        </>
+                      )}
+                    </button>
+                  )}
+
                   {isCurrent ? (
                     <button
                       disabled
@@ -334,7 +487,7 @@ export default function BillingPage() {
                       className={`w-full py-2.5 px-4 rounded-xl text-xs font-heading font-semibold transition-all cursor-pointer shadow-md ${
                         plan.popular
                           ? "bg-signal-cyan text-obsidian hover:bg-cyan-300"
-                          : "bg-neon-lime text-obsidian hover:bg-lime-hover"
+                          : "bg-[#1B2535] text-[#F5F7FA] hover:bg-[#263247]"
                       }`}
                     >
                       {b.choosePlanBtn}
@@ -347,20 +500,20 @@ export default function BillingPage() {
         </div>
       </div>
 
-      {/* Upgrade Request Modal */}
+      {/* Upgrade & SebPay Payment Modal */}
       {selectedPlan && (
-        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 animate-in fade-in">
-          <div className="w-full max-w-lg rounded-3xl bg-[#0D1320] border border-[#263247] shadow-2xl p-6 sm:p-8 space-y-6 animate-in zoom-in-95">
+        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 animate-in fade-in overflow-y-auto">
+          <div className="w-full max-w-lg rounded-3xl bg-[#0D1320] border border-[#263247] shadow-2xl p-6 sm:p-8 space-y-6 animate-in zoom-in-95 my-8">
             <div className="flex items-start justify-between">
               <div>
                 <span className="text-[10px] font-mono text-neon-lime font-bold uppercase tracking-wider">
-                  Mise à niveau
+                  Passerelle de paiement sécurisée
                 </span>
                 <h3 className="font-heading font-bold text-xl sm:text-2xl text-[#F5F7FA] mt-0.5">
-                  {b.upgradeModalTitle(selectedPlan.label)}
+                  Abonnement {selectedPlan.label}
                 </h3>
                 <p className="text-xs text-[#94A3B8] mt-1">
-                  {b.upgradeModalDesc}
+                  Payez par Mobile Money (MTN, Moov, Wave, Celtiis, Orange) ou Carte Bancaire
                 </p>
               </div>
               <button
@@ -371,10 +524,10 @@ export default function BillingPage() {
               </button>
             </div>
 
-            {/* Price recap pill */}
+            {/* Plan Price recap */}
             <div className="p-4 rounded-2xl bg-[#111827] border border-[#263247] flex items-center justify-between">
               <div>
-                <p className="text-xs text-[#94A3B8]">Montant de l'abonnement :</p>
+                <p className="text-xs text-[#94A3B8]">Montant de la souscription :</p>
                 <p className="font-heading font-bold text-xl text-[#F5F7FA]">
                   {selectedPlan.price}{" "}
                   <span className="text-xs font-normal text-[#64748B]">
@@ -387,74 +540,152 @@ export default function BillingPage() {
               </span>
             </div>
 
+            {/* Mode selection tabs */}
+            <div className="grid grid-cols-2 p-1 rounded-xl bg-[#111827] border border-[#263247] text-xs">
+              <button
+                type="button"
+                onClick={() => setPaymentMode("SEBPAY")}
+                className={`py-2 rounded-lg font-semibold transition-all cursor-pointer ${
+                  paymentMode === "SEBPAY"
+                    ? "bg-neon-lime text-obsidian shadow-sm"
+                    : "text-[#94A3B8] hover:text-[#F5F7FA]"
+                }`}
+              >
+                Mobile Money / Carte (SebPay)
+              </button>
+              <button
+                type="button"
+                onClick={() => setPaymentMode("SUPPORT")}
+                className={`py-2 rounded-lg font-semibold transition-all cursor-pointer ${
+                  paymentMode === "SUPPORT"
+                    ? "bg-neon-lime text-obsidian shadow-sm"
+                    : "text-[#94A3B8] hover:text-[#F5F7FA]"
+                }`}
+              >
+                Devis / Virement Support
+              </button>
+            </div>
+
             {requestSuccess ? (
-              <div className="p-4 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 space-y-3 text-center">
-                <CheckCircle2 className="w-8 h-8 mx-auto" />
-                <p className="text-xs font-medium">{requestSuccess}</p>
+              <div className="p-5 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 space-y-4 text-center">
+                <CheckCircle2 className="w-10 h-10 mx-auto" />
+                <p className="text-xs font-medium leading-relaxed">{requestSuccess}</p>
+                {providerLink && (
+                  <a
+                    href={providerLink}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-2 py-2.5 px-5 rounded-xl bg-signal-cyan text-obsidian text-xs font-bold hover:bg-cyan-300 transition-colors"
+                  >
+                    <span>Ouvrir le lien de paiement (Wave)</span>
+                    <ExternalLink className="w-4 h-4" />
+                  </a>
+                )}
+                {paymentPendingRef && (
+                  <div className="p-3 rounded-xl bg-[#111827] border border-[#263247] text-xs text-[#94A3B8] space-y-2">
+                    <Loader2 className="w-5 h-5 mx-auto animate-spin text-neon-lime" />
+                    <p>En attente de votre confirmation USSD sur mobile...</p>
+                    <p className="text-[10px] font-mono text-[#64748B]">Réf: {paymentPendingRef}</p>
+                  </div>
+                )}
                 <button
                   onClick={() => setSelectedPlan(null)}
-                  className="mt-2 py-2 px-6 rounded-xl bg-neon-lime text-obsidian text-xs font-bold hover:bg-lime-hover transition-colors cursor-pointer"
+                  className="mt-2 py-2 px-6 rounded-xl bg-[#1B2535] text-[#F5F7FA] text-xs font-bold hover:bg-[#263247] transition-colors cursor-pointer"
                 >
                   {b.close}
                 </button>
               </div>
             ) : (
-              <form onSubmit={handleConfirmRequest} className="space-y-4">
+              <form onSubmit={handleConfirmModalAction} className="space-y-4">
                 {requestError && (
-                  <div className="p-3 rounded-xl bg-red-500/10 border border-red-500/30 text-red-400 text-xs">
-                    {requestError}
+                  <div className="p-3.5 rounded-xl bg-red-500/10 border border-red-500/30 text-red-400 text-xs flex items-center gap-2">
+                    <AlertCircle className="w-4 h-4 shrink-0" />
+                    <span>{requestError}</span>
                   </div>
                 )}
 
-                <div>
-                  <label className="block text-xs font-semibold text-[#F5F7FA] mb-1.5">
-                    {b.paymentMethodLabel}
-                  </label>
-                  <select
-                    value={paymentMethod}
-                    onChange={(e) => setPaymentMethod(e.target.value)}
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#111827] border border-[#263247] text-xs text-[#F5F7FA] focus:outline-none focus:border-neon-lime"
-                  >
-                    <option value="Credit / Debit Card (Visa, Mastercard, Amex)">
-                      Carte bancaire internationale (Visa, Mastercard, Amex)
-                    </option>
-                    <option value="Mobile Money (MTN MoMo, Moov Money, Wave, Orange)">
-                      Mobile Money (MTN, Moov, Wave, Orange Money)
-                    </option>
-                    <option value="PayPal / Stripe">
-                      PayPal / Stripe Direct
-                    </option>
-                    <option value="Virement Bancaire / Facture Proforma">
-                      Virement Bancaire (Sociétés &amp; Écoles)
-                    </option>
-                  </select>
-                </div>
+                {paymentMode === "SEBPAY" ? (
+                  <>
+                    <div className="grid grid-cols-2 gap-3">
+                      <div>
+                        <label className="block text-xs font-semibold text-[#F5F7FA] mb-1.5">
+                          Pays :
+                        </label>
+                        <select
+                          value={country}
+                          onChange={(e) => setCountry(e.target.value)}
+                          className="w-full px-3.5 py-2.5 rounded-xl bg-[#111827] border border-[#263247] text-xs text-[#F5F7FA] focus:outline-none focus:border-neon-lime"
+                        >
+                          <option value="BJ">🇧🇯 Bénin</option>
+                          <option value="CI">🇨🇮 Côte d'Ivoire</option>
+                          <option value="SN">🇸🇳 Sénégal</option>
+                          <option value="TG">🇹🇬 Togo</option>
+                          <option value="BF">🇧🇫 Burkina Faso</option>
+                          <option value="ML">🇲🇱 Mali</option>
+                        </select>
+                      </div>
 
-                <div>
-                  <label className="block text-xs font-semibold text-[#F5F7FA] mb-1.5">
-                    {b.whatsappLabel}
-                  </label>
-                  <input
-                    type="text"
-                    value={whatsappNumber}
-                    onChange={(e) => setWhatsappNumber(e.target.value)}
-                    placeholder={b.whatsappPlaceholder}
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#111827] border border-[#263247] text-xs text-[#F5F7FA] placeholder-[#64748B] focus:outline-none focus:border-neon-lime"
-                  />
-                </div>
+                      <div>
+                        <label className="block text-xs font-semibold text-[#F5F7FA] mb-1.5">
+                          Opérateur :
+                        </label>
+                        <select
+                          value={operator}
+                          onChange={(e) => setOperator(e.target.value)}
+                          className="w-full px-3.5 py-2.5 rounded-xl bg-[#111827] border border-[#263247] text-xs text-[#F5F7FA] focus:outline-none focus:border-neon-lime"
+                        >
+                          <option value="mtn">MTN Mobile Money</option>
+                          <option value="moov">Moov Money</option>
+                          <option value="celtiis">Celtiis Cash</option>
+                          <option value="wave">Wave</option>
+                          <option value="orange">Orange Money</option>
+                        </select>
+                      </div>
+                    </div>
 
-                <div>
-                  <label className="block text-xs font-semibold text-[#F5F7FA] mb-1.5">
-                    {b.noteLabel}
-                  </label>
-                  <textarea
-                    rows={2}
-                    value={note}
-                    onChange={(e) => setNote(e.target.value)}
-                    placeholder={b.notePlaceholder}
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#111827] border border-[#263247] text-xs text-[#F5F7FA] placeholder-[#64748B] focus:outline-none focus:border-neon-lime"
-                  />
-                </div>
+                    <div>
+                      <label className="block text-xs font-semibold text-[#F5F7FA] mb-1.5">
+                        Numéro de téléphone Mobile Money :
+                      </label>
+                      <input
+                        type="tel"
+                        value={phone}
+                        onChange={(e) => setPhone(e.target.value)}
+                        placeholder="Ex: 97000000 ou 22997000000"
+                        required
+                        className="w-full px-3.5 py-2.5 rounded-xl bg-[#111827] border border-[#263247] text-xs text-[#F5F7FA] placeholder-[#64748B] focus:outline-none focus:border-neon-lime font-mono"
+                      />
+                    </div>
+                  </>
+                ) : (
+                  <>
+                    <div>
+                      <label className="block text-xs font-semibold text-[#F5F7FA] mb-1.5">
+                        {b.whatsappLabel}
+                      </label>
+                      <input
+                        type="text"
+                        value={whatsappNumber}
+                        onChange={(e) => setWhatsappNumber(e.target.value)}
+                        placeholder={b.whatsappPlaceholder}
+                        className="w-full px-3.5 py-2.5 rounded-xl bg-[#111827] border border-[#263247] text-xs text-[#F5F7FA] placeholder-[#64748B] focus:outline-none focus:border-neon-lime"
+                      />
+                    </div>
+
+                    <div>
+                      <label className="block text-xs font-semibold text-[#F5F7FA] mb-1.5">
+                        {b.noteLabel}
+                      </label>
+                      <textarea
+                        rows={2}
+                        value={note}
+                        onChange={(e) => setNote(e.target.value)}
+                        placeholder={b.notePlaceholder}
+                        className="w-full px-3.5 py-2.5 rounded-xl bg-[#111827] border border-[#263247] text-xs text-[#F5F7FA] placeholder-[#64748B] focus:outline-none focus:border-neon-lime"
+                      />
+                    </div>
+                  </>
+                )}
 
                 <div className="pt-2 flex items-center justify-end gap-3">
                   <button
@@ -472,8 +703,10 @@ export default function BillingPage() {
                     {submitting ? (
                       <>
                         <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                        {b.submittingRequest}
+                        Traitement...
                       </>
+                    ) : paymentMode === "SEBPAY" ? (
+                      "Payer maintenant via SebPay"
                     ) : (
                       b.submitRequest
                     )}

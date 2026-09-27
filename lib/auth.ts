@@ -6,6 +6,10 @@ export interface User {
   name: string | null;
   role: string;
   plan: string;
+  planStatus?: string;
+  trialEndsAt?: string | null;
+  subscriptionEndsAt?: string | null;
+  hasUsedTrial?: boolean;
   isEmailVerified: boolean;
   avatarUrl: string | null;
   createdAt: string;

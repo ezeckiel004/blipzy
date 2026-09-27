@@ -130,6 +130,86 @@ function getAuthHeader(): Record<string, string> {
 
 export const billingApi = {
   /**
+   * Activer la période d'essai gratuite de 30 jours
+   */
+  async activateTrial(plan: string): Promise<{ success: boolean; message: string; user?: any }> {
+    const res = await fetch(`${API_URL}/payments/trial`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        ...getAuthHeader(),
+      },
+      credentials: 'include',
+      body: JSON.stringify({ plan }),
+    });
+
+    const body = await res.json();
+    if (!res.ok) {
+      throw new Error(body?.message || "Erreur lors de l'activation de l'essai gratuit.");
+    }
+    return body;
+  },
+
+  /**
+   * Initier un paiement SebPay (Mobile Money / Carte)
+   */
+  async initiatePayment(payload: {
+    plan: string;
+    phone: string;
+    operator: string;
+    country: string;
+  }): Promise<{
+    success: boolean;
+    message: string;
+    externalReference: string;
+    transactionId?: string;
+    providerLink?: string;
+    status: string;
+  }> {
+    const res = await fetch(`${API_URL}/payments/initiate`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        ...getAuthHeader(),
+      },
+      credentials: 'include',
+      body: JSON.stringify(payload),
+    });
+
+    const body = await res.json();
+    if (!res.ok) {
+      throw new Error(body?.message || 'Échec de l’initialisation du paiement SebPay.');
+    }
+    return body;
+  },
+
+  /**
+   * Vérifier l'état d'un paiement SebPay
+   */
+  async checkPaymentStatus(externalReference: string): Promise<{
+    status: string;
+    plan: string;
+    amount: number;
+    currency: string;
+    externalReference: string;
+  }> {
+    const res = await fetch(`${API_URL}/payments/status/${externalReference}`, {
+      method: 'GET',
+      headers: {
+        'Content-Type': 'application/json',
+        ...getAuthHeader(),
+      },
+      credentials: 'include',
+    });
+
+    const body = await res.json();
+    if (!res.ok) {
+      throw new Error(body?.message || 'Erreur lors de la vérification du statut du paiement.');
+    }
+    return body;
+  },
+
+  /**
    * Demander un changement de plan (envoie un email à l'admin kantchiezeckiel@gmail.com)
    */
   async requestPlanChange(payload: {

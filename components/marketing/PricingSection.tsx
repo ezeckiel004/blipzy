@@ -46,13 +46,13 @@ export function PricingSection() {
         <MotionReveal direction="up" duration={0.7}>
           <div className="text-center max-w-3xl mx-auto mb-16">
             <span className="inline-flex items-center gap-2 px-3 py-1 rounded-md bg-[#0D1320] border border-[#263247] text-neon-lime text-[11px] font-semibold uppercase tracking-widest mb-4">
-              {t.pricing.badge}
+              🎁 30 JOURS D'ESSAI GRATUIT SUR TOUS LES PLANS PAYANTS
             </span>
             <h2 className="text-4xl sm:text-5xl font-heading font-bold tracking-tight text-[#F5F7FA] leading-tight">
               {t.pricing.title}
             </h2>
             <p className="mt-3 text-base sm:text-lg text-[#94A3B8]">
-              {t.pricing.subtitle}
+              {t.pricing.subtitle} — Testez gratuitement n’importe quel plan pendant 30 jours, sans aucun risque.
             </p>
           </div>
         </MotionReveal>
