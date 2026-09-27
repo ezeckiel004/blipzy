@@ -33,6 +33,8 @@ import {
   ShieldAlert,
   ShieldCheck,
   AlertTriangle,
+  Volume2,
+  Mic,
 } from "lucide-react";
 import { formsApi, FormDetailResponse, FormFieldDefinition, getBaseUrl } from "@/lib/formsApi";
 import { downloadStyledQr } from "@/lib/styledQrDownload";
@@ -63,6 +65,9 @@ function formatFieldValue(val: any, fieldType: string, lang: string): string {
   if (fieldType === "rating") return `★ ${val}/5`;
   if (fieldType === "opinion_scale") return `${val}/10`;
   if (fieldType === "signature") return lang === "fr" ? "[Signature jointe]" : "[Signature attached]";
+  if (fieldType === "audio" || (typeof val === "object" && val?.type === "audio")) {
+    return lang === "fr" ? "[Enregistrement vocal / Audio]" : "[Audio recording]";
+  }
   if (Array.isArray(val)) return val.map(String).join(", ");
   if (typeof val === "boolean") {
     return val ? (lang === "fr" ? "Oui" : "Yes") : (lang === "fr" ? "Non" : "No");
@@ -1169,6 +1174,39 @@ export default function FormResponsesPage() {
                               {String(val)}
                             </a>
                             <ExternalLink className="w-3.5 h-3.5 text-signal-cyan shrink-0 ml-2" />
+                          </div>
+                        ) : field.type === "audio" || (typeof val === "object" && val?.type === "audio") || (typeof val === "string" && (val.includes(".webm") || val.includes(".mp3") || val.includes(".wav") || val.includes(".m4a") || val.includes(".ogg") || val.includes("forms/audio"))) ? (
+                          <div className="p-3.5 rounded-xl bg-[#0D1320] border border-rose-500/30 space-y-2">
+                            <div className="flex items-center justify-between gap-2">
+                              <div className="flex items-center gap-2 text-rose-400">
+                                <Volume2 className="w-4 h-4 animate-pulse" />
+                                <span className="text-xs font-semibold text-[#F5F7FA]">
+                                  {typeof val === "object" ? val.name || (language === "fr" ? "Enregistrement audio" : "Audio recording") : (language === "fr" ? "Enregistrement audio" : "Audio recording")}
+                                </span>
+                              </div>
+                              {typeof val === "object" && val?.size && (
+                                <span className="text-[10px] text-[#64748B] font-mono">
+                                  {(val.size / (1024 * 1024)).toFixed(2)} Mo
+                                </span>
+                              )}
+                            </div>
+                            <div className="flex items-center gap-3">
+                              <audio
+                                controls
+                                src={typeof val === "object" ? val.url : String(val)}
+                                className="w-full h-9 rounded-lg"
+                              />
+                              <a
+                                href={typeof val === "object" ? val.url : String(val)}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                download
+                                className="p-2 rounded-xl bg-[#151C2B] hover:bg-[#1B2535] border border-[#263247] text-rose-400 hover:text-rose-300 transition-colors shrink-0"
+                                title={language === "fr" ? "Télécharger l'audio" : "Download audio"}
+                              >
+                                <Download className="w-4 h-4" />
+                              </a>
+                            </div>
                           </div>
                         ) : field.type === "file" ? (
                           <div className="flex items-center gap-2 p-2.5 rounded-xl bg-[#0D1320] border border-[#263247]">

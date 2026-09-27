@@ -28,6 +28,7 @@ export type FormFieldType =
   | 'time'
   | 'url'
   | 'file'
+  | 'audio'
   | 'signature'
   | 'section';
 
@@ -449,6 +450,32 @@ export const formsApi = {
     }
 
     throw new Error('Erreur lors de l’envoi. Veuillez réessayer.');
+  },
+
+  /**
+   * Upload d'un fichier média (audio/document) pour un formulaire public sur Cloudflare R2
+   */
+  async uploadPublicMedia(
+    slug: string,
+    file: File | Blob,
+    fileName?: string,
+  ): Promise<{ url: string; key: string; name: string; size: number; mimeType: string; type: string }> {
+    const formData = new FormData();
+    const nameToUse = fileName || (file as File).name || `audio-recording-${Date.now()}.webm`;
+    formData.append('file', file, nameToUse);
+
+    const res = await fetch(`${API_URL}/forms/public/${encodeURIComponent(slug)}/upload`, {
+      method: 'POST',
+      body: formData,
+    });
+
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error(err?.message || 'Erreur lors de l’upload du fichier audio.');
+    }
+
+    const body = await res.json();
+    return body.data || body;
   },
 
   /**

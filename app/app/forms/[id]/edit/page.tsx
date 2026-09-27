@@ -39,6 +39,8 @@ import {
   Hash,
   GraduationCap,
   ShieldAlert,
+  Mic,
+  Volume2,
 } from "lucide-react";
 import { formsApi, FormFieldDefinition, FormItem, getBaseUrl } from "@/lib/formsApi";
 import { downloadStyledQr } from "@/lib/styledQrDownload";
@@ -153,6 +155,7 @@ export default function EditFormPage() {
       opinion_scale: language === "fr" ? "Échelle de satisfaction (0 à 10)" : "Opinion Scale (0 to 10)",
       yes_no: language === "fr" ? "Question Oui / Non" : "Yes / No Question",
       file: language === "fr" ? "Pièce jointe / Document" : "Attachment / Document",
+      audio: language === "fr" ? "Enregistrement Audio / Vocale" : "Voice / Audio Recording",
       signature: language === "fr" ? "Signature manuscrite" : "Handwritten signature",
       section: language === "fr" ? "Titre de section" : "Section Header",
     };
@@ -714,6 +717,20 @@ export default function EditFormPage() {
                     </div>
                   )}
 
+                  {field.type === "audio" && (
+                    <div className="p-3.5 rounded-xl bg-[#0D1320] border border-rose-500/30 flex items-center justify-between gap-3 text-xs">
+                      <div className="flex items-center gap-2.5 text-rose-400">
+                        <Mic className="w-4 h-4 animate-pulse" />
+                        <span className="text-xs font-medium text-[#F5F7FA]">
+                          {language === "fr" ? "Dictaphone web & Enregistrement vocal direct" : "Web Voice Recorder & Live Audio Upload"}
+                        </span>
+                      </div>
+                      <span className="text-[11px] text-[#94A3B8]">
+                        {language === "fr" ? "Stocké en HD sur Cloudflare R2" : "Stored in HD on Cloudflare R2"}
+                      </span>
+                    </div>
+                  )}
+
                   {/* Options editor for choice fields */}
                   {hasOptions && (
                     <div className="pt-2 pl-4 border-l-2 border-neon-lime/30 space-y-2">
@@ -934,6 +951,15 @@ export default function EditFormPage() {
                   >
                     <PenTool className="w-3.5 h-3.5 text-pink-400" />
                     <span>{language === "fr" ? "Signature" : "Signature"}</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => addField("audio")}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#0D1320] hover:bg-[#151C2B] border border-[#263247] text-xs text-[#F5F7FA] transition-colors"
+                  >
+                    <Mic className="w-3.5 h-3.5 text-rose-400" />
+                    <span>{language === "fr" ? "Audio / Vocale" : "Audio / Voice"}</span>
                   </button>
 
                   <button
