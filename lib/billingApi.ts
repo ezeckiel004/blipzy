@@ -210,6 +210,32 @@ export const billingApi = {
   },
 
   /**
+   * Synchroniser et vérifier le dernier paiement de l'utilisateur directement avec SebPay
+   */
+  async syncLatestPayment(): Promise<{
+    success: boolean;
+    transactionStatus?: string;
+    plan?: string;
+    planStatus?: string;
+    message: string;
+  }> {
+    const res = await fetch(`${API_URL}/payments/sync-latest`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        ...getAuthHeader(),
+      },
+      credentials: 'include',
+    });
+
+    const body = await res.json();
+    if (!res.ok) {
+      throw new Error(body?.message || 'Erreur lors de la synchronisation de votre dernier paiement.');
+    }
+    return body;
+  },
+
+  /**
    * Demander un changement de plan (envoie un email à l'admin kantchiezeckiel@gmail.com)
    */
   async requestPlanChange(payload: {

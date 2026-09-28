@@ -19,6 +19,7 @@ import {
   PhoneCall,
   ExternalLink,
   AlertCircle,
+  RefreshCw,
 } from "lucide-react";
 import { useAuth } from "@/lib/AuthContext";
 import { useLanguage } from "@/lib/LanguageContext";
@@ -32,6 +33,22 @@ export default function BillingPage() {
 
   const [stats, setStats] = useState<OverviewAnalyticsData | null>(null);
   const [loadingStats, setLoadingStats] = useState(true);
+  const [syncing, setSyncing] = useState(false);
+
+  const handleSyncPayment = async () => {
+    setSyncing(true);
+    try {
+      const res = await billingApi.syncLatestPayment();
+      alert(res.message);
+      if (res.transactionStatus === "APPROVED") {
+        window.location.reload();
+      }
+    } catch (err: any) {
+      alert(err.message || "Impossible de synchroniser le dernier paiement.");
+    } finally {
+      setSyncing(false);
+    }
+  };
 
   // Upgrade & Payment Modal State
   const [selectedPlan, setSelectedPlan] = useState<PlanDetails | null>(null);
@@ -219,6 +236,15 @@ export default function BillingPage() {
         </div>
 
         <div className="flex items-center gap-2">
+          <button
+            onClick={handleSyncPayment}
+            disabled={syncing}
+            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-neon-lime/10 hover:bg-neon-lime/20 border border-neon-lime/30 text-xs font-semibold text-neon-lime transition-colors cursor-pointer disabled:opacity-50"
+          >
+            <RefreshCw className={`w-4 h-4 ${syncing ? 'animate-spin' : ''}`} />
+            <span>{syncing ? 'Vérification...' : 'Synchroniser mon paiement'}</span>
+          </button>
+
           <a
             href="https://wa.me/22900000000?text=Hello%2C%20I%20would%20like%20to%20activate%20a%20Blipzy%20plan"
             target="_blank"
