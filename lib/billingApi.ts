@@ -147,7 +147,7 @@ export const billingApi = {
     if (!res.ok) {
       throw new Error(body?.message || "Erreur lors de l'activation de l'essai gratuit.");
     }
-    return body;
+    return body.data || body;
   },
 
   /**
@@ -180,7 +180,7 @@ export const billingApi = {
     if (!res.ok) {
       throw new Error(body?.message || 'Échec de l’initialisation du paiement SebPay.');
     }
-    return body;
+    return body.data || body;
   },
 
   /**
@@ -206,7 +206,7 @@ export const billingApi = {
     if (!res.ok) {
       throw new Error(body?.message || 'Erreur lors de la vérification du statut du paiement.');
     }
-    return body;
+    return body.data || body;
   },
 
   /**
@@ -232,7 +232,7 @@ export const billingApi = {
     if (!res.ok) {
       throw new Error(body?.message || 'Erreur lors de la synchronisation de votre dernier paiement.');
     }
-    return body;
+    return body.data || body;
   },
 
   /**
@@ -258,7 +258,7 @@ export const billingApi = {
     if (!res.ok) {
       throw new Error(body?.message || 'Erreur lors de la demande de changement de plan.');
     }
-    return body;
+    return body.data || body;
   },
 
   /**
@@ -283,6 +283,6 @@ export const billingApi = {
     if (!res.ok) {
       throw new Error(body?.message || 'Erreur lors de l’envoi de votre message.');
     }
-    return body;
+    return body.data || body;
   },
 };
