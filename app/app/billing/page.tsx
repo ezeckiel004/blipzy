@@ -20,6 +20,7 @@ import {
   ExternalLink,
   AlertCircle,
   RefreshCw,
+  Calendar,
 } from "lucide-react";
 import { useAuth } from "@/lib/AuthContext";
 import { useLanguage } from "@/lib/LanguageContext";
@@ -74,11 +75,15 @@ export default function BillingPage() {
   const currentPlanKey = (user?.plan?.toUpperCase() || "FREE") as "FREE" | "STARTER" | "PRO" | "BUSINESS";
   const activePlan = BLIPZY_PLANS[currentPlanKey] || BLIPZY_PLANS.FREE;
 
-  // Calcul des jours d'essai restants
+  // Calcul des jours d'essai restants et de l'abonnement
   const trialEndsDate = user?.trialEndsAt ? new Date(user.trialEndsAt) : null;
+  const subEndsDate = user?.subscriptionEndsAt ? new Date(user.subscriptionEndsAt) : null;
   const now = new Date();
   const trialDaysRemaining = trialEndsDate
     ? Math.max(0, Math.ceil((trialEndsDate.getTime() - now.getTime()) / (1000 * 60 * 60 * 24)))
+    : 0;
+  const subDaysRemaining = subEndsDate
+    ? Math.max(0, Math.ceil((subEndsDate.getTime() - now.getTime()) / (1000 * 60 * 60 * 24)))
     : 0;
 
   useEffect(() => {
@@ -224,6 +229,31 @@ export default function BillingPage() {
         </div>
       )}
 
+      {/* Banner Abonnement ou Essai Expiré */}
+      {user?.planStatus === "EXPIRED" && (
+        <div className="p-4 rounded-2xl bg-amber-500/10 border border-amber-500/30 text-[#F5F7FA] flex flex-col sm:flex-row items-center justify-between gap-4 shadow-lg animate-in fade-in">
+          <div className="flex items-center gap-3">
+            <div className="p-2.5 rounded-xl bg-amber-500/20 text-amber-400 font-bold shrink-0">
+              <AlertCircle className="w-6 h-6" />
+            </div>
+            <div>
+              <p className="font-heading font-bold text-sm sm:text-base text-amber-300">
+                Votre période d'essai ou abonnement est arrivé à échéance
+              </p>
+              <p className="text-xs text-[#94A3B8]">
+                Votre compte est actuellement sur le forfait Gratuit. Vos données et ressources existantes restent intactes, mais l'ajout de nouvelles ressources est limité aux quotas Gratuits.
+              </p>
+            </div>
+          </div>
+          <button
+            onClick={() => handleOpenPlanModal(BLIPZY_PLANS.STARTER)}
+            className="py-2 px-4 rounded-xl bg-amber-400 text-obsidian text-xs font-bold hover:bg-amber-300 transition-colors shrink-0 shadow-md cursor-pointer"
+          >
+            Souscrire un abonnement
+          </button>
+        </div>
+      )}
+
       {/* Header */}
       <div className="pb-6 border-b border-[#1B2535] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
@@ -270,14 +300,37 @@ export default function BillingPage() {
               <h2 className="font-heading font-bold text-2xl sm:text-3xl text-[#F5F7FA]">
                 {b.planPrefix} {activePlan.label}
               </h2>
-              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-neon-lime/10 text-neon-lime border border-neon-lime/20 text-xs font-semibold">
+              <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold ${
+                user?.planStatus === "TRIAL"
+                  ? "bg-purple-500/10 text-purple-300 border border-purple-500/30"
+                  : user?.planStatus === "EXPIRED"
+                  ? "bg-amber-500/10 text-amber-300 border border-amber-500/30"
+                  : "bg-neon-lime/10 text-neon-lime border border-neon-lime/20"
+              }`}>
                 <ShieldCheck className="w-3.5 h-3.5" />
-                {user?.planStatus === "TRIAL" ? "Essai 30j gratuit" : b.activeBadge}
+                {user?.planStatus === "TRIAL"
+                  ? "Essai 30j gratuit"
+                  : user?.planStatus === "EXPIRED"
+                  ? "Expiré (Forfait Gratuit)"
+                  : b.activeBadge}
               </span>
             </div>
             <p className="text-xs text-[#94A3B8] mt-1">
               {activePlan.description}
             </p>
+
+            {user?.planStatus === "ACTIVE" && subEndsDate && (
+              <div className="inline-flex items-center gap-2 mt-2 px-3 py-1.5 rounded-xl bg-neon-lime/10 border border-neon-lime/20 text-xs text-[#F5F7FA]">
+                <Calendar className="w-3.5 h-3.5 text-neon-lime shrink-0" />
+                <span>
+                  Abonnement actif jusqu'au{" "}
+                  <strong className="font-semibold text-neon-lime">
+                    {subEndsDate.toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" })}
+                  </strong>{" "}
+                  ({subDaysRemaining} jour{subDaysRemaining > 1 ? "s" : ""} restant{subDaysRemaining > 1 ? "s" : ""})
+                </span>
+              </div>
+            )}
           </div>
 
           <div className="text-left sm:text-right">
@@ -416,7 +469,7 @@ export default function BillingPage() {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 pt-2">
           {Object.values(BLIPZY_PLANS).map((plan) => {
             const isCurrent = plan.name === currentPlanKey;
-            const canStartTrial = !user?.hasUsedTrial && plan.name !== "FREE";
+            const canStartTrial = !user?.hasUsedTrial && plan.name !== "FREE" && user?.planStatus !== "ACTIVE";
 
             return (
               <div
