@@ -82,6 +82,753 @@ function formatFieldValue(val: any, fieldType: string, lang: string): string {
   return String(val);
 }
 
+function escapeHtml(str: any): string {
+  if (str === null || str === undefined) return "";
+  return String(str)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#039;");
+}
+
+function generatePrintableSheetHtml(
+  submissionsToPrint: { sub: any; index: number }[],
+  form: any,
+  fields: FormFieldDefinition[],
+  lang: string
+): string {
+  const isFr = lang === "fr";
+
+  const pagesHtml = submissionsToPrint
+    .map(({ sub, index }) => {
+      const subData = getSubData(sub);
+      const dateStr = sub?.createdAt
+        ? new Date(sub.createdAt).toLocaleString(isFr ? "fr-FR" : "en-US", {
+            weekday: "long",
+            day: "numeric",
+            month: "long",
+            year: "numeric",
+            hour: "2-digit",
+            minute: "2-digit",
+          })
+        : "-";
+
+      const durationSec =
+        sub?.durationSeconds ?? subData?._examMetrics?.durationSeconds ?? 0;
+      const tabSwitches =
+        sub?.tabSwitchCount ?? subData?._examMetrics?.tabSwitchCount ?? 0;
+      const isDisq = Boolean(
+        sub?.isDisqualified ?? subData?._examMetrics?.isDisqualified
+      );
+      const violationsList = Array.isArray(subData?._examMetrics?.violations)
+        ? subData._examMetrics.violations
+        : [];
+
+      let qCount = 0;
+
+      const questionsHtml = fields
+        .map((field) => {
+          if (field.type === "section") {
+            return `
+              <div class="section-divider">
+                <h3 class="section-title">${escapeHtml(field.label)}</h3>
+                ${
+                  field.placeholder
+                    ? `<p class="section-desc">${escapeHtml(field.placeholder)}</p>`
+                    : ""
+                }
+              </div>
+            `;
+          }
+
+          qCount++;
+          const val = subData[field.id];
+          const hasVal =
+            val !== undefined &&
+            val !== null &&
+            val !== "" &&
+            (!Array.isArray(val) || val.length > 0);
+
+          let answerContent = "";
+
+          if (!hasVal) {
+            answerContent = `<em class="empty-val">${
+              isFr ? "Aucune réponse fournie" : "No response provided"
+            }</em>`;
+          } else if (field.type === "rating") {
+            const ratingVal = Number(val || 0);
+            const stars = [1, 2, 3, 4, 5]
+              .map((s) => (s <= ratingVal ? "★" : "☆"))
+              .join(" ");
+            answerContent = `
+              <div class="rating-box">
+                <span class="stars">${stars}</span>
+                <span class="rating-num">${ratingVal} / 5</span>
+              </div>
+            `;
+          } else if (field.type === "opinion_scale") {
+            const score = Number(val || 0);
+            let tag = isFr ? "Passif" : "Passive";
+            let tagClass = "passive";
+            if (score >= 9) {
+              tag = isFr ? "Promoteur" : "Promoter";
+              tagClass = "promoter";
+            } else if (score < 7) {
+              tag = isFr ? "Détracteur" : "Detractor";
+              tagClass = "detractor";
+            }
+            answerContent = `
+              <div class="nps-box">
+                <span class="nps-score">${score} / 10</span>
+                <span class="nps-tag ${tagClass}">${tag}</span>
+              </div>
+            `;
+          } else if (field.type === "yes_no") {
+            const isYes = val === "Oui" || val === true || val === "Yes";
+            answerContent = `
+              <span class="badge ${isYes ? "badge-yes" : "badge-no"}">
+                ${isYes ? (isFr ? "OUI" : "YES") : (isFr ? "NON" : "NO")}
+              </span>
+            `;
+          } else if (field.type === "signature") {
+            if (typeof val === "string" && val.startsWith("data:image")) {
+              answerContent = `
+                <div class="sig-container">
+                  <img src="${val}" alt="Signature" class="sig-img" />
+                  <div class="sig-caption">${
+                    isFr ? "Signature électronique vérifiée" : "Verified digital signature"
+                  }</div>
+                </div>
+              `;
+            } else {
+              answerContent = `<div class="sig-text">${escapeHtml(val)}</div>`;
+            }
+          } else if (field.type === "checkbox" && Array.isArray(val)) {
+            answerContent = `
+              <div class="checkbox-list">
+                ${val
+                  .map(
+                    (item) => `
+                  <div class="checkbox-item">
+                    <span class="check-mark">✓</span>
+                    <span>${escapeHtml(item)}</span>
+                  </div>
+                `
+                  )
+                  .join("")}
+              </div>
+            `;
+          } else if (field.type === "radio" || field.type === "select") {
+            answerContent = `
+              <div class="choice-item">
+                <span class="radio-bullet">●</span>
+                <strong>${escapeHtml(val)}</strong>
+              </div>
+            `;
+          } else if (field.type === "email") {
+            answerContent = `<a href="mailto:${escapeHtml(val)}" class="link-item">${escapeHtml(
+              val
+            )}</a>`;
+          } else if (field.type === "phone") {
+            answerContent = `<a href="tel:${escapeHtml(val)}" class="link-item">${escapeHtml(
+              val
+            )}</a>`;
+          } else if (field.type === "url") {
+            const urlStr = String(val).startsWith("http")
+              ? String(val)
+              : `https://${val}`;
+            answerContent = `<a href="${escapeHtml(
+              urlStr
+            )}" target="_blank" class="link-item">${escapeHtml(val)}</a>`;
+          } else if (
+            field.type === "audio" ||
+            (typeof val === "object" && val?.type === "audio") ||
+            (typeof val === "string" &&
+              (val.includes(".webm") ||
+                val.includes(".mp3") ||
+                val.includes(".wav") ||
+                val.includes(".m4a") ||
+                val.includes(".ogg") ||
+                val.includes("forms/audio")))
+          ) {
+            const audioUrl = typeof val === "object" ? val.url : String(val);
+            const audioName = typeof val === "object" ? val.name : (isFr ? "Enregistrement vocal joint" : "Attached audio record");
+            answerContent = `
+              <div class="file-item audio-item">
+                <strong>🎤 ${escapeHtml(audioName)}</strong>
+                <div class="file-url">${escapeHtml(audioUrl)}</div>
+              </div>
+            `;
+          } else if (field.type === "file") {
+            answerContent = `
+              <div class="file-item">
+                <strong>📎 ${escapeHtml(val)}</strong>
+              </div>
+            `;
+          } else if (field.type === "textarea") {
+            answerContent = `<div class="text-answer-multiline">${escapeHtml(
+              val
+            )}</div>`;
+          } else {
+            answerContent = `<div class="text-answer">${escapeHtml(val)}</div>`;
+          }
+
+          return `
+            <div class="question-card">
+              <div class="question-header">
+                <div class="q-left">
+                  <span class="question-num">Question ${qCount}</span>
+                  <span class="question-label">${escapeHtml(field.label)}${
+            field.required ? ' <span class="required">*</span>' : ""
+          }</span>
+                </div>
+                <span class="question-type">${escapeHtml(field.type)}</span>
+              </div>
+              <div class="answer-box">
+                ${answerContent}
+              </div>
+            </div>
+          `;
+        })
+        .join("");
+
+      let examSectionHtml = "";
+      if (form?.isExamMode) {
+        examSectionHtml = `
+          <div class="exam-report ${isDisq ? "disqualified" : ""}">
+            <div class="exam-header">
+              <strong>🎓 ${
+                isFr
+                  ? "RAPPORT D'INTÉGRITÉ - SURVEILLANCE EXAMEN"
+                  : "EXAM PROCTORING REPORT"
+              }</strong>
+              <span class="exam-status-badge ${
+                isDisq ? "badge-disq" : tabSwitches > 0 ? "badge-warning" : "badge-clean"
+              }">
+                ${
+                  isDisq
+                    ? isFr
+                      ? "DISQUALIFIÉ (Violations excessives)"
+                      : "DISQUALIFIED"
+                    : tabSwitches > 0
+                    ? `${tabSwitches} ${isFr ? "sortie(s) d'écran" : "screen switch(es)"}`
+                    : isFr
+                    ? "100% INTÈGRE (0 sortie)"
+                    : "100% CLEAN"
+                }
+              </span>
+            </div>
+            <div class="exam-grid">
+              <div>
+                <span class="eg-label">${isFr ? "Durée de composition :" : "Duration:"}</span>
+                <strong>${
+                  durationSec
+                    ? `${Math.floor(durationSec / 60)} min ${durationSec % 60} sec`
+                    : "-"
+                }</strong>
+              </div>
+              <div>
+                <span class="eg-label">${isFr ? "Sorties d'écran détectées :" : "Screen switches:"}</span>
+                <strong>${tabSwitches} / ${form.maxViolations || 3} max</strong>
+              </div>
+              <div>
+                <span class="eg-label">${isFr ? "Anti-triche presse-papier :" : "Clipboard lock:"}</span>
+                <strong>${form.blockCopyPaste ? (isFr ? "Actif" : "Active") : (isFr ? "Désactivé" : "Disabled")}</strong>
+              </div>
+            </div>
+            ${
+              violationsList.length > 0
+                ? `
+              <div class="violations-box">
+                <div class="vb-title">${isFr ? "Journal des incidents horodatés :" : "Incident log:"}</div>
+                <ul class="vb-list">
+                  ${violationsList
+                    .map(
+                      (v: any) =>
+                        `<li><span>${escapeHtml(v.message || v.type)}</span> <em>${
+                          v.timestamp ? new Date(v.timestamp).toLocaleTimeString() : ""
+                        }</em></li>`
+                    )
+                    .join("")}
+                </ul>
+              </div>
+            `
+                : ""
+            }
+          </div>
+        `;
+      }
+
+      return `
+        <div class="print-page-wrapper">
+          <div class="doc-header">
+            <div class="doc-header-left">
+              <div class="doc-brand">BLIPZY FORMS • FICHE DE RÉPONSE</div>
+              <h1 class="doc-title">${escapeHtml(form?.title || "Formulaire")}</h1>
+              ${
+                form?.description
+                  ? `<p class="doc-desc">${escapeHtml(form.description)}</p>`
+                  : ""
+              }
+            </div>
+            <div class="doc-badge-sheet">
+              <strong>Réponse #${index + 1}</strong>
+              <div>${dateStr}</div>
+            </div>
+          </div>
+
+          <div class="meta-grid">
+            <div class="meta-col">
+              <span class="meta-label">Numéro</span>
+              <span class="meta-val">#${index + 1}</span>
+            </div>
+            <div class="meta-col">
+              <span class="meta-label">Date de soumission</span>
+              <span class="meta-val">${dateStr}</span>
+            </div>
+            <div class="meta-col">
+              <span class="meta-label">Adresse IP</span>
+              <span class="meta-val">${escapeHtml(sub?.ipAddress || "Anonyme")}</span>
+            </div>
+            <div class="meta-col">
+              <span class="meta-label">Identifiant (ID)</span>
+              <span class="meta-val">${escapeHtml(
+                sub?.id ? `${sub.id.slice(0, 10)}...` : "-"
+              )}</span>
+            </div>
+          </div>
+
+          ${examSectionHtml}
+
+          <div class="questions-section">
+            ${questionsHtml}
+          </div>
+
+          <div class="doc-footer">
+            <span>Fiche imprimée le ${new Date().toLocaleString(isFr ? "fr-FR" : "en-US")} via Blipzy Forms</span>
+            <span>Confidentiel</span>
+          </div>
+        </div>
+      `;
+    })
+    .join("");
+
+  return `<!DOCTYPE html>
+<html lang="${isFr ? "fr" : "en"}">
+<head>
+  <meta charset="utf-8">
+  <title>${escapeHtml(form?.title || "Formulaire")} - Fiche de réponse</title>
+  <style>
+    @page {
+      size: A4 portrait;
+      margin: 12mm 14mm 12mm 14mm;
+    }
+    *, *:before, *:after {
+      box-sizing: border-box;
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      color: #0f172a;
+      background: #ffffff;
+      margin: 0;
+      padding: 0;
+      font-size: 13px;
+      line-height: 1.5;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    .print-page-wrapper {
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 10px 0;
+      page-break-after: always;
+      break-after: page;
+    }
+    .print-page-wrapper:last-child {
+      page-break-after: auto;
+      break-after: auto;
+    }
+    .doc-header {
+      border-bottom: 2px solid #0f172a;
+      padding-bottom: 12px;
+      margin-bottom: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+    }
+    .doc-header-left {
+      flex: 1;
+    }
+    .doc-brand {
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      color: #0284c7;
+      margin-bottom: 4px;
+    }
+    .doc-title {
+      font-size: 20px;
+      font-weight: 800;
+      color: #0f172a;
+      margin: 0 0 4px 0;
+      line-height: 1.25;
+    }
+    .doc-desc {
+      font-size: 12px;
+      color: #64748b;
+      margin: 0;
+    }
+    .doc-badge-sheet {
+      text-align: right;
+      font-size: 11px;
+      color: #64748b;
+      font-family: monospace;
+      padding: 6px 12px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 6px;
+      white-space: nowrap;
+    }
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 10px 14px;
+      margin-bottom: 16px;
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+    .meta-col {
+      font-size: 11px;
+    }
+    .meta-label {
+      font-size: 9px;
+      text-transform: uppercase;
+      font-weight: 700;
+      color: #64748b;
+      letter-spacing: 0.5px;
+      margin-bottom: 2px;
+      display: block;
+    }
+    .meta-val {
+      font-weight: 600;
+      color: #0f172a;
+      font-size: 12px;
+      word-break: break-all;
+    }
+    .exam-report {
+      background: #f0fdf4;
+      border: 1px solid #86efac;
+      border-radius: 8px;
+      padding: 12px 14px;
+      margin-bottom: 16px;
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+    .exam-report.disqualified {
+      background: #fef2f2;
+      border-color: #fca5a5;
+    }
+    .exam-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      font-size: 12px;
+    }
+    .exam-status-badge {
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+    .badge-clean { background: #bbf7d0; color: #166534; }
+    .badge-warning { background: #fef08a; color: #854d0e; }
+    .badge-disq { background: #fecaca; color: #991b1b; }
+    .exam-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      font-size: 11px;
+      padding-top: 6px;
+      border-top: 1px dashed #cbd5e1;
+    }
+    .eg-label {
+      display: block;
+      color: #64748b;
+      font-size: 10px;
+    }
+    .violations-box {
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px dashed #cbd5e1;
+    }
+    .vb-title {
+      font-size: 10px;
+      font-weight: 700;
+      color: #991b1b;
+      margin-bottom: 4px;
+    }
+    .vb-list {
+      margin: 0;
+      padding-left: 18px;
+      font-size: 11px;
+      color: #475569;
+    }
+    .vb-list li {
+      margin-bottom: 2px;
+    }
+    .vb-list em {
+      color: #94a3b8;
+      font-size: 10px;
+      margin-left: 6px;
+    }
+    .section-divider {
+      background: #f1f5f9;
+      border-left: 4px solid #0284c7;
+      padding: 8px 12px;
+      margin: 18px 0 12px 0;
+      border-radius: 0 6px 6px 0;
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+    .section-title {
+      font-size: 13px;
+      font-weight: 800;
+      color: #0369a1;
+      margin: 0;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .section-desc {
+      font-size: 11px;
+      color: #64748b;
+      margin: 2px 0 0 0;
+    }
+    .question-card {
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 10px 14px;
+      margin-bottom: 10px;
+      background: #ffffff;
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+    .question-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      border-bottom: 1px solid #f1f5f9;
+      padding-bottom: 5px;
+      margin-bottom: 6px;
+      gap: 10px;
+    }
+    .q-left {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+      flex: 1;
+    }
+    .question-num {
+      background: #e2e8f0;
+      color: #334155;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-family: monospace;
+      flex-shrink: 0;
+    }
+    .question-label {
+      font-size: 13px;
+      font-weight: 700;
+      color: #0f172a;
+    }
+    .required {
+      color: #ef4444;
+      font-weight: 700;
+    }
+    .question-type {
+      font-size: 9px;
+      text-transform: uppercase;
+      color: #94a3b8;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      padding: 1px 5px;
+      border-radius: 3px;
+      font-family: monospace;
+      flex-shrink: 0;
+    }
+    .answer-box {
+      padding-top: 4px;
+      font-size: 13px;
+      color: #1e293b;
+    }
+    .empty-val {
+      color: #94a3b8;
+      font-style: italic;
+      font-size: 12px;
+    }
+    .text-answer {
+      font-weight: 500;
+      color: #0f172a;
+    }
+    .text-answer-multiline {
+      white-space: pre-wrap;
+      font-family: inherit;
+      line-height: 1.5;
+      background: #f8fafc;
+      padding: 8px 12px;
+      border-radius: 6px;
+      border: 1px solid #e2e8f0;
+      font-size: 12px;
+      color: #0f172a;
+    }
+    .rating-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .stars {
+      color: #f59e0b;
+      font-size: 16px;
+      letter-spacing: 2px;
+    }
+    .rating-num {
+      font-weight: 700;
+      color: #d97706;
+      font-size: 12px;
+    }
+    .nps-box {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .nps-score {
+      font-size: 13px;
+      font-weight: 800;
+      color: #0f172a;
+    }
+    .nps-tag {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 4px;
+      text-transform: uppercase;
+    }
+    .nps-tag.promoter { background: #dcfce7; color: #15803d; }
+    .nps-tag.passive { background: #fef3c7; color: #b45309; }
+    .nps-tag.detractor { background: #fee2e2; color: #b91c1c; }
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-weight: 700;
+      font-size: 11px;
+    }
+    .badge-yes { background: #dcfce7; color: #166534; border: 1px solid #bbf7d0; }
+    .badge-no { background: #fee2e2; color: #991b1b; border: 1px solid #fecaca; }
+    .sig-container {
+      background: #fafafa;
+      border: 1px dashed #cbd5e1;
+      padding: 8px;
+      border-radius: 6px;
+      display: inline-block;
+      max-width: 320px;
+    }
+    .sig-img {
+      max-height: 80px;
+      max-width: 100%;
+      object-fit: contain;
+      display: block;
+      margin: 0 auto;
+    }
+    .sig-caption {
+      font-size: 9px;
+      color: #64748b;
+      text-align: center;
+      margin-top: 4px;
+      font-family: monospace;
+    }
+    .sig-text {
+      font-family: monospace;
+      font-size: 12px;
+      color: #0f172a;
+    }
+    .checkbox-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .checkbox-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: #0f172a;
+    }
+    .check-mark {
+      color: #16a34a;
+      font-weight: 800;
+    }
+    .choice-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+    }
+    .radio-bullet {
+      color: #0284c7;
+      font-size: 10px;
+    }
+    .link-item {
+      color: #0284c7;
+      text-decoration: underline;
+      font-size: 12px;
+    }
+    .file-item {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      padding: 6px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+    }
+    .audio-item {
+      border-left: 3px solid #e11d48;
+    }
+    .file-url {
+      font-size: 10px;
+      color: #64748b;
+      word-break: break-all;
+      margin-top: 2px;
+    }
+    .doc-footer {
+      margin-top: 24px;
+      padding-top: 10px;
+      border-top: 1px solid #e2e8f0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 10px;
+      color: #94a3b8;
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+  </style>
+</head>
+<body>
+  ${pagesHtml}
+</body>
+</html>`;
+}
+
 export default function FormResponsesPage() {
   const params = useParams();
   const rawId = params?.id as string | string[] | undefined;
@@ -359,6 +1106,80 @@ export default function FormResponsesPage() {
     setTimeout(() => setCopiedJson(false), 2000);
   };
 
+  const handlePrintSubmission = (sub: any, index: number) => {
+    if (!sub) return;
+    const printHtml = generatePrintableSheetHtml(
+      [{ sub, index }],
+      form,
+      fields,
+      language
+    );
+
+    const iframe = document.createElement("iframe");
+    iframe.style.position = "fixed";
+    iframe.style.right = "0";
+    iframe.style.bottom = "0";
+    iframe.style.width = "0";
+    iframe.style.height = "0";
+    iframe.style.border = "0";
+    document.body.appendChild(iframe);
+
+    const doc = iframe.contentWindow?.document || iframe.contentDocument;
+    if (!doc) return;
+
+    doc.open();
+    doc.write(printHtml);
+    doc.close();
+
+    setTimeout(() => {
+      try {
+        iframe.contentWindow?.focus();
+        iframe.contentWindow?.print();
+      } catch (err) {
+        console.error("Print error:", err);
+      } finally {
+        setTimeout(() => {
+          iframe.remove();
+        }, 1500);
+      }
+    }, 400);
+  };
+
+  const handlePrintAllSubmissions = () => {
+    if (filteredSubmissions.length === 0) return;
+    const items = filteredSubmissions.map((sub, index) => ({ sub, index }));
+    const printHtml = generatePrintableSheetHtml(items, form, fields, language);
+
+    const iframe = document.createElement("iframe");
+    iframe.style.position = "fixed";
+    iframe.style.right = "0";
+    iframe.style.bottom = "0";
+    iframe.style.width = "0";
+    iframe.style.height = "0";
+    iframe.style.border = "0";
+    document.body.appendChild(iframe);
+
+    const doc = iframe.contentWindow?.document || iframe.contentDocument;
+    if (!doc) return;
+
+    doc.open();
+    doc.write(printHtml);
+    doc.close();
+
+    setTimeout(() => {
+      try {
+        iframe.contentWindow?.focus();
+        iframe.contentWindow?.print();
+      } catch (err) {
+        console.error("Print error:", err);
+      } finally {
+        setTimeout(() => {
+          iframe.remove();
+        }, 1500);
+      }
+    }, 500);
+  };
+
   if (loading) {
     return (
       <div className="p-20 text-center space-y-3">
@@ -466,6 +1287,16 @@ export default function FormResponsesPage() {
               <span>{language === "fr" ? "Formulaire public" : "Public form"}</span>
             </Link>
           )}
+
+          <button
+            onClick={handlePrintAllSubmissions}
+            disabled={filteredSubmissions.length === 0}
+            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[#111827] hover:bg-[#151C2B] border border-[#263247] text-xs font-semibold text-[#F5F7FA] transition-colors disabled:opacity-50"
+            title={language === "fr" ? "Imprimer toutes les fiches de réponses filtrées" : "Print all filtered response sheets"}
+          >
+            <Printer className="w-3.5 h-3.5 text-signal-cyan" />
+            <span>{language === "fr" ? "Imprimer les fiches" : "Print sheets"}</span>
+          </button>
 
           <button
             onClick={handleExportCSV}
@@ -722,17 +1553,31 @@ export default function FormResponsesPage() {
                       </td>
 
                       <td className="py-3.5 px-4 text-center whitespace-nowrap">
-                        <button
-                          type="button"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            setSelectedSubmissionIndex(idx);
-                          }}
-                          className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#151C2B] group-hover:bg-neon-lime group-hover:text-obsidian border border-[#263247] text-[11px] font-semibold text-[#F5F7FA] transition-all"
-                        >
-                          <Eye className="w-3.5 h-3.5" />
-                          <span>{language === "fr" ? "Détails" : "Details"}</span>
-                        </button>
+                        <div className="inline-flex items-center gap-1.5">
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setSelectedSubmissionIndex(idx);
+                            }}
+                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#151C2B] hover:bg-neon-lime hover:text-obsidian border border-[#263247] text-[11px] font-semibold text-[#F5F7FA] transition-all"
+                          >
+                            <Eye className="w-3.5 h-3.5" />
+                            <span>{language === "fr" ? "Détails" : "Details"}</span>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              handlePrintSubmission(sub, idx);
+                            }}
+                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#151C2B] hover:bg-signal-cyan hover:text-obsidian border border-[#263247] text-[11px] font-semibold text-[#94A3B8] hover:text-obsidian transition-all"
+                            title={language === "fr" ? "Imprimer la fiche organisée de cette réponse" : "Print this response sheet"}
+                          >
+                            <Printer className="w-3.5 h-3.5" />
+                            <span className="hidden xl:inline">{language === "fr" ? "Imprimer" : "Print"}</span>
+                          </button>
+                        </div>
                       </td>
                     </tr>
                   );
@@ -851,11 +1696,21 @@ export default function FormResponsesPage() {
                 </div>
 
                 <button
-                  onClick={() => window.print()}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#151C2B] hover:bg-[#1B2535] border border-[#263247] text-[#94A3B8] hover:text-[#F5F7FA] transition-colors"
+                  onClick={() =>
+                    handlePrintSubmission(
+                      selectedSubmission,
+                      selectedSubmissionIndex !== null ? selectedSubmissionIndex : 0
+                    )
+                  }
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-neon-lime/10 hover:bg-neon-lime text-neon-lime hover:text-obsidian border border-neon-lime/30 text-xs font-semibold transition-colors shadow-sm"
+                  title={
+                    language === "fr"
+                      ? "Imprimer la fiche organisée selon les questions"
+                      : "Print sheet organized by questions"
+                  }
                 >
                   <Printer className="w-3.5 h-3.5" />
-                  <span>{language === "fr" ? "Imprimer" : "Print"}</span>
+                  <span>{language === "fr" ? "Imprimer la fiche" : "Print sheet"}</span>
                 </button>
               </div>
 
@@ -1253,6 +2108,22 @@ export default function FormResponsesPage() {
           </div>
         </div>
       )}
+      {/* Print styles fallback */}
+      <style jsx global>{`
+        @media print {
+          body, html {
+            background: #ffffff !important;
+            color: #0f172a !important;
+          }
+          aside,
+          header,
+          nav,
+          .no-print,
+          button {
+            display: none !important;
+          }
+        }
+      `}</style>
     </div>
   );
 }
