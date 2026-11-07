@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import {
   Zap,
   ArrowRight,
@@ -132,15 +133,13 @@ export function Hero() {
                     <div>
                       {/* Dashboard Mini Logo */}
                       <div className="flex items-center gap-1.5 mb-5 px-1">
-                        <svg className="w-5 h-5" viewBox="0 0 44 32" fill="none">
-                          <path
-                            d="M 2 16 L 9 16 L 13 8 L 17 25 L 22 4 L 27 27 L 31 11 L 35 16 L 42 16"
-                            stroke="#45B8F5"
-                            strokeWidth="3.5"
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                          />
-                        </svg>
+                        <Image
+                          src="/blipzy-icon-trimmed.png"
+                          alt="Blipzy"
+                          width={20}
+                          height={20}
+                          className="w-5 h-5 object-contain drop-shadow-[0_0_8px_rgba(69,184,245,0.6)]"
+                        />
                         <span className="text-xs font-heading font-extrabold text-white tracking-tight">
                           blipzy
                         </span>

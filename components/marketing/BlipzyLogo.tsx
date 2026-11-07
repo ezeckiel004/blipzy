@@ -2,80 +2,108 @@
 
 import React from "react";
 import Link from "next/link";
+import Image from "next/image";
 
 interface BlipzyLogoProps {
   className?: string;
-  size?: "sm" | "md" | "lg";
+  size?: "sm" | "md" | "lg" | "xl";
+  variant?: "full" | "icon" | "combo";
   href?: string;
   withLink?: boolean;
+  priority?: boolean;
 }
 
 export function BlipzyLogo({
   className = "",
   size = "md",
+  variant = "full",
   href = "/",
   withLink = true,
+  priority = true,
 }: BlipzyLogoProps) {
+  // Real full horizontal logo (aspect ratio ~ 2.96:1)
+  const fullSizes = {
+    sm: { width: 95, height: 32, classImg: "h-7 w-auto" },
+    md: { width: 118, height: 40, classImg: "h-9 w-auto" },
+    lg: { width: 148, height: 50, classImg: "h-11 w-auto" },
+    xl: { width: 184, height: 62, classImg: "h-14 w-auto" },
+  };
+
+  // Real standalone icon emblem (aspect ratio ~ 1:1)
   const iconSizes = {
-    sm: "w-7 h-7",
-    md: "w-9 h-9",
-    lg: "w-11 h-11",
+    sm: { width: 28, height: 28, classImg: "w-7 h-7" },
+    md: { width: 36, height: 36, classImg: "w-9 h-9" },
+    lg: { width: 44, height: 44, classImg: "w-11 h-11" },
+    xl: { width: 56, height: 56, classImg: "w-14 h-14" },
   };
 
   const textSizes = {
     sm: "text-lg",
     md: "text-2xl",
     lg: "text-3xl",
+    xl: "text-4xl",
   };
 
-  const content = (
-    <div className={`inline-flex items-center gap-2.5 group select-none ${className}`}>
-      {/* Signal Pulse Wave Icon */}
-      <div className={`relative flex items-center justify-center ${iconSizes[size]}`}>
-        <svg
-          viewBox="0 0 44 32"
-          fill="none"
-          xmlns="http://www.w3.org/2000/svg"
-          className="w-full h-full drop-shadow-[0_0_12px_rgba(69,184,245,0.7)]"
-        >
-          <defs>
-            <linearGradient id="blipzyWaveGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-              <stop offset="0%" stopColor="#2563EB" />
-              <stop offset="50%" stopColor="#45B8F5" />
-              <stop offset="100%" stopColor="#60A5FA" />
-            </linearGradient>
-            <filter id="blipzyWaveGlow" x1="-20%" y1="-20%" width="140%" height="140%">
-              <feGaussianBlur stdDeviation="1.5" result="blur" />
-              <feMerge>
-                <feMergeNode in="blur" />
-                <feMergeNode in="SourceGraphic" />
-              </feMerge>
-            </filter>
-          </defs>
-          {/* Signal wave: flat -> up -> plunge -> giant peak -> valley -> peak -> flat */}
-          <path
-            d="M 2 16 L 9 16 L 13 8 L 17 25 L 22 4 L 27 27 L 31 11 L 35 16 L 42 16"
-            stroke="url(#blipzyWaveGrad)"
-            strokeWidth="3.2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            filter="url(#blipzyWaveGlow)"
-          />
-        </svg>
-      </div>
+  let content: React.ReactNode;
 
-      {/* Brand Text: blipzy */}
-      <span
-        className={`font-heading font-extrabold tracking-tight text-white dark:text-white [html.light_&]:text-[#071426] transition-colors duration-200 ${textSizes[size]}`}
-      >
-        blipzy
-      </span>
-    </div>
-  );
+  if (variant === "icon") {
+    const s = iconSizes[size];
+    content = (
+      <div className={`inline-flex items-center group select-none ${className}`}>
+        <Image
+          src="/blipzy-icon-trimmed.png"
+          alt="Blipzy Icon"
+          width={s.width}
+          height={s.height}
+          className={`${s.classImg} object-contain transition-transform duration-200 group-hover:scale-105 drop-shadow-[0_0_12px_rgba(69,184,245,0.4)]`}
+          priority={priority}
+        />
+      </div>
+    );
+  } else if (variant === "combo") {
+    const s = iconSizes[size];
+    content = (
+      <div className={`inline-flex items-center gap-2.5 group select-none ${className}`}>
+        <div className="relative flex items-center justify-center p-1 rounded-xl bg-[#2563EB]/10 [html.light_&]:bg-blue-50 border border-[#2563EB]/25 [html.light_&]:border-blue-200 transition-transform duration-200 group-hover:scale-105">
+          <Image
+            src="/blipzy-icon-trimmed.png"
+            alt="Blipzy Icon"
+            width={s.width}
+            height={s.height}
+            className={`${s.classImg} object-contain drop-shadow-[0_0_10px_rgba(69,184,245,0.5)]`}
+            priority={priority}
+          />
+        </div>
+        <div className="flex items-baseline gap-1">
+          <span
+            className={`font-heading font-extrabold tracking-tight text-white [html.light_&]:text-[#071426] transition-colors duration-200 ${textSizes[size]}`}
+          >
+            blipzy
+          </span>
+          <span className="w-1.5 h-1.5 rounded-full bg-[#45B8F5] inline-block shadow-[0_0_6px_#45B8F5]" />
+        </div>
+      </div>
+    );
+  } else {
+    // variant === "full" (Default: Real official Blipzy logo from public/blipzy-logo.png)
+    const s = fullSizes[size];
+    content = (
+      <div className={`inline-flex items-center group select-none ${className}`}>
+        <Image
+          src="/blipzy-logo-trimmed.png"
+          alt="Blipzy Logo"
+          width={s.width}
+          height={s.height}
+          className={`${s.classImg} object-contain transition-transform duration-200 group-hover:scale-[1.02] drop-shadow-[0_0_14px_rgba(69,184,245,0.35)]`}
+          priority={priority}
+        />
+      </div>
+    );
+  }
 
   if (withLink) {
     return (
-      <Link href={href} className="inline-flex items-center focus:outline-none">
+      <Link href={href} className="inline-flex items-center focus:outline-none" aria-label="Blipzy Home">
         {content}
       </Link>
     );
