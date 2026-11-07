@@ -4,48 +4,51 @@
 @custom-variant light (&:where(.light, .light *));
 
 @theme {
-  --font-heading: var(--font-heading), "Sora", sans-serif;
+  --font-heading: var(--font-heading), "Plus Jakarta Sans", sans-serif;
   --font-sans: var(--font-sans), "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
 
-  /* Color System */
-  --color-obsidian: #030712;
-  --color-deep-graphite: #07090F;
-  --color-graphite: #0B1222;
-  --color-elevated-navy: #111B30;
+  /* Color System — Official Identity */
+  --color-midnight-navy: #071426;
+  --color-electric-blue: #2563EB;
+  --color-signal-cyan: #45B8F5;
+  --color-pure-white: #FFFFFF;
 
-  /* Identité de marque : Neon Electric Blue & Cyan */
-  --color-neon-blue: #0066FF;
-  --color-neon-cyan: #00D2FF;
-  --color-neon-lime: #0066FF;
-  --color-lime-hover: #0052CC;
-  --color-signal-cyan: #00D2FF;
-  --gradient-signal: linear-gradient(135deg, #0066FF 0%, #00D2FF 100%);
+  --color-obsidian: #071426;
+  --color-deep-graphite: #050E1B;
+  --color-graphite: #0B1C33;
+  --color-elevated-navy: #0F2544;
+
+  /* Identité de marque : Electric Blue & Signal Cyan */
+  --color-neon-blue: #2563EB;
+  --color-neon-cyan: #45B8F5;
+  --color-neon-lime: #2563EB;
+  --color-lime-hover: #1D4ED8;
+  --gradient-signal: linear-gradient(135deg, #2563EB 0%, #45B8F5 100%);
 
   /* Typography Colors */
-  --color-soft-white: #F8FAFC;
+  --color-soft-white: #FFFFFF;
   --color-slate-subtle: #94A3B8;
   --color-muted-slate: #64748B;
 
   /* Borders */
-  --color-border-default: #1E293B;
-  --color-border-subtle: #0F172A;
-  --color-border-strong: #334155;
+  --color-border-default: #1E3A5F;
+  --color-border-subtle: #0F2544;
+  --color-border-strong: #254D7A;
 
   /* Couleurs sémantiques */
   --color-emerald-accent: #10B981;
   --color-amber-accent: #F59E0B;
   --color-red-accent: #EF4444;
-  --color-violet-accent: #8B5CF6;
 }
 
 :root {
-  --background: #030712;
-  --foreground: #F8FAFC;
-  --workspace-accent: #0066FF;
-  --workspace-accent-hover: #0052CC;
-  --bg-page: #030712;
-  --bg-surface: #0B1222;
-  --bg-surface-card: rgba(11, 18, 34, 0.75);
+  --background: #071426;
+  --foreground: #FFFFFF;
+  --workspace-accent: #2563EB;
+  --workspace-accent-hover: #1D4ED8;
+  --bg-page: #071426;
+  --bg-surface: #0B1C33;
+  --bg-surface-card: rgba(11, 28, 51, 0.75);
   --border-card: rgba(255, 255, 255, 0.1);
   --text-main: #FFFFFF;
   --text-sub: #94A3B8;
@@ -54,14 +57,14 @@
 html.light,
 html.light :root {
   --background: #F8FAFC;
-  --foreground: #0F172A;
-  --workspace-accent: #0066FF;
-  --workspace-accent-hover: #0052CC;
+  --foreground: #071426;
+  --workspace-accent: #2563EB;
+  --workspace-accent-hover: #1D4ED8;
   --bg-page: #F8FAFC;
   --bg-surface: #FFFFFF;
   --bg-surface-card: #FFFFFF;
   --border-card: #E2E8F0;
-  --text-main: #0F172A;
+  --text-main: #071426;
   --text-sub: #475569;
 }
 
