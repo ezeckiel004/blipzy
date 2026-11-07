@@ -158,6 +158,8 @@ html.light .bg-\[\#030712\],
 html.light .bg-\[\#07090F\],
 html.light .bg-\[\#080B12\],
 html.light .bg-\[\#090D16\],
+html.light .bg-\[\#05070D\],
+html.light .bg-\[\#030611\],
 html.light .bg-obsidian {
   background-color: #F8FAFC !important;
 }
@@ -169,6 +171,10 @@ html.light .bg-\[\#0B1222\],
 html.light .bg-\[\#0B0E17\],
 html.light .bg-\[\#0E1322\],
 html.light .bg-\[\#0B1528\],
+html.light .bg-\[\#070D1B\],
+html.light .bg-\[\#081020\],
+html.light .bg-\[\#091224\],
+html.light .bg-\[\#0A1224\],
 html.light .bg-\[\#111827\],
 html.light .bg-\[\#111A2E\] {
   background-color: #FFFFFF !important;
@@ -178,8 +184,10 @@ html.light .bg-\[\#111A2E\] {
 html.light .bg-\[\#0A0D16\]\/95,
 html.light .bg-\[\#0D121F\]\/80,
 html.light .bg-\[\#030712\]\/90,
-html.light .bg-\[\#030712\]\/80 {
-  background-color: rgba(255, 255, 255, 0.92) !important;
+html.light .bg-\[\#030712\]\/80,
+html.light .bg-\[\#070D1B\]\/80,
+html.light .bg-\[\#081020\]\/80 {
+  background-color: rgba(255, 255, 255, 0.95) !important;
 }
 
 /* Translucent dark glass cards in Light Mode */
@@ -210,6 +218,10 @@ html.light .border-\[\#3B4C68\] {
 }
 
 /* Typography in Light Mode */
+html.light h1:not(.keep-white),
+html.light h2:not(.keep-white),
+html.light h3:not(.keep-white),
+html.light h4:not(.keep-white),
 html.light .text-\[\#F8FAFC\],
 html.light .text-\[\#F5F7FA\],
 html.light .text-soft-white {
