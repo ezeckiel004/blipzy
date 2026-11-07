@@ -9,9 +9,9 @@ import { MotionGrid } from "@/components/ui/MotionGrid";
 
 export default function Home() {
   return (
-    <div className="relative min-h-screen flex flex-col bg-[#080B12] text-[#F5F7FA]">
-      {/* Motion Lamp: fixé sur le background indépendamment des contenus */}
-      <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden">
+    <div className="relative min-h-screen flex flex-col bg-[#07090F] text-[#F8FAFC]">
+      {/* Background Motion Grid */}
+      <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden opacity-50">
         <MotionGrid />
       </div>
 

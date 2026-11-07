@@ -1,252 +1,254 @@
 "use client";
 
 import React, { useState } from "react";
-import { MotionReveal } from "@/components/ui/MotionReveal";
+import Link from "next/link";
 import {
   Link2,
   QrCode,
   FileUp,
-  FormInput,
+  FileSpreadsheet,
   ArrowRight,
+  ShieldCheck,
+  Zap,
+  Lock,
+  Smartphone,
+  Eye,
+  AlertCircle,
+  Clock,
+  Sparkles,
 } from "lucide-react";
 import { useLanguage } from "@/lib/LanguageContext";
 
 export function FeaturesPillars() {
-  const { t } = useLanguage();
-  const [hoveredCard, setHoveredCard] = useState<number | null>(null);
-  const fp = t.featuresPillars;
+  const { language } = useLanguage();
+  const isFr = language === "fr";
 
   return (
-    <section id="features" className="py-20 sm:py-28 bg-[#0D1320] border-t border-[#1B2535]">
+    <section id="features" className="py-20 sm:py-28 bg-[#07090F] border-t border-white/5 text-[#F8FAFC]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Section Header with Scroll Reveal */}
-        <MotionReveal direction="up" duration={0.7}>
-          <div className="max-w-3xl mb-14 text-left">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-md bg-[#111827] border border-[#263247] text-neon-lime text-[11px] font-semibold uppercase tracking-widest mb-4">
-              {fp.badge}
-            </div>
-            <h2 className="text-3xl sm:text-5xl font-heading font-bold tracking-tight text-[#F5F7FA] leading-tight">
-              {fp.title} <br />
-              <span className="text-[#64748B]">{fp.titleHighlight}</span>
-            </h2>
-            <p className="mt-3 text-base sm:text-lg text-[#94A3B8] font-normal">
-              {fp.subtitle}
-            </p>
+        {/* Section Header */}
+        <div className="max-w-3xl mb-14 sm:mb-18 text-left">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/[0.04] border border-white/10 text-xs font-mono uppercase tracking-wider text-neon-lime mb-4">
+            <span>{isFr ? "Architecture modulaire 4-en-1" : "Modular 4-in-1 Stack"}</span>
           </div>
-        </MotionReveal>
+          <h2 className="text-3xl sm:text-5xl font-heading font-extrabold tracking-tight text-[#F8FAFC] leading-tight">
+            {isFr ? (
+              <>
+                Quatre piliers essentiels. <br />
+                <span className="text-[#64748B]">Zéro abonnement redondant.</span>
+              </>
+            ) : (
+              <>
+                Four vital capabilities. <br />
+                <span className="text-[#64748B]">Zero bloated software stack.</span>
+              </>
+            )}
+          </h2>
+          <p className="mt-4 text-base sm:text-lg text-[#94A3B8] leading-relaxed">
+            {isFr
+              ? "Plutôt que de payer Bitly, Linktree, WeTransfer et Google Forms séparément, Blipzy rassemble vos outils de partage quotidiens dans un espace de travail unifié."
+              : "Instead of paying separately for Bitly, Linktree, file transfer services and forms, Blipzy brings your essential online workflow under one fast roof."}
+          </p>
+        </div>
 
-        {/* 4 Pillars Grid with Staggered Scroll Reveals */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-8">
-          {/* Card 1: Short Links */}
-          <MotionReveal delay={0.1} direction="up">
-            <div
-              onMouseEnter={() => setHoveredCard(1)}
-              onMouseLeave={() => setHoveredCard(null)}
-              className={`group relative bg-[#111827] rounded-3xl p-8 border transition-all duration-300 flex flex-col justify-between h-full ${
-                hoveredCard === 1
-                  ? "border-neon-lime/50 -translate-y-2 shadow-[0_15px_30px_rgba(0,0,0,0.5)]"
-                  : "border-[#263247] hover:border-[#344158]"
-              }`}
-            >
-              <div>
-                <div className="w-12 h-12 rounded-2xl bg-[#0D1320] border border-[#263247] flex items-center justify-center text-neon-lime mb-6 group-hover:scale-110 group-hover:border-neon-lime/40 transition-all duration-300">
+        {/* Asymmetric Modern Bento Grid */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          {/* BENTO 1: Raccourcisseur d'URL (Large 7 Cols) */}
+          <div className="lg:col-span-7 bg-[#0B0E17] rounded-3xl p-6 sm:p-8 border border-white/10 hover:border-white/20 transition-all flex flex-col justify-between group shadow-xl">
+            <div>
+              <div className="flex items-center justify-between mb-5">
+                <div className="w-11 h-11 rounded-2xl bg-neon-lime/10 border border-neon-lime/20 flex items-center justify-center text-neon-lime">
                   <Link2 className="w-5 h-5 stroke-[2.2]" />
                 </div>
-                <span className="text-xs font-semibold uppercase tracking-wider text-[#94A3B8]">
-                  {fp.card1Badge}
-                </span>
-                <h3 className="text-2xl font-heading font-bold text-[#F5F7FA] mt-1 mb-3">
-                  {fp.card1Title}
-                </h3>
-                <p className="text-sm text-[#94A3B8] leading-relaxed mb-6">
-                  {fp.card1Desc}
-                </p>
-
-                {/* Visual preview box */}
-                <div className="bg-[#0D1320] rounded-2xl p-4 border border-[#1B2535] space-y-2 group-hover:border-[#263247] transition-colors">
-                  <div className="flex items-center justify-between text-xs">
-                    <span className="text-[#64748B] font-mono truncate max-w-[200px]">https://docs.google.com/forms/d/e/1FAIpQL...</span>
-                    <span className="text-[#EF4444] text-[11px] font-semibold">{fp.card1LongUrl}</span>
-                  </div>
-                  <div className="flex items-center justify-between text-xs bg-[#111827] p-2.5 rounded-xl border border-[#263247]">
-                    <span className="text-[#F5F7FA] font-mono font-semibold">blipzy.com/promo-launch</span>
-                    <span className="px-2 py-0.5 rounded-full bg-[#22C55E]/10 border border-[#22C55E]/20 text-[#22C55E] text-[10px] font-semibold">
-                      {fp.card1Ready}
-                    </span>
-                  </div>
-                </div>
-              </div>
-
-              <div className="mt-8 pt-4 border-t border-[#1B2535] flex items-center justify-between">
-                <span className="text-xs text-[#64748B]">
-                  {fp.card1Footer}
-                </span>
-                <span className="inline-flex items-center text-xs font-semibold text-[#F5F7FA] group-hover:text-neon-lime transition-colors">
-                  {fp.learnMore} <ArrowRight className="w-3.5 h-3.5 ml-1 transition-transform group-hover:translate-x-1.5" />
+                <span className="text-xs font-mono uppercase tracking-wider px-3 py-1 rounded-full bg-white/[0.03] border border-white/10 text-[#94A3B8]">
+                  {isFr ? "Redirection < 200ms" : "< 200ms Redirection"}
                 </span>
               </div>
-            </div>
-          </MotionReveal>
 
-          {/* Card 2: Dynamic QR Codes */}
-          <MotionReveal delay={0.2} direction="up">
-            <div
-              onMouseEnter={() => setHoveredCard(2)}
-              onMouseLeave={() => setHoveredCard(null)}
-              className={`group relative bg-[#111827] rounded-3xl p-8 border transition-all duration-300 flex flex-col justify-between h-full ${
-                hoveredCard === 2
-                  ? "border-neon-lime/50 -translate-y-2 shadow-[0_15px_30px_rgba(0,0,0,0.5)]"
-                  : "border-[#263247] hover:border-[#344158]"
-              }`}
-            >
-              <div>
-                <div className="w-12 h-12 rounded-2xl bg-[#0D1320] border border-[#263247] flex items-center justify-center text-neon-lime mb-6 group-hover:scale-110 group-hover:border-neon-lime/40 transition-all duration-300">
-                  <QrCode className="w-5 h-5 stroke-[2.2]" />
+              <h3 className="text-2xl font-heading font-bold text-[#F8FAFC] mb-3">
+                {isFr ? "Liens courts de marque & suivi analytique" : "Branded Short URLs & Tracking"}
+              </h3>
+              <p className="text-sm text-[#94A3B8] leading-relaxed mb-6">
+                {isFr
+                  ? "Sur WhatsApp, Instagram et SMS, un lien long et suspect fait chuter vos clics de plus de 30%. Créez des liens courts nets et professionnels (ex: blipzy.com/votre-offre) avec détection de pays, appareil et source."
+                  : "On mobile and chat apps, messy long URLs kill trust. Generate clean branded links with precise breakdown by operating system, referral platform and geolocations."}
+              </p>
+
+              {/* Visual Demo Card */}
+              <div className="rounded-2xl bg-[#080B12] p-4 border border-white/5 space-y-3 font-mono text-xs">
+                <div className="flex items-center justify-between text-[#64748B]">
+                  <span className="truncate max-w-[240px]">docs.google.com/forms/d/e/1FAIpQLSc...</span>
+                  <span className="text-rose-400 font-semibold">{isFr ? "Lien brut illisible" : "Messy raw link"}</span>
                 </div>
-                <span className="text-xs font-semibold uppercase tracking-wider text-[#94A3B8]">
-                  {fp.card2Badge}
-                </span>
-                <h3 className="text-2xl font-heading font-bold text-[#F5F7FA] mt-1 mb-3">
-                  {fp.card2Title}
-                </h3>
-                <p className="text-sm text-[#94A3B8] leading-relaxed mb-6">
-                  {fp.card2Desc}
-                </p>
-
-                {/* Visual preview box */}
-                <div className="bg-[#0D1320] rounded-2xl p-4 border border-[#1B2535] flex items-center gap-4 group-hover:border-[#263247] transition-colors">
-                  <div className="w-14 h-14 bg-[#111827] border border-[#263247] rounded-xl p-1.5 flex flex-col justify-between shrink-0 group-hover:scale-105 transition-transform">
-                    <div className="flex justify-between">
-                      <div className="w-3 h-3 bg-neon-lime" />
-                      <div className="w-3 h-3 bg-neon-lime" />
-                    </div>
-                    <div className="flex justify-between">
-                      <div className="w-3 h-3 bg-neon-lime" />
-                      <div className="w-1.5 h-1.5 bg-[#F5F7FA]" />
-                    </div>
-                  </div>
-                  <div className="text-xs space-y-1">
-                    <p className="font-semibold text-[#F5F7FA]">{fp.card2DemoName}</p>
-                    <p className="text-[#64748B] font-mono">blipzy.com/menu-midi</p>
-                    <p className="text-[#22C55E] text-[11px] font-medium">
-                      {fp.card2DemoSub}
-                    </p>
-                  </div>
-                </div>
-              </div>
-
-              <div className="mt-8 pt-4 border-t border-[#1B2535] flex items-center justify-between">
-                <span className="text-xs text-[#64748B]">
-                  {fp.card2Footer}
-                </span>
-                <span className="inline-flex items-center text-xs font-semibold text-[#F5F7FA] group-hover:text-neon-lime transition-colors">
-                  {fp.learnMore} <ArrowRight className="w-3.5 h-3.5 ml-1 transition-transform group-hover:translate-x-1.5" />
-                </span>
-              </div>
-            </div>
-          </MotionReveal>
-
-          {/* Card 3: File Sharing */}
-          <MotionReveal delay={0.15} direction="up">
-            <div
-              onMouseEnter={() => setHoveredCard(3)}
-              onMouseLeave={() => setHoveredCard(null)}
-              className={`group relative bg-[#111827] rounded-3xl p-8 border transition-all duration-300 flex flex-col justify-between h-full ${
-                hoveredCard === 3
-                  ? "border-neon-lime/50 -translate-y-2 shadow-[0_15px_30px_rgba(0,0,0,0.5)]"
-                  : "border-[#263247] hover:border-[#344158]"
-              }`}
-            >
-              <div>
-                <div className="w-12 h-12 rounded-2xl bg-[#0D1320] border border-[#263247] flex items-center justify-center text-neon-lime mb-6 group-hover:scale-110 group-hover:border-neon-lime/40 transition-all duration-300">
-                  <FileUp className="w-5 h-5 stroke-[2.2]" />
-                </div>
-                <span className="text-xs font-semibold uppercase tracking-wider text-[#94A3B8]">
-                  {fp.card3Badge}
-                </span>
-                <h3 className="text-2xl font-heading font-bold text-[#F5F7FA] mt-1 mb-3">
-                  {fp.card3Title}
-                </h3>
-                <p className="text-sm text-[#94A3B8] leading-relaxed mb-6">
-                  {fp.card3Desc}
-                </p>
-
-                {/* Visual preview box */}
-                <div className="bg-[#0D1320] rounded-2xl p-4 border border-[#1B2535] flex items-center justify-between text-xs group-hover:border-[#263247] transition-colors">
-                  <div className="flex items-center gap-3">
-                    <div className="w-9 h-9 rounded-lg bg-[#111827] border border-[#263247] text-neon-lime flex items-center justify-center font-bold">
-                      PDF
-                    </div>
-                    <div>
-                      <p className="font-semibold text-[#F5F7FA]">{fp.card3DemoName}</p>
-                      <p className="text-[#64748B]">{fp.card3DemoSub}</p>
-                    </div>
-                  </div>
-                  <span className="px-2.5 py-1 rounded-full bg-[#172033] border border-[#263247] font-medium text-[#94A3B8]">
-                    {fp.card3Protected}
+                <div className="flex items-center justify-between bg-white/[0.04] p-3 rounded-xl border border-neon-lime/30 text-neon-lime">
+                  <span className="font-bold">blipzy.com/catalogue-promo</span>
+                  <span className="text-[11px] px-2 py-0.5 rounded-full bg-neon-lime/10 border border-neon-lime/20 font-semibold">
+                    {isFr ? "Prêt à partager" : "Ready to share"}
                   </span>
                 </div>
               </div>
+            </div>
 
-              <div className="mt-8 pt-4 border-t border-[#1B2535] flex items-center justify-between">
-                <span className="text-xs text-[#64748B]">
-                  {fp.card3Footer}
+            <div className="mt-8 pt-4 border-t border-white/5 flex items-center justify-between text-xs">
+              <span className="text-[#64748B]">
+                {isFr ? "Protection par mot de passe & ciblage UTM" : "Password lock & UTM parameters"}
+              </span>
+              <Link
+                href="/features"
+                className="font-semibold text-[#F8FAFC] group-hover:text-neon-lime transition-colors inline-flex items-center gap-1"
+              >
+                <span>{isFr ? "Détails" : "Details"}</span>
+                <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-1" />
+              </Link>
+            </div>
+          </div>
+
+          {/* BENTO 2: QR Codes Dynamiques (5 Cols) */}
+          <div className="lg:col-span-5 bg-[#0B0E17] rounded-3xl p-6 sm:p-8 border border-white/10 hover:border-white/20 transition-all flex flex-col justify-between group shadow-xl">
+            <div>
+              <div className="flex items-center justify-between mb-5">
+                <div className="w-11 h-11 rounded-2xl bg-signal-cyan/10 border border-signal-cyan/20 flex items-center justify-center text-signal-cyan">
+                  <QrCode className="w-5 h-5 stroke-[2.2]" />
+                </div>
+                <span className="text-xs font-mono uppercase tracking-wider px-3 py-1 rounded-full bg-white/[0.03] border border-white/10 text-signal-cyan">
+                  {isFr ? "Modifiable à vie" : "Always Editable"}
                 </span>
-                <span className="inline-flex items-center text-xs font-semibold text-[#F5F7FA] group-hover:text-neon-lime transition-colors">
-                  {fp.learnMore} <ArrowRight className="w-3.5 h-3.5 ml-1 transition-transform group-hover:translate-x-1.5" />
+              </div>
+
+              <h3 className="text-2xl font-heading font-bold text-[#F8FAFC] mb-3">
+                {isFr ? "QR Codes Dynamiques pour le terrain" : "Dynamic Physical QR Codes"}
+              </h3>
+              <p className="text-sm text-[#94A3B8] leading-relaxed mb-6">
+                {isFr
+                  ? "Imprimez vos cartes de visite, affiches d'événements ou chevalets de table en toute confiance. Vous pouvez modifier la destination en ligne sans jamais réimprimer."
+                  : "Print once on physical tables, menus, badges or store packaging. Update the destination URL remotely at any moment without reprinting."}
+              </p>
+
+              <div className="rounded-2xl bg-[#080B12] p-4 border border-white/5 flex items-center gap-4">
+                <div className="w-12 h-12 rounded-xl bg-signal-cyan/20 border border-signal-cyan/30 flex items-center justify-center font-mono font-bold text-signal-cyan text-sm shrink-0">
+                  QR
+                </div>
+                <div className="text-xs space-y-1">
+                  <p className="font-semibold text-[#F8FAFC]">{isFr ? "Menu Table #04 Restaurant" : "Table #04 Menu"}</p>
+                  <p className="text-[#64748B] font-mono">blipzy.com/menu-terroir</p>
+                  <p className="text-emerald-400 text-[11px] font-medium">✓ {isFr ? "Mis à jour à distance" : "Remotely updated"}</p>
+                </div>
+              </div>
+            </div>
+
+            <div className="mt-8 pt-4 border-t border-white/5 flex items-center justify-between text-xs">
+              <span className="text-[#64748B]">
+                {isFr ? "Export Vectoriel SVG & HD" : "Vector SVG & High-Res PNG"}
+              </span>
+              <Link
+                href="/features"
+                className="font-semibold text-[#F8FAFC] group-hover:text-signal-cyan transition-colors inline-flex items-center gap-1"
+              >
+                <span>{isFr ? "Détails" : "Details"}</span>
+                <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-1" />
+              </Link>
+            </div>
+          </div>
+
+          {/* BENTO 3: Partage de Fichiers Pro (5 Cols) */}
+          <div className="lg:col-span-5 bg-[#0B0E17] rounded-3xl p-6 sm:p-8 border border-white/10 hover:border-white/20 transition-all flex flex-col justify-between group shadow-xl">
+            <div>
+              <div className="flex items-center justify-between mb-5">
+                <div className="w-11 h-11 rounded-2xl bg-purple-500/10 border border-purple-500/20 flex items-center justify-center text-purple-400">
+                  <FileUp className="w-5 h-5 stroke-[2.2]" />
+                </div>
+                <span className="text-xs font-mono uppercase tracking-wider px-3 py-1 rounded-full bg-white/[0.03] border border-white/10 text-purple-400">
+                  {isFr ? "Jusqu'à 2 Go" : "Up to 2 GB"}
+                </span>
+              </div>
+
+              <h3 className="text-2xl font-heading font-bold text-[#F8FAFC] mb-3">
+                {isFr ? "Fichiers & Catalogues sans compression" : "Lossless Document & File Sharing"}
+              </h3>
+              <p className="text-sm text-[#94A3B8] leading-relaxed mb-6">
+                {isFr
+                  ? "Envoyez des brochures PDF, présentations ou vidéos sans les détériorer par la compression WhatsApp. Page de téléchargement épurée et sans publicité."
+                  : "Deliver high-resolution PDF lookbooks, video masters or contracts without messaging compression or unwanted ads."}
+              </p>
+
+              <div className="rounded-2xl bg-[#080B12] p-4 border border-white/5 flex items-center justify-between text-xs">
+                <div className="flex items-center gap-3">
+                  <div className="w-9 h-9 rounded-lg bg-purple-500/10 text-purple-400 font-bold flex items-center justify-center font-mono">
+                    PDF
+                  </div>
+                  <div>
+                    <p className="font-semibold text-[#F8FAFC]">Brochure_Entreprise.pdf</p>
+                    <p className="text-[#64748B]">18.4 Mo • Cloudflare R2</p>
+                  </div>
+                </div>
+                <span className="px-2 py-0.5 rounded-full bg-white/[0.05] text-[#94A3B8] text-[11px]">
+                  {isFr ? "Protégé" : "Protected"}
                 </span>
               </div>
             </div>
-          </MotionReveal>
 
-          {/* Card 4: Online Forms */}
-          <MotionReveal delay={0.25} direction="up">
-            <div
-              onMouseEnter={() => setHoveredCard(4)}
-              onMouseLeave={() => setHoveredCard(null)}
-              className={`group relative bg-[#111827] rounded-3xl p-8 border transition-all duration-300 flex flex-col justify-between h-full ${
-                hoveredCard === 4
-                  ? "border-neon-lime/50 -translate-y-2 shadow-[0_15px_30px_rgba(0,0,0,0.5)]"
-                  : "border-[#263247] hover:border-[#344158]"
-              }`}
-            >
-              <div>
-                <div className="w-12 h-12 rounded-2xl bg-[#0D1320] border border-[#263247] flex items-center justify-center text-neon-lime mb-6 group-hover:scale-110 group-hover:border-neon-lime/40 transition-all duration-300">
-                  <FormInput className="w-5 h-5 stroke-[2.2]" />
+            <div className="mt-8 pt-4 border-t border-white/5 flex items-center justify-between text-xs">
+              <span className="text-[#64748B]">
+                {isFr ? "Auto-nettoyage & mot de passe" : "Auto-cleanup & Password"}
+              </span>
+              <Link
+                href="/features"
+                className="font-semibold text-[#F8FAFC] group-hover:text-purple-400 transition-colors inline-flex items-center gap-1"
+              >
+                <span>{isFr ? "Détails" : "Details"}</span>
+                <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-1" />
+              </Link>
+            </div>
+          </div>
+
+          {/* BENTO 4: Formulaires & Mode Examen (Large 7 Cols) */}
+          <div className="lg:col-span-7 bg-[#0B0E17] rounded-3xl p-6 sm:p-8 border border-white/10 hover:border-white/20 transition-all flex flex-col justify-between group shadow-xl">
+            <div>
+              <div className="flex items-center justify-between mb-5">
+                <div className="w-11 h-11 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-400">
+                  <FileSpreadsheet className="w-5 h-5 stroke-[2.2]" />
                 </div>
-                <span className="text-xs font-semibold uppercase tracking-wider text-[#94A3B8]">
-                  {fp.card4Badge}
+                <span className="text-xs font-mono uppercase tracking-wider px-3 py-1 rounded-full bg-rose-500/10 border border-rose-500/20 text-rose-400">
+                  {isFr ? "Mode Examen Certifié" : "Anti-Cheat Certified"}
                 </span>
-                <h3 className="text-2xl font-heading font-bold text-[#F5F7FA] mt-1 mb-3">
-                  {fp.card4Title}
-                </h3>
-                <p className="text-sm text-[#94A3B8] leading-relaxed mb-6">
-                  {fp.card4Desc}
-                </p>
-
-                {/* Visual preview box */}
-                <div className="bg-[#0D1320] rounded-2xl p-4 border border-[#1B2535] space-y-2 text-xs group-hover:border-[#263247] transition-colors">
-                  <div className="flex items-center justify-between bg-[#111827] p-2.5 rounded-xl border border-[#263247]">
-                    <span className="font-medium text-[#F5F7FA]">{fp.card4DemoField1}</span>
-                    <span className="text-[#64748B]">{fp.card4DemoType1}</span>
-                  </div>
-                  <div className="flex items-center justify-between bg-[#111827] p-2.5 rounded-xl border border-[#263247]">
-                    <span className="font-medium text-[#F5F7FA]">{fp.card4DemoField2}</span>
-                    <span className="text-[#64748B] font-mono">+229 / +225...</span>
-                  </div>
-                </div>
               </div>
 
-              <div className="mt-8 pt-4 border-t border-[#1B2535] flex items-center justify-between">
-                <span className="text-xs text-[#64748B]">
-                  {fp.card4Footer}
-                </span>
-                <span className="inline-flex items-center text-xs font-semibold text-[#F5F7FA] group-hover:text-neon-lime transition-colors">
-                  {fp.learnMore} <ArrowRight className="w-3.5 h-3.5 ml-1 transition-transform group-hover:translate-x-1.5" />
-                </span>
+              <h3 className="text-2xl font-heading font-bold text-[#F8FAFC] mb-3">
+                {isFr ? "Formulaires sans code & Surveillance anti-triche" : "Smart Forms & Anti-Cheat Examination"}
+              </h3>
+              <p className="text-sm text-[#94A3B8] leading-relaxed mb-6">
+                {isFr
+                  ? "Créez des formulaires de commande, sondages ou tests d'évaluation. Activez le Mode Examen pour surveiller les sorties d'écran des candidats, bloquer le copier-coller et exporter les réponses propres en Excel."
+                  : "Build registration questionnaires, WhatsApp order forms or certified online tests with screen monitoring, tab-switch penalties and instant Excel/CSV export."}
+              </p>
+
+              <div className="rounded-2xl bg-[#080B12] p-4 border border-white/5 space-y-2 text-xs">
+                <div className="flex items-center justify-between text-[#CBD5E1]">
+                  <span className="font-semibold">{isFr ? "Test de recrutement & compétences" : "Skill Assessment Form"}</span>
+                  <span className="text-rose-400 font-mono text-[11px] font-semibold">
+                    {isFr ? "3 alertes avant exclusion" : "3 alerts max"}
+                  </span>
+                </div>
+                <div className="p-2.5 rounded-xl bg-white/[0.03] border border-white/5 flex items-center justify-between text-[#64748B]">
+                  <span>{isFr ? "Copier / Coller" : "Copy / Paste"}</span>
+                  <span className="text-rose-400 font-semibold">{isFr ? "Verrouillé" : "Locked"}</span>
+                </div>
               </div>
             </div>
-          </MotionReveal>
+
+            <div className="mt-8 pt-4 border-t border-white/5 flex items-center justify-between text-xs">
+              <span className="text-[#64748B]">
+                {isFr ? "Export CSV instantané & impressions fiches" : "Instant CSV export & printable response sheets"}
+              </span>
+              <Link
+                href="/features"
+                className="font-semibold text-[#F8FAFC] group-hover:text-emerald-400 transition-colors inline-flex items-center gap-1"
+              >
+                <span>{isFr ? "Détails" : "Details"}</span>
+                <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-1" />
+              </Link>
+            </div>
+          </div>
         </div>
       </div>
     </section>
