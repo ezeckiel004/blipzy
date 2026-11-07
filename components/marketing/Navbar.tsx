@@ -445,10 +445,10 @@ export function Navbar() {
             </Link>
           )}
 
-          {/* GET STARTED Primary CTA Button */}
+          {/* GET STARTED Primary CTA Button (hidden on mobile, placed inside offcanvas drawer on mobile) */}
           <Link
             href="https://blipzy-ecru.vercel.app/register"
-            className="inline-flex items-center gap-2 px-4 sm:px-5 py-2.5 rounded-full bg-gradient-to-r from-[#2563EB] to-[#45B8F5] hover:from-[#1D4ED8] hover:to-[#38BDF8] text-white text-xs sm:text-sm font-semibold shadow-[0_0_20px_rgba(37,99,235,0.4)] hover:shadow-[0_0_28px_rgba(37,99,235,0.65)] transition-all duration-200 active:scale-95"
+            className="hidden md:inline-flex items-center gap-2 px-4 sm:px-5 py-2.5 rounded-full bg-gradient-to-r from-[#2563EB] to-[#45B8F5] hover:from-[#1D4ED8] hover:to-[#38BDF8] text-white text-xs sm:text-sm font-semibold shadow-[0_0_20px_rgba(37,99,235,0.4)] hover:shadow-[0_0_28px_rgba(37,99,235,0.65)] transition-all duration-200 active:scale-95"
           >
             <span>{isFr ? "Commencer" : "Get Started"}</span>
             <ArrowRight className="w-3.5 h-3.5" />
@@ -559,20 +559,34 @@ export function Navbar() {
 
                 <div className="flex items-center gap-2">
                   <Link
-                    href="/login"
+                    href={isUserLoggedIn ? "/app/dashboard" : "/login"}
                     onClick={() => setMobileMenuOpen(false)}
                     className="text-xs font-medium text-[#94A3B8] [html.light_&]:text-[#475569] px-3 py-1.5"
                   >
-                    {isFr ? "Connexion" : "Login"}
+                    {isUserLoggedIn ? (isFr ? "Tableau de bord" : "Dashboard") : (isFr ? "Connexion" : "Login")}
                   </Link>
-                  <Link
-                    href="/register"
-                    onClick={() => setMobileMenuOpen(false)}
-                    className="text-xs font-semibold text-white px-3.5 py-1.5 rounded-full bg-[#2563EB]"
-                  >
-                    {isFr ? "S'inscrire" : "Sign up"}
-                  </Link>
+                  {!isUserLoggedIn && (
+                    <Link
+                      href="/register"
+                      onClick={() => setMobileMenuOpen(false)}
+                      className="text-xs font-semibold text-white px-3.5 py-1.5 rounded-full bg-white/10 [html.light_&]:bg-slate-200 [html.light_&]:text-[#071426]"
+                    >
+                      {isFr ? "S'inscrire" : "Sign up"}
+                    </Link>
+                  )}
                 </div>
+              </div>
+
+              {/* Mobile Offcanvas Get Started Primary CTA Button */}
+              <div className="pt-3">
+                <Link
+                  href="https://blipzy-ecru.vercel.app/register"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="w-full flex items-center justify-center gap-2 py-3 px-5 rounded-full bg-gradient-to-r from-[#2563EB] to-[#45B8F5] text-white text-sm font-semibold shadow-[0_0_20px_rgba(37,99,235,0.4)] transition-all"
+                >
+                  <span>{isFr ? "Commencer gratuitement" : "Get Started"}</span>
+                  <ArrowRight className="w-4 h-4" />
+                </Link>
               </div>
             </div>
           </motion.div>
