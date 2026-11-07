@@ -142,12 +142,12 @@ export function PricingSection() {
   ];
 
   return (
-    <section id="pricing" className="py-20 sm:py-28 bg-[#07090F] border-t border-white/5 text-[#F8FAFC]">
+    <section id="pricing" className="py-20 sm:py-28 relative">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Section Header */}
         <div className="text-center max-w-3xl mx-auto mb-16">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-neon-lime/10 border border-neon-lime/30 text-neon-lime text-xs font-mono uppercase tracking-wider mb-4">
-            <Sparkles className="w-3.5 h-3.5" />
+          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#0066FF]/10 [html.light_&]:bg-blue-50 border border-[#0066FF]/30 [html.light_&]:border-blue-200 text-[#38BDF8] [html.light_&]:text-[#0284C7] text-xs font-semibold mb-4">
+            <Sparkles className="w-3.5 h-3.5 text-[#00D2FF]" />
             <span>
               {isFr
                 ? "30 jours d'essai gratuit sur tous les plans payants"
@@ -155,10 +155,10 @@ export function PricingSection() {
             </span>
           </div>
 
-          <h2 className="text-3xl sm:text-5xl font-heading font-extrabold tracking-tight text-[#F8FAFC] leading-tight">
+          <h2 className="text-3xl sm:text-5xl font-heading font-extrabold tracking-tight text-white [html.light_&]:text-[#0F172A] leading-tight">
             {isFr ? "Des tarifs clairs et accessibles." : "Transparent, predictable pricing."}
           </h2>
-          <p className="mt-4 text-base sm:text-lg text-[#94A3B8]">
+          <p className="mt-4 text-base sm:text-lg text-[#94A3B8] [html.light_&]:text-[#475569]">
             {isFr
               ? "Testez librement sans risque pendant 30 jours. Payez par Mobile Money (MTN, Moov, Wave, Orange) ou Carte Bancaire."
               : "Try any paid plan for 30 days without risk. Pay seamlessly via Mobile Money or Bank Card."}
@@ -168,32 +168,31 @@ export function PricingSection() {
         {/* Pricing Cards Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
           {plans.map((plan) => {
-            const isSelected = hoveredPlan === plan.id;
             return (
               <div
                 key={plan.id}
                 onMouseEnter={() => setHoveredPlan(plan.id)}
-                className={`relative rounded-3xl p-6 sm:p-7 flex flex-col justify-between transition-all duration-200 ${
+                className={`relative rounded-3xl p-6 sm:p-7 flex flex-col justify-between transition-all duration-300 ${
                   plan.popular
-                    ? "bg-[#0E1322] border-2 border-neon-lime shadow-[0_0_40px_rgba(199,255,0,0.12)] scale-[1.02]"
-                    : "bg-[#0B0E17] border border-white/10 hover:border-white/20"
+                    ? "bg-[#091224] [html.light_&]:bg-white border-2 border-[#0066FF] shadow-[0_0_40px_rgba(0,102,255,0.25)] [html.light_&]:shadow-xl scale-[1.02]"
+                    : "bg-[#070D1B]/80 [html.light_&]:bg-white border border-white/10 [html.light_&]:border-slate-200 [html.light_&]:shadow-sm hover:border-white/20"
                 }`}
               >
                 {plan.popular && (
-                  <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 px-3.5 py-1 rounded-full bg-neon-lime text-obsidian text-[11px] font-heading font-extrabold uppercase tracking-wider shadow-md">
+                  <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 px-4 py-1 rounded-full bg-gradient-to-r from-[#0066FF] to-[#00D2FF] text-white text-[11px] font-heading font-extrabold uppercase tracking-wider shadow-lg">
                     {plan.badge}
                   </div>
                 )}
 
                 <div>
                   <div className="flex items-center justify-between mb-4">
-                    <h3 className="text-xl font-heading font-bold text-[#F8FAFC]">
+                    <h3 className="text-xl font-heading font-bold text-white [html.light_&]:text-[#0F172A]">
                       {plan.name}
                     </h3>
                   </div>
 
                   <div className="mb-4">
-                    <span className="text-3xl sm:text-4xl font-heading font-extrabold text-[#F8FAFC]">
+                    <span className="text-3xl sm:text-4xl font-heading font-extrabold text-white [html.light_&]:text-[#0F172A]">
                       {plan.price}
                     </span>
                     <span className="text-xs text-[#64748B] block mt-1">
@@ -201,15 +200,15 @@ export function PricingSection() {
                     </span>
                   </div>
 
-                  <p className="text-xs text-[#94A3B8] mb-6 leading-relaxed min-h-[36px]">
+                  <p className="text-xs text-[#94A3B8] [html.light_&]:text-[#64748B] mb-6 leading-relaxed min-h-[36px]">
                     {plan.tagline}
                   </p>
 
-                  <div className="space-y-3 pt-5 border-t border-white/5 text-xs">
+                  <div className="space-y-3 pt-5 border-t border-white/5 [html.light_&]:border-slate-100 text-xs">
                     {plan.features.map((feat) => (
                       <div key={feat} className="flex items-start gap-2.5">
-                        <Check className="w-4 h-4 text-neon-lime shrink-0 mt-0.5" />
-                        <span className="text-[#CBD5E1]">{feat}</span>
+                        <Check className="w-4 h-4 text-[#00D2FF] [html.light_&]:text-[#0066FF] shrink-0 mt-0.5" />
+                        <span className="text-[#CBD5E1] [html.light_&]:text-slate-700">{feat}</span>
                       </div>
                     ))}
                   </div>
@@ -220,8 +219,8 @@ export function PricingSection() {
                     href={plan.href}
                     className={`w-full py-3 px-4 rounded-xl text-xs font-bold text-center transition-all inline-flex items-center justify-center gap-1.5 cursor-pointer shadow-sm active:scale-[0.98] ${
                       plan.popular
-                        ? "bg-neon-lime text-obsidian hover:bg-lime-hover shadow-neon-lime/10"
-                        : "bg-white/[0.05] border border-white/10 text-[#F8FAFC] hover:bg-white/[0.1]"
+                        ? "bg-gradient-to-r from-[#0066FF] to-[#00D2FF] hover:from-[#0055DD] hover:to-[#00B8E6] text-white shadow-[0_0_20px_rgba(0,102,255,0.4)]"
+                        : "bg-white/[0.05] [html.light_&]:bg-slate-100 border border-white/10 [html.light_&]:border-slate-200 text-white [html.light_&]:text-[#0F172A] hover:bg-white/[0.1] [html.light_&:hover]:bg-slate-200"
                     }`}
                   >
                     <span>{plan.cta}</span>
@@ -234,15 +233,15 @@ export function PricingSection() {
         </div>
 
         {/* Security / Reassurance Guarantee */}
-        <div className="mt-14 p-6 rounded-2xl bg-white/[0.02] border border-white/5 max-w-3xl mx-auto flex flex-col sm:flex-row items-center gap-4 text-center sm:text-left">
-          <div className="w-12 h-12 rounded-xl bg-neon-lime/10 border border-neon-lime/20 flex items-center justify-center text-neon-lime shrink-0">
+        <div className="mt-14 p-6 rounded-2xl bg-white/[0.02] [html.light_&]:bg-white border border-white/10 [html.light_&]:border-slate-200 [html.light_&]:shadow-sm max-w-3xl mx-auto flex flex-col sm:flex-row items-center gap-4 text-center sm:text-left">
+          <div className="w-12 h-12 rounded-xl bg-[#0066FF]/15 border border-[#0066FF]/30 flex items-center justify-center text-[#38BDF8] shrink-0">
             <ShieldCheck className="w-6 h-6" />
           </div>
           <div className="space-y-1">
-            <h4 className="text-sm font-heading font-bold text-[#F8FAFC]">
+            <h4 className="text-sm font-heading font-bold text-white [html.light_&]:text-[#0F172A]">
               {isFr ? "Garantie 30 jours sans risque" : "30-day Risk-Free Guarantee"}
             </h4>
-            <p className="text-xs text-[#94A3B8] leading-relaxed">
+            <p className="text-xs text-[#94A3B8] [html.light_&]:text-[#64748B] leading-relaxed">
               {isFr
                 ? "Activez votre période d'essai gratuit sur n'importe quel forfait payant. Si Blipzy ne répond pas à vos attentes, vous pouvez repasser sur le forfait Gratuit sans aucun prélèvement imprévu."
                 : "Start any paid plan with 30 days free. If Blipzy is not the right fit, simply downgrade to Free with one click."}

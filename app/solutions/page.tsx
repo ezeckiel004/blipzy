@@ -4,6 +4,7 @@ import React from "react";
 import Link from "next/link";
 import { Navbar } from "@/components/marketing/Navbar";
 import { Footer } from "@/components/marketing/Footer";
+import { NeonWavesBackground } from "@/components/marketing/NeonWavesBackground";
 import {
   ShoppingBag,
   UtensilsCrossed,
@@ -11,8 +12,7 @@ import {
   GraduationCap,
   ArrowRight,
   CheckCircle2,
-  Clock,
-  ShieldAlert,
+  Zap,
 } from "lucide-react";
 import { useLanguage } from "@/lib/LanguageContext";
 
@@ -124,17 +124,20 @@ function SolutionsPageContent() {
   ];
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#07090F] text-[#F8FAFC]">
+    <div className="relative min-h-screen flex flex-col bg-transparent text-white [html.light_&]:text-[#0F172A]">
+      <NeonWavesBackground />
+
       <Navbar />
 
       <main className="flex-1 py-16 sm:py-24">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           {/* Header */}
           <div className="text-center max-w-3xl mx-auto mb-16 sm:mb-20">
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/[0.04] border border-white/10 text-xs font-mono uppercase tracking-wider text-neon-lime mb-4">
+            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#0066FF]/10 [html.light_&]:bg-blue-50 border border-[#0066FF]/30 [html.light_&]:border-blue-200 text-xs font-semibold text-[#38BDF8] [html.light_&]:text-[#0284C7] mb-4">
+              <Zap className="w-3.5 h-3.5 text-[#00D2FF]" />
               <span>{isFr ? "Cas d'usage concrets" : "Tailored Business Solutions"}</span>
             </div>
-            <h1 className="text-4xl sm:text-6xl font-heading font-extrabold tracking-tight text-[#F8FAFC] leading-tight">
+            <h1 className="text-4xl sm:text-6xl font-heading font-extrabold tracking-tight text-white [html.light_&]:text-[#0F172A] leading-tight">
               {isFr ? (
                 <>
                   Conçu pour le terrain, <br />
@@ -147,7 +150,7 @@ function SolutionsPageContent() {
                 </>
               )}
             </h1>
-            <p className="mt-4 text-base sm:text-lg text-[#94A3B8]">
+            <p className="mt-4 text-base sm:text-lg text-[#94A3B8] [html.light_&]:text-[#475569]">
               {isFr
                 ? "Découvrez comment Blipzy résout les blocages réels des entrepreneurs, commerçants, restaurateurs et formateurs au quotidien."
                 : "Explore how Blipzy streamlines daily operations for restaurants, online merchants, agencies and educators."}
@@ -161,23 +164,23 @@ function SolutionsPageContent() {
               return (
                 <div
                   key={item.id}
-                  className="rounded-3xl bg-[#0B0E17] border border-white/10 hover:border-white/20 p-6 sm:p-10 transition-all shadow-xl"
+                  className="rounded-3xl bg-[#070D1B]/80 [html.light_&]:bg-white border border-white/10 [html.light_&]:border-slate-200 [html.light_&]:shadow-sm hover:border-[#0066FF]/50 p-6 sm:p-10 transition-all shadow-xl"
                 >
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-white/5 pb-6 mb-6">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-white/5 [html.light_&]:border-slate-200 pb-6 mb-6">
                     <div className="flex items-center gap-3.5">
-                      <div className="w-12 h-12 rounded-2xl bg-white/[0.04] border border-white/10 flex items-center justify-center text-neon-lime">
+                      <div className="w-12 h-12 rounded-2xl bg-[#0066FF]/15 border border-[#0066FF]/30 flex items-center justify-center text-[#38BDF8]">
                         <Icon className="w-6 h-6 stroke-[2]" />
                       </div>
                       <div>
                         <span className="text-xs font-mono uppercase tracking-wider text-[#64748B] block">
                           {item.badge}
                         </span>
-                        <h2 className="text-xl sm:text-2xl font-heading font-bold text-[#F8FAFC]">
+                        <h2 className="text-xl sm:text-2xl font-heading font-bold text-white [html.light_&]:text-[#0F172A]">
                           {item.title}
                         </h2>
                       </div>
                     </div>
-                    <span className="inline-flex items-center px-3 py-1 rounded-full bg-emerald-500/10 text-emerald-400 font-mono text-xs font-semibold self-start sm:self-auto border border-emerald-500/20">
+                    <span className="inline-flex items-center px-3 py-1 rounded-full bg-emerald-500/10 text-emerald-400 [html.light_&]:text-emerald-700 font-mono text-xs font-semibold self-start sm:self-auto border border-emerald-500/20">
                       {item.stats}
                     </span>
                   </div>
@@ -185,38 +188,38 @@ function SolutionsPageContent() {
                   {/* Problem & Solution Comparison */}
                   <div className="grid grid-cols-1 md:grid-cols-12 gap-6">
                     {/* The Problem */}
-                    <div className="md:col-span-5 p-5 rounded-2xl bg-rose-500/[0.04] border border-rose-500/15 space-y-2">
-                      <span className="text-xs font-mono uppercase tracking-wider text-rose-400 font-bold block">
+                    <div className="md:col-span-5 p-5 rounded-2xl bg-rose-500/[0.04] [html.light_&]:bg-rose-50/60 border border-rose-500/15 [html.light_&]:border-rose-200 space-y-2">
+                      <span className="text-xs font-mono uppercase tracking-wider text-rose-400 [html.light_&]:text-rose-600 font-bold block">
                         {isFr ? "Le problème récurrent :" : "The daily frustration:"}
                       </span>
-                      <p className="text-xs sm:text-sm text-[#CBD5E1] leading-relaxed">
+                      <p className="text-xs sm:text-sm text-[#CBD5E1] [html.light_&]:text-slate-700 leading-relaxed">
                         {item.problem}
                       </p>
                     </div>
 
                     {/* How Blipzy solves it */}
                     <div className="md:col-span-7 space-y-3">
-                      <span className="text-xs font-mono uppercase tracking-wider text-neon-lime font-bold block">
+                      <span className="text-xs font-mono uppercase tracking-wider text-[#38BDF8] [html.light_&]:text-[#0066FF] font-bold block">
                         {isFr ? "Comment Blipzy simplifie tout :" : "How Blipzy solves it:"}
                       </span>
-                      <ul className="space-y-2 text-xs sm:text-sm text-[#94A3B8]">
+                      <ul className="space-y-2 text-xs sm:text-sm text-[#94A3B8] [html.light_&]:text-[#64748B]">
                         {item.solutionPoints.map((pt, i) => (
                           <li key={i} className="flex items-start gap-2.5">
-                            <CheckCircle2 className="w-4 h-4 text-neon-lime shrink-0 mt-0.5" />
-                            <span className="text-[#CBD5E1]">{pt}</span>
+                            <CheckCircle2 className="w-4 h-4 text-[#00D2FF] [html.light_&]:text-[#0066FF] shrink-0 mt-0.5" />
+                            <span className="text-[#CBD5E1] [html.light_&]:text-slate-700">{pt}</span>
                           </li>
                         ))}
                       </ul>
                     </div>
                   </div>
 
-                  <div className="mt-8 pt-5 border-t border-white/5 flex items-center justify-between">
+                  <div className="mt-8 pt-5 border-t border-white/5 [html.light_&]:border-slate-100 flex items-center justify-between">
                     <span className="text-xs text-[#64748B]">
                       {isFr ? "Inclus dès le plan gratuit ou Starter" : "Available across Free and Starter tiers"}
                     </span>
                     <Link
                       href="/register"
-                      className="inline-flex items-center gap-1.5 text-xs font-bold text-neon-lime hover:underline"
+                      className="inline-flex items-center gap-1.5 text-xs font-bold text-[#38BDF8] [html.light_&]:text-[#0066FF] hover:underline"
                     >
                       <span>{isFr ? "Démarrer pour ce cas d'usage" : "Get started with this setup"}</span>
                       <ArrowRight className="w-3.5 h-3.5" />
@@ -231,7 +234,7 @@ function SolutionsPageContent() {
           <div className="mt-16 text-center">
             <Link
               href="/register"
-              className="inline-flex items-center gap-2 px-8 py-3.5 rounded-xl bg-neon-lime text-obsidian text-sm font-heading font-bold hover:bg-lime-hover transition-colors shadow-lg shadow-neon-lime/10"
+              className="inline-flex items-center gap-2 px-8 py-3.5 rounded-full bg-gradient-to-r from-[#0066FF] to-[#00D2FF] hover:from-[#0052CC] hover:to-[#00B8E6] text-white text-sm font-semibold shadow-[0_0_25px_rgba(0,102,255,0.4)] transition-all"
             >
               <span>{isFr ? "Créer un compte et tester pendant 30 jours" : "Create account and test 30 days"}</span>
               <ArrowRight className="w-4 h-4" />

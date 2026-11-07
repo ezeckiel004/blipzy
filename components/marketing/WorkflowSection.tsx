@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { PlusCircle, Sliders, Share2, BarChart3, ArrowRight } from "lucide-react";
+import { PlusCircle, Sliders, Share2, BarChart3, ArrowRight, Zap } from "lucide-react";
 import { useLanguage } from "@/lib/LanguageContext";
 
 export function WorkflowSection() {
@@ -53,13 +53,14 @@ export function WorkflowSection() {
   ];
 
   return (
-    <section className="py-20 sm:py-24 bg-[#080B12] border-t border-white/5 text-[#F8FAFC]">
+    <section className="py-20 sm:py-28 relative">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="max-w-3xl mb-14 text-left">
-          <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/[0.04] border border-white/10 text-[#94A3B8] text-xs font-mono uppercase tracking-wider mb-4">
-            {isFr ? "Processus fluide" : "Execution Workflow"}
-          </span>
-          <h2 className="text-3xl sm:text-5xl font-heading font-extrabold tracking-tight text-[#F8FAFC] leading-tight">
+          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#0066FF]/10 [html.light_&]:bg-blue-50 border border-[#0066FF]/30 [html.light_&]:border-blue-200 text-xs font-semibold text-[#38BDF8] [html.light_&]:text-[#0284C7] mb-4">
+            <Zap className="w-3.5 h-3.5 text-[#00D2FF]" />
+            <span>{isFr ? "Processus fluide" : "Execution Workflow"}</span>
+          </div>
+          <h2 className="text-3xl sm:text-5xl font-heading font-extrabold tracking-tight text-white [html.light_&]:text-[#0F172A] leading-tight">
             {isFr ? (
               <>
                 De l'idée au partage en ligne, <br />
@@ -84,16 +85,16 @@ export function WorkflowSection() {
                 onMouseEnter={() => setActiveStep(index)}
                 className={`rounded-3xl p-6 sm:p-7 border transition-all duration-200 flex flex-col justify-between cursor-pointer ${
                   isHovered
-                    ? "bg-[#0E1322] border-neon-lime/40 -translate-y-1.5 shadow-[0_12px_30px_rgba(0,0,0,0.5)]"
-                    : "bg-[#0B0E17] border-white/10 hover:border-white/20"
+                    ? "bg-[#0A1224] [html.light_&]:bg-white border-[#0066FF]/50 [html.light_&]:border-[#0066FF] -translate-y-1.5 shadow-[0_15px_35px_rgba(0,102,255,0.18)] [html.light_&]:shadow-lg"
+                    : "bg-[#070D1B]/80 [html.light_&]:bg-white border-white/10 [html.light_&]:border-slate-200 [html.light_&]:shadow-sm hover:border-white/20"
                 }`}
               >
                 <div>
                   <div className="flex items-center justify-between mb-6">
-                    <span className="font-mono text-sm font-bold text-neon-lime">
+                    <span className="font-mono text-sm font-bold text-[#00D2FF] [html.light_&]:text-[#0066FF]">
                       {item.step}
                     </span>
-                    <div className="w-10 h-10 rounded-xl bg-white/[0.04] border border-white/10 flex items-center justify-center text-[#F8FAFC]">
+                    <div className="w-10 h-10 rounded-xl bg-white/[0.04] [html.light_&]:bg-slate-100 border border-white/10 [html.light_&]:border-slate-200 flex items-center justify-center text-white [html.light_&]:text-[#0F172A]">
                       <Icon className="w-5 h-5 stroke-[2]" />
                     </div>
                   </div>
@@ -101,15 +102,15 @@ export function WorkflowSection() {
                   <span className="text-xs font-mono uppercase tracking-wider text-[#64748B] block mb-1">
                     {item.title}
                   </span>
-                  <h3 className="text-lg font-heading font-bold text-[#F8FAFC] mb-2.5">
+                  <h3 className="text-lg font-heading font-bold text-white [html.light_&]:text-[#0F172A] mb-2.5">
                     {item.headline}
                   </h3>
-                  <p className="text-xs sm:text-sm text-[#94A3B8] leading-relaxed">
+                  <p className="text-xs sm:text-sm text-[#94A3B8] [html.light_&]:text-[#64748B] leading-relaxed">
                     {item.desc}
                   </p>
                 </div>
 
-                <div className="mt-6 pt-4 border-t border-white/5 text-[11px] font-mono text-[#64748B]">
+                <div className="mt-6 pt-4 border-t border-white/5 [html.light_&]:border-slate-100 text-[11px] font-mono text-[#64748B]">
                   {item.detail}
                 </div>
               </div>

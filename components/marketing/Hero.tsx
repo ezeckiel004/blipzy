@@ -2,660 +2,475 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import {
+  Zap,
+  Play,
+  ArrowRight,
+  TrendingUp,
   Link2,
   QrCode,
-  FileUp,
-  FileSpreadsheet,
-  ArrowRight,
-  CheckCircle2,
+  FolderLock,
+  BarChart3,
   Copy,
   Check,
-  Shield,
-  Zap,
-  Lock,
-  Clock,
-  Sparkles,
-  Smartphone,
-  Eye,
-  AlertTriangle,
   Download,
+  Share2,
+  FileText,
+  Home,
+  Bell,
+  Settings,
+  Layers,
 } from "lucide-react";
 import { useLanguage } from "@/lib/LanguageContext";
 
 export function Hero() {
   const { language } = useLanguage();
-  const [activeTab, setActiveTab] = useState<"link" | "qr" | "file" | "form">("link");
+  const isFr = language === "fr";
+  const [copied, setCopied] = useState(false);
 
-  // Tab 1 state: Link shortener
-  const [customSlug, setCustomSlug] = useState("mon-offre-2026");
-  const [copiedLink, setCopiedLink] = useState(false);
-
-  // Tab 2 state: QR code
-  const [qrColor, setQrColor] = useState<string>("#C7FF00"); // Lime
-  const [qrTarget, setQrTarget] = useState("blipzy.com/menu-restaurant");
-
-  // Tab 3 state: File share
-  const [passwordProtected, setPasswordProtected] = useState(true);
-  const [retentionDays, setRetentionDays] = useState(14);
-
-  // Tab 4 state: Form Exam mode
-  const [examModeActive, setExamModeActive] = useState(true);
-
-  const handleCopyLink = () => {
-    navigator.clipboard.writeText(`https://blipzy.com/${customSlug}`);
-    setCopiedLink(true);
-    setTimeout(() => setCopiedLink(false), 2000);
+  const handleCopy = () => {
+    navigator.clipboard.writeText("https://blipzy.link/your-link");
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
   };
 
-  const isFr = language === "fr";
+  const featureCards = [
+    {
+      title: isFr ? "Liens courts" : "Short Links",
+      desc: isFr
+        ? "Créez des liens personnalisés et traçables en secondes."
+        : "Create custom, trackable links in seconds.",
+      icon: Zap,
+      iconColor: "text-[#38BDF8] bg-[#0066FF]/20",
+      href: "/features#links",
+    },
+    {
+      title: isFr ? "Codes QR" : "QR Codes",
+      desc: isFr
+        ? "Transformez chaque lien en un superbe code QR dynamique."
+        : "Turn any link into a beautiful QR code.",
+      icon: QrCode,
+      iconColor: "text-[#00D2FF] bg-[#00D2FF]/20",
+      href: "/features#qr",
+    },
+    {
+      title: isFr ? "Partage de fichiers" : "File Sharing",
+      desc: isFr
+        ? "Partagez vos fichiers en toute sécurité avec n'importe qui."
+        : "Share files securely with anyone.",
+      icon: FolderLock,
+      iconColor: "text-[#60A5FA] bg-[#0066FF]/20",
+      href: "/features#files",
+    },
+    {
+      title: isFr ? "Analytique avancée" : "Advanced Analytics",
+      desc: isFr
+        ? "Obtenez des données en temps réel pour croître plus vite."
+        : "Get real-time insights and grow smarter.",
+      icon: BarChart3,
+      iconColor: "text-[#38BDF8] bg-[#0066FF]/20",
+      href: "/features#analytics",
+    },
+  ];
 
   return (
-    <section className="relative pt-8 sm:pt-14 pb-20 sm:pb-28 overflow-hidden bg-transparent">
-      {/* Ambient Radial Spotlight */}
-      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[900px] h-[450px] bg-gradient-to-b from-neon-lime/10 via-signal-cyan/5 to-transparent blur-[120px] pointer-events-none -z-10" />
-
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative z-10">
-        {/* Quality Product Pill */}
-        <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/[0.04] border border-white/10 text-xs font-medium text-[#F8FAFC] mb-6 backdrop-blur-md shadow-sm">
-          <span className="flex h-2 w-2 rounded-full bg-neon-lime animate-pulse" />
-          <span className="text-[#CBD5E1]">
-            {isFr
-              ? "Écosystème professionnel tout-en-un"
-              : "All-in-one sharing & collection toolkit"}
-          </span>
-          <span className="text-[#64748B]">•</span>
-          <span className="text-neon-lime font-mono font-semibold">
-            {isFr ? "30 jours offerts" : "30-day free trial"}
-          </span>
-        </div>
-
-        {/* Primary Headline */}
-        <h1 className="text-4xl sm:text-6xl md:text-7xl font-heading font-extrabold tracking-tight text-[#F8FAFC] leading-[1.08] max-w-5xl mx-auto">
-          {isFr ? (
-            <>
-              Tout ce que vous partagez, <br className="hidden sm:inline" />
-              <span className="bg-gradient-to-r from-neon-lime via-[#93C5FD] to-emerald-400 bg-clip-text text-transparent">
-                centralisé en un seul endroit.
+    <section className="relative pt-6 sm:pt-12 pb-16 sm:pb-24 overflow-hidden">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        {/* Main Grid: Left Copy & Right 3D Dashboard */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-center">
+          {/* Left Column: Headlines & CTAs */}
+          <div className="lg:col-span-5 flex flex-col items-start text-left z-10">
+            {/* Pill Badge */}
+            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#0B1528]/80 [html.light_&]:bg-blue-50/80 border border-[#1E3A8A]/60 [html.light_&]:border-blue-200/80 text-xs font-semibold text-[#93C5FD] [html.light_&]:text-[#0284C7] mb-6 backdrop-blur-md shadow-sm">
+              <Zap className="w-3.5 h-3.5 text-[#38BDF8] fill-[#38BDF8]" />
+              <span>
+                {isFr ? "Plateforme tout-en-un Liens & QR" : "All-in-One Link & QR Platform"}
               </span>
-            </>
-          ) : (
-            <>
-              Everything you share, <br className="hidden sm:inline" />
-              <span className="bg-gradient-to-r from-neon-lime via-[#93C5FD] to-emerald-400 bg-clip-text text-transparent">
-                unified in one single tool.
-              </span>
-            </>
-          )}
-        </h1>
-
-        {/* Subtitle */}
-        <p className="mt-6 text-base sm:text-xl text-[#94A3B8] max-w-3xl mx-auto font-normal leading-relaxed">
-          {isFr
-            ? "Raccourcissez des liens avec statistiques complètes, imprimez des QR codes modifiables à distance, hébergez des fichiers sans compression et collectez des commandes ou des examens en ligne."
-            : "Shorten links with deep analytics, print QR codes editable remotely, host full-resolution documents without messaging compression, and collect form submissions or anti-cheat tests."}
-        </p>
-
-        {/* Action CTAs */}
-        <div className="mt-8 sm:mt-10 flex flex-col sm:flex-row items-center justify-center gap-3.5">
-          <Link
-            href="/register"
-            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-neon-lime text-obsidian font-heading font-bold text-sm sm:text-base hover:bg-lime-hover transition-all shadow-[0_4px_24px_rgba(199,255,0,0.25)] active:scale-[0.98] cursor-pointer"
-          >
-            <span>{isFr ? "Démarrer l'essai gratuit 30 jours" : "Start 30-day free trial"}</span>
-            <ArrowRight className="w-4 h-4" />
-          </Link>
-          <a
-            href="#interactive-demo"
-            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] border border-white/10 text-[#F8FAFC] text-sm font-semibold transition-all active:scale-[0.98] cursor-pointer"
-          >
-            <span>{isFr ? "Tester le playground en direct" : "Try interactive playground"}</span>
-          </a>
-        </div>
-
-        {/* Reassurance Checkmarks */}
-        <div className="mt-8 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs font-medium text-[#94A3B8]">
-          <span className="inline-flex items-center gap-1.5">
-            <CheckCircle2 className="w-4 h-4 text-emerald-400" />
-            {isFr ? "Sans carte bancaire" : "No credit card required"}
-          </span>
-          <span className="inline-flex items-center gap-1.5">
-            <CheckCircle2 className="w-4 h-4 text-emerald-400" />
-            {isFr ? "Redirection ultra-rapide < 200ms" : "Ultra-fast redirection < 200ms"}
-          </span>
-          <span className="inline-flex items-center gap-1.5">
-            <CheckCircle2 className="w-4 h-4 text-emerald-400" />
-            {isFr ? "Mobile Money (MTN, Moov, Wave, Orange)" : "Mobile Money & Card payments"}
-          </span>
-        </div>
-
-        {/* INTERACTIVE PLAYGROUND (The Living Software Sandbox) */}
-        <div id="interactive-demo" className="mt-14 sm:mt-20 max-w-5xl mx-auto text-left">
-          <div className="rounded-3xl bg-[#0B0E17] border border-white/10 shadow-[0_20px_60px_rgba(0,0,0,0.7)] overflow-hidden">
-            {/* Console Window Header */}
-            <div className="bg-[#0F1320] border-b border-white/10 px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
-              <div className="flex items-center gap-2">
-                <span className="w-3 h-3 rounded-full bg-rose-500/80 inline-block" />
-                <span className="w-3 h-3 rounded-full bg-amber-500/80 inline-block" />
-                <span className="w-3 h-3 rounded-full bg-emerald-500/80 inline-block" />
-                <span className="ml-2 text-xs font-mono text-[#64748B] hidden sm:inline">
-                  blipzy.com/playground
-                </span>
-              </div>
-
-              {/* 4 Interactive Switcher Tabs */}
-              <div className="flex items-center gap-1 bg-[#080B12] p-1 rounded-xl border border-white/5 overflow-x-auto max-w-full">
-                <button
-                  type="button"
-                  onClick={() => setActiveTab("link")}
-                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer shrink-0 ${
-                    activeTab === "link"
-                      ? "bg-neon-lime text-obsidian shadow-sm"
-                      : "text-[#94A3B8] hover:text-[#F8FAFC]"
-                  }`}
-                >
-                  <Link2 className="w-3.5 h-3.5" />
-                  <span>{isFr ? "1. Liens courts" : "1. Short Links"}</span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => setActiveTab("qr")}
-                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer shrink-0 ${
-                    activeTab === "qr"
-                      ? "bg-neon-lime text-obsidian shadow-sm"
-                      : "text-[#94A3B8] hover:text-[#F8FAFC]"
-                  }`}
-                >
-                  <QrCode className="w-3.5 h-3.5" />
-                  <span>{isFr ? "2. QR Codes" : "2. QR Codes"}</span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => setActiveTab("file")}
-                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer shrink-0 ${
-                    activeTab === "file"
-                      ? "bg-neon-lime text-obsidian shadow-sm"
-                      : "text-[#94A3B8] hover:text-[#F8FAFC]"
-                  }`}
-                >
-                  <FileUp className="w-3.5 h-3.5" />
-                  <span>{isFr ? "3. Fichiers" : "3. Files"}</span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => setActiveTab("form")}
-                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer shrink-0 ${
-                    activeTab === "form"
-                      ? "bg-neon-lime text-obsidian shadow-sm"
-                      : "text-[#94A3B8] hover:text-[#F8FAFC]"
-                  }`}
-                >
-                  <FileSpreadsheet className="w-3.5 h-3.5" />
-                  <span>{isFr ? "4. Formulaires" : "4. Forms"}</span>
-                </button>
-              </div>
             </div>
 
-            {/* TAB 1: SHORT LINK INTERACTIVE DEMO */}
-            {activeTab === "link" && (
-              <div className="p-5 sm:p-8 space-y-6">
-                <div>
-                  <div className="flex items-center justify-between mb-2">
-                    <span className="text-xs font-semibold uppercase tracking-wider text-neon-lime">
-                      {isFr ? "Générateur de lien court personnalisé" : "Custom Short Link Generator"}
-                    </span>
-                    <span className="text-xs text-emerald-400 font-mono">
-                      {isFr ? "⚡ 142 ms de temps de réponse" : "⚡ 142 ms response time"}
-                    </span>
-                  </div>
-                  <h3 className="text-xl sm:text-2xl font-heading font-bold text-[#F8FAFC]">
-                    {isFr
-                      ? "Transformez une longue URL illisible en un lien de marque percutant"
-                      : "Turn long messy URLs into high-converting branded links"}
-                  </h3>
+            {/* Giant Bold Headline */}
+            <h1 className="text-4xl sm:text-6xl lg:text-[68px] font-heading font-extrabold tracking-tight text-white [html.light_&]:text-[#0F172A] leading-[1.05]">
+              Create. Share. <br />
+              Track.{" "}
+              <span className="bg-gradient-to-r from-[#00D2FF] via-[#38BDF8] to-[#0066FF] bg-clip-text text-transparent">
+                Grow.
+              </span>
+            </h1>
+
+            {/* Subtitle */}
+            <p className="mt-5 text-base sm:text-lg text-[#94A3B8] [html.light_&]:text-[#475569] max-w-lg leading-relaxed font-normal">
+              {isFr
+                ? "Liens courts, codes QR, partage de fichiers, formulaires et bien plus — réunis au sein d'une seule plateforme puissante."
+                : "Short links, QR codes, file sharing, forms and more — all in one powerful platform."}
+            </p>
+
+            {/* Dual CTAs: Start for Free + Watch Demo */}
+            <div className="mt-8 flex flex-wrap items-center gap-3.5">
+              <Link
+                href="/register"
+                className="inline-flex items-center gap-2 px-6 py-3.5 rounded-full bg-gradient-to-r from-[#0066FF] to-[#00D2FF] hover:from-[#0052CC] hover:to-[#00B8E6] text-white font-semibold text-sm sm:text-base shadow-[0_0_25px_rgba(0,102,255,0.5)] hover:shadow-[0_0_35px_rgba(0,102,255,0.7)] transition-all duration-200 active:scale-95"
+              >
+                <span>{isFr ? "Commencer gratuitement" : "Start for Free"}</span>
+                <ArrowRight className="w-4 h-4" />
+              </Link>
+
+              <Link
+                href="#features"
+                className="inline-flex items-center gap-2.5 px-6 py-3.5 rounded-full bg-white/[0.04] [html.light_&]:bg-white border border-white/15 [html.light_&]:border-slate-300 hover:border-white/30 text-white [html.light_&]:text-[#0F172A] font-semibold text-sm sm:text-base transition-colors [html.light_&]:shadow-sm"
+              >
+                <div className="w-4 h-4 rounded-full bg-white/10 [html.light_&]:bg-slate-100 flex items-center justify-center">
+                  <Play className="w-2.5 h-2.5 fill-current text-white [html.light_&]:text-[#0F172A] ml-0.5" />
                 </div>
+                <span>{isFr ? "Voir la démo" : "Watch Demo"}</span>
+              </Link>
+            </div>
 
-                {/* Live Input & Output Row */}
-                <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-                  {/* Left: Configuration */}
-                  <div className="lg:col-span-7 space-y-3.5">
+            {/* Social Trust Proof: 5 Avatars + Text */}
+            <div className="mt-9 flex items-center gap-3.5 pt-2">
+              <div className="flex -space-x-2.5 overflow-hidden">
+                {[
+                  "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&h=100&fit=crop&crop=faces",
+                  "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100&h=100&fit=crop&crop=faces",
+                  "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=100&h=100&fit=crop&crop=faces",
+                  "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=100&h=100&fit=crop&crop=faces",
+                  "https://images.unsplash.com/photo-1517841905240-472988babdf9?w=100&h=100&fit=crop&crop=faces",
+                ].map((src, i) => (
+                  <img
+                    key={i}
+                    src={src}
+                    alt="User Avatar"
+                    className="inline-block h-8 w-8 rounded-full ring-2 ring-[#030712] [html.light_&]:ring-white object-cover"
+                  />
+                ))}
+              </div>
+              <span className="text-xs sm:text-sm font-medium text-[#94A3B8] [html.light_&]:text-[#64748B]">
+                {isFr
+                  ? "Approuvé par +500K créateurs & entreprises"
+                  : "Trusted by 500K+ creators and businesses"}
+              </span>
+            </div>
+          </div>
+
+          {/* Right Column: 3D Perspective Floating Dashboard Mockup */}
+          <div className="lg:col-span-7 relative z-10 lg:pl-4">
+            <div className="relative mx-auto max-w-[620px] lg:max-w-none">
+              {/* Main Angled Dashboard Window */}
+              <div className="relative rounded-2xl bg-[#070D1B]/95 [html.light_&]:bg-[#0B132B] border border-white/15 shadow-[0_25px_60px_-15px_rgba(0,0,0,0.8),0_0_40px_rgba(0,102,255,0.25)] backdrop-blur-xl p-4 sm:p-5 transition-transform duration-500 hover:scale-[1.01]">
+                {/* Subtle top cyan edge glow highlight */}
+                <div className="absolute top-0 inset-x-8 h-px bg-gradient-to-r from-transparent via-[#00D2FF]/60 to-transparent" />
+
+                <div className="grid grid-cols-12 gap-3 sm:gap-4">
+                  {/* Internal Mini Sidebar */}
+                  <div className="col-span-3 border-r border-white/5 pr-2.5 sm:pr-3 flex flex-col justify-between py-1">
                     <div>
-                      <label className="text-xs text-[#94A3B8] block mb-1">
-                        {isFr ? "Votre URL de destination (WhatsApp, catalogue, page...) :" : "Original destination URL:"}
-                      </label>
-                      <div className="p-3 rounded-xl bg-[#080B12] border border-white/10 text-xs font-mono text-[#CBD5E1] truncate">
-                        https://instagram.com/p/C7Xm2Pq0192_boutique_collection_automne
+                      {/* Dashboard Mini Logo */}
+                      <div className="flex items-center gap-1.5 mb-5 px-1">
+                        <svg className="w-5 h-5" viewBox="0 0 44 32" fill="none">
+                          <path
+                            d="M 2 16 L 9 16 L 13 8 L 17 25 L 22 4 L 27 27 L 31 11 L 35 16 L 42 16"
+                            stroke="#00D2FF"
+                            strokeWidth="3.5"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                          />
+                        </svg>
+                        <span className="text-xs font-heading font-extrabold text-white tracking-tight">
+                          blipzy
+                        </span>
+                      </div>
+
+                      {/* Nav Links */}
+                      <div className="space-y-1 text-[11px] font-medium">
+                        <div className="flex items-center gap-2 px-2.5 py-1.5 rounded-lg bg-[#0066FF] text-white shadow-sm">
+                          <Home className="w-3 h-3" />
+                          <span>Dashboard</span>
+                        </div>
+                        <div className="flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-[#94A3B8] hover:text-white transition-colors">
+                          <Link2 className="w-3 h-3" />
+                          <span>Links</span>
+                        </div>
+                        <div className="flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-[#94A3B8] hover:text-white transition-colors">
+                          <QrCode className="w-3 h-3" />
+                          <span>QR Codes</span>
+                        </div>
+                        <div className="flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-[#94A3B8] hover:text-white transition-colors">
+                          <FileText className="w-3 h-3" />
+                          <span>Files</span>
+                        </div>
+                        <div className="flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-[#94A3B8] hover:text-white transition-colors">
+                          <Layers className="w-3 h-3" />
+                          <span>Forms</span>
+                        </div>
+                        <div className="flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-[#94A3B8] hover:text-white transition-colors">
+                          <BarChart3 className="w-3 h-3" />
+                          <span>Analytics</span>
+                        </div>
+                        <div className="flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-[#94A3B8] hover:text-white transition-colors">
+                          <Settings className="w-3 h-3" />
+                          <span>Settings</span>
+                        </div>
                       </div>
                     </div>
+                  </div>
 
-                    <div>
-                      <label className="text-xs text-[#94A3B8] block mb-1">
-                        {isFr ? "Personnalisez votre slug court :" : "Customize short slug:"}
-                      </label>
-                      <div className="flex items-center rounded-xl bg-[#080B12] border border-white/10 px-3 py-2 text-xs font-mono focus-within:border-neon-lime transition-colors">
-                        <span className="text-[#64748B] select-none">blipzy.com/</span>
-                        <input
-                          type="text"
-                          value={customSlug}
-                          onChange={(e) => setCustomSlug(e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, ""))}
-                          className="bg-transparent text-[#F8FAFC] font-bold focus:outline-none flex-1 ml-0.5"
-                          placeholder="votre-lien"
-                        />
+                  {/* Internal Main Board */}
+                  <div className="col-span-9 pl-1">
+                    {/* Top Row: Welcome + User Avatar */}
+                    <div className="flex items-center justify-between pb-3 border-b border-white/5">
+                      <div>
+                        <h4 className="text-sm font-bold text-white tracking-tight">
+                          {isFr ? "Bon retour !" : "Welcome back!"}
+                        </h4>
+                        <p className="text-[10px] text-[#94A3B8]">
+                          {isFr
+                            ? "Voici ce qui se passe avec vos liens."
+                            : "Here's what's happening with your links."}
+                        </p>
                       </div>
-                    </div>
-
-                    <div className="pt-2 flex items-center justify-between">
                       <div className="flex items-center gap-2">
-                        <button
-                          type="button"
-                          onClick={handleCopyLink}
-                          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-neon-lime text-obsidian text-xs font-bold hover:bg-lime-hover transition-colors cursor-pointer"
-                        >
-                          {copiedLink ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
-                          <span>{copiedLink ? (isFr ? "Copié !" : "Copied!") : (isFr ? "Copier le lien court" : "Copy short link")}</span>
-                        </button>
-                        <span className="text-xs text-[#64748B] font-mono">
-                          blipzy.com/{customSlug}
-                        </span>
-                      </div>
-                      <span className="text-[11px] text-emerald-400 font-semibold">
-                        ✓ {isFr ? "Disponible" : "Available"}
-                      </span>
-                    </div>
-                  </div>
-
-                  {/* Right: Simulated Real-time Metrics Card */}
-                  <div className="lg:col-span-5 bg-[#0E1322] rounded-2xl p-4 sm:p-5 border border-white/10 space-y-4">
-                    <div className="flex items-center justify-between border-b border-white/5 pb-2.5">
-                      <span className="text-xs font-semibold text-[#CBD5E1]">
-                        {isFr ? "Statistiques en direct" : "Live Analytics"}
-                      </span>
-                      <span className="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 font-semibold border border-emerald-500/20">
-                        {isFr ? "En temps réel" : "Realtime"}
-                      </span>
-                    </div>
-
-                    <div>
-                      <p className="text-2xl font-heading font-bold text-[#F8FAFC]">1,842</p>
-                      <p className="text-xs text-[#94A3B8]">{isFr ? "Clics enregistrés ce mois" : "Clicks this month"}</p>
-                    </div>
-
-                    <div className="space-y-2 text-xs">
-                      <div>
-                        <div className="flex justify-between text-[#94A3B8] mb-1">
-                          <span>WhatsApp & Instagram</span>
-                          <span className="text-neon-lime font-mono font-bold">78%</span>
+                        <div className="w-6 h-6 rounded-full bg-white/5 flex items-center justify-center text-[#94A3B8]">
+                          <Bell className="w-3 h-3" />
                         </div>
-                        <div className="w-full h-1.5 rounded-full bg-white/10 overflow-hidden">
-                          <div className="h-full bg-neon-lime rounded-full w-[78%]" />
-                        </div>
-                      </div>
-                      <div>
-                        <div className="flex justify-between text-[#94A3B8] mb-1">
-                          <span>{isFr ? "Mobile (iOS & Android)" : "Mobile Devices"}</span>
-                          <span className="text-signal-cyan font-mono font-bold">92%</span>
-                        </div>
-                        <div className="w-full h-1.5 rounded-full bg-white/10 overflow-hidden">
-                          <div className="h-full bg-signal-cyan rounded-full w-[92%]" />
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            )}
-
-            {/* TAB 2: DYNAMIC QR CODE INTERACTIVE DEMO */}
-            {activeTab === "qr" && (
-              <div className="p-5 sm:p-8 space-y-6">
-                <div>
-                  <div className="flex items-center justify-between mb-2">
-                    <span className="text-xs font-semibold uppercase tracking-wider text-neon-lime">
-                      {isFr ? "QR Code Vectoriel & Modifiable à Distance" : "Dynamic Vector QR Code"}
-                    </span>
-                    <span className="text-xs text-neon-lime font-mono">
-                      {isFr ? "✓ Ne réimprimez jamais vos supports" : "✓ Never reprint physical flyers"}
-                    </span>
-                  </div>
-                  <h3 className="text-xl sm:text-2xl font-heading font-bold text-[#F8FAFC]">
-                    {isFr
-                      ? "Imprimez sur vos tables, flyers ou emballages : changez la destination quand vous voulez"
-                      : "Print on menus, packaging or packaging: change target destination anytime"}
-                  </h3>
-                </div>
-
-                <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
-                  {/* Left: Interactive Controls */}
-                  <div className="lg:col-span-7 space-y-4">
-                    <div>
-                      <label className="text-xs text-[#94A3B8] block mb-1">
-                        {isFr ? "Destination actuelle du QR Code :" : "Current destination URL:"}
-                      </label>
-                      <input
-                        type="text"
-                        value={qrTarget}
-                        onChange={(e) => setQrTarget(e.target.value)}
-                        className="w-full px-3.5 py-2.5 rounded-xl bg-[#080B12] border border-white/10 text-xs font-mono text-[#F8FAFC] focus:outline-none focus:border-neon-lime transition-colors"
-                      />
-                    </div>
-
-                    <div>
-                      <label className="text-xs text-[#94A3B8] block mb-2">
-                        {isFr ? "Couleur de personnalisation de marque :" : "Brand color customization:"}
-                      </label>
-                      <div className="flex items-center gap-3">
-                        {[
-                          { name: "Lime", hex: "#C7FF00" },
-                          { name: "Cyan", hex: "#06B6D4" },
-                          { name: "Emerald", hex: "#10B981" },
-                          { name: "Violet", hex: "#8B5CF6" },
-                          { name: "Blanc", hex: "#FFFFFF" },
-                        ].map((c) => (
-                          <button
-                            key={c.hex}
-                            type="button"
-                            onClick={() => setQrColor(c.hex)}
-                            className={`w-8 h-8 rounded-xl border transition-all cursor-pointer flex items-center justify-center ${
-                              qrColor === c.hex ? "scale-110 border-white shadow-md" : "border-white/20 opacity-80"
-                            }`}
-                            style={{ backgroundColor: c.hex }}
-                            title={c.name}
-                          >
-                            {qrColor === c.hex && (
-                              <Check className={`w-4 h-4 ${c.hex === "#FFFFFF" || c.hex === "#C7FF00" ? "text-black" : "text-white"}`} />
-                            )}
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-
-                    <div className="p-3.5 rounded-xl bg-neon-lime/10 border border-neon-lime/20 text-xs text-[#CBD5E1] space-y-1">
-                      <p className="font-semibold text-neon-lime">
-                        💡 {isFr ? "Le saviez-vous ?" : "Did you know?"}
-                      </p>
-                      <p className="text-[#94A3B8] leading-relaxed">
-                        {isFr
-                          ? "Si vous changez de numéro WhatsApp, de carte de restaurant ou de site web dans 6 mois, vos QR codes déjà imprimés restent fonctionnels. Vous mettez à jour l'URL depuis votre dashboard en 2 clics."
-                          : "If your menu, WhatsApp number or offer changes, your printed QR codes keep working. Simply update the redirect URL in your dashboard."}
-                      </p>
-                    </div>
-                  </div>
-
-                  {/* Right: Live Dynamic SVG QR Simulation */}
-                  <div className="lg:col-span-5 flex flex-col items-center justify-center">
-                    <div className="p-6 bg-[#080B12] rounded-3xl border border-white/15 shadow-2xl flex flex-col items-center space-y-4">
-                      {/* Responsive Styled SVG QR */}
-                      <div className="w-44 h-44 bg-white p-3 rounded-2xl shadow-inner flex flex-col justify-between">
-                        <div className="flex justify-between">
-                          <div className="w-12 h-12 border-4 p-1 rounded-md" style={{ borderColor: qrColor === "#FFFFFF" ? "#0F172A" : qrColor }}>
-                            <div className="w-full h-full rounded-sm" style={{ backgroundColor: qrColor === "#FFFFFF" ? "#0F172A" : qrColor }} />
-                          </div>
-                          <div className="w-12 h-12 border-4 p-1 rounded-md" style={{ borderColor: qrColor === "#FFFFFF" ? "#0F172A" : qrColor }}>
-                            <div className="w-full h-full rounded-sm" style={{ backgroundColor: qrColor === "#FFFFFF" ? "#0F172A" : qrColor }} />
-                          </div>
-                        </div>
-
-                        {/* QR Center Badge */}
-                        <div className="text-[10px] font-heading font-extrabold text-center tracking-widest text-[#0F172A]">
-                          BLIPZY
-                        </div>
-
-                        <div className="flex justify-between items-end">
-                          <div className="w-12 h-12 border-4 p-1 rounded-md" style={{ borderColor: qrColor === "#FFFFFF" ? "#0F172A" : qrColor }}>
-                            <div className="w-full h-full rounded-sm" style={{ backgroundColor: qrColor === "#FFFFFF" ? "#0F172A" : qrColor }} />
-                          </div>
-                          <div className="grid grid-cols-3 gap-1">
-                            <span className="w-2 h-2 rounded-xs" style={{ backgroundColor: qrColor === "#FFFFFF" ? "#0F172A" : qrColor }} />
-                            <span className="w-2 h-2 rounded-xs bg-[#0F172A]" />
-                            <span className="w-2 h-2 rounded-xs" style={{ backgroundColor: qrColor === "#FFFFFF" ? "#0F172A" : qrColor }} />
-                          </div>
-                        </div>
-                      </div>
-
-                      <div className="text-center">
-                        <p className="text-xs font-mono font-semibold text-[#F8FAFC]">
-                          blipzy.com/qr/live
-                        </p>
-                        <p className="text-[11px] text-[#64748B]">
-                          {isFr ? "Export disponible en SVG vectoriel & PNG HD" : "Available in Vector SVG & High-Res PNG"}
-                        </p>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            )}
-
-            {/* TAB 3: FILE SHARING INTERACTIVE DEMO */}
-            {activeTab === "file" && (
-              <div className="p-5 sm:p-8 space-y-6">
-                <div>
-                  <div className="flex items-center justify-between mb-2">
-                    <span className="text-xs font-semibold uppercase tracking-wider text-neon-lime">
-                      {isFr ? "Partage de Fichiers & Catalogues Haute Vitesse" : "High-Speed Document & Media Delivery"}
-                    </span>
-                    <span className="text-xs text-signal-cyan font-mono">
-                      Cloudflare R2 • {isFr ? "Sans compression WhatsApp" : "Zero compression"}
-                    </span>
-                  </div>
-                  <h3 className="text-xl sm:text-2xl font-heading font-bold text-[#F8FAFC]">
-                    {isFr
-                      ? "Envoyez des PDF, vidéos et catalogues volumineux sans dégrader la qualité"
-                      : "Send heavy PDF portfolios, videos and catalogs without quality loss"}
-                  </h3>
-                </div>
-
-                <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-                  {/* Left: File Preview Card */}
-                  <div className="lg:col-span-7 bg-[#080B12] rounded-2xl p-5 border border-white/10 space-y-4">
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-3">
-                        <div className="w-11 h-11 rounded-xl bg-purple-500/10 border border-purple-500/20 text-purple-400 flex items-center justify-center font-bold font-mono text-sm">
-                          PDF
-                        </div>
-                        <div>
-                          <p className="text-sm font-semibold text-[#F8FAFC]">
-                            Catalogue_Collection_2026.pdf
-                          </p>
-                          <p className="text-xs text-[#64748B]">
-                            24.8 Mo • {isFr ? "Hébergé sur stockage sécurisé" : "Hosted on secure storage"}
-                          </p>
-                        </div>
-                      </div>
-                      <span className="text-xs px-2.5 py-1 rounded-full bg-emerald-500/10 text-emerald-400 font-semibold border border-emerald-500/20">
-                        {isFr ? "Téléchargement direct" : "Direct Download"}
-                      </span>
-                    </div>
-
-                    <div className="p-3.5 rounded-xl bg-[#0E1322] border border-white/5 space-y-2 text-xs">
-                      <div className="flex items-center justify-between text-[#94A3B8]">
-                        <span className="flex items-center gap-1.5">
-                          <Lock className="w-3.5 h-3.5 text-neon-lime" />
-                          {isFr ? "Protection par mot de passe :" : "Password protection:"}
-                        </span>
-                        <span className="font-mono text-[#F8FAFC]">
-                          {passwordProtected ? (isFr ? "Activée (clients autorisés)" : "Enabled") : (isFr ? "Désactivée" : "Disabled")}
-                        </span>
-                      </div>
-                      <div className="flex items-center justify-between text-[#94A3B8]">
-                        <span className="flex items-center gap-1.5">
-                          <Clock className="w-3.5 h-3.5 text-signal-cyan" />
-                          {isFr ? "Délai de rétention :" : "Retention period:"}
-                        </span>
-                        <span className="font-mono text-[#F8FAFC]">
-                          {retentionDays} {isFr ? "jours (auto-nettoyage)" : "days (auto-cleanup)"}
-                        </span>
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Right: Security & Options toggles */}
-                  <div className="lg:col-span-5 space-y-3">
-                    <div
-                      onClick={() => setPasswordProtected(!passwordProtected)}
-                      className="p-3.5 rounded-2xl bg-[#080B12] border border-white/10 hover:border-white/20 transition-all cursor-pointer flex items-center justify-between"
-                    >
-                      <div>
-                        <p className="text-xs font-semibold text-[#F8FAFC]">
-                          {isFr ? "Verrouillage par mot de passe" : "Password Lock"}
-                        </p>
-                        <p className="text-[11px] text-[#64748B]">
-                          {isFr ? "Empêchez l'accès non autorisé à vos tarifs" : "Restrict access to authorized clients"}
-                        </p>
-                      </div>
-                      <div className={`w-9 h-5 rounded-full transition-colors flex items-center px-0.5 ${passwordProtected ? "bg-neon-lime" : "bg-white/20"}`}>
-                        <div className={`w-4 h-4 rounded-full bg-obsidian transition-transform ${passwordProtected ? "translate-x-4" : "translate-x-0"}`} />
-                      </div>
-                    </div>
-
-                    <div className="p-3.5 rounded-2xl bg-[#080B12] border border-white/10 space-y-2">
-                      <p className="text-xs font-semibold text-[#F8FAFC]">
-                        {isFr ? "Durée de validité du fichier" : "File expiration duration"}
-                      </p>
-                      <div className="grid grid-cols-3 gap-2">
-                        {[7, 14, 30].map((d) => (
-                          <button
-                            key={d}
-                            type="button"
-                            onClick={() => setRetentionDays(d)}
-                            className={`py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer border ${
-                              retentionDays === d
-                                ? "bg-neon-lime text-obsidian border-neon-lime"
-                                : "bg-white/[0.03] text-[#94A3B8] border-white/10"
-                            }`}
-                          >
-                            {d} {isFr ? "jours" : "days"}
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            )}
-
-            {/* TAB 4: ONLINE FORM & EXAM MODE DEMO */}
-            {activeTab === "form" && (
-              <div className="p-5 sm:p-8 space-y-6">
-                <div>
-                  <div className="flex items-center justify-between mb-2">
-                    <span className="text-xs font-semibold uppercase tracking-wider text-neon-lime">
-                      {isFr ? "Formulaires Intelligents & Mode Examen Certifié" : "Smart Forms & Anti-Cheat Exam Mode"}
-                    </span>
-                    <span className="text-xs text-rose-400 font-mono">
-                      🛡️ {isFr ? "Anti-triche & export Excel" : "Anti-cheat & CSV export"}
-                    </span>
-                  </div>
-                  <h3 className="text-xl sm:text-2xl font-heading font-bold text-[#F8FAFC]">
-                    {isFr
-                      ? "Créez des formulaires de commande, sondages ou examens surveillés sans écrire une ligne de code"
-                      : "Create registration forms, orders or monitored exams without code"}
-                  </h3>
-                </div>
-
-                <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
-                  {/* Left: Form preview */}
-                  <div className="lg:col-span-7 bg-[#080B12] rounded-2xl p-5 border border-white/10 space-y-3.5">
-                    <div className="flex items-center justify-between border-b border-white/5 pb-2.5">
-                      <p className="text-xs font-semibold text-[#CBD5E1]">
-                        {isFr ? "Aperçu répondant (Mobile & Web)" : "Respondent View"}
-                      </p>
-                      {examModeActive && (
-                        <span className="inline-flex items-center gap-1 text-[11px] px-2.5 py-0.5 rounded-full bg-rose-500/10 text-rose-400 border border-rose-500/20 font-semibold">
-                          <AlertTriangle className="w-3 h-3" />
-                          {isFr ? "Mode Examen Activé" : "Exam Mode Active"}
-                        </span>
-                      )}
-                    </div>
-
-                    <div className="space-y-2.5 text-xs">
-                      <div>
-                        <label className="text-[#94A3B8] block mb-1">
-                          {isFr ? "1. Votre nom ou raison sociale :" : "1. Your Full Name:"}
-                        </label>
-                        <input
-                          type="text"
-                          readOnly
-                          value="Koffi Mensah"
-                          className="w-full px-3 py-2 rounded-xl bg-[#0E1322] border border-white/10 text-[#F8FAFC] font-medium"
-                        />
-                      </div>
-
-                      <div>
-                        <label className="text-[#94A3B8] block mb-1">
-                          {isFr ? "2. Numéro WhatsApp pour réception du reçu :" : "2. WhatsApp Number for confirmation:"}
-                        </label>
-                        <input
-                          type="text"
-                          readOnly
-                          value="+229 97 00 12 34"
-                          className="w-full px-3 py-2 rounded-xl bg-[#0E1322] border border-white/10 text-[#F8FAFC] font-medium"
+                        <img
+                          src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=60&h=60&fit=crop&crop=faces"
+                          alt="Profile"
+                          className="w-6 h-6 rounded-full ring-1 ring-white/20 object-cover"
                         />
                       </div>
                     </div>
-                  </div>
 
-                  {/* Right: Exam Mode Controls */}
-                  <div className="lg:col-span-5 bg-[#0E1322] rounded-2xl p-5 border border-white/10 space-y-4">
-                    <div
-                      onClick={() => setExamModeActive(!examModeActive)}
-                      className="flex items-center justify-between cursor-pointer"
-                    >
-                      <div>
-                        <p className="text-xs font-semibold text-[#F8FAFC]">
-                          {isFr ? "Mode Examen Anti-Triche" : "Anti-Cheat Exam Mode"}
-                        </p>
-                        <p className="text-[11px] text-[#64748B]">
-                          {isFr ? "Surveille les sorties d'écran et bloque le copier-coller" : "Tracks tab switches & blocks copy-paste"}
-                        </p>
+                    {/* 3 Metric Cards Row */}
+                    <div className="grid grid-cols-3 gap-2 my-3">
+                      {/* Total Clicks */}
+                      <div className="p-2 sm:p-2.5 rounded-xl bg-[#0F172A]/70 border border-white/5 relative overflow-hidden">
+                        <div className="flex items-center justify-between">
+                          <span className="text-[9px] sm:text-[10px] text-[#94A3B8]">Total Clicks</span>
+                          <BarChart3 className="w-3 h-3 text-[#0066FF]" />
+                        </div>
+                        <div className="text-xs sm:text-base font-extrabold text-white mt-1">
+                          248.5K
+                        </div>
+                        <div className="text-[9px] text-emerald-400 font-semibold flex items-center gap-0.5 mt-0.5">
+                          <TrendingUp className="w-2.5 h-2.5" />
+                          <span>+12.5%</span>
+                        </div>
                       </div>
-                      <div className={`w-9 h-5 rounded-full transition-colors flex items-center px-0.5 ${examModeActive ? "bg-neon-lime" : "bg-white/20"}`}>
-                        <div className={`w-4 h-4 rounded-full bg-obsidian transition-transform ${examModeActive ? "translate-x-4" : "translate-x-0"}`} />
+
+                      {/* Total Links */}
+                      <div className="p-2 sm:p-2.5 rounded-xl bg-[#0F172A]/70 border border-white/5 relative overflow-hidden">
+                        <div className="flex items-center justify-between">
+                          <span className="text-[9px] sm:text-[10px] text-[#94A3B8]">Total Links</span>
+                          <Link2 className="w-3 h-3 text-[#0066FF]" />
+                        </div>
+                        <div className="text-xs sm:text-base font-extrabold text-white mt-1">
+                          8.2K
+                        </div>
+                        <div className="text-[9px] text-emerald-400 font-semibold flex items-center gap-0.5 mt-0.5">
+                          <TrendingUp className="w-2.5 h-2.5" />
+                          <span>+8.3%</span>
+                        </div>
+                      </div>
+
+                      {/* QR Scans */}
+                      <div className="p-2 sm:p-2.5 rounded-xl bg-[#0F172A]/70 border border-white/5 relative overflow-hidden">
+                        <div className="flex items-center justify-between">
+                          <span className="text-[9px] sm:text-[10px] text-[#94A3B8]">QR Scans</span>
+                          <QrCode className="w-3 h-3 text-[#00D2FF]" />
+                        </div>
+                        <div className="text-xs sm:text-base font-extrabold text-white mt-1">
+                          124.7K
+                        </div>
+                        <div className="text-[9px] text-emerald-400 font-semibold flex items-center gap-0.5 mt-0.5">
+                          <TrendingUp className="w-2.5 h-2.5" />
+                          <span>+15.1%</span>
+                        </div>
                       </div>
                     </div>
 
-                    {examModeActive && (
-                      <div className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/20 text-[11px] text-rose-300 space-y-1">
-                        <p className="font-semibold">{isFr ? "Règles actives du mode examen :" : "Active Exam rules:"}</p>
-                        <p>• {isFr ? "Max 3 changements d'onglets avant disqualification" : "Max 3 tab switches before disqualification"}</p>
-                        <p>• {isFr ? "Chronomètre avec soumission automatique" : "Timer countdown with auto-submit"}</p>
-                        <p>• {isFr ? "Rapport d'intégrité joint à chaque réponse" : "Integrity log attached to responses"}</p>
+                    {/* Neon Wave Spline Graph */}
+                    <div className="relative h-28 sm:h-36 w-full rounded-xl bg-[#0A1122]/60 border border-white/5 p-2 overflow-hidden flex flex-col justify-end">
+                      {/* Grid Lines */}
+                      <div className="absolute inset-0 flex flex-col justify-between p-2 pointer-events-none opacity-20">
+                        <div className="border-b border-white/10 w-full" />
+                        <div className="border-b border-white/10 w-full" />
+                        <div className="border-b border-white/10 w-full" />
                       </div>
-                    )}
+
+                      {/* SVG Neon Glowing Curve */}
+                      <svg
+                        className="w-full h-full overflow-visible"
+                        viewBox="0 0 400 120"
+                        fill="none"
+                        preserveAspectRatio="none"
+                      >
+                        <defs>
+                          <linearGradient id="chartWaveArea" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0%" stopColor="#0066FF" stopOpacity="0.4" />
+                            <stop offset="100%" stopColor="#0066FF" stopOpacity="0" />
+                          </linearGradient>
+                          <linearGradient id="chartWaveLine" x1="0%" y1="0%" x2="100%" y2="0%">
+                            <stop offset="0%" stopColor="#0066FF" />
+                            <stop offset="50%" stopColor="#00D2FF" />
+                            <stop offset="100%" stopColor="#38BDF8" />
+                          </linearGradient>
+                        </defs>
+
+                        {/* Area Fill */}
+                        <path
+                          d="M 0,90 Q 50,40 100,75 T 200,60 T 300,25 T 400,55 L 400,120 L 0,120 Z"
+                          fill="url(#chartWaveArea)"
+                        />
+
+                        {/* Spline Line */}
+                        <path
+                          d="M 0,90 Q 50,40 100,75 T 200,60 T 300,25 T 400,55"
+                          stroke="url(#chartWaveLine)"
+                          strokeWidth="3.2"
+                          strokeLinecap="round"
+                        />
+
+                        {/* Vertical Drop-line on peak */}
+                        <line
+                          x1="300"
+                          y1="25"
+                          x2="300"
+                          y2="120"
+                          stroke="#38BDF8"
+                          strokeWidth="1.2"
+                          strokeDasharray="3 3"
+                          opacity="0.8"
+                        />
+
+                        {/* Glow Peak Dot */}
+                        <circle cx="300" cy="25" r="4.5" fill="#FFFFFF" />
+                        <circle cx="300" cy="25" r="8" fill="#00D2FF" opacity="0.4" />
+                      </svg>
+
+                      {/* Floating Peak Tooltip Marker */}
+                      <div className="absolute top-2 right-[20%] px-2 py-0.5 rounded-md bg-[#0066FF] text-white text-[9px] font-bold shadow-[0_0_12px_rgba(0,102,255,0.7)] pointer-events-none">
+                        248.5K
+                      </div>
+                    </div>
                   </div>
                 </div>
               </div>
-            )}
+
+              {/* Floating Element 1: 3D Squircle Blipzy Icon Tile (bottom left) */}
+              <div className="absolute -bottom-6 -left-6 sm:-left-8 w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-gradient-to-br from-[#0D1935] to-[#040814] border border-white/20 shadow-[0_12px_30px_rgba(0,0,0,0.8),0_0_20px_rgba(0,102,255,0.4)] flex items-center justify-center p-3 animate-float-subtle">
+                <svg className="w-full h-full drop-shadow-[0_0_10px_rgba(0,210,255,0.8)]" viewBox="0 0 44 32" fill="none">
+                  <path
+                    d="M 2 16 L 9 16 L 13 8 L 17 25 L 22 4 L 27 27 L 31 11 L 35 16 L 42 16"
+                    stroke="#00D2FF"
+                    strokeWidth="3.8"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </svg>
+              </div>
+
+              {/* Floating Element 2: Pill Link with Copy (bottom center) */}
+              <div className="absolute -bottom-5 left-[24%] sm:left-[28%] rounded-xl bg-white [html.light_&]:bg-white text-[#0F172A] px-3 sm:px-4 py-2 shadow-2xl flex items-center gap-2.5 border border-slate-200 text-xs font-semibold z-20">
+                <span className="text-[#0066FF] text-sm">📥</span>
+                <span className="font-mono text-[11px] sm:text-xs">blipzy.link/your-link</span>
+                <button
+                  onClick={handleCopy}
+                  className="p-1 hover:bg-slate-100 rounded text-slate-500 hover:text-slate-800 transition-colors"
+                  title="Copy link"
+                >
+                  {copied ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
+                </button>
+              </div>
+
+              {/* Floating Element 3: QR Code Card with Download Button (bottom right) */}
+              <div className="absolute -bottom-10 right-2 sm:right-6 rounded-2xl bg-white [html.light_&]:bg-white text-slate-900 p-2.5 shadow-[0_15px_35px_rgba(0,0,0,0.4)] border border-slate-200 z-20 flex flex-col items-center gap-1.5">
+                <div className="w-16 h-16 sm:w-20 sm:h-20 bg-white rounded-lg flex items-center justify-center p-1">
+                  <svg className="w-full h-full" viewBox="0 0 100 100" fill="currentColor">
+                    <rect width="100" height="100" fill="white" />
+                    {/* Top-left corner box */}
+                    <rect x="10" y="10" width="26" height="26" fill="black" />
+                    <rect x="14" y="14" width="18" height="18" fill="white" />
+                    <rect x="18" y="18" width="10" height="10" fill="black" />
+                    {/* Top-right corner box */}
+                    <rect x="64" y="10" width="26" height="26" fill="black" />
+                    <rect x="68" y="14" width="18" height="18" fill="white" />
+                    <rect x="72" y="18" width="10" height="10" fill="black" />
+                    {/* Bottom-left corner box */}
+                    <rect x="10" y="64" width="26" height="26" fill="black" />
+                    <rect x="14" y="68" width="18" height="18" fill="white" />
+                    <rect x="18" y="72" width="10" height="10" fill="black" />
+                    {/* Inner QR pixels */}
+                    <rect x="42" y="14" width="6" height="6" fill="black" />
+                    <rect x="52" y="24" width="6" height="6" fill="black" />
+                    <rect x="42" y="34" width="14" height="6" fill="black" />
+                    <rect x="14" y="44" width="6" height="12" fill="black" />
+                    <rect x="28" y="48" width="8" height="8" fill="black" />
+                    <rect x="48" y="48" width="12" height="6" fill="black" />
+                    <rect x="70" y="44" width="16" height="6" fill="black" />
+                    <rect x="80" y="58" width="6" height="14" fill="black" />
+                    <rect x="46" y="68" width="8" height="8" fill="black" />
+                    <rect x="62" y="72" width="10" height="6" fill="black" />
+                    <rect x="44" y="84" width="24" height="6" fill="black" />
+                  </svg>
+                </div>
+                <div className="w-full flex items-center justify-center gap-1 py-1 px-2.5 rounded-lg bg-[#0066FF] text-white text-[10px] font-semibold">
+                  <Download className="w-3 h-3" />
+                  <span>Download</span>
+                </div>
+              </div>
+
+              {/* Floating Element 4: Quick Actions Widget (far right edge) */}
+              <div className="hidden xl:flex absolute top-[28%] -right-12 rounded-2xl bg-[#091122]/95 border border-white/15 p-3 flex-col gap-2 shadow-[0_15px_30px_rgba(0,0,0,0.6)] backdrop-blur-xl z-20">
+                <div className="flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-xs font-medium text-white hover:bg-white/10 transition-colors">
+                  <Zap className="w-3.5 h-3.5 text-[#00D2FF]" />
+                  <span>Short Link</span>
+                </div>
+                <div className="flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-xs font-medium text-white hover:bg-white/10 transition-colors">
+                  <QrCode className="w-3.5 h-3.5 text-[#00D2FF]" />
+                  <span>QR Code</span>
+                </div>
+                <div className="flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-xs font-medium text-white hover:bg-white/10 transition-colors">
+                  <FolderLock className="w-3.5 h-3.5 text-[#0066FF]" />
+                  <span>File Share</span>
+                </div>
+                <div className="flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-xs font-medium text-white hover:bg-white/10 transition-colors">
+                  <FileText className="w-3.5 h-3.5 text-[#0066FF]" />
+                  <span>Form</span>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
 
-        {/* Brand Reassurance / Payment Logos */}
-        <div className="mt-14 pt-10 border-t border-white/5 max-w-4xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#64748B]">
-          <span className="font-medium">
-            {isFr
-              ? "Compatible avec tous vos moyens de paiement locaux & internationaux :"
-              : "Accepted Payment Gateways & Protocols:"}
-          </span>
-          <div className="flex flex-wrap items-center gap-2 font-mono text-[11px]">
-            <span className="px-2.5 py-1 rounded-md bg-white/[0.04] border border-white/10 text-[#CBD5E1]">
-              MTN Mobile Money
-            </span>
-            <span className="px-2.5 py-1 rounded-md bg-white/[0.04] border border-white/10 text-[#CBD5E1]">
-              Moov Money
-            </span>
-            <span className="px-2.5 py-1 rounded-md bg-white/[0.04] border border-white/10 text-[#CBD5E1]">
-              Wave
-            </span>
-            <span className="px-2.5 py-1 rounded-md bg-white/[0.04] border border-white/10 text-[#CBD5E1]">
-              Orange Money
-            </span>
-            <span className="px-2.5 py-1 rounded-md bg-white/[0.04] border border-white/10 text-[#CBD5E1]">
-              Visa / Mastercard
-            </span>
-          </div>
+        {/* Bottom 4 Feature Cards Strip (matching reference image) */}
+        <div className="mt-20 sm:mt-28 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
+          {featureCards.map((feat, idx) => {
+            const Icon = feat.icon;
+            return (
+              <Link
+                key={idx}
+                href={feat.href}
+                className="group relative rounded-2xl bg-[#081020]/80 [html.light_&]:bg-white border border-white/10 [html.light_&]:border-slate-200/90 p-5 sm:p-6 backdrop-blur-md transition-all duration-300 hover:border-[#0066FF]/60 [html.light_&:hover]:border-[#0066FF] hover:-translate-y-1 hover:shadow-[0_12px_30px_rgba(0,102,255,0.15)] [html.light_&]:shadow-sm"
+              >
+                <div className="flex items-center justify-between mb-4">
+                  <div
+                    className={`w-11 h-11 rounded-xl flex items-center justify-center ${feat.iconColor} shadow-inner`}
+                  >
+                    <Icon className="w-5 h-5" />
+                  </div>
+                  <div className="w-8 h-8 rounded-full bg-white/5 [html.light_&]:bg-slate-100 flex items-center justify-center text-[#94A3B8] [html.light_&]:text-slate-500 group-hover:text-white [html.light_&_group-hover]:text-[#0F172A] group-hover:bg-[#0066FF] [html.light_&_group-hover]:bg-[#0066FF] group-hover:text-white transition-all">
+                    <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5" />
+                  </div>
+                </div>
+                <h3 className="text-base sm:text-lg font-heading font-bold text-white [html.light_&]:text-[#0F172A] tracking-tight group-hover:text-[#38BDF8] [html.light_&_group-hover]:text-[#0066FF] transition-colors">
+                  {feat.title}
+                </h3>
+                <p className="mt-1.5 text-xs sm:text-sm text-[#94A3B8] [html.light_&]:text-[#64748B] leading-relaxed">
+                  {feat.desc}
+                </p>
+              </Link>
+            );
+          })}
         </div>
       </div>
     </section>

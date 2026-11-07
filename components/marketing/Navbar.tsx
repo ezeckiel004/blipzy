@@ -2,18 +2,22 @@
 
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
-import Image from "next/image";
 import { usePathname } from "next/navigation";
 import {
   Menu,
   X,
-  Globe,
+  ChevronDown,
   Sun,
   Moon,
   ArrowRight,
-  ShieldCheck,
+  Globe,
+  Link2,
+  QrCode,
+  FileText,
+  Layers,
   Sparkles,
 } from "lucide-react";
+import { BlipzyLogo } from "./BlipzyLogo";
 import { useLanguage } from "@/lib/LanguageContext";
 import { useTheme } from "@/lib/ThemeContext";
 import { useAuth } from "@/lib/AuthContext";
@@ -22,8 +26,10 @@ export function Navbar() {
   const pathname = usePathname();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
-  const { language, setLanguage, toggleLanguage, t } = useLanguage();
-  const { theme, toggleTheme, setTheme } = useTheme();
+  const [openDropdown, setOpenDropdown] = useState<string | null>(null);
+
+  const { language, setLanguage } = useLanguage();
+  const { theme, toggleTheme } = useTheme();
   const { isAuthenticated, user } = useAuth();
   const [mounted, setMounted] = useState(false);
 
@@ -42,213 +48,230 @@ export function Navbar() {
       !!user ||
       (typeof window !== "undefined" && !!localStorage.getItem("blipzy_token")));
 
-  const navItems = [
-    { label: language === "fr" ? "Fonctionnalités" : "Features", href: "/features" },
-    { label: language === "fr" ? "Solutions" : "Solutions", href: "/solutions" },
-    { label: language === "fr" ? "Tarifs" : "Pricing", href: "/pricing" },
+  const isFr = language === "fr";
+
+  const productsItems = [
+    { title: isFr ? "Liens courts" : "Short Links", desc: isFr ? "URLs brandées et métriques" : "Branded URLs & deep metrics", href: "/features#links", icon: Link2 },
+    { title: isFr ? "QR Codes dynamiques" : "Dynamic QR Codes", desc: isFr ? "Codes éditables et personnalisés" : "Vector editable & customized", href: "/features#qr", icon: QrCode },
+    { title: isFr ? "Partage de fichiers" : "File Sharing", desc: isFr ? "Transfert sécurisé sans limite" : "Secure transfer without compression", href: "/features#files", icon: FileText },
+    { title: isFr ? "Formulaires & Examens" : "Forms & Surveys", desc: isFr ? "Collecte et mode anti-triche" : "Online survey with proctoring", href: "/features#forms", icon: Layers },
+  ];
+
+  const solutionsItems = [
+    { title: isFr ? "Créateurs & Influenceurs" : "Creators & Influencers", href: "/solutions#creators" },
+    { title: isFr ? "Restaurants & Commerces" : "Restaurants & Retail", href: "/solutions#retail" },
+    { title: isFr ? "Écoles & Formateurs" : "Education & Instructors", href: "/solutions#education" },
+    { title: isFr ? "Entreprises & Agences" : "Enterprise & Agencies", href: "/solutions#enterprise" },
   ];
 
   return (
-    <header className="sticky top-0 z-50 w-full px-3 sm:px-6 pt-3 pb-2 transition-all duration-300">
+    <header className="sticky top-0 z-50 w-full px-4 sm:px-8 pt-4 pb-3 transition-all duration-300">
       <div
-        className={`max-w-7xl mx-auto flex items-center justify-between px-4 sm:px-6 py-2.5 sm:py-3 rounded-2xl transition-all duration-300 ${
+        className={`max-w-7xl mx-auto flex items-center justify-between px-5 sm:px-7 py-3 rounded-full transition-all duration-300 ${
           scrolled
-            ? "bg-[#0A0D16]/95 backdrop-blur-xl border border-white/10 shadow-[0_12px_40px_rgba(0,0,0,0.6)]"
-            : "bg-[#0D121F]/80 backdrop-blur-md border border-white/5 shadow-lg shadow-black/20"
+            ? "bg-[#030712]/85 [html.light_&]:bg-white/90 backdrop-blur-xl border border-white/10 [html.light_&]:border-slate-200 shadow-[0_12px_40px_rgba(0,0,0,0.5)] [html.light_&]:shadow-[0_8px_30px_rgba(15,23,42,0.06)]"
+            : "bg-transparent border border-transparent"
         }`}
       >
-        {/* Brand Logo */}
-        <div className="flex items-center gap-3">
-          <Link href="/" className="flex items-center gap-2.5 group">
-            <div className="relative w-9 h-9 sm:w-10 sm:h-10 flex items-center justify-center rounded-xl bg-gradient-to-br from-white/10 to-white/5 border border-white/15 p-1.5 transition-transform duration-200 group-hover:scale-105 shadow-sm">
-              <Image
-                src="/blipzy-icon.png"
-                alt="Blipzy Logo"
-                width={36}
-                height={36}
-                className="w-full h-full object-contain"
-                priority
-              />
-            </div>
-            <div className="flex items-baseline gap-1">
-              <span className="font-heading font-extrabold text-xl sm:text-2xl tracking-tight text-[#F8FAFC]">
-                Blipzy
-              </span>
-              <span className="w-1.5 h-1.5 rounded-full bg-neon-lime mb-0.5 inline-block" />
-            </div>
-          </Link>
-
-          {/* Discreet Status Pill */}
-          <div className="hidden lg:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-[11px] font-medium text-emerald-400">
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-            <span>{language === "fr" ? "Opérationnel" : "Systems Operational"}</span>
-          </div>
+        {/* Brand Logo matching reference */}
+        <div className="flex items-center">
+          <BlipzyLogo size="md" />
         </div>
 
-        {/* Center Navigation Links */}
-        <nav className="hidden md:flex items-center gap-1 bg-white/[0.03] p-1 rounded-xl border border-white/5">
-          {navItems.map((item) => {
-            const isActive = pathname === item.href;
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                className={`px-3.5 py-1.5 rounded-lg text-xs font-medium tracking-wide transition-all duration-150 ${
-                  isActive
-                    ? "bg-white/10 text-[#F8FAFC] font-semibold shadow-sm"
-                    : "text-[#94A3B8] hover:text-[#F8FAFC] hover:bg-white/[0.05]"
-                }`}
-              >
-                {item.label}
-              </Link>
-            );
-          })}
+        {/* Center Desktop Navigation Links */}
+        <nav className="hidden lg:flex items-center gap-7 text-[14px] font-medium text-[#CBD5E1] [html.light_&]:text-[#475569]">
+          {/* Products Dropdown */}
+          <div
+            className="relative"
+            onMouseEnter={() => setOpenDropdown("products")}
+            onMouseLeave={() => setOpenDropdown(null)}
+          >
+            <button className="flex items-center gap-1.5 hover:text-white [html.light_&:hover]:text-[#0F172A] transition-colors py-1 focus:outline-none">
+              <span>{isFr ? "Produits" : "Products"}</span>
+              <ChevronDown className="w-3.5 h-3.5 opacity-70 group-hover:opacity-100 transition-transform" />
+            </button>
+            {openDropdown === "products" && (
+              <div className="absolute top-full -left-4 w-72 pt-3 z-50">
+                <div className="bg-[#0B1222]/95 [html.light_&]:bg-white backdrop-blur-xl border border-white/10 [html.light_&]:border-slate-200 rounded-2xl p-2.5 shadow-2xl">
+                  {productsItems.map((item) => {
+                    const Icon = item.icon;
+                    return (
+                      <Link
+                        key={item.href}
+                        href={item.href}
+                        className="flex items-start gap-3 p-2.5 rounded-xl hover:bg-white/[0.06] [html.light_&:hover]:bg-slate-100 transition-colors"
+                      >
+                        <div className="w-8 h-8 rounded-lg bg-[#0066FF]/15 flex items-center justify-center text-[#38BDF8] shrink-0 mt-0.5">
+                          <Icon className="w-4 h-4" />
+                        </div>
+                        <div>
+                          <div className="text-sm font-semibold text-white [html.light_&]:text-[#0F172A]">
+                            {item.title}
+                          </div>
+                          <div className="text-xs text-[#94A3B8] [html.light_&]:text-slate-500">
+                            {item.desc}
+                          </div>
+                        </div>
+                      </Link>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+          </div>
+
+          {/* Solutions Dropdown */}
+          <div
+            className="relative"
+            onMouseEnter={() => setOpenDropdown("solutions")}
+            onMouseLeave={() => setOpenDropdown(null)}
+          >
+            <button className="flex items-center gap-1.5 hover:text-white [html.light_&:hover]:text-[#0F172A] transition-colors py-1 focus:outline-none">
+              <span>{isFr ? "Solutions" : "Solutions"}</span>
+              <ChevronDown className="w-3.5 h-3.5 opacity-70 transition-transform" />
+            </button>
+            {openDropdown === "solutions" && (
+              <div className="absolute top-full -left-4 w-60 pt-3 z-50">
+                <div className="bg-[#0B1222]/95 [html.light_&]:bg-white backdrop-blur-xl border border-white/10 [html.light_&]:border-slate-200 rounded-2xl p-2 shadow-2xl">
+                  {solutionsItems.map((item) => (
+                    <Link
+                      key={item.href}
+                      href={item.href}
+                      className="block px-3.5 py-2.5 rounded-xl text-sm font-medium text-[#CBD5E1] [html.light_&]:text-[#475569] hover:text-white [html.light_&:hover]:text-[#0F172A] hover:bg-white/[0.06] [html.light_&:hover]:bg-slate-100 transition-colors"
+                    >
+                      {item.title}
+                    </Link>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+
+          {/* Resources link */}
+          <Link
+            href="/solutions"
+            className="hover:text-white [html.light_&:hover]:text-[#0F172A] transition-colors"
+          >
+            {isFr ? "Ressources" : "Resources"}
+          </Link>
+
+          {/* Pricing link */}
+          <Link
+            href="/pricing"
+            className={`hover:text-white [html.light_&:hover]:text-[#0F172A] transition-colors ${
+              pathname === "/pricing" ? "text-white font-semibold [html.light_&]:text-[#0F172A]" : ""
+            }`}
+          >
+            {isFr ? "Tarifs" : "Pricing"}
+          </Link>
         </nav>
 
-        {/* Right CTA Actions */}
-        <div className="hidden md:flex items-center gap-2">
-          {/* Language Selector */}
-          <button
-            onClick={toggleLanguage}
-            type="button"
-            className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-white/[0.03] hover:bg-white/[0.08] border border-white/5 hover:border-white/15 text-xs font-semibold text-[#94A3B8] hover:text-[#F8FAFC] transition-all cursor-pointer"
-            title={t.nav.switchLanguage}
-            aria-label={t.nav.switchLanguage}
-          >
-            <Globe className="w-3.5 h-3.5 text-neon-lime" />
-            <span className="uppercase text-[11px] font-mono tracking-wider">{language}</span>
-          </button>
-
-          {/* Theme Toggle */}
+        {/* Right Action buttons */}
+        <div className="flex items-center gap-3 sm:gap-4">
+          {/* Subtle Theme Toggle */}
           <button
             onClick={toggleTheme}
-            type="button"
-            className="flex items-center justify-center w-8 h-8 rounded-lg bg-white/[0.03] hover:bg-white/[0.08] border border-white/5 hover:border-white/15 text-xs text-[#94A3B8] hover:text-[#F8FAFC] transition-all cursor-pointer"
-            title={
-              theme === "dark"
-                ? (language === "fr" ? "Mode clair" : "Light mode")
-                : (language === "fr" ? "Mode sombre" : "Dark mode")
-            }
             aria-label="Toggle theme"
+            className="w-9 h-9 rounded-full flex items-center justify-center text-[#94A3B8] hover:text-white [html.light_&:hover]:text-[#0F172A] hover:bg-white/10 [html.light_&:hover]:bg-slate-100 transition-colors"
           >
-            {theme === "dark" ? (
-              <Sun className="w-3.5 h-3.5 text-amber-400" />
+            {mounted && theme === "light" ? (
+              <Moon className="w-4 h-4" />
             ) : (
-              <Moon className="w-3.5 h-3.5 text-indigo-400" />
+              <Sun className="w-4 h-4" />
             )}
           </button>
 
-          <div className="h-4 w-px bg-white/10 mx-1" />
+          {/* Subtle Language Toggle */}
+          <button
+            onClick={() => setLanguage(language === "fr" ? "en" : "fr")}
+            aria-label="Toggle language"
+            className="hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold text-[#94A3B8] hover:text-white [html.light_&:hover]:text-[#0F172A] hover:bg-white/10 [html.light_&:hover]:bg-slate-100 transition-colors"
+          >
+            <Globe className="w-3.5 h-3.5" />
+            <span>{language.toUpperCase()}</span>
+          </button>
 
+          {/* Sign In link */}
           {isUserLoggedIn ? (
             <Link
               href="/app/dashboard"
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-neon-lime text-obsidian text-xs font-bold hover:bg-lime-hover transition-all shadow-md shadow-neon-lime/10 active:scale-[0.98]"
+              className="text-sm font-medium text-[#CBD5E1] [html.light_&]:text-[#475569] hover:text-white [html.light_&:hover]:text-[#0F172A] transition-colors hidden sm:inline-block"
             >
-              <span>{t.nav.myAccount}</span>
-              <ArrowRight className="w-3.5 h-3.5" />
+              {isFr ? "Tableau de bord" : "Dashboard"}
             </Link>
           ) : (
-            <>
-              <Link
-                href="/login"
-                className="px-3 py-2 text-xs font-medium text-[#94A3B8] hover:text-[#F8FAFC] transition-colors"
-              >
-                {t.nav.login}
-              </Link>
-              <Link
-                href="/register"
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-neon-lime text-obsidian text-xs font-bold hover:bg-lime-hover transition-all shadow-md shadow-neon-lime/10 active:scale-[0.98]"
-              >
-                <span>{language === "fr" ? "Essai gratuit 30j" : "Start free trial"}</span>
-                <ArrowRight className="w-3.5 h-3.5" />
-              </Link>
-            </>
+            <Link
+              href="/login"
+              className="text-sm font-medium text-[#CBD5E1] [html.light_&]:text-[#475569] hover:text-white [html.light_&:hover]:text-[#0F172A] transition-colors hidden sm:inline-block"
+            >
+              {isFr ? "Connexion" : "Sign in"}
+            </Link>
           )}
-        </div>
 
-        {/* Mobile menu toggle */}
-        <div className="md:hidden flex items-center gap-2">
-          <button
-            onClick={toggleLanguage}
-            type="button"
-            className="flex items-center gap-1 px-2 py-1 rounded-lg bg-white/[0.05] border border-white/10 text-[11px] font-bold text-neon-lime"
-            aria-label={t.nav.switchLanguage}
+          {/* Get Started Pill Button matching reference image */}
+          <Link
+            href={isUserLoggedIn ? "/app/dashboard" : "/register"}
+            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-gradient-to-r from-[#0066FF] to-[#00A3FF] hover:from-[#0055DD] hover:to-[#0088EE] text-white text-sm font-semibold shadow-[0_0_20px_rgba(0,102,255,0.4)] hover:shadow-[0_0_28px_rgba(0,102,255,0.65)] transition-all duration-200 active:scale-95"
           >
-            <Globe className="w-3 h-3" />
-            <span className="uppercase">{language}</span>
-          </button>
+            <span>{isUserLoggedIn ? (isFr ? "Accéder" : "Enter App") : (isFr ? "Commencer" : "Get Started")}</span>
+            <ArrowRight className="w-4 h-4" />
+          </Link>
 
+          {/* Mobile menu hamburger button */}
           <button
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="p-2 rounded-lg text-[#94A3B8] hover:text-[#F8FAFC] hover:bg-white/[0.05] transition cursor-pointer"
-            aria-label="Toggle Menu"
+            className="lg:hidden p-2 text-[#CBD5E1] [html.light_&]:text-[#475569] hover:text-white [html.light_&:hover]:text-[#0F172A]"
+            aria-label="Open mobile menu"
           >
-            {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+            {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
           </button>
         </div>
       </div>
 
-      {/* Mobile Drawer */}
+      {/* Mobile Drawer Menu */}
       {mobileMenuOpen && (
-        <div className="md:hidden mt-2 mx-auto max-w-lg bg-[#0A0D16] rounded-2xl border border-white/10 shadow-2xl p-5 space-y-4 animate-in fade-in slide-in-from-top-2 duration-200">
-          <div className="flex flex-col gap-1.5">
+        <div className="lg:hidden mt-2 p-5 rounded-2xl bg-[#0B1222]/95 [html.light_&]:bg-white backdrop-blur-2xl border border-white/10 [html.light_&]:border-slate-200 shadow-2xl">
+          <div className="flex flex-col gap-3">
             <Link
-              href="/"
+              href="/features"
               onClick={() => setMobileMenuOpen(false)}
-              className={`px-4 py-2.5 rounded-xl text-sm font-medium transition-all ${
-                pathname === "/"
-                  ? "bg-white/10 text-[#F8FAFC] font-semibold"
-                  : "text-[#94A3B8] hover:text-[#F8FAFC] hover:bg-white/[0.03]"
-              }`}
+              className="text-base font-medium text-white [html.light_&]:text-[#0F172A] py-2 border-b border-white/5 [html.light_&]:border-slate-100"
             >
-              {language === "fr" ? "Accueil" : "Home"}
+              {isFr ? "Produits & Fonctionnalités" : "Products & Features"}
             </Link>
-            {navItems.map((item) => {
-              const isActive = pathname === item.href;
-              return (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  onClick={() => setMobileMenuOpen(false)}
-                  className={`px-4 py-2.5 rounded-xl text-sm font-medium transition-all ${
-                    isActive
-                      ? "bg-white/10 text-[#F8FAFC] font-semibold"
-                      : "text-[#94A3B8] hover:text-[#F8FAFC] hover:bg-white/[0.03]"
-                  }`}
-                >
-                  {item.label}
-                </Link>
-              );
-            })}
-          </div>
-
-          <div className="pt-3 border-t border-white/5 flex flex-col gap-2">
-            {isUserLoggedIn ? (
-              <Link
-                href="/app/dashboard"
-                onClick={() => setMobileMenuOpen(false)}
-                className="w-full py-2.5 px-4 rounded-xl bg-neon-lime text-obsidian text-sm font-bold text-center hover:bg-lime-hover transition-colors shadow-md"
+            <Link
+              href="/solutions"
+              onClick={() => setMobileMenuOpen(false)}
+              className="text-base font-medium text-white [html.light_&]:text-[#0F172A] py-2 border-b border-white/5 [html.light_&]:border-slate-100"
+            >
+              {isFr ? "Solutions" : "Solutions"}
+            </Link>
+            <Link
+              href="/pricing"
+              onClick={() => setMobileMenuOpen(false)}
+              className="text-base font-medium text-white [html.light_&]:text-[#0F172A] py-2 border-b border-white/5 [html.light_&]:border-slate-100"
+            >
+              {isFr ? "Tarifs" : "Pricing"}
+            </Link>
+            <div className="flex items-center justify-between pt-2">
+              <span className="text-sm text-[#94A3B8] [html.light_&]:text-slate-500">
+                {isFr ? "Langue" : "Language"}
+              </span>
+              <button
+                onClick={() => setLanguage(language === "fr" ? "en" : "fr")}
+                className="text-sm font-semibold text-white [html.light_&]:text-[#0F172A] px-3 py-1 rounded-lg bg-white/10 [html.light_&]:bg-slate-100"
               >
-                {t.nav.myAccount}
+                {language === "fr" ? "Français (FR)" : "English (EN)"}
+              </button>
+            </div>
+            {!isUserLoggedIn && (
+              <Link
+                href="/login"
+                onClick={() => setMobileMenuOpen(false)}
+                className="mt-3 block text-center py-2.5 rounded-xl border border-white/10 [html.light_&]:border-slate-200 text-white [html.light_&]:text-[#0F172A] font-medium"
+              >
+                {isFr ? "Se connecter" : "Sign in"}
               </Link>
-            ) : (
-              <>
-                <Link
-                  href="/login"
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="w-full py-2.5 px-4 rounded-xl bg-white/[0.05] border border-white/10 text-[#F8FAFC] text-sm font-semibold text-center hover:bg-white/[0.1] transition-colors"
-                >
-                  {t.nav.login}
-                </Link>
-                <Link
-                  href="/register"
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="w-full py-2.5 px-4 rounded-xl bg-neon-lime text-obsidian text-sm font-bold text-center hover:bg-lime-hover transition-colors shadow-md"
-                >
-                  {language === "fr" ? "Démarrer l'essai gratuit 30j" : "Start 30-day free trial"}
-                </Link>
-              </>
             )}
           </div>
         </div>

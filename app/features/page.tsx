@@ -6,6 +6,7 @@ import { Navbar } from "@/components/marketing/Navbar";
 import { FeaturesPillars } from "@/components/marketing/FeaturesPillars";
 import { WorkflowSection } from "@/components/marketing/WorkflowSection";
 import { Footer } from "@/components/marketing/Footer";
+import { NeonWavesBackground } from "@/components/marketing/NeonWavesBackground";
 import {
   Link2,
   QrCode,
@@ -14,7 +15,6 @@ import {
   ArrowRight,
   ShieldCheck,
   Check,
-  X as XIcon,
   Zap,
 } from "lucide-react";
 import { useLanguage } from "@/lib/LanguageContext";
@@ -52,16 +52,19 @@ function FeaturesPageContent() {
   ];
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#07090F] text-[#F8FAFC]">
+    <div className="relative min-h-screen flex flex-col bg-transparent text-white [html.light_&]:text-[#0F172A]">
+      <NeonWavesBackground />
+
       <Navbar />
 
       <main className="flex-1">
         {/* Features Hero */}
         <section className="pt-16 sm:pt-24 pb-14 px-4 sm:px-6 lg:px-8 text-center max-w-4xl mx-auto">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/[0.04] border border-white/10 text-xs font-mono uppercase tracking-wider text-neon-lime mb-6">
+          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#0066FF]/10 [html.light_&]:bg-blue-50 border border-[#0066FF]/30 [html.light_&]:border-blue-200 text-xs font-semibold text-[#38BDF8] [html.light_&]:text-[#0284C7] mb-6">
+            <Zap className="w-3.5 h-3.5 text-[#00D2FF]" />
             <span>{isFr ? "Spécifications & Capacités" : "Capabilities & Specs"}</span>
           </div>
-          <h1 className="text-4xl sm:text-6xl font-heading font-extrabold tracking-tight text-[#F8FAFC] leading-tight">
+          <h1 className="text-4xl sm:text-6xl font-heading font-extrabold tracking-tight text-white [html.light_&]:text-[#0F172A] leading-tight">
             {isFr ? (
               <>
                 Chaque outil a été conçu <br />
@@ -74,7 +77,7 @@ function FeaturesPageContent() {
               </>
             )}
           </h1>
-          <p className="mt-6 text-base sm:text-lg text-[#94A3B8] max-w-2xl mx-auto leading-relaxed">
+          <p className="mt-6 text-base sm:text-lg text-[#94A3B8] [html.light_&]:text-[#475569] max-w-2xl mx-auto leading-relaxed">
             {isFr
               ? "Découvrez en détail comment nos 4 modules répondent exactement aux besoins des créateurs, commerçants et entreprises sur le web et sur le terrain."
               : "Explore how our 4 integrated pillars eliminate fragmented tooling for merchants, educators and online brands."}
@@ -83,7 +86,7 @@ function FeaturesPageContent() {
           <div className="mt-8 flex justify-center gap-3">
             <Link
               href="/register"
-              className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-neon-lime text-obsidian text-sm font-bold hover:bg-lime-hover transition-colors shadow-md"
+              className="inline-flex items-center gap-2 px-6 py-3.5 rounded-full bg-gradient-to-r from-[#0066FF] to-[#00D2FF] hover:from-[#0052CC] hover:to-[#00B8E6] text-white text-sm font-semibold shadow-[0_0_20px_rgba(0,102,255,0.4)] transition-all"
             >
               <span>{isFr ? "Démarrer l'essai 30 jours gratuit" : "Start 30-day free trial"}</span>
               <ArrowRight className="w-4 h-4" />
@@ -95,30 +98,30 @@ function FeaturesPageContent() {
         <FeaturesPillars />
 
         {/* Comparison Matrix Table */}
-        <section className="py-20 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 border-t border-white/5">
+        <section className="py-20 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 border-t border-white/5 [html.light_&]:border-slate-200">
           <div className="text-center max-w-2xl mx-auto mb-14">
-            <h2 className="text-2xl sm:text-4xl font-heading font-bold text-[#F8FAFC]">
+            <h2 className="text-2xl sm:text-4xl font-heading font-bold text-white [html.light_&]:text-[#0F172A]">
               {isFr ? "Pourquoi choisir Blipzy ?" : "Why switch to Blipzy?"}
             </h2>
-            <p className="mt-3 text-sm text-[#94A3B8]">
+            <p className="mt-3 text-sm text-[#94A3B8] [html.light_&]:text-[#64748B]">
               {isFr
                 ? "Comparez la valeur d'une plateforme unifiée face aux services cloisonnés vendus en dollars."
                 : "Compare a unified platform versus fragmented tools priced in foreign currencies."}
             </p>
           </div>
 
-          <div className="rounded-3xl bg-[#0B0E17] border border-white/10 overflow-hidden shadow-xl">
-            <div className="grid grid-cols-12 bg-[#0E1322] p-4 text-xs font-mono uppercase tracking-wider text-[#94A3B8] border-b border-white/5">
+          <div className="rounded-3xl bg-[#070D1B]/80 [html.light_&]:bg-white border border-white/10 [html.light_&]:border-slate-200 overflow-hidden shadow-xl [html.light_&]:shadow-md">
+            <div className="grid grid-cols-12 bg-[#0A1224] [html.light_&]:bg-slate-50 p-4 text-xs font-mono uppercase tracking-wider text-[#94A3B8] [html.light_&]:text-slate-600 border-b border-white/5 [html.light_&]:border-slate-200">
               <div className="col-span-6">{isFr ? "Fonctionnalité" : "Capability"}</div>
-              <div className="col-span-3 text-neon-lime font-bold">Blipzy</div>
+              <div className="col-span-3 text-[#38BDF8] [html.light_&]:text-[#0066FF] font-bold">Blipzy</div>
               <div className="col-span-3 text-[#64748B]">{isFr ? "Outils Séparés" : "Separate Tools"}</div>
             </div>
 
-            <div className="divide-y divide-white/5 text-xs sm:text-sm">
+            <div className="divide-y divide-white/5 [html.light_&]:divide-slate-200 text-xs sm:text-sm">
               {comparisonRows.map((row, i) => (
-                <div key={i} className="grid grid-cols-12 p-4 sm:p-5 items-center hover:bg-white/[0.02] transition-colors">
-                  <div className="col-span-6 font-medium text-[#F8FAFC] pr-2">{row.feature}</div>
-                  <div className="col-span-3 text-emerald-400 font-semibold flex items-center gap-1.5">
+                <div key={i} className="grid grid-cols-12 p-4 sm:p-5 items-center hover:bg-white/[0.02] [html.light_&:hover]:bg-slate-50 transition-colors">
+                  <div className="col-span-6 font-medium text-white [html.light_&]:text-[#0F172A] pr-2">{row.feature}</div>
+                  <div className="col-span-3 text-emerald-400 [html.light_&]:text-emerald-600 font-semibold flex items-center gap-1.5">
                     <Check className="w-4 h-4 shrink-0" />
                     <span>{row.blipzy}</span>
                   </div>

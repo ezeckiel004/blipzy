@@ -8,46 +8,69 @@
   --font-sans: var(--font-sans), "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
 
   /* Color System */
-  --color-obsidian: #080B12;
-  --color-deep-graphite: #0D1320;
-  --color-graphite: #111827;
-  --color-elevated-navy: #172033;
+  --color-obsidian: #030712;
+  --color-deep-graphite: #07090F;
+  --color-graphite: #0B1222;
+  --color-elevated-navy: #111B30;
 
-  /* Identité de marque : dynamique selon l'espace de travail avec repli par défaut (#2F6FFF) */
-  --color-neon-lime: var(--workspace-accent, #2F6FFF);
-  --color-lime-hover: var(--workspace-accent-hover, #5C8FFF);
-  --color-signal-cyan: #38BDF8;
-  --gradient-signal: linear-gradient(135deg, var(--workspace-accent, #2F6FFF), #38BDF8);
+  /* Identité de marque : Neon Electric Blue & Cyan */
+  --color-neon-blue: #0066FF;
+  --color-neon-cyan: #00D2FF;
+  --color-neon-lime: #0066FF;
+  --color-lime-hover: #0052CC;
+  --color-signal-cyan: #00D2FF;
+  --gradient-signal: linear-gradient(135deg, #0066FF 0%, #00D2FF 100%);
 
   /* Typography Colors */
-  --color-soft-white: #F5F7FA;
+  --color-soft-white: #F8FAFC;
   --color-slate-subtle: #94A3B8;
   --color-muted-slate: #64748B;
 
   /* Borders */
-  --color-border-default: #263247;
-  --color-border-subtle: #1B2535;
-  --color-border-strong: #344158;
+  --color-border-default: #1E293B;
+  --color-border-subtle: #0F172A;
+  --color-border-strong: #334155;
 
   /* Couleurs sémantiques */
-  --color-emerald-accent: #22C55E;
-  --color-amber-accent: #F5A623;
+  --color-emerald-accent: #10B981;
+  --color-amber-accent: #F59E0B;
   --color-red-accent: #EF4444;
   --color-violet-accent: #8B5CF6;
 }
 
 :root {
-  --background: #080B12;
-  --foreground: #F5F7FA;
-  --workspace-accent: #2F6FFF;
-  --workspace-accent-hover: #5C8FFF;
+  --background: #030712;
+  --foreground: #F8FAFC;
+  --workspace-accent: #0066FF;
+  --workspace-accent-hover: #0052CC;
+  --bg-page: #030712;
+  --bg-surface: #0B1222;
+  --bg-surface-card: rgba(11, 18, 34, 0.75);
+  --border-card: rgba(255, 255, 255, 0.1);
+  --text-main: #FFFFFF;
+  --text-sub: #94A3B8;
+}
+
+html.light,
+html.light :root {
+  --background: #F8FAFC;
+  --foreground: #0F172A;
+  --workspace-accent: #0066FF;
+  --workspace-accent-hover: #0052CC;
+  --bg-page: #F8FAFC;
+  --bg-surface: #FFFFFF;
+  --bg-surface-card: #FFFFFF;
+  --border-card: #E2E8F0;
+  --text-main: #0F172A;
+  --text-sub: #475569;
 }
 
 body {
-  background-color: #080B12;
-  color: #F5F7FA;
+  background-color: var(--background);
+  color: var(--foreground);
   font-family: var(--font-sans);
   overflow-x: hidden;
+  transition: background-color 0.25s ease, color 0.25s ease;
 }
 
 h1,
@@ -64,85 +87,49 @@ h4,
 }
 
 ::-webkit-scrollbar-track {
-  background: #080B12;
+  background: #030712;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #263247;
+  background: #1E293B;
   border-radius: 3px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #344158;
+  background: #334155;
 }
 
 /* CSS Keyframes for Guaranteed Fluid Animations */
-@keyframes floatPhone {
-
-  0%,
-  100% {
-    transform: translateY(0px);
+@keyframes float3D {
+  0%, 100% {
+    transform: translateY(0px) rotate(0deg);
   }
-
   50% {
-    transform: translateY(-12px);
+    transform: translateY(-8px) rotate(0.5deg);
   }
 }
 
 @keyframes pulseGlow {
-
-  0%,
-  100% {
-    transform: translate(-50%, -50%) scale(1);
-    opacity: 0.25;
-  }
-
-  50% {
-    transform: translate(-50%, -50%) scale(1.25);
-    opacity: 0.55;
-  }
-}
-
-@keyframes shimmerBar {
-  0% {
-    width: 0%;
-  }
-
-  100% {
-    width: var(--target-width, 100%);
-  }
-}
-
-@keyframes badgePing {
-
-  0%,
-  100% {
+  0%, 100% {
+    opacity: 0.35;
     transform: scale(1);
-    opacity: 1;
   }
-
   50% {
-    transform: scale(1.6);
-    opacity: 0.4;
+    opacity: 0.65;
+    transform: scale(1.08);
   }
 }
 
-.animate-float {
-  animation: floatPhone 5s ease-in-out infinite;
+.animate-float-subtle {
+  animation: float3D 6s ease-in-out infinite;
 }
 
-.animate-glow {
-  animation: pulseGlow 6s ease-in-out infinite;
+.animate-glow-pulse {
+  animation: pulseGlow 4s ease-in-out infinite;
 }
 
-.animate-badge-ping {
-  animation: badgePing 2s cubic-bezier(0, 0, 0.2, 1) infinite;
-}
-
-/* Utilitaire pour appliquer le dégradé de signature (halos, fonds de section,
-   texte en dégradé via background-clip). */
 .bg-gradient-signal {
-  background-image: var(--gradient-signal);
+  background-image: linear-gradient(135deg, #0066FF 0%, #00D2FF 100%);
 }
 
 /* ==========================================================================
@@ -166,102 +153,70 @@ html.light ::-webkit-scrollbar-thumb:hover {
   background: #94A3B8;
 }
 
-/* Backgrounds */
-html.light .bg-obsidian,
-html.light .bg-\[\#080B12\] {
+/* Dark background containers converted cleanly to light surfaces */
+html.light .bg-\[\#030712\],
+html.light .bg-\[\#07090F\],
+html.light .bg-\[\#080B12\],
+html.light .bg-\[\#090D16\],
+html.light .bg-obsidian {
   background-color: #F8FAFC !important;
 }
 
-html.light .bg-\[\#080B12\]\/95,
-html.light .bg-\[\#080B12\]\/90,
-html.light .bg-\[\#080B12\]\/80,
-html.light .bg-\[\#080B12\]\/70,
-html.light .bg-\[\#080B12\]\/60,
-html.light .bg-\[\#080B12\]\/50 {
-  background-color: rgba(255, 255, 255, 0.95) !important;
-}
-
+html.light .bg-\[\#0A0D16\],
+html.light .bg-\[\#0D121F\],
 html.light .bg-\[\#0D1320\],
-html.light .bg-\[\#0D1320\]\/95,
-html.light .bg-\[\#0D1320\]\/90,
-html.light .bg-\[\#0D1320\]\/80 {
+html.light .bg-\[\#0B1222\],
+html.light .bg-\[\#0B0E17\],
+html.light .bg-\[\#0E1322\],
+html.light .bg-\[\#0B1528\],
+html.light .bg-\[\#111827\],
+html.light .bg-\[\#111A2E\] {
   background-color: #FFFFFF !important;
+  box-shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.05);
 }
 
-html.light .bg-\[\#111827\] {
-  background-color: #F1F5F9 !important;
+html.light .bg-\[\#0A0D16\]\/95,
+html.light .bg-\[\#0D121F\]\/80,
+html.light .bg-\[\#030712\]\/90,
+html.light .bg-\[\#030712\]\/80 {
+  background-color: rgba(255, 255, 255, 0.92) !important;
 }
 
-html.light .bg-\[\#111827\]\/90,
-html.light .bg-\[\#111827\]\/80,
-html.light .bg-\[\#111827\]\/70,
-html.light .bg-\[\#111827\]\/60,
-html.light .bg-\[\#111827\]\/50,
-html.light .bg-\[\#111827\]\/40,
-html.light .bg-\[\#111827\]\/30,
-html.light .bg-\[\#111827\]\/20 {
-  background-color: rgba(241, 245, 249, 0.85) !important;
+/* Translucent dark glass cards in Light Mode */
+html.light .bg-white\/\[0\.02\],
+html.light .bg-white\/\[0\.03\],
+html.light .bg-white\/\[0\.04\],
+html.light .bg-white\/\[0\.05\],
+html.light .bg-white\/\[0\.08\],
+html.light .bg-white\/\[0\.1\] {
+  background-color: #FFFFFF !important;
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
 }
 
-html.light .bg-\[\#151C2B\],
-html.light .bg-\[\#172033\],
-html.light .bg-\[\#1B2535\] {
-  background-color: #E2E8F0 !important;
-}
-
-html.light .bg-\[\#090D16\] {
-  background-color: #F8FAFC !important;
-}
-
-html.light .isolate {
-  background-color: #F8FAFC !important;
-}
-
-/* Gradients on cards - soften in light mode */
-html.light .from-\[\#111827\] {
-  --tw-gradient-from: #FFFFFF !important;
-}
-html.light .via-\[\#0D1320\] {
-  --tw-gradient-via: #F8FAFC !important;
-}
-html.light .to-\[\#151C2B\] {
-  --tw-gradient-to: #FFFFFF !important;
-}
-
-/* Borders & Dividers - with opacity variations */
+/* Borders in Light Mode */
+html.light .border-white\/5,
+html.light .border-white\/10,
+html.light .border-white\/15,
+html.light .border-white\/20,
 html.light .border-\[\#263247\],
-html.light .border-\[\#263247\]\/90,
-html.light .border-\[\#263247\]\/80,
-html.light .border-\[\#263247\]\/60,
-html.light .border-\[\#263247\]\/50,
-html.light .border-\[\#263247\]\/40,
-html.light .border-\[\#263247\]\/30,
-html.light .border-\[\#263247\]\/20,
 html.light .border-\[\#1B2535\],
-html.light .border-\[\#1B2535\]\/80,
-html.light .border-\[\#1B2535\]\/60,
-html.light .border-\[\#1B2535\]\/50,
-html.light .border-\[\#1B2535\]\/40 {
+html.light .border-\[\#1E3A8A\]\/60 {
   border-color: #E2E8F0 !important;
 }
 
 html.light .border-\[\#344158\],
-html.light .border-\[\#3B4C68\],
-html.light .border-\[\#2A364A\] {
+html.light .border-\[\#3B4C68\] {
   border-color: #CBD5E1 !important;
 }
 
-html.light .divide-\[\#1B2535\] > :not([hidden]) ~ :not([hidden]),
-html.light .divide-\[\#263247\] > :not([hidden]) ~ :not([hidden]) {
-  border-color: #E2E8F0 !important;
-}
-
-/* Typography */
+/* Typography in Light Mode */
+html.light .text-\[\#F8FAFC\],
 html.light .text-\[\#F5F7FA\],
 html.light .text-soft-white {
   color: #0F172A !important;
 }
 
+html.light .text-\[\#CBD5E1\],
 html.light .text-\[\#94A3B8\],
 html.light .text-slate-subtle {
   color: #475569 !important;
@@ -272,36 +227,29 @@ html.light .text-muted-slate {
   color: #64748B !important;
 }
 
-/* Status colors in light mode (emerald, amber, rose) */
-html.light .text-emerald-400,
-html.light .text-emerald-300 {
-  color: #047857 !important;
+/* Keep white text on primary buttons (with gradients or solid blue) */
+html.light .bg-gradient-to-r.from-\[\#0066FF\],
+html.light .bg-\[\#0066FF\],
+html.light .bg-neon-lime {
+  color: #FFFFFF !important;
 }
 
-html.light .text-amber-400,
-html.light .text-amber-300 {
-  color: #B45309 !important;
+html.light .bg-gradient-to-r.from-\[\#0066FF\] *,
+html.light .bg-\[\#0066FF\] *,
+html.light .bg-neon-lime * {
+  color: #FFFFFF !important;
 }
 
-html.light .text-rose-400 {
-  color: #BE123C !important;
+/* Status Badges */
+html.light .text-emerald-400 {
+  color: #059669 !important;
 }
 
-html.light .text-rose-300,
-html.light .text-rose-200 {
-  color: #9F1239 !important;
+html.light .text-amber-400 {
+  color: #D97706 !important;
 }
 
-/* SVG Chart lines and dots */
-html.light svg line[stroke="#1B2535"] {
-  stroke: #E2E8F0 !important;
-}
-
-html.light circle.fill-\[\#080B12\] {
-  fill: #FFFFFF !important;
-}
-
-/* Inputs, Selects, Textareas */
+/* Form controls in Light Mode */
 html.light input:not([type="checkbox"]):not([type="radio"]),
 html.light select,
 html.light textarea {
@@ -310,61 +258,7 @@ html.light textarea {
   border-color: #CBD5E1 !important;
 }
 
-html.light input:not([type="checkbox"]):not([type="radio"]):focus,
-html.light select:focus,
-html.light textarea:focus {
-  border-color: #2F6FFF !important;
-  box-shadow: 0 0 0 2px rgba(47, 111, 255, 0.15) !important;
-}
-
-html.light input:disabled,
-html.light select:disabled,
-html.light textarea:disabled {
-  background-color: #F1F5F9 !important;
-  color: #94A3B8 !important;
-  border-color: #E2E8F0 !important;
-}
-
 html.light input::placeholder,
 html.light textarea::placeholder {
   color: #94A3B8 !important;
-}
-
-/* Kbd elements */
-html.light kbd {
-  background-color: #F1F5F9 !important;
-  color: #64748B !important;
-  border-color: #E2E8F0 !important;
-}
-
-/* Tables */
-html.light table tbody tr:hover {
-  background-color: rgba(241, 245, 249, 0.7) !important;
-}
-
-/* Buttons with neon-lime (#2F6FFF electric blue) background */
-html.light .bg-neon-lime,
-html.light .bg-neon-lime.text-obsidian,
-html.light .bg-neon-lime .text-obsidian {
-  color: #FFFFFF !important;
-}
-
-html.light .bg-neon-lime:hover {
-  color: #FFFFFF !important;
-}
-
-/* Subtle border and shadow for cards in light mode */
-html.light .bg-\[\#0D1320\] {
-  box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.04), 0 1px 2px -1px rgba(0, 0, 0, 0.04);
-}
-
-/* Shadow adjustments */
-html.light .shadow-2xl,
-html.light .shadow-xl {
-  box-shadow: 0 20px 25px -5px rgba(15, 23, 42, 0.08), 0 8px 10px -6px rgba(15, 23, 42, 0.04) !important;
-}
-
-html.light .shadow-md,
-html.light .shadow-sm {
-  box-shadow: 0 2px 4px 0 rgba(15, 23, 42, 0.05) !important;
 }

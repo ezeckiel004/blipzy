@@ -5,7 +5,8 @@ import Link from "next/link";
 import { Navbar } from "@/components/marketing/Navbar";
 import { PricingSection } from "@/components/marketing/PricingSection";
 import { Footer } from "@/components/marketing/Footer";
-import { HelpCircle, ChevronDown, MessageCircle, ArrowRight, ShieldCheck } from "lucide-react";
+import { NeonWavesBackground } from "@/components/marketing/NeonWavesBackground";
+import { HelpCircle, ChevronDown, MessageCircle, ArrowRight, ShieldCheck, Zap } from "lucide-react";
 import { useLanguage } from "@/lib/LanguageContext";
 
 function PricingPageContent() {
@@ -68,7 +69,9 @@ function PricingPageContent() {
       ];
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#07090F] text-[#F8FAFC]">
+    <div className="relative min-h-screen flex flex-col bg-transparent text-white [html.light_&]:text-[#0F172A]">
+      <NeonWavesBackground />
+
       <Navbar />
 
       <main className="flex-1">
@@ -76,15 +79,16 @@ function PricingPageContent() {
         <PricingSection />
 
         {/* FAQ Accordion Section */}
-        <section className="py-20 sm:py-28 max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 border-t border-white/5">
+        <section className="py-20 sm:py-28 max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 border-t border-white/5 [html.light_&]:border-slate-200">
           <div className="text-center mb-14">
-            <span className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/[0.04] border border-white/10 text-xs font-mono uppercase tracking-wider text-neon-lime mb-4">
-              {isFr ? "Questions Fréquentes" : "Frequently Asked Questions"}
-            </span>
-            <h2 className="text-3xl sm:text-4xl font-heading font-extrabold tracking-tight text-[#F8FAFC]">
+            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#0066FF]/10 [html.light_&]:bg-blue-50 border border-[#0066FF]/30 [html.light_&]:border-blue-200 text-xs font-semibold text-[#38BDF8] [html.light_&]:text-[#0284C7] mb-4">
+              <Zap className="w-3.5 h-3.5 text-[#00D2FF]" />
+              <span>{isFr ? "Questions Fréquentes" : "Frequently Asked Questions"}</span>
+            </div>
+            <h2 className="text-3xl sm:text-4xl font-heading font-extrabold tracking-tight text-white [html.light_&]:text-[#0F172A]">
               {isFr ? "Tout ce que vous devez savoir" : "Everything you need to know"}
             </h2>
-            <p className="mt-3 text-sm text-[#94A3B8]">
+            <p className="mt-3 text-sm text-[#94A3B8] [html.light_&]:text-[#64748B]">
               {isFr
                 ? "Des réponses claires et sans jargon sur nos forfaits, paiements et garanties."
                 : "Clear and straightforward answers regarding billing, trials and limits."}
@@ -97,26 +101,26 @@ function PricingPageContent() {
               return (
                 <div
                   key={i}
-                  className="rounded-2xl bg-[#0B0E17] border border-white/10 overflow-hidden transition-colors"
+                  className="rounded-2xl bg-[#070D1B]/80 [html.light_&]:bg-white border border-white/10 [html.light_&]:border-slate-200 [html.light_&]:shadow-sm overflow-hidden transition-colors"
                 >
                   <button
                     type="button"
                     onClick={() => setOpenFaq(isOpen ? null : i)}
-                    className="w-full p-5 text-left flex items-center justify-between gap-4 cursor-pointer hover:bg-white/[0.02] transition-colors"
+                    className="w-full p-5 text-left flex items-center justify-between gap-4 cursor-pointer hover:bg-white/[0.02] [html.light_&:hover]:bg-slate-50 transition-colors"
                   >
-                    <span className="font-heading font-bold text-sm sm:text-base text-[#F8FAFC] flex items-center gap-2.5">
-                      <HelpCircle className="w-4 h-4 text-neon-lime shrink-0" />
+                    <span className="font-heading font-bold text-sm sm:text-base text-white [html.light_&]:text-[#0F172A] flex items-center gap-2.5">
+                      <HelpCircle className="w-4 h-4 text-[#00D2FF] [html.light_&]:text-[#0066FF] shrink-0" />
                       {faq.q}
                     </span>
                     <ChevronDown
                       className={`w-4 h-4 text-[#94A3B8] transition-transform duration-200 shrink-0 ${
-                        isOpen ? "rotate-180 text-neon-lime" : ""
+                        isOpen ? "rotate-180 text-[#00D2FF] [html.light_&]:text-[#0066FF]" : ""
                       }`}
                     />
                   </button>
 
                   {isOpen && (
-                    <div className="px-5 pb-5 pt-1 text-xs sm:text-sm text-[#94A3B8] leading-relaxed border-t border-white/5 pl-11">
+                    <div className="px-5 pb-5 pt-1 text-xs sm:text-sm text-[#94A3B8] [html.light_&]:text-[#64748B] leading-relaxed border-t border-white/5 [html.light_&]:border-slate-100 pl-11">
                       {faq.a}
                     </div>
                   )}
@@ -126,12 +130,12 @@ function PricingPageContent() {
           </div>
 
           {/* Need help direct support callout */}
-          <div className="mt-14 p-6 rounded-3xl bg-[#0B0E17] border border-white/10 text-center sm:text-left flex flex-col sm:flex-row items-center justify-between gap-4">
+          <div className="mt-14 p-6 rounded-3xl bg-[#070D1B]/80 [html.light_&]:bg-white border border-white/10 [html.light_&]:border-slate-200 [html.light_&]:shadow-sm text-center sm:text-left flex flex-col sm:flex-row items-center justify-between gap-4">
             <div>
-              <h3 className="font-heading font-bold text-base text-[#F8FAFC]">
+              <h3 className="font-heading font-bold text-base text-white [html.light_&]:text-[#0F172A]">
                 {isFr ? "Vous avez une question spécifique ?" : "Have a specific question?"}
               </h3>
-              <p className="text-xs text-[#94A3B8] mt-1">
+              <p className="text-xs text-[#94A3B8] [html.light_&]:text-[#64748B] mt-1">
                 {isFr
                   ? "Notre équipe vous répond directement sur WhatsApp sous quelques minutes."
                   : "Chat directly with our team on WhatsApp for immediate support."}
@@ -141,9 +145,9 @@ function PricingPageContent() {
               href="https://wa.me/22900000000?text=Bonjour%2C%20j%27ai%20une%20question%20sur%20les%20tarifs%20Blipzy"
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] border border-white/10 text-xs font-bold text-[#F8FAFC] transition-colors shrink-0"
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-white/[0.05] [html.light_&]:bg-slate-100 hover:bg-white/[0.1] [html.light_&:hover]:bg-slate-200 border border-white/10 [html.light_&]:border-slate-300 text-xs font-bold text-white [html.light_&]:text-[#0F172A] transition-colors shrink-0"
             >
-              <MessageCircle className="w-4 h-4 text-emerald-400" />
+              <MessageCircle className="w-4 h-4 text-emerald-400 [html.light_&]:text-emerald-600" />
               <span>{isFr ? "Poser ma question" : "Ask on WhatsApp"}</span>
             </a>
           </div>
