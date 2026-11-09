@@ -3,6 +3,7 @@
 import React from "react";
 import Link from "next/link";
 import { ArrowRight, Sparkles } from "lucide-react";
+import { motion } from "motion/react";
 import { useLanguage } from "@/lib/LanguageContext";
 
 export function FinalCta() {
@@ -10,11 +11,21 @@ export function FinalCta() {
   const isFr = language === "fr";
 
   return (
-    <section className="py-20 sm:py-28 relative overflow-hidden">
+    <section className="pt-10 sm:pt-14 pb-16 sm:pb-22 relative overflow-hidden">
       <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="relative rounded-3xl bg-gradient-to-b from-[#091830] to-[#071426] [html.light_&]:from-blue-50 [html.light_&]:to-white p-8 sm:p-14 lg:p-16 text-center border border-white/10 [html.light_&]:border-blue-200 shadow-[0_20px_70px_rgba(0,0,0,0.6)] [html.light_&]:shadow-xl overflow-hidden">
-          {/* Subtle Ambient Radial Glow */}
-          <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[650px] h-[350px] bg-[#2563EB]/20 blur-[120px] pointer-events-none" />
+        <motion.div
+          initial={{ opacity: 0, scale: 0.96, y: 24 }}
+          whileInView={{ opacity: 1, scale: 1, y: 0 }}
+          viewport={{ once: true, margin: "-60px" }}
+          transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1] }}
+          className="relative rounded-3xl bg-gradient-to-b from-[#091830] to-[#071426] [html.light_&]:from-blue-50 [html.light_&]:to-white p-8 sm:p-14 lg:p-16 text-center border border-white/10 [html.light_&]:border-blue-200 shadow-[0_20px_70px_rgba(0,0,0,0.6)] [html.light_&]:shadow-xl overflow-hidden"
+        >
+          {/* Subtle Ambient Radial Glow with breathing motion */}
+          <motion.div
+            animate={{ opacity: [0.18, 0.32, 0.18], scale: [1, 1.08, 1] }}
+            transition={{ duration: 5, repeat: Infinity, ease: "easeInOut" }}
+            className="absolute top-0 left-1/2 -translate-x-1/2 w-[650px] h-[350px] bg-[#2563EB]/25 blur-[120px] pointer-events-none"
+          />
 
           <div className="relative z-10 max-w-2xl mx-auto">
             {/* Headline */}
@@ -47,7 +58,7 @@ export function FinalCta() {
               {isFr ? "Un seul lien. Plus de possibilités." : "One link. More possibilities."}
             </p>
           </div>
-        </div>
+        </motion.div>
       </div>
     </section>
   );

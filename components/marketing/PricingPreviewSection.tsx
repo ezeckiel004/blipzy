@@ -3,7 +3,9 @@
 import React from "react";
 import Link from "next/link";
 import { Check, ArrowRight, Sparkles } from "lucide-react";
+import { motion } from "motion/react";
 import { useLanguage } from "@/lib/LanguageContext";
+import { sectionHeaderVariant, staggerContainer, cardItemVariant } from "@/lib/motionVariants";
 
 export function PricingPreviewSection() {
   const { language } = useLanguage();
@@ -66,11 +68,17 @@ export function PricingPreviewSection() {
   ];
 
   return (
-    <section className="py-20 sm:py-28 relative">
+    <section className="py-10 sm:py-16 relative">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Section Header */}
-        <div className="text-center max-w-3xl mx-auto mb-14">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#2563EB]/10 [html.light_&]:bg-blue-50 border border-[#2563EB]/25 [html.light_&]:border-blue-200 text-xs font-semibold text-[#45B8F5] [html.light_&]:text-[#2563EB] mb-4">
+        <motion.div
+          variants={sectionHeaderVariant}
+          initial="hidden"
+          whileInView="visible"
+          viewport={{ once: true, margin: "-60px" }}
+          className="text-center max-w-3xl mx-auto mb-10"
+        >
+          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#2563EB]/10 [html.light_&]:bg-blue-50 border border-[#2563EB]/25 [html.light_&]:border-blue-200 text-xs font-semibold text-[#45B8F5] [html.light_&]:text-[#2563EB] mb-3">
             <Sparkles className="w-3.5 h-3.5" />
             <span>
               {isFr
@@ -82,20 +90,28 @@ export function PricingPreviewSection() {
           <h2 className="text-3xl sm:text-5xl font-heading font-extrabold tracking-tight text-white [html.light_&]:text-[#071426] leading-tight">
             {isFr ? "Des plans simples. L'espace pour grandir." : "Simple plans. Room to grow."}
           </h2>
-          <p className="mt-4 text-base sm:text-lg text-[#94A3B8] [html.light_&]:text-[#475569]">
+          <p className="mt-3 text-base sm:text-lg text-[#94A3B8] [html.light_&]:text-[#475569]">
             {isFr
               ? "Testez librement et sans risque pendant 30 jours. Paiements par Mobile Money ou Carte Bancaire."
               : "Try any paid plan for 30 days without risk. Pay seamlessly via Mobile Money or Bank Card."}
           </p>
-        </div>
+        </motion.div>
 
         {/* 4 Compact Pricing Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+        <motion.div
+          variants={staggerContainer(0.1, 0.1)}
+          initial="hidden"
+          whileInView="visible"
+          viewport={{ once: true, margin: "-60px" }}
+          className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6"
+        >
           {plans.map((plan) => {
             return (
-              <div
+              <motion.div
                 key={plan.id}
-                className={`relative rounded-3xl p-6 sm:p-7 flex flex-col justify-between transition-all duration-300 ${
+                variants={cardItemVariant}
+                whileHover={{ y: -6, transition: { duration: 0.25 } }}
+                className={`relative rounded-3xl p-6 sm:p-7 flex flex-col justify-between transition-colors duration-300 ${
                   plan.highlight
                     ? "bg-[#091830] [html.light_&]:bg-white border-2 border-[#2563EB] shadow-[0_0_40px_rgba(37,99,235,0.25)] [html.light_&]:shadow-xl scale-[1.02]"
                     : "bg-[#091830]/80 [html.light_&]:bg-white border border-white/10 [html.light_&]:border-slate-200 [html.light_&]:shadow-sm hover:border-white/20"
@@ -148,13 +164,19 @@ export function PricingPreviewSection() {
                     <ArrowRight className="w-3.5 h-3.5" />
                   </Link>
                 </div>
-              </div>
+              </motion.div>
             );
           })}
-        </div>
+        </motion.div>
 
         {/* View All Plans CTA linking to /pricing */}
-        <div className="mt-12 text-center">
+        <motion.div
+          variants={sectionHeaderVariant}
+          initial="hidden"
+          whileInView="visible"
+          viewport={{ once: true }}
+          className="mt-10 text-center"
+        >
           <Link
             href="/pricing"
             className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-white/[0.04] [html.light_&]:bg-white border border-white/15 [html.light_&]:border-slate-300 text-sm font-semibold text-white [html.light_&]:text-[#071426] hover:border-white/30 transition-colors shadow-sm"
@@ -162,7 +184,7 @@ export function PricingPreviewSection() {
             <span>{isFr ? "Voir tous les détails et comparatif complet" : "View All Plans & Full Comparison"}</span>
             <ArrowRight className="w-4 h-4 text-[#45B8F5] [html.light_&]:text-[#2563EB]" />
           </Link>
-        </div>
+        </motion.div>
       </div>
     </section>
   );

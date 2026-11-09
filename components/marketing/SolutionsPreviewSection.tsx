@@ -3,7 +3,9 @@
 import React from "react";
 import Link from "next/link";
 import { ShoppingBag, Sparkles, Building2, GraduationCap, ArrowRight, Users } from "lucide-react";
+import { motion } from "motion/react";
 import { useLanguage } from "@/lib/LanguageContext";
+import { sectionHeaderVariant, staggerContainer, cardItemVariant } from "@/lib/motionVariants";
 
 export function SolutionsPreviewSection() {
   const { language } = useLanguage();
@@ -45,12 +47,18 @@ export function SolutionsPreviewSection() {
   ];
 
   return (
-    <section className="py-20 sm:py-28 relative">
+    <section className="py-10 sm:py-16 relative">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Section Header */}
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-6 mb-14">
+        <motion.div
+          variants={sectionHeaderVariant}
+          initial="hidden"
+          whileInView="visible"
+          viewport={{ once: true, margin: "-60px" }}
+          className="flex flex-col sm:flex-row sm:items-end justify-between gap-6 mb-10"
+        >
           <div className="max-w-2xl text-left">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#2563EB]/10 [html.light_&]:bg-blue-50 border border-[#2563EB]/25 [html.light_&]:border-blue-200 text-xs font-mono font-semibold text-[#45B8F5] [html.light_&]:text-[#2563EB] mb-4">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#2563EB]/10 [html.light_&]:bg-blue-50 border border-[#2563EB]/25 [html.light_&]:border-blue-200 text-xs font-mono font-semibold text-[#45B8F5] [html.light_&]:text-[#2563EB] mb-3">
               <Users className="w-3.5 h-3.5 text-[#45B8F5]" />
               <span>{isFr ? "SOLUTIONS" : "SOLUTIONS PREVIEW"}</span>
             </div>
@@ -65,19 +73,27 @@ export function SolutionsPreviewSection() {
             <span>{isFr ? "Voir toutes les solutions" : "View all solutions"}</span>
             <ArrowRight className="w-4 h-4" />
           </Link>
-        </div>
+        </motion.div>
 
         {/* 4 Audience Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <motion.div
+          variants={staggerContainer(0.12, 0.1)}
+          initial="hidden"
+          whileInView="visible"
+          viewport={{ once: true, margin: "-60px" }}
+          className="grid grid-cols-1 md:grid-cols-2 gap-6"
+        >
           {audiences.map((item, idx) => {
             const Icon = item.icon;
             return (
-              <div
+              <motion.div
                 key={idx}
-                className="rounded-3xl bg-[#091830]/80 [html.light_&]:bg-white border border-white/10 [html.light_&]:border-slate-200 [html.light_&]:shadow-sm p-7 sm:p-8 flex flex-col justify-between hover:border-[#2563EB]/50 transition-all group"
+                variants={cardItemVariant}
+                whileHover={{ y: -5, transition: { duration: 0.25 } }}
+                className="rounded-3xl bg-[#091830]/80 [html.light_&]:bg-white border border-white/10 [html.light_&]:border-slate-200 [html.light_&]:shadow-sm p-7 sm:p-8 flex flex-col justify-between hover:border-[#2563EB]/50 transition-colors group"
               >
                 <div>
-                  <div className="w-11 h-11 rounded-2xl bg-white/[0.04] [html.light_&]:bg-slate-100 border border-white/10 [html.light_&]:border-slate-200 flex items-center justify-center text-[#45B8F5] [html.light_&]:text-[#2563EB] mb-5">
+                  <div className="w-11 h-11 rounded-2xl bg-white/[0.04] [html.light_&]:bg-slate-100 border border-white/10 [html.light_&]:border-slate-200 flex items-center justify-center text-[#45B8F5] [html.light_&]:text-[#2563EB] mb-5 group-hover:scale-105 transition-transform">
                     <Icon className="w-5 h-5 stroke-[2]" />
                   </div>
                   <h3 className="text-xl font-heading font-bold text-white [html.light_&]:text-[#071426] mb-2.5 group-hover:text-[#45B8F5] [html.light_&_group-hover]:text-[#2563EB] transition-colors">
@@ -97,10 +113,10 @@ export function SolutionsPreviewSection() {
                     <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-1" />
                   </Link>
                 </div>
-              </div>
+              </motion.div>
             );
           })}
-        </div>
+        </motion.div>
       </div>
     </section>
   );

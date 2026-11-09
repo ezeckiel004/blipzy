@@ -5,7 +5,7 @@ import Link from "next/link";
 import { Link2, QrCode, FileText, Layers, ArrowRight, TrendingUp, Download, FolderLock, Sparkles } from "lucide-react";
 import { motion } from "motion/react";
 import { useLanguage } from "@/lib/LanguageContext";
-import { cardHover } from "@/lib/motionVariants";
+import { sectionHeaderVariant, staggerContainer, cardItemVariant } from "@/lib/motionVariants";
 
 export function ProductOverviewSection() {
   const { language } = useLanguage();
@@ -108,35 +108,46 @@ export function ProductOverviewSection() {
   ];
 
   return (
-    <section className="py-20 sm:py-28 relative">
+    <section className="py-10 sm:py-16 relative">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Section Header */}
-        <div className="max-w-3xl mb-14 text-left">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#2563EB]/10 [html.light_&]:bg-blue-50 border border-[#2563EB]/25 [html.light_&]:border-blue-200 text-xs font-mono font-semibold text-[#45B8F5] [html.light_&]:text-[#2563EB] mb-4">
+        <motion.div
+          variants={sectionHeaderVariant}
+          initial="hidden"
+          whileInView="visible"
+          viewport={{ once: true, margin: "-60px" }}
+          className="max-w-3xl mb-10 text-left"
+        >
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#2563EB]/10 [html.light_&]:bg-blue-50 border border-[#2563EB]/25 [html.light_&]:border-blue-200 text-xs font-mono font-semibold text-[#45B8F5] [html.light_&]:text-[#2563EB] mb-3">
             <Sparkles className="w-3.5 h-3.5 text-[#45B8F5]" />
             <span>{isFr ? "PRODUITS" : "PRODUCT OVERVIEW"}</span>
           </div>
           <h2 className="text-3xl sm:text-5xl font-heading font-extrabold tracking-tight text-white [html.light_&]:text-[#071426] leading-tight">
             {isFr ? "Tout ce dont vous avez besoin pour partager plus intelligemment." : "Everything you need to share smarter."}
           </h2>
-          <p className="mt-4 text-base sm:text-lg text-[#94A3B8] [html.light_&]:text-[#475569] leading-relaxed">
+          <p className="mt-3 text-base sm:text-lg text-[#94A3B8] [html.light_&]:text-[#475569] leading-relaxed">
             {isFr
               ? "Une plateforme. De multiples possibilités. Créez, gérez et partagez vos ressources numériques depuis un seul espace unifié."
               : "One platform. Multiple possibilities. Create, manage and share your digital resources from one place."}
           </p>
-        </div>
+        </motion.div>
 
         {/* 4 Feature Cards Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <motion.div
+          variants={staggerContainer(0.12, 0.1)}
+          initial="hidden"
+          whileInView="visible"
+          viewport={{ once: true, margin: "-60px" }}
+          className="grid grid-cols-1 md:grid-cols-2 gap-6"
+        >
           {cards.map((card) => {
             const Icon = card.icon;
             return (
               <motion.div
                 key={card.id}
-                variants={cardHover}
-                initial="initial"
-                whileHover="hover"
-                className="rounded-3xl bg-[#091830]/80 [html.light_&]:bg-white border border-white/10 [html.light_&]:border-slate-200 [html.light_&]:shadow-sm p-6 sm:p-8 flex flex-col justify-between transition-all hover:border-[#2563EB]/50 group"
+                variants={cardItemVariant}
+                whileHover={{ y: -5, transition: { duration: 0.25 } }}
+                className="rounded-3xl bg-[#091830]/80 [html.light_&]:bg-white border border-white/10 [html.light_&]:border-slate-200 [html.light_&]:shadow-sm p-6 sm:p-8 flex flex-col justify-between transition-colors hover:border-[#2563EB]/50 group"
               >
                 <div>
                   <div className="flex items-center justify-between mb-5">
@@ -168,7 +179,7 @@ export function ProductOverviewSection() {
               </motion.div>
             );
           })}
-        </div>
+        </motion.div>
       </div>
     </section>
   );
