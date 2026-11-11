@@ -123,11 +123,25 @@ export const aiAssistantApi = {
     success: boolean;
     result: AiGenerationResult;
   }> {
-    const res = await fetch(`${API_URL}/ai-assistant/generate`, {
-      method: 'POST',
-      headers: getAuthHeaders(),
-      body: JSON.stringify({ prompt, mode }),
-    });
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 10000);
+
+    let res: Response;
+    try {
+      res = await fetch(`${API_URL}/ai-assistant/generate`, {
+        method: 'POST',
+        headers: getAuthHeaders(),
+        body: JSON.stringify({ prompt, mode }),
+        signal: controller.signal,
+      });
+    } catch (err: any) {
+      if (err?.name === 'AbortError') {
+        throw new Error("Le serveur met trop de temps à répondre. Veuillez réessayer.");
+      }
+      throw err;
+    } finally {
+      clearTimeout(timeoutId);
+    }
 
     const json = await res.json();
 
