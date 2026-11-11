@@ -109,7 +109,8 @@ export const aiAssistantApi = {
       if (!res.ok) {
         return getLocalFallback();
       }
-      return await res.json();
+      const json = await res.json();
+      return json?.data || json;
     } catch {
       return getLocalFallback();
     }
@@ -140,6 +141,22 @@ export const aiAssistantApi = {
       throw new Error(json?.message || "Erreur lors de la génération avec l'IA.");
     }
 
-    return json;
+    // Déballage robuste qu'il y ait TransformInterceptor (NestJS data: {...}) ou non
+    const rawData = json?.data || json;
+    const rawResult = rawData?.result || rawData;
+
+    let resolvedType: 'form' | 'qr' | 'link' = 'link';
+    if (rawResult?.type === 'form' || mode === 'form') resolvedType = 'form';
+    else if (rawResult?.type === 'qr' || mode === 'qr') resolvedType = 'qr';
+    else if (rawResult?.type === 'link' || mode === 'link') resolvedType = 'link';
+
+    return {
+      success: true,
+      result: {
+        type: resolvedType,
+        summary: rawResult?.summary || "Ressource personnalisée conçue par l'IA",
+        data: rawResult?.data || rawResult,
+      },
+    };
   },
 };

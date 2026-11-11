@@ -128,9 +128,15 @@ export function AiAssistantStudioModal({
 
   if (!isOpen) return null;
 
-  const createAssetFromData = async (assetResult: AiGenerationResult) => {
-    if (assetResult.type === "form") {
-      const formData = assetResult.data as AiGeneratedForm;
+  const createAssetFromData = async (assetResult?: AiGenerationResult | null) => {
+    if (!assetResult) {
+      throw new Error(isFr ? "Aucune donnée générée par l'IA à créer." : "No AI data to create.");
+    }
+
+    const assetType = assetResult.type || (mode === "qr" ? "qr" : mode === "form" ? "form" : "link");
+
+    if (assetType === "form") {
+      const formData = (assetResult.data || {}) as AiGeneratedForm;
       if (onApplyToForm) {
         onApplyToForm(formData);
         showToast(isFr ? "Formulaire injecté dans l'éditeur !" : "Form applied to editor!", "success");
@@ -150,7 +156,7 @@ export function AiAssistantStudioModal({
           isExamMode: Boolean(formData.isExamMode),
           timeLimitMinutes: formData.timeLimitMinutes || undefined,
           blockCopyPaste: Boolean(formData.blockCopyPaste),
-          fieldsConfig: formData.fieldsConfig as any,
+          fieldsConfig: (formData.fieldsConfig || []) as any,
         });
       } catch (e: any) {
         if (e?.message?.includes("déjà utilisé") || e?.message?.includes("slug")) {
@@ -164,7 +170,7 @@ export function AiAssistantStudioModal({
             isExamMode: Boolean(formData.isExamMode),
             timeLimitMinutes: formData.timeLimitMinutes || undefined,
             blockCopyPaste: Boolean(formData.blockCopyPaste),
-            fieldsConfig: formData.fieldsConfig as any,
+            fieldsConfig: (formData.fieldsConfig || []) as any,
           });
         } else {
           throw e;
@@ -174,8 +180,8 @@ export function AiAssistantStudioModal({
       showToast(isFr ? "🎉 Formulaire créé avec succès !" : "🎉 Form created successfully!", "success");
       onClose();
       router.push(`/app/forms/${created.id}/edit`);
-    } else if (assetResult.type === "qr") {
-      const qrData = assetResult.data as AiGeneratedQr;
+    } else if (assetType === "qr") {
+      const qrData = (assetResult.data || {}) as AiGeneratedQr;
       let currentSlug = qrData.slug || `qr-${Date.now().toString(36)}`;
       let created;
       try {
@@ -214,8 +220,8 @@ export function AiAssistantStudioModal({
       showToast(isFr ? "🎉 QR Code créé avec succès !" : "🎉 QR code created successfully!", "success");
       onClose();
       router.push(`/app/qr-codes/${created.id}`);
-    } else if (assetResult.type === "link") {
-      const linkData = assetResult.data as AiGeneratedLink;
+    } else if (assetType === "link") {
+      const linkData = (assetResult.data || {}) as AiGeneratedLink;
       let currentSlug = linkData.slug || `link-${Date.now().toString(36)}`;
       let targetUrl = linkData.originalUrl;
       if (!targetUrl || !targetUrl.startsWith("http")) {
