@@ -7,6 +7,8 @@ import { Footer } from "@/components/marketing/Footer";
 import { NeonWavesBackground } from "@/components/marketing/NeonWavesBackground";
 import { BookOpen, HelpCircle, FileText, Newspaper, ArrowRight, Sparkles, CheckCircle2 } from "lucide-react";
 import { useLanguage } from "@/lib/LanguageContext";
+import { motion } from "motion/react";
+import { sectionHeaderVariant, cardItemVariant, staggerContainer } from "@/lib/motionVariants";
 
 export default function ResourcesPage() {
   const { language } = useLanguage();
@@ -56,7 +58,12 @@ export default function ResourcesPage() {
       <main className="flex-1 py-16 sm:py-24">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
           {/* Header */}
-          <div className="text-center max-w-3xl mx-auto mb-16">
+          <motion.div
+            variants={sectionHeaderVariant}
+            initial="hidden"
+            animate="visible"
+            className="text-center max-w-3xl mx-auto mb-16"
+          >
             <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#2563EB]/10 [html.light_&]:bg-blue-50 border border-[#2563EB]/25 [html.light_&]:border-blue-200 text-xs font-mono font-semibold text-[#45B8F5] [html.light_&]:text-[#2563EB] mb-4">
               <BookOpen className="w-3.5 h-3.5" />
               <span>{isFr ? "RESSOURCES & DOCUMENTATION" : "RESOURCES & DOCUMENTATION"}</span>
@@ -69,15 +76,23 @@ export default function ResourcesPage() {
                 ? "Découvrez nos guides pratiques, réponses détaillées et conseils d'experts pour optimiser vos liens et booster vos conversions."
                 : "Discover hands-on guides, detailed answers, and expert strategies to optimize your links and accelerate growth."}
             </p>
-          </div>
+          </motion.div>
 
           {/* 3 Main Categories */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-20">
+          <motion.div
+            variants={staggerContainer}
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: true, margin: "-40px" }}
+            className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-20"
+          >
             {categories.map((cat, i) => {
               const Icon = cat.icon;
               return (
-                <div
+                <motion.div
                   key={i}
+                  variants={cardItemVariant}
+                  whileHover={{ y: -6, transition: { duration: 0.25, ease: "easeOut" } }}
                   className="group relative p-8 rounded-3xl bg-[#091830]/85 [html.light_&]:bg-white border border-[#2563EB]/20 [html.light_&]:border-slate-200 [html.light_&]:shadow-sm hover:border-[#45B8F5]/60 transition-all flex flex-col justify-between"
                 >
                   <div>
@@ -103,13 +118,19 @@ export default function ResourcesPage() {
                     <span>{cat.cta}</span>
                     <ArrowRight className="w-4 h-4" />
                   </Link>
-                </div>
+                </motion.div>
               );
             })}
-          </div>
+          </motion.div>
 
           {/* Quick FAQ highlight */}
-          <div className="p-8 sm:p-12 rounded-3xl bg-[#091830]/60 [html.light_&]:bg-blue-50/50 border border-[#2563EB]/20 [html.light_&]:border-blue-100 mb-16">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.5 }}
+            className="p-8 sm:p-12 rounded-3xl bg-[#091830]/60 [html.light_&]:bg-blue-50/50 border border-[#2563EB]/20 [html.light_&]:border-blue-100 mb-16"
+          >
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
               <div>
                 <span className="text-xs font-mono font-bold uppercase tracking-wider text-[#45B8F5] [html.light_&]:text-[#2563EB] block mb-2">
@@ -129,10 +150,16 @@ export default function ResourcesPage() {
                 <ArrowRight className="w-4 h-4" />
               </Link>
             </div>
-          </div>
+          </motion.div>
 
           {/* CTA */}
-          <div className="text-center pt-8">
+          <motion.div
+            initial={{ opacity: 0, scale: 0.96 }}
+            whileInView={{ opacity: 1, scale: 1 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.5 }}
+            className="text-center pt-8"
+          >
             <h3 className="text-2xl font-heading font-bold text-white [html.light_&]:text-[#071426] mb-4">
               {isFr ? "Prêt à tester par vous-même ?" : "Ready to test for yourself?"}
             </h3>
@@ -148,7 +175,7 @@ export default function ResourcesPage() {
               <span>{isFr ? "Commencer maintenant" : "Get Started Now"}</span>
               <ArrowRight className="w-4 h-4" />
             </Link>
-          </div>
+          </motion.div>
         </div>
       </main>
 

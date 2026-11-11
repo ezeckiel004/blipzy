@@ -35,15 +35,29 @@ export const cardItemVariant: Variants = {
   },
 };
 
-export const staggerContainer = (staggerChildren = 0.1, delayChildren = 0): Variants => ({
-  hidden: {},
-  visible: {
-    transition: {
-      staggerChildren,
-      delayChildren,
+export const staggerContainer: {
+  (staggerChildren?: number, delayChildren?: number): Variants;
+  [key: string]: any;
+} = Object.assign(
+  (staggerChildren = 0.1, delayChildren = 0): Variants => ({
+    hidden: {},
+    visible: {
+      transition: {
+        staggerChildren,
+        delayChildren,
+      },
     },
-  },
-});
+  }),
+  {
+    hidden: {},
+    visible: {
+      transition: {
+        staggerChildren: 0.1,
+        delayChildren: 0,
+      },
+    },
+  }
+);
 
 export const cardHover: Variants = {
   initial: { y: 0 },

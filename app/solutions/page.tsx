@@ -17,6 +17,8 @@ import {
   Zap,
 } from "lucide-react";
 import { useLanguage } from "@/lib/LanguageContext";
+import { motion } from "motion/react";
+import { sectionHeaderVariant, cardItemVariant, staggerContainer } from "@/lib/motionVariants";
 
 export default function SolutionsOverviewPage() {
   const { language } = useLanguage();
@@ -93,7 +95,12 @@ export default function SolutionsOverviewPage() {
       <main className="flex-1 py-16 sm:py-24">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           {/* Header matching exact prompt */}
-          <div className="text-center max-w-3xl mx-auto mb-16 sm:mb-20">
+          <motion.div
+            variants={sectionHeaderVariant}
+            initial="hidden"
+            animate="visible"
+            className="text-center max-w-3xl mx-auto mb-16 sm:mb-20"
+          >
             <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#2563EB]/10 [html.light_&]:bg-blue-50 border border-[#2563EB]/25 [html.light_&]:border-blue-200 text-xs font-mono font-semibold text-[#45B8F5] [html.light_&]:text-[#2563EB] mb-4">
               <Zap className="w-3.5 h-3.5" />
               <span>{isFr ? "SOLUTIONS SUR MESURE" : "TAILORED SOLUTIONS"}</span>
@@ -110,15 +117,23 @@ export default function SolutionsOverviewPage() {
                 ? "Découvrez comment BLIPZY répond aux exigences concrètes des commerçants, agences, indépendants et institutions éducatives."
                 : "Explore how BLIPZY supports different professional workflows across commerce, content, agency and education."}
             </p>
-          </div>
+          </motion.div>
 
           {/* Solutions Grid */}
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <motion.div
+            variants={staggerContainer}
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: true, margin: "-40px" }}
+            className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
+          >
             {solutions.map((item) => {
               const Icon = item.icon;
               return (
-                <div
+                <motion.div
                   key={item.id}
+                  variants={cardItemVariant}
+                  whileHover={{ y: -6, transition: { duration: 0.25, ease: "easeOut" } }}
                   className="rounded-3xl bg-[#091830]/80 [html.light_&]:bg-white border border-white/10 [html.light_&]:border-slate-200 [html.light_&]:shadow-sm p-7 flex flex-col justify-between hover:border-[#2563EB]/50 transition-all group"
                 >
                   <div>
@@ -149,21 +164,27 @@ export default function SolutionsOverviewPage() {
                       <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-1" />
                     </Link>
                   </div>
-                </div>
+                </motion.div>
               );
             })}
-          </div>
+          </motion.div>
 
           {/* Bottom CTA */}
-          <div className="mt-16 text-center">
+          <motion.div
+            initial={{ opacity: 0, scale: 0.96 }}
+            whileInView={{ opacity: 1, scale: 1 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.5 }}
+            className="mt-16 text-center"
+          >
             <Link
               href="https://blipzy-ecru.vercel.app/register"
-              className="inline-flex items-center gap-2 px-8 py-3.5 rounded-full bg-gradient-to-r from-[#2563EB] to-[#45B8F5] hover:from-[#1D4ED8] hover:to-[#38BDF8] text-white text-sm font-semibold shadow-[0_0_25px_rgba(37,99,235,0.4)] transition-all"
+              className="inline-flex items-center gap-2 px-8 py-3.5 rounded-full bg-gradient-to-r from-[#2563EB] to-[#45B8F5] hover:from-[#1D4ED8] hover:to-[#38BDF8] text-white text-sm font-semibold shadow-[0_0_25px_rgba(37,99,235,0.4)] transition-all active:scale-95"
             >
               <span>{isFr ? "Commencer gratuitement" : "Get Started Free"}</span>
               <ArrowRight className="w-4 h-4" />
             </Link>
-          </div>
+          </motion.div>
         </div>
       </main>
 

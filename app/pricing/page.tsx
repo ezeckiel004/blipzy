@@ -16,7 +16,9 @@ import {
   Sparkles,
   MessageCircle,
 } from "lucide-react";
+import { motion, AnimatePresence } from "motion/react";
 import { useLanguage } from "@/lib/LanguageContext";
+import { sectionHeaderVariant, cardItemVariant, staggerContainer } from "@/lib/motionVariants";
 
 export default function PricingPage() {
   const { language } = useLanguage();
@@ -203,7 +205,12 @@ export default function PricingPage() {
       <main className="flex-1 py-16 sm:py-24">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           {/* PRICING HERO */}
-          <div className="text-center max-w-3xl mx-auto mb-16">
+          <motion.div
+            variants={sectionHeaderVariant}
+            initial="hidden"
+            animate="visible"
+            className="text-center max-w-3xl mx-auto mb-16"
+          >
             <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#2563EB]/10 [html.light_&]:bg-blue-50 border border-[#2563EB]/25 [html.light_&]:border-blue-200 text-xs font-semibold text-[#45B8F5] [html.light_&]:text-[#2563EB] mb-4">
               <Sparkles className="w-3.5 h-3.5" />
               <span>
@@ -223,21 +230,29 @@ export default function PricingPage() {
             <p className="mt-2 text-xs font-mono text-[#64748B]">
               {isFr ? "Tous les prix des forfaits payants sont indiqués par mois." : "All paid plan prices are billed monthly."}
             </p>
-          </div>
+          </motion.div>
 
           {/* 4 PRICING CARDS */}
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 items-stretch">
+          <motion.div
+            variants={staggerContainer}
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: true, margin: "-40px" }}
+            className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 items-stretch"
+          >
             {plans.map((plan) => (
-              <div
+              <motion.div
                 key={plan.id}
+                variants={cardItemVariant}
+                whileHover={{ y: -6, transition: { duration: 0.25, ease: "easeOut" } }}
                 className={`relative rounded-3xl p-6 sm:p-7 flex flex-col justify-between transition-all duration-300 ${
                   plan.popular
-                    ? "bg-[#091830] [html.light_&]:bg-white border-2 border-[#2563EB] shadow-[0_0_40px_rgba(37,99,235,0.25)] [html.light_&]:shadow-xl scale-[1.02]"
-                    : "bg-[#091830]/80 [html.light_&]:bg-white border border-white/10 [html.light_&]:border-slate-200 [html.light_&]:shadow-sm hover:border-white/20"
+                    ? "bg-[#091830] [html.light_&]:bg-white border-2 border-[#2563EB] shadow-[0_0_40px_rgba(37,99,235,0.3)] [html.light_&]:shadow-xl scale-[1.02]"
+                    : "bg-[#091830]/80 [html.light_&]:bg-white border border-white/10 [html.light_&]:border-slate-200 [html.light_&]:shadow-sm hover:border-[#2563EB]/40"
                 }`}
               >
                 {plan.badge && (
-                  <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 px-3.5 py-0.8 rounded-full bg-gradient-to-r from-[#2563EB] to-[#45B8F5] text-white text-[11px] font-heading font-extrabold uppercase tracking-wider shadow-lg">
+                  <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 px-3.5 py-1 rounded-full bg-gradient-to-r from-[#2563EB] to-[#45B8F5] text-white text-[11px] font-heading font-extrabold uppercase tracking-wider shadow-[0_0_15px_rgba(37,99,235,0.5)]">
                     {plan.badge}
                   </div>
                 )}
@@ -286,12 +301,18 @@ export default function PricingPage() {
                     <ArrowRight className="w-3.5 h-3.5" />
                   </Link>
                 </div>
-              </div>
+              </motion.div>
             ))}
-          </div>
+          </motion.div>
 
           {/* GUARANTEE SECTION */}
-          <div className="mt-16 p-8 rounded-3xl bg-[#091830]/90 [html.light_&]:bg-white border border-white/10 [html.light_&]:border-slate-200 [html.light_&]:shadow-md max-w-4xl mx-auto flex flex-col md:flex-row items-center gap-6">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: "-40px" }}
+            transition={{ duration: 0.5, ease: "easeOut" }}
+            className="mt-16 p-8 rounded-3xl bg-[#091830]/90 [html.light_&]:bg-white border border-white/10 [html.light_&]:border-slate-200 [html.light_&]:shadow-md max-w-4xl mx-auto flex flex-col md:flex-row items-center gap-6"
+          >
             <div className="w-14 h-14 rounded-2xl bg-[#2563EB]/15 border border-[#2563EB]/30 flex items-center justify-center text-[#45B8F5] shrink-0">
               <ShieldCheck className="w-8 h-8" />
             </div>
@@ -315,7 +336,7 @@ export default function PricingPage() {
                 </span>
               </div>
             </div>
-          </div>
+          </motion.div>
 
           {/* FAQ SECTION */}
           <section className="mt-20 max-w-3xl mx-auto">
@@ -348,11 +369,21 @@ export default function PricingPage() {
                         }`}
                       />
                     </button>
-                    {isOpen && (
-                      <div className="px-5 pb-5 pt-1 text-xs sm:text-sm text-[#94A3B8] [html.light_&]:text-[#64748B] leading-relaxed border-t border-white/5 [html.light_&]:border-slate-100 pl-11">
-                        {faq.a}
-                      </div>
-                    )}
+                    <AnimatePresence>
+                      {isOpen && (
+                        <motion.div
+                          initial={{ height: 0, opacity: 0 }}
+                          animate={{ height: "auto", opacity: 1 }}
+                          exit={{ height: 0, opacity: 0 }}
+                          transition={{ duration: 0.25, ease: "easeOut" }}
+                          className="overflow-hidden"
+                        >
+                          <div className="px-5 pb-5 pt-1 text-xs sm:text-sm text-[#94A3B8] [html.light_&]:text-[#64748B] leading-relaxed border-t border-white/5 [html.light_&]:border-slate-100 pl-11">
+                            {faq.a}
+                          </div>
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
                   </div>
                 );
               })}
