@@ -17,6 +17,7 @@ import {
 import { linksApi } from "@/lib/linksApi";
 import { useDashboard } from "@/lib/DashboardContext";
 import { useLanguage } from "@/lib/LanguageContext";
+import { AiAssistantStudioModal } from "@/components/dashboard/AiAssistantStudioModal";
 
 export default function NewLinkPage() {
   const router = useRouter();
@@ -32,6 +33,7 @@ export default function NewLinkPage() {
   const [hasPassword, setHasPassword] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isAiModalOpen, setIsAiModalOpen] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -76,15 +78,29 @@ export default function NewLinkPage() {
         <ArrowLeft className="w-3.5 h-3.5" /> {language === "fr" ? "Retour à la liste des liens" : "Back to links list"}
       </Link>
 
-      <div>
-        <h1 className="text-2xl font-heading font-bold text-[#F5F7FA]">
-          {dt.links.newLinkBtn}
-        </h1>
-        <p className="text-xs sm:text-sm text-[#94A3B8] mt-1">
-          {language === "fr"
-            ? "Raccourcissez une URL, ajoutez un slug personnalisé et suivez les statistiques en direct."
-            : "Shorten a URL, customize the slug, and track live click statistics."}
-        </p>
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-heading font-bold text-[#F5F7FA]">
+            {dt.links.newLinkBtn}
+          </h1>
+          <p className="text-xs sm:text-sm text-[#94A3B8] mt-1">
+            {language === "fr"
+              ? "Raccourcissez une URL, ajoutez un slug personnalisé et suivez les statistiques en direct."
+              : "Shorten a URL, customize the slug, and track live click statistics."}
+          </p>
+        </div>
+
+        <button
+          type="button"
+          onClick={() => setIsAiModalOpen(true)}
+          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-gradient-to-r from-[#2563EB] to-[#45B8F5] hover:from-[#1D4ED8] hover:to-[#38BDF8] text-white text-xs font-semibold shadow-[0_0_20px_rgba(37,99,235,0.4)] transition-all cursor-pointer active:scale-95 shrink-0 self-start sm:self-auto"
+        >
+          <Sparkles className="w-4 h-4 animate-spin-slow" />
+          <span>{language === "fr" ? "Générer avec l'IA" : "Generate with AI"}</span>
+          <span className="px-1.5 py-0.2 rounded-full bg-white/20 text-[9px] font-mono font-bold tracking-wider">
+            PRO
+          </span>
+        </button>
       </div>
 
       {error && (
@@ -271,6 +287,13 @@ export default function NewLinkPage() {
           </div>
         </div>
       </div>
+
+      {/* AI Assistant Studio Modal */}
+      <AiAssistantStudioModal
+        isOpen={isAiModalOpen}
+        onClose={() => setIsAiModalOpen(false)}
+        defaultMode="link"
+      />
     </div>
   );
 }

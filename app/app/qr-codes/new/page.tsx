@@ -40,6 +40,7 @@ import {
 } from "@/lib/qrCodesApi";
 import { QrCodeCanvas, QrCodeCanvasHandle } from "@/components/dashboard/QrCodeCanvas";
 import { downloadStyledQr } from "@/lib/styledQrDownload";
+import { AiAssistantStudioModal } from "@/components/dashboard/AiAssistantStudioModal";
 
 interface ColorPreset {
   name: string;
@@ -111,6 +112,7 @@ export default function NewQRCodePage() {
   const [hasPassword, setHasPassword] = useState(false);
   const [password, setPassword] = useState("");
   const [showPasswordField, setShowPasswordField] = useState(false);
+  const [isAiModalOpen, setIsAiModalOpen] = useState(false);
 
   const PRESET_LOGOS = [
     { name: "Blipzy", url: "/blipzy-icon.png" },
@@ -313,15 +315,29 @@ export default function NewQRCodePage() {
       </Link>
 
       {/* Header */}
-      <div>
-        <h1 className="text-2xl sm:text-3xl font-heading font-bold text-[#F5F7FA]">
-          {language === "fr" ? "Créer un QR Code Ultra-Personnalisé" : "Create a Custom QR Code"}
-        </h1>
-        <p className="text-xs sm:text-sm text-[#94A3B8] mt-1">
-          {language === "fr"
-            ? "Sélectionnez le type de contenu, appliquez votre style de marque et générez des QR codes scannables haute performance."
-            : "Select content type, apply your brand style, and generate high-performance scannable QR codes."}
-        </p>
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+          <h1 className="text-2xl sm:text-3xl font-heading font-bold text-[#F5F7FA]">
+            {language === "fr" ? "Créer un QR Code Ultra-Personnalisé" : "Create a Custom QR Code"}
+          </h1>
+          <p className="text-xs sm:text-sm text-[#94A3B8] mt-1">
+            {language === "fr"
+              ? "Sélectionnez le type de contenu, appliquez votre style de marque et générez des QR codes scannables haute performance."
+              : "Select content type, apply your brand style, and generate high-performance scannable QR codes."}
+          </p>
+        </div>
+
+        <button
+          type="button"
+          onClick={() => setIsAiModalOpen(true)}
+          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-gradient-to-r from-[#2563EB] to-[#45B8F5] hover:from-[#1D4ED8] hover:to-[#38BDF8] text-white text-xs font-semibold shadow-[0_0_20px_rgba(37,99,235,0.4)] transition-all cursor-pointer active:scale-95 shrink-0 self-start sm:self-auto"
+        >
+          <Sparkles className="w-4 h-4 animate-spin-slow" />
+          <span>{language === "fr" ? "Générer avec l'IA" : "Generate with AI"}</span>
+          <span className="px-1.5 py-0.2 rounded-full bg-white/20 text-[9px] font-mono font-bold tracking-wider">
+            PRO
+          </span>
+        </button>
       </div>
 
       {errorMessage && (
@@ -1208,6 +1224,13 @@ export default function NewQRCodePage() {
           </div>
         </div>
       </div>
+
+      {/* In-page AI Assistant Studio Modal */}
+      <AiAssistantStudioModal
+        isOpen={isAiModalOpen}
+        onClose={() => setIsAiModalOpen(false)}
+        defaultMode="qr"
+      />
     </div>
   );
 }

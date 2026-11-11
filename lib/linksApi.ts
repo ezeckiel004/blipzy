@@ -108,6 +108,9 @@ export const linksApi = {
     originalUrl: string;
     title?: string;
     slug?: string;
+    utmSource?: string;
+    utmMedium?: string;
+    utmCampaign?: string;
     expiresAt?: string;
     maxClicks?: number;
     password?: string;

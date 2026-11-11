@@ -27,6 +27,7 @@ import {
 import { useDashboard } from "@/lib/DashboardContext";
 import { useAuth } from "@/lib/AuthContext";
 import { useLanguage } from "@/lib/LanguageContext";
+import { openBlipzyAiStudio } from "./BlipzyAiTrigger";
 
 export function Sidebar() {
   const pathname = usePathname();
@@ -411,6 +412,35 @@ export function Sidebar() {
                 {dn.sectionMain}
               </p>
             )}
+
+            {/* AI Studio Assistant Item */}
+            <button
+              type="button"
+              onClick={() => {
+                openBlipzyAiStudio("auto");
+                setSidebarOpen(false);
+              }}
+              className={`group relative flex items-center justify-between w-full px-3 py-2 rounded-xl text-xs font-semibold transition-all duration-150 cursor-pointer bg-gradient-to-r from-[#2563EB]/15 via-[#45B8F5]/10 to-[#2563EB]/15 hover:from-[#2563EB]/25 hover:to-[#45B8F5]/20 border border-[#2563EB]/30 hover:border-[#45B8F5]/60 text-white shadow-[0_0_15px_rgba(37,99,235,0.15)] mb-2.5 ${
+                sidebarCollapsed ? "justify-center px-0 py-2.5" : ""
+              }`}
+            >
+              <div className="flex items-center gap-2.5">
+                <div className="flex items-center justify-center w-5 h-5 rounded-lg bg-gradient-to-tr from-[#2563EB] to-[#45B8F5] text-white shadow-[0_0_8px_rgba(69,184,245,0.7)] shrink-0">
+                  <Sparkles className="w-3 h-3 animate-spin-slow" />
+                </div>
+                {!sidebarCollapsed && (
+                  <span className="font-heading tracking-tight font-bold text-[#F5F7FA]">
+                    {language === "fr" ? "Assistant IA" : "AI Studio"}
+                  </span>
+                )}
+              </div>
+
+              {!sidebarCollapsed && (
+                <span className="px-1.5 py-0.2 rounded-full bg-gradient-to-r from-[#2563EB] to-[#45B8F5] text-white text-[9px] font-mono font-bold tracking-wider shadow-[0_0_8px_rgba(37,99,235,0.5)]">
+                  PRO
+                </span>
+              )}
+            </button>
             {mainNav.map((item) => {
               const Icon = item.icon;
               const isActive =

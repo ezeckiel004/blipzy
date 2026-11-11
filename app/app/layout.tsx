@@ -7,6 +7,7 @@ import { useAuth } from "@/lib/AuthContext";
 import { Sidebar } from "@/components/dashboard/Sidebar";
 import { TopBar } from "@/components/dashboard/TopBar";
 import { ToastContainer } from "@/components/dashboard/ToastContainer";
+import { BlipzyAiTrigger } from "@/components/dashboard/BlipzyAiTrigger";
 import { Loader2 } from "lucide-react";
 
 function ShellContent({ children }: { children: React.ReactNode }) {
@@ -54,6 +55,9 @@ function ShellContent({ children }: { children: React.ReactNode }) {
           {children}
         </main>
       </div>
+
+      {/* Floating AI Studio Trigger */}
+      <BlipzyAiTrigger />
 
       {/* Global Toast Notifications */}
       <ToastContainer />
