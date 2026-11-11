@@ -383,18 +383,19 @@ export function AiAssistantStudioModal({
     setIsGenerating(true);
 
     try {
-      // 2. Appel génération IA
-      const res = await aiAssistantApi.generate(activeText, mode);
+      // 2. Appel génération IA avec la langue active de l'utilisateur
+      const currentLang = isFr ? 'fr' : 'en';
+      const res = await aiAssistantApi.generate(activeText, mode, currentLang);
       const generated = res?.result;
 
       // 3. Création automatique de la ressource
       const createdAsset = await createAssetFromData(generated);
 
-      // 4. Message assistant avec la carte de ressource interactive
+      // 4. Message assistant personnalisé avec le résumé généré par l'IA
       const assistantMsg: ChatMessage = {
         id: `assistant-${Date.now()}`,
         sender: "assistant",
-        text: isFr ? "C'est prêt ! Voici votre ressource créée :" : "Easy! Here you go.",
+        text: generated?.summary || (isFr ? "C'est prêt ! Voici votre ressource créée :" : "Easy! Here you go:"),
         timestamp: new Date(),
         asset: {
           ...createdAsset,
@@ -460,13 +461,13 @@ export function AiAssistantStudioModal({
             className="fixed inset-0 z-40 bg-black/40 backdrop-blur-[2px]"
           />
 
-          {/* RIGHT-SIDE FLYOUT DRAWER (EXACT DESIGN OF AI_Assistant.png) */}
+          {/* RIGHT-SIDE FLYOUT DRAWER (DOCKED STRICTLY TO THE RIGHT EDGE - AI_Assistant.png) */}
           <motion.aside
             initial={{ x: "100%", opacity: 0 }}
             animate={{ x: 0, opacity: 1 }}
             exit={{ x: "100%", opacity: 0 }}
-            transition={{ type: "spring", damping: 28, stiffness: 280 }}
-            className="fixed right-3 sm:right-5 top-3 sm:top-5 bottom-3 sm:bottom-5 z-50 w-full max-w-[410px] sm:max-w-[430px] bg-[#071426] border border-[#2563EB]/40 rounded-[28px] sm:rounded-[32px] shadow-[0_25px_80px_rgba(3,8,18,0.95),0_0_50px_rgba(37,99,235,0.25)] flex flex-col overflow-hidden backdrop-blur-2xl"
+            transition={{ type: "spring", damping: 30, stiffness: 300 }}
+            className="fixed inset-y-0 right-0 z-50 w-full sm:w-[420px] max-w-[100vw] h-full sm:h-screen bg-[#071426] border-l border-[#2563EB]/40 shadow-[-15px_0_60px_rgba(3,8,18,0.95),-2px_0_20px_rgba(37,99,235,0.2)] flex flex-col overflow-hidden backdrop-blur-2xl"
           >
             {/* Top Luminous Ambient Bar */}
             <div className="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-transparent via-[#45B8F5] to-transparent opacity-90" />

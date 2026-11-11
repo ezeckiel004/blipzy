@@ -119,19 +119,23 @@ export const aiAssistantApi = {
   /**
    * Génère un actif structuré (form, qr, link) via l'IA
    */
-  async generate(prompt: string, mode: 'auto' | 'form' | 'qr' | 'link' = 'auto'): Promise<{
+  async generate(
+    prompt: string,
+    mode: 'auto' | 'form' | 'qr' | 'link' = 'auto',
+    language: string = 'fr',
+  ): Promise<{
     success: boolean;
     result: AiGenerationResult;
   }> {
     const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 10000);
+    const timeoutId = setTimeout(() => controller.abort(), 12000);
 
     let res: Response;
     try {
       res = await fetch(`${API_URL}/ai-assistant/generate`, {
         method: 'POST',
         headers: getAuthHeaders(),
-        body: JSON.stringify({ prompt, mode }),
+        body: JSON.stringify({ prompt, mode, language }),
         signal: controller.signal,
       });
     } catch (err: any) {
