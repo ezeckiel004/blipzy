@@ -1,4 +1,4 @@
-const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000/api/v1';
+const API_URL = process.env.NEXT_PUBLIC_API_URL || 'https://blipzy-api.onrender.com/api/v1';
 
 function getAuthHeaders(): Record<string, string> {
   const headers: Record<string, string> = {
@@ -72,27 +72,46 @@ export const aiAssistantApi = {
    * Vérifie le statut d'éligibilité (Plan Pro / Business / Admin)
    */
   async getStatus(): Promise<AiAssistantStatus> {
+    // Lecture de secours depuis le stockage local si l'API est injoignable
+    const getLocalFallback = (): AiAssistantStatus => {
+      if (typeof window !== 'undefined') {
+        try {
+          const raw = localStorage.getItem('blipzy_user');
+          if (raw) {
+            const u = JSON.parse(raw);
+            const plan = (u?.plan || 'FREE').toUpperCase();
+            const role = (u?.role || 'USER').toUpperCase();
+            const isPro = plan === 'PRO' || plan === 'BUSINESS' || role === 'ADMIN';
+            return {
+              hasProAccess: isPro,
+              plan,
+              role,
+              message: isPro
+                ? 'Assistant IA actif pour votre compte Pro.'
+                : 'Fonctionnalité réservée aux forfaits Pro.',
+            };
+          }
+        } catch {}
+      }
+      return {
+        hasProAccess: false,
+        plan: 'FREE',
+        role: 'USER',
+        message: 'Fonctionnalité réservée aux forfaits Pro.',
+      };
+    };
+
     try {
       const res = await fetch(`${API_URL}/ai-assistant/status`, {
         method: 'GET',
         headers: getAuthHeaders(),
       });
       if (!res.ok) {
-        return {
-          hasProAccess: false,
-          plan: 'FREE',
-          role: 'USER',
-          message: 'Fonctionnalité réservée aux forfaits Pro.',
-        };
+        return getLocalFallback();
       }
       return await res.json();
     } catch {
-      return {
-        hasProAccess: false,
-        plan: 'FREE',
-        role: 'USER',
-        message: 'Impossible de vérifier le statut de votre forfait.',
-      };
+      return getLocalFallback();
     }
   },
 

@@ -39,6 +39,7 @@ import { qrCodesApi } from "@/lib/qrCodesApi";
 import { linksApi } from "@/lib/linksApi";
 import { downloadStyledQr } from "@/lib/styledQrDownload";
 import { useDashboard } from "@/lib/DashboardContext";
+import { useAuth } from "@/lib/AuthContext";
 import { useLanguage } from "@/lib/LanguageContext";
 
 interface AiAssistantStudioModalProps {
@@ -55,7 +56,8 @@ export function AiAssistantStudioModal({
   onApplyToForm,
 }: AiAssistantStudioModalProps) {
   const router = useRouter();
-  const { showToast } = useDashboard();
+  const { user } = useAuth();
+  const { showToast, activeWorkspacePlan, activeWorkspaceRole } = useDashboard();
   const { language } = useLanguage();
   const isFr = language === "fr";
 
@@ -230,7 +232,37 @@ export function AiAssistantStudioModal({
     });
   };
 
-  const hasAccess = status?.hasProAccess || status?.role === "ADMIN";
+  // Résolution multi-niveaux du statut Pro / Business / Admin
+  const userPlan = (user?.plan || "").toUpperCase();
+  const wsPlan = (activeWorkspacePlan || "").toUpperCase();
+  const userRole = (user?.role || "").toUpperCase();
+  const wsRole = (activeWorkspaceRole || "").toUpperCase();
+
+  let storedPlan = "";
+  let storedRole = "";
+  if (typeof window !== "undefined") {
+    try {
+      const raw = localStorage.getItem("blipzy_user");
+      if (raw) {
+        const u = JSON.parse(raw);
+        storedPlan = (u?.plan || "").toUpperCase();
+        storedRole = (u?.role || "").toUpperCase();
+      }
+    } catch {}
+  }
+
+  const isProByContext =
+    userPlan === "PRO" ||
+    userPlan === "BUSINESS" ||
+    wsPlan === "PRO" ||
+    wsPlan === "BUSINESS" ||
+    storedPlan === "PRO" ||
+    storedPlan === "BUSINESS" ||
+    userRole === "ADMIN" ||
+    wsRole === "ADMIN" ||
+    storedRole === "ADMIN";
+
+  const hasAccess = Boolean(status?.hasProAccess || status?.role === "ADMIN" || isProByContext);
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 overflow-y-auto">
@@ -294,7 +326,7 @@ export function AiAssistantStudioModal({
         {/* Modal Body */}
         <div className="p-6 overflow-y-auto space-y-6 flex-1">
           {/* Status Loading */}
-          {isCheckingStatus ? (
+          {isCheckingStatus && !isProByContext ? (
             <div className="py-20 flex flex-col items-center justify-center gap-3">
               <Loader2 className="w-8 h-8 text-[#45B8F5] animate-spin" />
               <p className="text-xs font-mono text-[#94A3B8]">
