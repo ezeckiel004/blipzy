@@ -128,6 +128,132 @@ export function AiAssistantStudioModal({
 
   if (!isOpen) return null;
 
+  const createAssetFromData = async (assetResult: AiGenerationResult) => {
+    if (assetResult.type === "form") {
+      const formData = assetResult.data as AiGeneratedForm;
+      if (onApplyToForm) {
+        onApplyToForm(formData);
+        showToast(isFr ? "Formulaire injecté dans l'éditeur !" : "Form applied to editor!", "success");
+        onClose();
+        return;
+      }
+
+      let currentSlug = formData.slug || `form-${Date.now().toString(36)}`;
+      let created;
+      try {
+        created = await formsApi.create({
+          title: formData.title || (isFr ? "Nouveau formulaire IA" : "New AI Form"),
+          description: formData.description,
+          slug: currentSlug,
+          submitButtonText: formData.submitButtonText || (isFr ? "Envoyer" : "Submit"),
+          successMessage: formData.successMessage || (isFr ? "Merci pour votre réponse !" : "Thank you for your response!"),
+          isExamMode: Boolean(formData.isExamMode),
+          timeLimitMinutes: formData.timeLimitMinutes || undefined,
+          blockCopyPaste: Boolean(formData.blockCopyPaste),
+          fieldsConfig: formData.fieldsConfig as any,
+        });
+      } catch (e: any) {
+        if (e?.message?.includes("déjà utilisé") || e?.message?.includes("slug")) {
+          currentSlug = `${currentSlug}-${Math.random().toString(36).substring(2, 6)}`;
+          created = await formsApi.create({
+            title: formData.title || (isFr ? "Nouveau formulaire IA" : "New AI Form"),
+            description: formData.description,
+            slug: currentSlug,
+            submitButtonText: formData.submitButtonText || (isFr ? "Envoyer" : "Submit"),
+            successMessage: formData.successMessage || (isFr ? "Merci pour votre réponse !" : "Thank you for your response!"),
+            isExamMode: Boolean(formData.isExamMode),
+            timeLimitMinutes: formData.timeLimitMinutes || undefined,
+            blockCopyPaste: Boolean(formData.blockCopyPaste),
+            fieldsConfig: formData.fieldsConfig as any,
+          });
+        } else {
+          throw e;
+        }
+      }
+
+      showToast(isFr ? "🎉 Formulaire créé avec succès !" : "🎉 Form created successfully!", "success");
+      onClose();
+      router.push(`/app/forms/${created.id}/edit`);
+    } else if (assetResult.type === "qr") {
+      const qrData = assetResult.data as AiGeneratedQr;
+      let currentSlug = qrData.slug || `qr-${Date.now().toString(36)}`;
+      let created;
+      try {
+        created = await qrCodesApi.create({
+          title: qrData.title || (isFr ? "QR Code IA" : "AI QR Code"),
+          slug: currentSlug,
+          type: (qrData.type || "URL") as any,
+          content: qrData.content || qrData.destinationUrl || "https://blipzy.link",
+          destinationUrl: qrData.destinationUrl || (qrData.type === "URL" ? qrData.content : undefined),
+          isDynamic: qrData.isDynamic !== false,
+          foreground: qrData.foreground || "#071426",
+          background: qrData.background || "#FFFFFF",
+          dotStyle: (qrData.dotStyle || "ROUNDED") as any,
+          cornerStyle: (qrData.cornerStyle || "ROUNDED") as any,
+        });
+      } catch (e: any) {
+        if (e?.message?.includes("déjà utilisé") || e?.message?.includes("slug")) {
+          currentSlug = `${currentSlug}-${Math.random().toString(36).substring(2, 6)}`;
+          created = await qrCodesApi.create({
+            title: qrData.title || (isFr ? "QR Code IA" : "AI QR Code"),
+            slug: currentSlug,
+            type: (qrData.type || "URL") as any,
+            content: qrData.content || qrData.destinationUrl || "https://blipzy.link",
+            destinationUrl: qrData.destinationUrl || (qrData.type === "URL" ? qrData.content : undefined),
+            isDynamic: qrData.isDynamic !== false,
+            foreground: qrData.foreground || "#071426",
+            background: qrData.background || "#FFFFFF",
+            dotStyle: (qrData.dotStyle || "ROUNDED") as any,
+            cornerStyle: (qrData.cornerStyle || "ROUNDED") as any,
+          });
+        } else {
+          throw e;
+        }
+      }
+
+      showToast(isFr ? "🎉 QR Code créé avec succès !" : "🎉 QR code created successfully!", "success");
+      onClose();
+      router.push(`/app/qr-codes/${created.id}`);
+    } else if (assetResult.type === "link") {
+      const linkData = assetResult.data as AiGeneratedLink;
+      let currentSlug = linkData.slug || `link-${Date.now().toString(36)}`;
+      let targetUrl = linkData.originalUrl;
+      if (!targetUrl || !targetUrl.startsWith("http")) {
+        const urlMatch = prompt.match(/https?:\/\/[^\s]+/i);
+        targetUrl = urlMatch ? urlMatch[0] : "https://blipzy.link";
+      }
+
+      try {
+        await linksApi.create({
+          title: linkData.title || (isFr ? "Lien Court IA" : "AI Short Link"),
+          originalUrl: targetUrl,
+          slug: currentSlug,
+          utmSource: linkData.utmSource || undefined,
+          utmMedium: linkData.utmMedium || undefined,
+          utmCampaign: linkData.utmCampaign || undefined,
+        });
+      } catch (e: any) {
+        if (e?.message?.includes("déjà utilisé") || e?.message?.includes("slug")) {
+          currentSlug = `${currentSlug}-${Math.random().toString(36).substring(2, 6)}`;
+          await linksApi.create({
+            title: linkData.title || (isFr ? "Lien Court IA" : "AI Short Link"),
+            originalUrl: targetUrl,
+            slug: currentSlug,
+            utmSource: linkData.utmSource || undefined,
+            utmMedium: linkData.utmMedium || undefined,
+            utmCampaign: linkData.utmCampaign || undefined,
+          });
+        } else {
+          throw e;
+        }
+      }
+
+      showToast(isFr ? "🎉 Lien court créé avec succès !" : "🎉 Short link created successfully!", "success");
+      onClose();
+      router.push("/app/links");
+    }
+  };
+
   const handleGenerate = async () => {
     if (!prompt.trim()) return;
     setIsGenerating(true);
@@ -137,7 +263,7 @@ export function AiAssistantStudioModal({
     try {
       const res = await aiAssistantApi.generate(prompt, mode);
       setResult(res.result);
-      showToast(isFr ? "✨ Génération IA réussie !" : "✨ AI generation complete!", "success");
+      showToast(isFr ? "✨ Aperçu IA généré !" : "✨ AI preview ready!", "success");
     } catch (err: any) {
       if (err?.isPlanRestricted) {
         setStatus((prev) => (prev ? { ...prev, hasProAccess: false } : null));
@@ -148,65 +274,38 @@ export function AiAssistantStudioModal({
     }
   };
 
+  const handleGenerateAndCreate = async () => {
+    if (!prompt.trim()) return;
+    setIsGenerating(true);
+    setError(null);
+
+    try {
+      const res = await aiAssistantApi.generate(prompt, mode);
+      const generated = res.result;
+      setResult(generated);
+
+      setIsCreatingAsset(true);
+      await createAssetFromData(generated);
+    } catch (err: any) {
+      if (err?.isPlanRestricted) {
+        setStatus((prev) => (prev ? { ...prev, hasProAccess: false } : null));
+      }
+      setError(err?.message || (isFr ? "Erreur de génération ou de création." : "Generation failed."));
+      showToast(err?.message || (isFr ? "Erreur de création." : "Creation failed."), "error");
+    } finally {
+      setIsGenerating(false);
+      setIsCreatingAsset(false);
+    }
+  };
+
   const handleCreateAssetDirectly = async () => {
     if (!result) return;
     setIsCreatingAsset(true);
     try {
-      if (result.type === "form") {
-        const formData = result.data as AiGeneratedForm;
-        if (onApplyToForm) {
-          onApplyToForm(formData);
-          showToast(isFr ? "Formulaire injecté dans l'éditeur !" : "Form applied to editor!", "success");
-          onClose();
-          return;
-        }
-        const created = await formsApi.create({
-          title: formData.title,
-          description: formData.description,
-          slug: formData.slug,
-          submitButtonText: formData.submitButtonText,
-          successMessage: formData.successMessage,
-          isExamMode: formData.isExamMode,
-          timeLimitMinutes: formData.timeLimitMinutes || undefined,
-          blockCopyPaste: formData.blockCopyPaste,
-          fieldsConfig: formData.fieldsConfig as any,
-        });
-        showToast(isFr ? "Formulaire créé avec succès !" : "Form created successfully!", "success");
-        onClose();
-        router.push(`/app/forms/${created.id}/edit`);
-      } else if (result.type === "qr") {
-        const qrData = result.data as AiGeneratedQr;
-        const created = await qrCodesApi.create({
-          title: qrData.title,
-          slug: qrData.slug,
-          type: qrData.type as any,
-          content: qrData.content,
-          destinationUrl: qrData.destinationUrl || undefined,
-          isDynamic: qrData.isDynamic,
-          foreground: qrData.foreground,
-          background: qrData.background,
-          dotStyle: qrData.dotStyle as any,
-          cornerStyle: qrData.cornerStyle as any,
-        });
-        showToast(isFr ? "QR Code créé avec succès !" : "QR code created successfully!", "success");
-        onClose();
-        router.push(`/app/qr-codes/${created.id}`);
-      } else if (result.type === "link") {
-        const linkData = result.data as AiGeneratedLink;
-        await linksApi.create({
-          title: linkData.title,
-          originalUrl: linkData.originalUrl,
-          slug: linkData.slug,
-          utmSource: linkData.utmSource || undefined,
-          utmMedium: linkData.utmMedium || undefined,
-          utmCampaign: linkData.utmCampaign || undefined,
-        });
-        showToast(isFr ? "Lien court créé avec succès !" : "Short link created successfully!", "success");
-        onClose();
-        router.push("/app/links");
-      }
+      await createAssetFromData(result);
     } catch (err: any) {
       showToast(err?.message || (isFr ? "Erreur de création." : "Creation failed."), "error");
+      setError(err?.message || (isFr ? "Erreur de création." : "Creation failed."));
     } finally {
       setIsCreatingAsset(false);
     }
@@ -493,30 +592,51 @@ export function AiAssistantStudioModal({
                   className="w-full bg-transparent text-sm text-white placeholder-[#64748B] focus:outline-none resize-none leading-relaxed"
                 />
 
-                <div className="flex items-center justify-between pt-2 border-t border-white/5">
+                <div className="flex flex-wrap items-center justify-between gap-3 pt-2.5 border-t border-white/5">
                   <div className="flex items-center gap-2 text-[11px] font-mono text-[#64748B]">
                     <span className="w-2 h-2 rounded-full bg-[#45B8F5] animate-ping" />
-                    <span>Gemini 2.0 Flash • Ultra-fast</span>
+                    <span>Gemini 2.0 / 1.5 Flash • Ultra-fast</span>
                   </div>
 
-                  <button
-                    type="button"
-                    onClick={handleGenerate}
-                    disabled={isGenerating || !prompt.trim()}
-                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#2563EB] to-[#45B8F5] hover:from-[#1D4ED8] hover:to-[#38BDF8] disabled:opacity-50 disabled:cursor-not-allowed text-white text-xs font-semibold shadow-[0_0_20px_rgba(37,99,235,0.4)] active:scale-95 transition-all cursor-pointer"
-                  >
-                    {isGenerating ? (
-                      <>
-                        <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                        <span>{isFr ? "Génération en cours..." : "Generating..."}</span>
-                      </>
-                    ) : (
-                      <>
-                        <Sparkles className="w-3.5 h-3.5" />
-                        <span>{isFr ? "Concevoir avec l'IA" : "Generate with AI"}</span>
-                      </>
-                    )}
-                  </button>
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={handleGenerate}
+                      disabled={isGenerating || isCreatingAsset || !prompt.trim()}
+                      className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 disabled:opacity-40 text-xs text-[#CBD5E1] transition-all cursor-pointer"
+                      title={isFr ? "Voir l'aperçu avant d'enregistrer" : "Preview before saving"}
+                    >
+                      <Layers className="w-3.5 h-3.5 text-[#45B8F5]" />
+                      <span>{isFr ? "Prévisualiser" : "Preview"}</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={handleGenerateAndCreate}
+                      disabled={isGenerating || isCreatingAsset || !prompt.trim()}
+                      className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#2563EB] to-[#45B8F5] hover:from-[#1D4ED8] hover:to-[#38BDF8] disabled:opacity-50 disabled:cursor-not-allowed text-white text-xs font-semibold shadow-[0_0_20px_rgba(37,99,235,0.4)] active:scale-95 transition-all cursor-pointer"
+                    >
+                      {isGenerating || isCreatingAsset ? (
+                        <>
+                          <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                          <span>
+                            {isCreatingAsset
+                              ? isFr
+                                ? "Enregistrement en cours..."
+                                : "Saving..."
+                              : isFr
+                                ? "Conception par l'IA..."
+                                : "Generating..."}
+                          </span>
+                        </>
+                      ) : (
+                        <>
+                          <Zap className="w-3.5 h-3.5 text-yellow-300 fill-yellow-300" />
+                          <span>{isFr ? "⚡ Générer & Créer directement" : "⚡ Generate & Create"}</span>
+                        </>
+                      )}
+                    </button>
+                  </div>
                 </div>
               </div>
 
@@ -535,6 +655,31 @@ export function AiAssistantStudioModal({
                   animate={{ opacity: 1, y: 0 }}
                   className="rounded-2xl bg-[#050E1B] border border-[#2563EB]/40 p-5 space-y-4 shadow-xl"
                 >
+                  {/* Top Notification Banner with 1-click Save */}
+                  <div className="p-3.5 rounded-xl bg-gradient-to-r from-[#2563EB]/20 via-[#45B8F5]/15 to-transparent border border-[#45B8F5]/40 flex flex-wrap items-center justify-between gap-3">
+                    <div className="flex items-center gap-2 text-xs text-white">
+                      <Sparkles className="w-4 h-4 text-[#45B8F5] shrink-0" />
+                      <span className="font-medium">
+                        {isFr
+                          ? "Aperçu prêt ! Cliquez ci-contre pour l'enregistrer dans votre compte."
+                          : "Preview ready! Click to save this to your account."}
+                      </span>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={handleCreateAssetDirectly}
+                      disabled={isCreatingAsset}
+                      className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-lg bg-gradient-to-r from-[#2563EB] to-[#45B8F5] hover:opacity-95 text-white text-xs font-bold shadow-[0_0_15px_rgba(69,184,245,0.4)] transition-all cursor-pointer"
+                    >
+                      {isCreatingAsset ? (
+                        <Loader2 className="w-3 h-3 animate-spin" />
+                      ) : (
+                        <CheckCircle2 className="w-3.5 h-3.5" />
+                      )}
+                      <span>{isFr ? "Enregistrer dans mon compte" : "Save to my account"}</span>
+                    </button>
+                  </div>
+
                   {/* Summary Bar */}
                   <div className="flex items-center justify-between pb-3 border-b border-white/10">
                     <div className="flex items-center gap-2">
