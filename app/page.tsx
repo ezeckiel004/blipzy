@@ -1,8 +1,11 @@
 import { Navbar } from "@/components/marketing/Navbar";
 import { Hero } from "@/components/marketing/Hero";
-import { ProductOverviewSection } from "@/components/marketing/ProductOverviewSection";
-import { HowItWorksSection } from "@/components/marketing/HowItWorksSection";
-import { SolutionsPreviewSection } from "@/components/marketing/SolutionsPreviewSection";
+import { BrandMarquee } from "@/components/marketing/BrandMarquee";
+import { ProductShowcaseInteractive } from "@/components/marketing/ProductShowcaseInteractive";
+import { CoreCapabilitiesAsymmetric } from "@/components/marketing/CoreCapabilitiesAsymmetric";
+import { TrustCredibilitySection } from "@/components/marketing/TrustCredibilitySection";
+import { WhyBlipzySection } from "@/components/marketing/WhyBlipzySection";
+import { InteractiveWorkflowSection } from "@/components/marketing/InteractiveWorkflowSection";
 import { PricingPreviewSection } from "@/components/marketing/PricingPreviewSection";
 import { FinalCta } from "@/components/marketing/FinalCta";
 import { Footer } from "@/components/marketing/Footer";
@@ -17,24 +20,35 @@ export default function Home() {
       <div className="relative z-10 flex min-h-screen flex-col">
         <Navbar />
         <main className="flex-1">
-          {/* Section 1: Hero */}
+          {/* Section 01: Hero */}
           <Hero />
 
-          {/* Section 2: Product Overview */}
-          <ProductOverviewSection />
+          {/* Section 02: Animated Brand Marquee */}
+          <BrandMarquee />
 
-          {/* Section 3: How It Works */}
-          <HowItWorksSection />
+          {/* Section 03: Product Showcase / How It Works (Interactive) */}
+          <ProductShowcaseInteractive />
 
-          {/* Section 4: Solutions Preview */}
-          <SolutionsPreviewSection />
+          {/* Section 04: Four Core Capabilities (Asymmetrical Bento) */}
+          <CoreCapabilitiesAsymmetric />
 
-          {/* Section 5: Pricing Preview */}
+          {/* Section 05: Trust & Credibility (Electric Blue Block) */}
+          <TrustCredibilitySection />
+
+          {/* Section 06: Why Blipzy (1 Plan Replacing 4) */}
+          <WhyBlipzySection />
+
+          {/* Section 07: Interactive Workflow (CREATE -> SHARE -> COLLECT -> TRACK) */}
+          <InteractiveWorkflowSection />
+
+          {/* Section 08: Pricing (Honest, elevated tiers + 30-day trial) */}
           <PricingPreviewSection />
 
-          {/* Section 6: Final CTA */}
+          {/* Section 09: Final CTA */}
           <FinalCta />
         </main>
+
+        {/* Section 10: Footer */}
         <Footer />
       </div>
     </div>
