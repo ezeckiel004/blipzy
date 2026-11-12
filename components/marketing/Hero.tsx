@@ -105,8 +105,8 @@ export function Hero() {
                   }}
                 />
 
-                {/* Central Origin Glowing White Dot with Blue Halo */}
-                <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-3.5 h-3.5 rounded-full bg-white shadow-[0_0_12px_#FFFFFF,0_0_24px_#0070F3] z-10" />
+                {/* Central Origin Glowing Dot with Blue Halo */}
+                <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-2.5 h-2.5 rounded-full bg-white shadow-[0_0_8px_#0070F3,0_0_16px_#0070F3] z-10" />
               </div>
 
               {/* Floating DIRECT Live Ticker Card (Top-Left of Radar) */}
