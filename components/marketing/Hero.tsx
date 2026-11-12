@@ -12,39 +12,6 @@ export function Hero() {
 
   return (
     <section className="relative pt-8 sm:pt-14 pb-16 sm:pb-24 overflow-hidden" id="hero">
-      {/* Precision Coordinate Grid (Grillage technique style Signal) */}
-      <div className="absolute inset-0 pointer-events-none -z-10 select-none overflow-hidden">
-        <svg
-          className="absolute inset-0 w-full h-full"
-          xmlns="http://www.w3.org/2000/svg"
-        >
-          <defs>
-            <pattern
-              id="hero-grid-pattern"
-              width="54"
-              height="54"
-              patternUnits="userSpaceOnUse"
-            >
-              <path
-                d="M 54 0 L 0 0 0 54"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1"
-              />
-            </pattern>
-          </defs>
-          <rect
-            width="100%"
-            height="100%"
-            fill="url(#hero-grid-pattern)"
-            className="text-[#26304A]/65 [html.light_&]:text-[#C8D0DE]/80"
-          />
-        </svg>
-
-        {/* Soft Radial Illumination Centered Around Radar */}
-        <div className="absolute top-[40%] right-[10%] lg:right-[15%] -translate-y-1/2 w-[680px] h-[680px] rounded-full bg-[radial-gradient(circle_at_center,rgba(0,112,243,0.22)_0%,rgba(56,98,246,0.08)_40%,transparent_70%)] [html.light_&]:bg-[radial-gradient(circle_at_center,rgba(0,112,243,0.12)_0%,rgba(56,98,246,0.04)_40%,transparent_70%)] blur-[60px]" />
-      </div>
-
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-center">
           
