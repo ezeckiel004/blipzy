@@ -179,8 +179,8 @@ export function Navbar() {
       <div
         className={`max-w-7xl mx-auto flex items-center justify-between px-5 sm:px-7 py-2.5 rounded-full transition-all duration-300 ${
           scrolled
-            ? "bg-[#071426]/90 [html.light_&]:bg-white/95 backdrop-blur-xl border border-white/10 [html.light_&]:border-slate-200 shadow-[0_12px_40px_rgba(0,0,0,0.5)] [html.light_&]:shadow-[0_8px_30px_rgba(15,23,42,0.06)]"
-            : "bg-[#071426]/40 [html.light_&]:bg-white/70 backdrop-blur-md border border-white/5 [html.light_&]:border-slate-200/60"
+            ? "bg-[#0B0E1A]/95 [html.light_&]:bg-white/95 backdrop-blur-xl border border-[#26304A] [html.light_&]:border-[#C8D0DE] shadow-[0_12px_40px_rgba(0,0,0,0.4)] [html.light_&]:shadow-[0_8px_30px_rgba(15,23,42,0.06)]"
+            : "bg-[#0B0E1A]/70 [html.light_&]:bg-white/70 backdrop-blur-md border border-[#26304A]/60 [html.light_&]:border-[#C8D0DE]/60"
         }`}
       >
         {/* LEFT: Logo serves as Home link */}
@@ -189,7 +189,7 @@ export function Navbar() {
         </div>
 
         {/* CENTER: Required Navigation Items */}
-        <nav className="hidden lg:flex items-center gap-7 text-[14px] font-medium text-[#94A3B8] [html.light_&]:text-[#475569]">
+        <nav className="hidden lg:flex items-center gap-7 text-[14px] font-medium text-[#CBD3E1] [html.light_&]:text-[#2B3350]">
           {/* Products Dropdown */}
           <div
             className="relative"
@@ -197,8 +197,8 @@ export function Navbar() {
             onMouseLeave={handleMouseLeave}
           >
             <button
-              className={`flex items-center gap-1.5 hover:text-white [html.light_&:hover]:text-[#071426] transition-colors py-1 focus:outline-none cursor-pointer ${
-                pathname.startsWith("/products") ? "text-white [html.light_&]:text-[#071426] font-semibold" : ""
+              className={`flex items-center gap-1.5 hover:text-white [html.light_&:hover]:text-[#0B0E1A] transition-colors py-1 focus:outline-none cursor-pointer ${
+                pathname.startsWith("/products") ? "text-[#0070F3] font-semibold" : ""
               }`}
             >
               <span>{isFr ? "Produits" : "Products"}</span>
@@ -218,7 +218,7 @@ export function Navbar() {
                   exit="exit"
                   className="absolute top-full -left-6 w-80 pt-3 z-50 pointer-events-auto"
                 >
-                  <div className="bg-[#0B1C33]/98 [html.light_&]:bg-white backdrop-blur-2xl border border-white/10 [html.light_&]:border-slate-200 rounded-2xl p-2.5 shadow-2xl space-y-1">
+                  <div className="bg-[#0F1424] [html.light_&]:bg-white backdrop-blur-2xl border border-[#26304A] [html.light_&]:border-[#C8D0DE] rounded-2xl p-2.5 shadow-2xl space-y-1">
                     {productsItems.map((item) => {
                       const Icon = item.icon;
                       return (
@@ -228,21 +228,21 @@ export function Navbar() {
                           onClick={() => setActiveDropdown(null)}
                           className="flex items-start gap-3 p-2.5 rounded-xl hover:bg-white/[0.06] [html.light_&:hover]:bg-slate-100 transition-colors group"
                         >
-                          <div className="w-8 h-8 rounded-lg bg-[#2563EB]/15 flex items-center justify-center text-[#45B8F5] shrink-0 mt-0.5 group-hover:scale-105 transition-transform">
+                          <div className="w-8 h-8 rounded-lg bg-[#0070F3]/15 flex items-center justify-center text-[#0070F3] shrink-0 mt-0.5 group-hover:scale-105 transition-transform">
                             <Icon className="w-4 h-4" />
                           </div>
                           <div className="flex-1 min-w-0">
                             <div className="flex items-center gap-2">
-                              <span className="text-sm font-semibold text-white [html.light_&]:text-[#071426] group-hover:text-[#45B8F5] [html.light_&_group-hover]:text-[#2563EB] transition-colors">
+                              <span className="text-sm font-semibold text-white [html.light_&]:text-[#0B0E1A] group-hover:text-[#0070F3] transition-colors">
                                 {item.label}
                               </span>
                               {item.badge && (
-                                <span className="text-[10px] font-mono px-1.5 py-0.2 rounded bg-[#2563EB]/20 text-[#45B8F5] font-semibold">
+                                <span className="text-[10px] font-mono px-1.5 py-0.2 rounded bg-[#0070F3]/20 text-[#0070F3] font-semibold">
                                   {item.badge}
                                 </span>
                               )}
                             </div>
-                            <p className="text-xs text-[#94A3B8] [html.light_&]:text-[#64748B] truncate">
+                            <p className="text-xs text-[#CBD3E1]/70 [html.light_&]:text-[#5A6580] truncate font-sans">
                               {item.desc}
                             </p>
                           </div>
@@ -262,8 +262,8 @@ export function Navbar() {
             onMouseLeave={handleMouseLeave}
           >
             <button
-              className={`flex items-center gap-1.5 hover:text-white [html.light_&:hover]:text-[#071426] transition-colors py-1 focus:outline-none cursor-pointer ${
-                pathname.startsWith("/solutions") ? "text-white [html.light_&]:text-[#071426] font-semibold" : ""
+              className={`flex items-center gap-1.5 hover:text-white [html.light_&:hover]:text-[#0B0E1A] transition-colors py-1 focus:outline-none cursor-pointer ${
+                pathname.startsWith("/solutions") ? "text-[#0070F3] font-semibold" : ""
               }`}
             >
               <span>{isFr ? "Solutions" : "Solutions"}</span>
@@ -283,13 +283,13 @@ export function Navbar() {
                   exit="exit"
                   className="absolute top-full -left-12 w-88 pt-3 z-50 pointer-events-auto"
                 >
-                  <div className="bg-[#0B1C33]/98 [html.light_&]:bg-white backdrop-blur-2xl border border-white/10 [html.light_&]:border-slate-200 rounded-2xl p-2.5 shadow-2xl space-y-1">
-                    <div className="px-3 py-1.5 text-[11px] font-mono uppercase tracking-wider text-[#64748B] border-b border-white/5 [html.light_&]:border-slate-100 flex items-center justify-between">
+                  <div className="bg-[#0F1424] [html.light_&]:bg-white backdrop-blur-2xl border border-[#26304A] [html.light_&]:border-[#C8D0DE] rounded-2xl p-2.5 shadow-2xl space-y-1">
+                    <div className="px-3 py-1.5 text-[11px] font-mono uppercase tracking-wider text-[#CBD3E1]/60 [html.light_&]:text-[#5A6580] border-b border-[#26304A]/60 [html.light_&]:border-[#C8D0DE] flex items-center justify-between">
                       <span>{isFr ? "Par profil d'usage" : "By Audience"}</span>
                       <Link
                         href="/solutions"
                         onClick={() => setActiveDropdown(null)}
-                        className="text-[#45B8F5] [html.light_&]:text-[#2563EB] hover:underline normal-case font-sans font-medium"
+                        className="text-[#0070F3] hover:underline normal-case font-sans font-medium"
                       >
                         {isFr ? "Vue d'ensemble →" : "Overview →"}
                       </Link>
@@ -303,14 +303,14 @@ export function Navbar() {
                           onClick={() => setActiveDropdown(null)}
                           className="flex items-start gap-3 p-2 rounded-xl hover:bg-white/[0.06] [html.light_&:hover]:bg-slate-100 transition-colors group"
                         >
-                          <div className="w-8 h-8 rounded-lg bg-white/[0.04] [html.light_&]:bg-slate-100 flex items-center justify-center text-[#45B8F5] [html.light_&]:text-[#2563EB] shrink-0 mt-0.5">
+                          <div className="w-8 h-8 rounded-lg bg-white/[0.04] [html.light_&]:bg-slate-100 flex items-center justify-center text-[#0070F3] shrink-0 mt-0.5">
                             <Icon className="w-4 h-4" />
                           </div>
                           <div>
-                            <span className="text-sm font-semibold text-white [html.light_&]:text-[#071426] block group-hover:text-[#45B8F5] [html.light_&_group-hover]:text-[#2563EB] transition-colors">
+                            <span className="text-sm font-semibold text-white [html.light_&]:text-[#0B0E1A] block group-hover:text-[#0070F3] transition-colors">
                               {item.label}
                             </span>
-                            <span className="text-xs text-[#94A3B8] [html.light_&]:text-[#64748B]">
+                            <span className="text-xs text-[#CBD3E1]/70 [html.light_&]:text-[#5A6580] font-sans">
                               {item.desc}
                             </span>
                           </div>
@@ -330,8 +330,8 @@ export function Navbar() {
             onMouseLeave={handleMouseLeave}
           >
             <button
-              className={`flex items-center gap-1.5 hover:text-white [html.light_&:hover]:text-[#071426] transition-colors py-1 focus:outline-none cursor-pointer ${
-                pathname.startsWith("/resources") ? "text-white [html.light_&]:text-[#071426] font-semibold" : ""
+              className={`flex items-center gap-1.5 hover:text-white [html.light_&:hover]:text-[#0B0E1A] transition-colors py-1 focus:outline-none cursor-pointer ${
+                pathname.startsWith("/resources") ? "text-[#0070F3] font-semibold" : ""
               }`}
             >
               <span>{isFr ? "Ressources" : "Resources"}</span>
@@ -351,13 +351,13 @@ export function Navbar() {
                   exit="exit"
                   className="absolute top-full -left-12 w-80 pt-3 z-50 pointer-events-auto"
                 >
-                  <div className="bg-[#0B1C33]/98 [html.light_&]:bg-white backdrop-blur-2xl border border-white/10 [html.light_&]:border-slate-200 rounded-2xl p-2.5 shadow-2xl space-y-1">
-                    <div className="px-3 py-1.5 text-[11px] font-mono uppercase tracking-wider text-[#64748B] border-b border-white/5 [html.light_&]:border-slate-100 flex items-center justify-between">
+                  <div className="bg-[#0F1424] [html.light_&]:bg-white backdrop-blur-2xl border border-[#26304A] [html.light_&]:border-[#C8D0DE] rounded-2xl p-2.5 shadow-2xl space-y-1">
+                    <div className="px-3 py-1.5 text-[11px] font-mono uppercase tracking-wider text-[#CBD3E1]/60 [html.light_&]:text-[#5A6580] border-b border-[#26304A]/60 [html.light_&]:border-[#C8D0DE] flex items-center justify-between">
                       <span>{isFr ? "Centre de connaissances" : "Knowledge Base"}</span>
                       <Link
                         href="/resources"
                         onClick={() => setActiveDropdown(null)}
-                        className="text-[#45B8F5] [html.light_&]:text-[#2563EB] hover:underline normal-case font-sans font-medium"
+                        className="text-[#0070F3] hover:underline normal-case font-sans font-medium"
                       >
                         {isFr ? "Hub →" : "Hub →"}
                       </Link>
@@ -371,14 +371,14 @@ export function Navbar() {
                           onClick={() => setActiveDropdown(null)}
                           className="flex items-start gap-3 p-2.5 rounded-xl hover:bg-white/[0.06] [html.light_&:hover]:bg-slate-100 transition-colors group"
                         >
-                          <div className="w-8 h-8 rounded-lg bg-[#2563EB]/15 flex items-center justify-center text-[#45B8F5] shrink-0 mt-0.5">
+                          <div className="w-8 h-8 rounded-lg bg-[#0070F3]/15 flex items-center justify-center text-[#0070F3] shrink-0 mt-0.5">
                             <Icon className="w-4 h-4" />
                           </div>
                           <div>
-                            <span className="text-sm font-semibold text-white [html.light_&]:text-[#071426] block group-hover:text-[#45B8F5] [html.light_&_group-hover]:text-[#2563EB] transition-colors">
+                            <span className="text-sm font-semibold text-white [html.light_&]:text-[#0B0E1A] block group-hover:text-[#0070F3] transition-colors">
                               {item.label}
                             </span>
-                            <span className="text-xs text-[#94A3B8] [html.light_&]:text-[#64748B]">
+                            <span className="text-xs text-[#CBD3E1]/70 [html.light_&]:text-[#5A6580] font-sans">
                               {item.desc}
                             </span>
                           </div>
@@ -394,8 +394,8 @@ export function Navbar() {
           {/* Pricing Direct Link */}
           <Link
             href="/pricing"
-            className={`hover:text-white [html.light_&:hover]:text-[#071426] transition-colors ${
-              pathname === "/pricing" ? "text-white [html.light_&]:text-[#071426] font-semibold" : ""
+            className={`hover:text-white [html.light_&:hover]:text-[#0B0E1A] transition-colors ${
+              pathname === "/pricing" ? "text-[#0070F3] font-semibold" : ""
             }`}
           >
             {isFr ? "Tarifs" : "Pricing"}
@@ -408,7 +408,7 @@ export function Navbar() {
           <button
             onClick={toggleTheme}
             aria-label="Toggle theme"
-            className="w-8 h-8 rounded-full flex items-center justify-center text-[#94A3B8] hover:text-white [html.light_&:hover]:text-[#071426] hover:bg-white/10 [html.light_&:hover]:bg-slate-100 transition-colors cursor-pointer"
+            className="w-8 h-8 rounded-full flex items-center justify-center text-[#CBD3E1] hover:text-white [html.light_&:hover]:text-[#0B0E1A] hover:bg-white/10 [html.light_&:hover]:bg-slate-100 transition-colors cursor-pointer"
           >
             {mounted && theme === "light" ? (
               <Moon className="w-4 h-4" />
@@ -421,16 +421,16 @@ export function Navbar() {
           <button
             onClick={() => setLanguage(language === "fr" ? "en" : "fr")}
             aria-label="Toggle language"
-            className="hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold text-[#94A3B8] hover:text-white [html.light_&:hover]:text-[#071426] hover:bg-white/10 [html.light_&:hover]:bg-slate-100 transition-colors cursor-pointer"
+            className="hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold text-[#CBD3E1] hover:text-white [html.light_&:hover]:text-[#0B0E1A] hover:bg-white/10 [html.light_&:hover]:bg-slate-100 transition-colors cursor-pointer font-mono"
           >
-            <Globe className="w-3.5 h-3.5" />
+            <Globe className="w-3.5 h-3.5 text-[#0070F3]" />
             <span>{language.toUpperCase()}</span>
           </button>
 
           {/* LOGIN Link */}
           <Link
             href={isUserLoggedIn ? "/app/dashboard" : "/login"}
-            className="text-xs sm:text-sm font-medium text-[#94A3B8] [html.light_&]:text-[#475569] hover:text-white [html.light_&:hover]:text-[#071426] transition-colors hidden md:inline-block"
+            className="text-xs sm:text-sm font-medium text-[#CBD3E1] [html.light_&]:text-[#2B3350] hover:text-white [html.light_&:hover]:text-[#0B0E1A] transition-colors hidden md:inline-block font-sans"
           >
             {isUserLoggedIn ? (isFr ? "Tableau de bord" : "Dashboard") : (isFr ? "Connexion" : "Login")}
           </Link>
@@ -439,16 +439,16 @@ export function Navbar() {
           {!isUserLoggedIn && (
             <Link
               href="/register"
-              className="text-xs sm:text-sm font-medium text-[#94A3B8] [html.light_&]:text-[#475569] hover:text-white [html.light_&:hover]:text-[#071426] transition-colors hidden sm:inline-block"
+              className="text-xs sm:text-sm font-medium text-[#CBD3E1] [html.light_&]:text-[#2B3350] hover:text-white [html.light_&:hover]:text-[#0B0E1A] transition-colors hidden sm:inline-block font-sans"
             >
               {isFr ? "S'inscrire" : "Sign up"}
             </Link>
           )}
 
-          {/* GET STARTED Primary CTA Button (hidden on mobile, placed inside offcanvas drawer on mobile) */}
+          {/* GET STARTED Primary CTA Button */}
           <Link
-            href="https://blipzy-ecru.vercel.app/register"
-            className="hidden md:inline-flex items-center gap-2 px-4 sm:px-5 py-2.5 rounded-full bg-gradient-to-r from-[#2563EB] to-[#45B8F5] hover:from-[#1D4ED8] hover:to-[#38BDF8] text-white text-xs sm:text-sm font-semibold shadow-[0_0_20px_rgba(37,99,235,0.4)] hover:shadow-[0_0_28px_rgba(37,99,235,0.65)] transition-all duration-200 active:scale-95"
+            href="/register"
+            className="hidden md:inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-gradient-to-r from-[#0070F3] to-[#3862F6] hover:from-[#0060DF] hover:to-[#2B54E6] text-white text-xs sm:text-sm font-heading font-semibold shadow-[0_0_20px_rgba(0,112,243,0.4)] hover:shadow-[0_0_28px_rgba(0,112,243,0.65)] transition-all duration-200 active:scale-95"
           >
             <span>{isFr ? "Commencer" : "Get Started"}</span>
             <ArrowRight className="w-3.5 h-3.5" />
@@ -457,7 +457,7 @@ export function Navbar() {
           {/* Mobile menu hamburger button */}
           <button
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="lg:hidden p-2 text-[#94A3B8] [html.light_&]:text-[#475569] hover:text-white [html.light_&:hover]:text-[#071426] focus:outline-none"
+            className="lg:hidden p-2 text-[#CBD3E1] [html.light_&]:text-[#2B3350] hover:text-white [html.light_&:hover]:text-[#0B0E1A] focus:outline-none"
             aria-label="Open mobile menu"
           >
             {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}

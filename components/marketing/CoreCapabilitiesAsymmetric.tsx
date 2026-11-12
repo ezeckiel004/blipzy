@@ -2,279 +2,188 @@
 
 import React from "react";
 import Link from "next/link";
-import {
-  Link2,
-  QrCode,
-  FileText,
-  Layers,
-  ArrowRight,
-  Sparkles,
-  ShieldCheck,
-  TrendingUp,
-  Download,
-  Lock,
-  Clock,
-  CheckCircle2,
-  Zap,
-} from "lucide-react";
-import { motion } from "motion/react";
 import { useLanguage } from "@/lib/LanguageContext";
-import { sectionHeaderVariant, cardItemVariant } from "@/lib/motionVariants";
 
 export function CoreCapabilitiesAsymmetric() {
   const { language } = useLanguage();
   const isFr = language === "fr";
 
   return (
-    <section className="py-14 sm:py-20 relative bg-[#050E1B] [html.light_&]:bg-white overflow-hidden">
-      {/* Background Grid Pattern */}
-      <div className="absolute inset-0 bg-[linear-gradient(to_right,#1E3A5F15_1px,transparent_1px),linear-gradient(to_bottom,#1E3A5F15_1px,transparent_1px)] bg-[size:3rem_3rem] pointer-events-none opacity-40" />
-
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+    <section className="py-20 relative overflow-hidden" id="moteurs">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        
         {/* Section Header */}
-        <motion.div
-          variants={sectionHeaderVariant}
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, margin: "-60px" }}
-          className="max-w-3xl mb-12 text-left"
-        >
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#2563EB]/10 [html.light_&]:bg-blue-50 border border-[#2563EB]/25 [html.light_&]:border-blue-200 text-xs font-mono font-semibold text-[#45B8F5] [html.light_&]:text-[#2563EB] mb-3">
-            <Zap className="w-3.5 h-3.5" />
-            <span>{isFr ? "CAPACITÉS FONDAMENTALES" : "FOUR CORE CAPABILITIES"}</span>
+        <div className="text-center max-w-2xl mx-auto mb-14">
+          <div className="inline-flex items-center gap-2 font-mono text-xs font-bold text-[#B8C1D1] [html.light_&]:text-[#5A6580] uppercase tracking-wider mb-3">
+            <span className="text-[#0070F3]">//</span>
+            <span>{isFr ? "4 MOTEURS · 1 ECOSYSTÈME" : "4 ENGINES · 1 ECOSYSTEM"}</span>
           </div>
-          <h2 className="text-3xl sm:text-5xl font-heading font-extrabold tracking-tight text-white [html.light_&]:text-[#071426] leading-tight">
-            {isFr ? "Quatre outils majeurs. Une seule plateforme intégrée." : "Four core engines. One coherent ecosystem."}
+
+          <h2 className="text-3xl sm:text-5xl font-heading font-extrabold tracking-tight text-white [html.light_&]:text-[#0B0E1A] leading-tight mb-4">
+            {isFr ? (
+              <>
+                Quatre moteurs. <span className="text-[#0070F3]">Une seule onde.</span>
+              </>
+            ) : (
+              <>
+                Four engines. <span className="text-[#0070F3]">One single wave.</span>
+              </>
+            )}
           </h2>
-          <p className="mt-3 text-base sm:text-lg text-[#94A3B8] [html.light_&]:text-[#475569] leading-relaxed">
+
+          <p className="text-base sm:text-lg text-[#CBD3E1] [html.light_&]:text-[#2B3350] leading-relaxed">
             {isFr
-              ? "Chaque outil dispose de sa propre puissance professionnelle pour vous faire gagner du temps et démultiplier vos conversions."
-              : "Built with specialized depth so you never need separate subscriptions for link shortening, QR generation, asset delivery and form intake."}
+              ? "Une profondeur spécialisée pour ne plus payer quatre abonnements : raccourcissement de liens, QR, diffusion de fichiers et collecte de formulaires."
+              : "Specialized depth so you never pay for four subscriptions again: link shortening, QR codes, file distribution, and form collection."}
           </p>
-        </motion.div>
-
-        {/* Asymmetrical Bento Grid */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-          {/* CAPABILITY 1: Short Links (Wide 7 cols) */}
-          <motion.div
-            variants={cardItemVariant}
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, margin: "-50px" }}
-            whileHover={{ y: -4, transition: { duration: 0.2 } }}
-            className="lg:col-span-7 rounded-3xl bg-[#091830]/90 [html.light_&]:bg-slate-50 border border-white/10 [html.light_&]:border-slate-200 [html.light_&]:shadow-sm p-7 sm:p-8 flex flex-col justify-between hover:border-[#2563EB]/60 transition-all group"
-          >
-            <div>
-              <div className="flex items-center justify-between mb-5">
-                <div className="w-12 h-12 rounded-2xl bg-[#2563EB]/15 border border-[#2563EB]/30 flex items-center justify-center text-[#45B8F5]">
-                  <Link2 className="w-6 h-6 stroke-[2.2]" />
-                </div>
-                <span className="text-[11px] font-mono px-3 py-1 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 font-semibold">
-                  ⚡ &lt; 200ms Global CDN
-                </span>
-              </div>
-
-              <h3 className="text-2xl font-heading font-bold text-white [html.light_&]:text-[#071426] mb-3 group-hover:text-[#45B8F5] [html.light_&_group-hover]:text-[#2563EB] transition-colors">
-                {isFr ? "Liens courts de marque & Traçabilité totale" : "Branded Short URLs & Precision Click Attribution"}
-              </h3>
-
-              <p className="text-sm text-[#94A3B8] [html.light_&]:text-[#475569] leading-relaxed mb-6">
-                {isFr
-                  ? "Personnalisez vos liens avec votre propre marque. Suivez précisément les canaux WhatsApp, Instagram et campagnes payantes avec géolocalisation et appareils en direct."
-                  : "Replace long messy destinations with memorable branded links. Measure exact traffic origin, device breakdown and campaign attribution in real-time."}
-              </p>
-
-              {/* Realistic Link UI Preview */}
-              <div className="rounded-2xl bg-[#050E1B] [html.light_&]:bg-white border border-white/5 [html.light_&]:border-slate-200 p-4 space-y-2.5 text-xs font-mono mb-6">
-                <div className="flex items-center justify-between text-[#64748B]">
-                  <span className="truncate max-w-[200px]">https://mon-site.com/produits/catalogue-2026</span>
-                  <span className="text-[#45B8F5]">blipzy.com/catalogue</span>
-                </div>
-                <div className="flex items-center justify-between pt-2 border-t border-white/5 [html.light_&]:border-slate-100">
-                  <span className="text-white [html.light_&]:text-[#071426] font-semibold">3,892 {isFr ? "clics uniques" : "unique clicks"}</span>
-                  <span className="text-emerald-400 font-bold">+28.4% {isFr ? "cette semaine" : "this week"}</span>
-                </div>
-              </div>
-            </div>
-
-            <div className="pt-4 border-t border-white/5 [html.light_&]:border-slate-200 flex items-center justify-between">
-              <Link
-                href="/products/short-links"
-                className="inline-flex items-center gap-2 text-xs font-semibold text-[#45B8F5] [html.light_&]:text-[#2563EB] hover:underline"
-              >
-                <span>{isFr ? "En savoir plus sur les Liens Courts" : "Explore Branded Links"}</span>
-                <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-1" />
-              </Link>
-            </div>
-          </motion.div>
-
-          {/* CAPABILITY 2: Dynamic QR Codes (5 cols) */}
-          <motion.div
-            variants={cardItemVariant}
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, margin: "-50px" }}
-            whileHover={{ y: -4, transition: { duration: 0.2 } }}
-            className="lg:col-span-5 rounded-3xl bg-[#091830]/90 [html.light_&]:bg-slate-50 border border-white/10 [html.light_&]:border-slate-200 [html.light_&]:shadow-sm p-7 sm:p-8 flex flex-col justify-between hover:border-[#2563EB]/60 transition-all group"
-          >
-            <div>
-              <div className="flex items-center justify-between mb-5">
-                <div className="w-12 h-12 rounded-2xl bg-[#2563EB]/15 border border-[#2563EB]/30 flex items-center justify-center text-[#45B8F5]">
-                  <QrCode className="w-6 h-6 stroke-[2.2]" />
-                </div>
-                <span className="text-[11px] font-mono px-3 py-1 rounded-full bg-blue-500/10 text-[#45B8F5] border border-blue-500/20 font-semibold">
-                  SVG Vectoriel HD
-                </span>
-              </div>
-
-              <h3 className="text-2xl font-heading font-bold text-white [html.light_&]:text-[#071426] mb-3 group-hover:text-[#45B8F5] [html.light_&_group-hover]:text-[#2563EB] transition-colors">
-                {isFr ? "QR Codes Dynamiques Éditables" : "Dynamic Physical QR Codes"}
-              </h3>
-
-              <p className="text-sm text-[#94A3B8] [html.light_&]:text-[#475569] leading-relaxed mb-6">
-                {isFr
-                  ? "Imprimez vos supports une seule fois. Modifiez la destination du code en direct depuis votre tableau de bord sans réimprimer vos bâches, affiches ou menus."
-                  : "Print physical signage once and update destinations remotely forever. Download crisp SVG vectors for giant banners, restaurant tables, and packaging."}
-              </p>
-
-              {/* Realistic QR Preview */}
-              <div className="rounded-2xl bg-[#050E1B] [html.light_&]:bg-white border border-white/5 [html.light_&]:border-slate-200 p-4 flex items-center gap-4 mb-6">
-                <div className="w-14 h-14 rounded-xl bg-white p-1.5 flex items-center justify-center shrink-0 shadow-md">
-                  <QrCode className="w-full h-full text-slate-900" />
-                </div>
-                <div className="text-xs space-y-1 min-w-0">
-                  <span className="font-bold text-white [html.light_&]:text-[#071426] block truncate">
-                    {isFr ? "Stand Événementiel Bâche #04" : "Event Banner Roll-Up #04"}
-                  </span>
-                  <span className="text-[11px] text-emerald-400 flex items-center gap-1 font-semibold">
-                    <CheckCircle2 className="w-3 h-3" />
-                    {isFr ? "Redirection instantanée" : "Instant cloud update"}
-                  </span>
-                </div>
-              </div>
-            </div>
-
-            <div className="pt-4 border-t border-white/5 [html.light_&]:border-slate-200 flex items-center justify-between">
-              <Link
-                href="/products/qr-codes"
-                className="inline-flex items-center gap-2 text-xs font-semibold text-[#45B8F5] [html.light_&]:text-[#2563EB] hover:underline"
-              >
-                <span>{isFr ? "Découvrir les QR Codes" : "Explore Dynamic QRs"}</span>
-                <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-1" />
-              </Link>
-            </div>
-          </motion.div>
-
-          {/* CAPABILITY 3: File Sharing (5 cols) */}
-          <motion.div
-            variants={cardItemVariant}
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, margin: "-50px" }}
-            whileHover={{ y: -4, transition: { duration: 0.2 } }}
-            className="lg:col-span-5 rounded-3xl bg-[#091830]/90 [html.light_&]:bg-slate-50 border border-white/10 [html.light_&]:border-slate-200 [html.light_&]:shadow-sm p-7 sm:p-8 flex flex-col justify-between hover:border-[#2563EB]/60 transition-all group"
-          >
-            <div>
-              <div className="flex items-center justify-between mb-5">
-                <div className="w-12 h-12 rounded-2xl bg-[#2563EB]/15 border border-[#2563EB]/30 flex items-center justify-center text-[#45B8F5]">
-                  <FileText className="w-6 h-6 stroke-[2.2]" />
-                </div>
-                <span className="text-[11px] font-mono px-3 py-1 rounded-full bg-purple-500/10 text-purple-400 border border-purple-500/20 font-semibold">
-                  Jusqu'à 2 Go
-                </span>
-              </div>
-
-              <h3 className="text-2xl font-heading font-bold text-white [html.light_&]:text-[#071426] mb-3 group-hover:text-[#45B8F5] [html.light_&_group-hover]:text-[#2563EB] transition-colors">
-                {isFr ? "Partage de Fichiers Sécurisé" : "Frictionless & Protected File Sharing"}
-              </h3>
-
-              <p className="text-sm text-[#94A3B8] [html.light_&]:text-[#475569] leading-relaxed mb-6">
-                {isFr
-                  ? "Transférez des documents lourds et vidéos sans compression. Protégez par mot de passe et fixez une date d'expiration pour garder le contrôle total."
-                  : "Deliver large PDF brochures, press kits and deliverables without compression. Add PIN passcodes and self-destruct timers for complete governance."}
-              </p>
-
-              {/* Realistic File UI */}
-              <div className="rounded-2xl bg-[#050E1B] [html.light_&]:bg-white border border-white/5 [html.light_&]:border-slate-200 p-4 space-y-2 text-xs mb-6">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-2">
-                    <Lock className="w-3.5 h-3.5 text-[#45B8F5]" />
-                    <span className="text-white [html.light_&]:text-[#071426] font-semibold">Devis_Client_Confidentiel.pdf</span>
-                  </div>
-                  <span className="text-[10px] text-[#94A3B8]">4.2 MB</span>
-                </div>
-                <div className="flex items-center justify-between text-[11px] text-[#64748B] pt-1">
-                  <span>{isFr ? "Accès protégé par mot de passe" : "Protected with passcode"}</span>
-                  <span className="text-[#45B8F5]">Cloudflare R2</span>
-                </div>
-              </div>
-            </div>
-
-            <div className="pt-4 border-t border-white/5 [html.light_&]:border-slate-200 flex items-center justify-between">
-              <Link
-                href="/products/file-sharing"
-                className="inline-flex items-center gap-2 text-xs font-semibold text-[#45B8F5] [html.light_&]:text-[#2563EB] hover:underline"
-              >
-                <span>{isFr ? "Voir le Partage de Fichiers" : "Explore File Delivery"}</span>
-                <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-1" />
-              </Link>
-            </div>
-          </motion.div>
-
-          {/* CAPABILITY 4: Online Forms & Exam Mode (Wide 7 cols) */}
-          <motion.div
-            variants={cardItemVariant}
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, margin: "-50px" }}
-            whileHover={{ y: -4, transition: { duration: 0.2 } }}
-            className="lg:col-span-7 rounded-3xl bg-[#091830]/90 [html.light_&]:bg-slate-50 border border-white/10 [html.light_&]:border-slate-200 [html.light_&]:shadow-sm p-7 sm:p-8 flex flex-col justify-between hover:border-[#2563EB]/60 transition-all group"
-          >
-            <div>
-              <div className="flex items-center justify-between mb-5">
-                <div className="w-12 h-12 rounded-2xl bg-[#2563EB]/15 border border-[#2563EB]/30 flex items-center justify-center text-[#45B8F5]">
-                  <Layers className="w-6 h-6 stroke-[2.2]" />
-                </div>
-                <span className="text-[11px] font-mono px-3 py-1 rounded-full bg-rose-500/10 text-rose-400 border border-rose-500/20 font-semibold flex items-center gap-1">
-                  <ShieldCheck className="w-3 h-3" />
-                  Mode Examen Anti-Triche
-                </span>
-              </div>
-
-              <h3 className="text-2xl font-heading font-bold text-white [html.light_&]:text-[#071426] mb-3 group-hover:text-[#45B8F5] [html.light_&_group-hover]:text-[#2563EB] transition-colors">
-                {isFr ? "Formulaires Intelligents & Mode Examen Certifié" : "Smart Mobile Forms & Proctored Exam Mode"}
-              </h3>
-
-              <p className="text-sm text-[#94A3B8] [html.light_&]:text-[#475569] leading-relaxed mb-6">
-                {isFr
-                  ? "Créez des formulaires réactifs sans code pour collecter des leads, commandes WhatsApp et retours. Activez le Mode Examen pour verrouiller l'écran et auditer les changements d'onglets."
-                  : "Build frictionless forms optimized for mobile shoppers. Toggle Exam Mode for universities and training centers to lock fullscreen and log tab-switch alerts."}
-              </p>
-
-              {/* Realistic Form Preview */}
-              <div className="rounded-2xl bg-[#050E1B] [html.light_&]:bg-white border border-white/5 [html.light_&]:border-slate-200 p-4 space-y-2 text-xs mb-6">
-                <div className="flex items-center justify-between font-mono">
-                  <span className="text-white [html.light_&]:text-[#071426] font-bold">{isFr ? "Formulaire de commande WhatsApp" : "WhatsApp Order Sheet"}</span>
-                  <span className="text-emerald-400 font-bold">142 {isFr ? "réponses reçues" : "responses"}</span>
-                </div>
-                <div className="flex items-center justify-between text-[11px] text-[#64748B]">
-                  <span>{isFr ? "Champs personnalisés • Téléchargement pièces jointes" : "Custom Fields • Attachment Uploads"}</span>
-                  <span className="text-[#45B8F5]">{isFr ? "Export Excel en 1 clic" : "Instant Excel Export"}</span>
-                </div>
-              </div>
-            </div>
-
-            <div className="pt-4 border-t border-white/5 [html.light_&]:border-slate-200 flex items-center justify-between">
-              <Link
-                href="/products/forms"
-                className="inline-flex items-center gap-2 text-xs font-semibold text-[#45B8F5] [html.light_&]:text-[#2563EB] hover:underline"
-              >
-                <span>{isFr ? "Explorer les Formulaires & Examens" : "Explore Forms & Proctoring"}</span>
-                <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-1" />
-              </Link>
-            </div>
-          </motion.div>
         </div>
+
+        {/* 4 Cards Grid */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+          
+          {/* Card 1: Liens courts */}
+          <div className="rounded-3xl bg-[#0F1424] [html.light_&]:bg-white border border-[#26304A] [html.light_&]:border-[#C8D0DE] p-7 flex flex-col justify-between hover:-translate-y-1.5 hover:border-[#3862F6] transition-all duration-300 shadow-xl group">
+            <div>
+              <span className="font-mono text-xs font-bold text-[#0070F3] uppercase tracking-wider mb-3 block">
+                01 · &lt; 200 MS
+              </span>
+              <h3 className="font-heading font-extrabold text-xl text-white [html.light_&]:text-[#0B0E1A] mb-2">
+                {isFr ? "Liens courts" : "Short links"}
+              </h3>
+              <p className="text-sm text-[#CBD3E1] [html.light_&]:text-[#2B3350] leading-relaxed">
+                {isFr
+                  ? "Origine, appareil et campagne de chaque clic, en temps réel."
+                  : "Origin, device and campaign behind every click, in real time."}
+              </p>
+            </div>
+
+            <div className="mt-6 p-4 rounded-2xl bg-[#070A14] [html.light_&]:bg-slate-50 border border-[#26304A] [html.light_&]:border-slate-200 font-mono">
+              <div className="text-[11px] text-[#64748B] truncate">blipzy.link/catalogue</div>
+              
+              {/* Mini Bar Chart */}
+              <div className="flex items-end gap-1.5 h-11 my-3">
+                <div className="flex-1 bg-[#0070F3] rounded-sm transition-all duration-700" style={{ height: "35%" }} />
+                <div className="flex-1 bg-[#0070F3] rounded-sm transition-all duration-700" style={{ height: "55%" }} />
+                <div className="flex-1 bg-[#0070F3] rounded-sm transition-all duration-700" style={{ height: "40%" }} />
+                <div className="flex-1 bg-[#0070F3] rounded-sm transition-all duration-700" style={{ height: "80%" }} />
+                <div className="flex-1 bg-[#0070F3] rounded-sm transition-all duration-700" style={{ height: "95%" }} />
+                <div className="flex-1 bg-[#0070F3] rounded-sm transition-all duration-700" style={{ height: "65%" }} />
+                <div className="flex-1 bg-[#0070F3] rounded-sm transition-all duration-700" style={{ height: "88%" }} />
+              </div>
+
+              <div className="flex justify-between items-center text-xs text-[#CBD3E1] [html.light_&]:text-[#2B3350]">
+                <span>{isFr ? "3 892 clics" : "3,892 clicks"}</span>
+                <span className="text-emerald-400 font-bold">+24%</span>
+              </div>
+            </div>
+          </div>
+
+          {/* Card 2: QR dynamiques */}
+          <div className="rounded-3xl bg-[#0F1424] [html.light_&]:bg-white border border-[#26304A] [html.light_&]:border-[#C8D0DE] p-7 flex flex-col justify-between hover:-translate-y-1.5 hover:border-[#3862F6] transition-all duration-300 shadow-xl group">
+            <div>
+              <span className="font-mono text-xs font-bold text-[#0070F3] uppercase tracking-wider mb-3 block">
+                02 · 100% HD
+              </span>
+              <h3 className="font-heading font-extrabold text-xl text-white [html.light_&]:text-[#0B0E1A] mb-2">
+                {isFr ? "QR dynamiques" : "Dynamic QR"}
+              </h3>
+              <p className="text-sm text-[#CBD3E1] [html.light_&]:text-[#2B3350] leading-relaxed">
+                {isFr
+                  ? "Imprimez une fois, changez la destination à distance, pour toujours."
+                  : "Print once, update the destination URL remotely, forever."}
+              </p>
+            </div>
+
+            <div className="mt-6 p-4 rounded-2xl bg-[#070A14] [html.light_&]:bg-slate-50 border border-[#26304A] [html.light_&]:border-slate-200 font-mono">
+              <div className="flex items-center gap-3">
+                <div className="w-12 h-12 bg-white rounded-lg p-1 shrink-0 grid place-items-center">
+                  <svg viewBox="0 0 24 24" width="34" height="34" fill="#0B0E1A">
+                    <path d="M2 2h8v8H2zM4 4v4h4V4zm10-2h8v8h-8zM16 4v4h4V4zM2 14h8v8H2zm2 2v4h4v-4zm13-2h2v2h-2zm-3 0h2v2h-2zm3 3h2v2h-2zm-3 0h2v2h-2zm3 3h2v2h-2zm-3 0h2v2h-2z" />
+                  </svg>
+                </div>
+                <div className="text-xs">
+                  <span className="text-white [html.light_&]:text-[#0B0E1A] font-bold block truncate">Roll-up Événement #04</span>
+                  <span className="text-emerald-400 font-semibold text-[11px]">● {isFr ? "Vivant & relié" : "Active & linked"}</span>
+                </div>
+              </div>
+
+              <div className="text-[11px] text-[#64748B] mt-3">
+                {isFr ? "948 scans · Cotonou + Lomé" : "948 scans · Cotonou + Lomé"}
+              </div>
+            </div>
+          </div>
+
+          {/* Card 3: Fichiers protégés */}
+          <div className="rounded-3xl bg-[#0F1424] [html.light_&]:bg-white border border-[#26304A] [html.light_&]:border-[#C8D0DE] p-7 flex flex-col justify-between hover:-translate-y-1.5 hover:border-[#3862F6] transition-all duration-300 shadow-xl group">
+            <div>
+              <span className="font-mono text-xs font-bold text-[#0070F3] uppercase tracking-wider mb-3 block">
+                03 · PIN + AUTO-DESTRUCTION
+              </span>
+              <h3 className="font-heading font-extrabold text-xl text-white [html.light_&]:text-[#0B0E1A] mb-2">
+                {isFr ? "Fichiers protégés" : "Protected files"}
+              </h3>
+              <p className="text-sm text-[#CBD3E1] [html.light_&]:text-[#2B3350] leading-relaxed">
+                {isFr
+                  ? "Gros PDF sans compression, codes PIN et minuteurs d'expiration."
+                  : "Large uncompressed PDFs, PIN protection codes and expiry countdowns."}
+              </p>
+            </div>
+
+            <div className="mt-6 p-4 rounded-2xl bg-[#070A14] [html.light_&]:bg-slate-50 border border-[#26304A] [html.light_&]:border-slate-200 font-mono">
+              <div className="text-xs font-bold text-white [html.light_&]:text-[#0B0E1A] truncate">
+                Devis_Confidentiel.pdf
+              </div>
+              <div className="text-[10px] text-[#64748B] mb-2">3.2 Mo · Chiffré AES</div>
+
+              {/* 4 PIN Dots */}
+              <div className="flex gap-1.5 my-2">
+                <span className="w-2.5 h-2.5 rounded-full bg-[#0070F3]" />
+                <span className="w-2.5 h-2.5 rounded-full bg-[#0070F3]" />
+                <span className="w-2.5 h-2.5 rounded-full bg-[#0070F3]" />
+                <span className="w-2.5 h-2.5 rounded-full bg-[#0070F3]" />
+              </div>
+
+              <div className="text-[11px] text-amber-400">
+                {isFr ? "Expire dans 23 h 58" : "Expires in 23h 58m"}
+              </div>
+            </div>
+          </div>
+
+          {/* Card 4: Formulaires & examens */}
+          <div className="rounded-3xl bg-[#0F1424] [html.light_&]:bg-white border border-[#26304A] [html.light_&]:border-[#C8D0DE] p-7 flex flex-col justify-between hover:-translate-y-1.5 hover:border-[#3862F6] transition-all duration-300 shadow-xl group">
+            <div>
+              <span className="font-mono text-xs font-bold text-[#0070F3] uppercase tracking-wider mb-3 block">
+                04 · ANTI-TRICHE
+              </span>
+              <h3 className="font-heading font-extrabold text-xl text-white [html.light_&]:text-[#0B0E1A] mb-2">
+                {isFr ? "Formulaires & examens" : "Forms & exams"}
+              </h3>
+              <p className="text-sm text-[#CBD3E1] [html.light_&]:text-[#2B3350] leading-relaxed">
+                {isFr
+                  ? "Mobile-first, export Excel, mode plein écran surveillé."
+                  : "Mobile-first, Excel export, proctored full-screen mode."}
+              </p>
+            </div>
+
+            <div className="mt-6 p-4 rounded-2xl bg-[#070A14] [html.light_&]:bg-slate-50 border border-[#26304A] [html.light_&]:border-slate-200 font-mono">
+              <div className="text-xs font-bold text-white [html.light_&]:text-[#0B0E1A] truncate">
+                Fiche de commande WhatsApp
+              </div>
+              <div className="text-[10px] text-[#94A3B8] mt-1">142 réponses / 200</div>
+
+              {/* Progress bar */}
+              <div className="w-full h-1.5 bg-[#1A2333] [html.light_&]:bg-slate-200 rounded-full my-2 overflow-hidden">
+                <div className="h-full bg-[#0070F3] rounded-full" style={{ width: "71%" }} />
+              </div>
+
+              <div className="inline-flex items-center gap-1.5 text-[10px] font-bold text-emerald-400 bg-emerald-500/10 border border-emerald-500/30 px-2 py-0.5 rounded-md mt-1">
+                <span>🛡️ {isFr ? "Mode plein écran verrouillé" : "Locked full screen"}</span>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
       </div>
     </section>
   );

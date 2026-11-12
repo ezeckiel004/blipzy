@@ -5,20 +5,20 @@ import React from "react";
 export function NeonWavesBackground() {
   return (
     <div className="absolute inset-0 overflow-hidden pointer-events-none select-none -z-10">
-      {/* Deep Space Background Layer — Midnight Navy #071426 */}
-      <div className="absolute inset-0 bg-[#071426] [html.light_&]:bg-[#F8FAFC] transition-colors duration-300" />
+      {/* Deep Space Background Layer — #0B0E1A in dark, #E3E8F0 in light */}
+      <div className="absolute inset-0 bg-[#0B0E1A] [html.light_&]:bg-[#E3E8F0] transition-colors duration-300" />
 
-      {/* Primary Radial Glow Behind Mockup / Top Right */}
-      <div className="absolute -top-[10%] -right-[5%] w-[850px] h-[750px] rounded-full bg-gradient-to-br from-[#2563EB]/25 via-[#45B8F5]/15 to-transparent blur-[140px] [html.light_&]:from-[#2563EB]/08 [html.light_&]:via-[#45B8F5]/08" />
+      {/* Primary Radial Glow Behind Top Right Radar */}
+      <div className="absolute -top-[10%] -right-[5%] w-[850px] h-[750px] rounded-full bg-gradient-to-br from-[#0070F3]/20 via-[#3862F6]/10 to-transparent blur-[140px] [html.light_&]:from-[#0070F3]/10 [html.light_&]:via-[#3862F6]/05" />
 
       {/* Center Deep Blue Volumetric Glow */}
-      <div className="absolute top-[25%] left-[30%] w-[900px] h-[650px] rounded-full bg-[#2563EB]/15 blur-[160px] [html.light_&]:bg-[#2563EB]/04" />
+      <div className="absolute top-[25%] left-[30%] w-[900px] h-[650px] rounded-full bg-[#0070F3]/10 blur-[160px] [html.light_&]:bg-[#0070F3]/04" />
 
       {/* Bottom Center / Left Subtle Accent Glow */}
-      <div className="absolute bottom-[-10%] -left-[10%] w-[700px] h-[600px] rounded-full bg-[#0B1C33]/40 blur-[150px] [html.light_&]:bg-[#45B8F5]/06" />
+      <div className="absolute bottom-[-10%] -left-[10%] w-[700px] h-[600px] rounded-full bg-[#3862F6]/15 blur-[150px] [html.light_&]:bg-[#0070F3]/06" />
 
       {/* Bottom Right Electric Pulse Glow */}
-      <div className="absolute -bottom-[20%] right-[-5%] w-[800px] h-[600px] rounded-full bg-gradient-to-t from-[#2563EB]/30 to-transparent blur-[130px] [html.light_&]:from-[#2563EB]/08" />
+      <div className="absolute -bottom-[20%] right-[-5%] w-[800px] h-[600px] rounded-full bg-gradient-to-t from-[#0070F3]/20 to-transparent blur-[130px] [html.light_&]:from-[#0070F3]/06" />
 
       {/* Fluid Signal Wave Ribbons SVG */}
       <svg

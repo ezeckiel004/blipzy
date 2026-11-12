@@ -1,9 +1,7 @@
 "use client";
 
 import React from "react";
-import Link from "next/link";
 import {
-  Layers,
   Sparkles,
   Zap,
   Repeat,
@@ -24,57 +22,63 @@ export function WhyBlipzySection() {
 
   const benefits = [
     {
+      num: "01",
+      badge: isFr ? "-80 % DE COÛT" : "80% COST SAVINGS",
       title: isFr ? "1 seul abonnement au lieu de 4" : "1 Unified Plan Instead of 4",
       desc: isFr
-        ? "Remplacez Bitly (35$/m), QR Tiger (15$/m), WeTransfer (12$/m) et Typeform (29$/m) par une plateforme unique commençant à seulement 2 500 F CFA/mois."
-        : "Eliminate separate SaaS invoices for URL shorteners, dynamic QR generators, file transfer services and forms with one consolidated, high-performing hub.",
+        ? "Bitly (35$/m) + QR Tiger (15$/m) + WeTransfer (12$/m) + Typeform (29$/m) = 91$/m. Blipzy démarre à seulement 2 500 F CFA/mois (~4$)."
+        : "Eliminate separate bills for Bitly ($35/m), QR Tiger ($15/m), WeTransfer ($12/m) and Typeform ($29/m) with a single hub starting at 2,500 F CFA/mo.",
       icon: DollarSign,
-      badge: isFr ? "Économies jusqu'à 80%" : "Save up to 80%",
     },
     {
+      num: "02",
+      badge: isFr ? "QR DYNAMIQUE" : "DYNAMIC QR",
       title: isFr ? "Zéro réimpression en cas de changement" : "Zero Reprinting Costs",
       desc: isFr
-        ? "Une promotion se termine ? Une carte de restaurant évolue ? Changez l'URL derrière vos QR codes physiques en 2 clics sans jamais jeter vos affiches ou menus."
-        : "When campaigns change or menus update, re-point the destination URL remotely in seconds without discarding physical stands or packaging.",
+        ? "Une promo se termine ? Le menu change ? Modifiez la destination du QR code en 2 clics sans jamais jeter vos affiches ou emballages."
+        : "When campaigns update or menus change, re-point your QR destination instantly without reprinting signs or packaging.",
       icon: Repeat,
-      badge: isFr ? "QR Dynamique à vie" : "Dynamic QR Lifecycle",
     },
     {
-      title: isFr ? "Optimisé pour WhatsApp & Réseaux Mobiles" : "Engineered for WhatsApp & Mobile",
+      num: "03",
+      badge: isFr ? "FAIBLE LATENCE" : "LOW LATENCY",
+      title: isFr ? "Optimisé pour WhatsApp & réseaux mobiles" : "Engineered for WhatsApp & Mobile",
       desc: isFr
-        ? "Vos liens s'ouvrent en moins de 200ms même sur réseaux 3G/4G légers. Formulaires et fichiers PDF s'affichent sans bug sur smartphone."
-        : "Ultra-lightweight links and lossless mobile PDF viewing engineered for African and international mobile networks without friction.",
+        ? "Vos liens s'ouvrent en moins de 200 ms même sur réseaux 3G légers. Formulaires et fichiers PDF s'affichent sans bug sur smartphone."
+        : "Ultra-fast opening under 200ms even on lightweight 3G connections. Forms and PDFs render flawlessly on all phones.",
       icon: Smartphone,
-      badge: isFr ? "Ultra-rapide 4G" : "Low Bandwidth First",
     },
     {
-      title: isFr ? "Partage sécurisé avec mot de passe & expiration" : "Protected Asset Distribution",
+      num: "04",
+      badge: isFr ? "CONFIDENTIALITÉ" : "CONFIDENTIALITY",
+      title: isFr ? "Partage sécurisé avec PIN & expiration" : "PIN Protection & Auto-Expiry",
       desc: isFr
-        ? "Garantissez la confidentialité de vos devis et contrats avec un code PIN et une date de fin programmée. Fini les fichiers publics qui traînent sur le web."
-        : "Lock sensitive proposals and proprietary decks with PIN codes and self-destruct countdowns. Total access governance.",
+        ? "Garantissez la confidentialité de vos devis et contrats avec un code PIN et une date de fin programmée. Fini les documents publics perdus."
+        : "Lock sensitive proposals and confidential files with PIN codes and self-destruct timers. Absolute data privacy.",
       icon: ShieldCheck,
-      badge: isFr ? "Chiffrement AES" : "PIN & Auto-Expiry",
     },
     {
-      title: isFr ? "Données d'engagement centralisées" : "Unified Interaction Analytics",
+      num: "05",
+      badge: isFr ? "ANALYTIQUE UNIFIÉE" : "UNIFIED ANALYTICS",
+      title: isFr ? "Toutes vos métriques sur un seul écran" : "Consolidated Real-Time Metrics",
       desc: isFr
-        ? "Ne comparez plus des métriques éparpillées : visualisez clics, scans QR, téléchargements de fichiers et réponses aux formulaires sur un seul graphique."
-        : "One unified timeline tracking link clicks, physical scans, file downloads, and form submissions with single-click Excel / CSV export.",
+        ? "Ne comparez plus des métriques éparpillées : visualisez clics, scans QR, téléchargements et réponses aux formulaires sur un seul graphique."
+        : "View link clicks, QR scans, file downloads, and form submissions on a single unified timeline with 1-click export.",
       icon: BarChart3,
-      badge: isFr ? "Export Excel 1-clic" : "Consolidated Timeline",
     },
     {
-      title: isFr ? "Mode Examen anti-triche certifié" : "Proctored Exam Mode",
+      num: "06",
+      badge: isFr ? "ANTI-TRICHE" : "ANTI-CHEAT INTEGRITY",
+      title: isFr ? "Mode Examen surveillé & anti-triche" : "Proctored Exam & Anti-Cheat Mode",
       desc: isFr
-        ? "Pour les universités et centres de formation : imposez le plein écran, détectez chaque changement d'onglet et verrouillez les formulaires à la seconde près."
-        : "For universities, academies and corporate certifications: enforce locked browser fullscreen, track tab-switch blur events and set strict timers.",
+        ? "Pour formateurs et universités : imposez le plein écran, détectez chaque sortie d'onglet et verrouillez les épreuves à la seconde près."
+        : "For educators and academies: enforce fullscreen browser lock, detect tab blur switches, and set precision countdowns.",
       icon: Zap,
-      badge: isFr ? "Audit d'intégrité" : "Anti-Cheat Focus",
     },
   ];
 
   return (
-    <section className="py-14 sm:py-20 relative bg-[#071426] [html.light_&]:bg-slate-50 overflow-hidden">
+    <section className="py-16 sm:py-24 relative bg-[#0B0E1A] [html.light_&]:bg-[#E3E8F0] overflow-hidden transition-colors border-t border-[#26304A]/60 [html.light_&]:border-[#C8D0DE]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         {/* Section Header */}
         <motion.div
@@ -84,25 +88,68 @@ export function WhyBlipzySection() {
           viewport={{ once: true, margin: "-60px" }}
           className="max-w-3xl mb-12 text-left"
         >
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#2563EB]/10 [html.light_&]:bg-blue-50 border border-[#2563EB]/25 [html.light_&]:border-blue-200 text-xs font-mono font-semibold text-[#45B8F5] [html.light_&]:text-[#2563EB] mb-3">
-            <Sparkles className="w-3.5 h-3.5 text-[#45B8F5]" />
-            <span>{isFr ? "POURQUOI CHOISIR BLIPZY" : "WHY TEAMS CHOOSE BLIPZY"}</span>
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#0070F3]/10 [html.light_&]:bg-blue-100 border border-[#0070F3]/30 [html.light_&]:border-blue-300 text-xs font-mono font-semibold text-[#0070F3] mb-4">
+            <Sparkles className="w-3.5 h-3.5 text-[#0070F3]" />
+            <span>{isFr ? "// POURQUOI LES ÉQUIPES CHOISISSENT BLIPZY" : "// WHY TEAMS CHOOSE BLIPZY"}</span>
           </div>
-          <h2 className="text-3xl sm:text-5xl font-heading font-extrabold tracking-tight text-white [html.light_&]:text-[#071426] leading-tight">
-            {isFr
-              ? "Moins d'outils dispersés. Plus d'efficacité au quotidien."
-              : "Less software bloat. More momentum every single day."}
+          <h2 className="text-3xl sm:text-5xl font-heading font-extrabold tracking-tight text-white [html.light_&]:text-[#0B0E1A] leading-tight">
+            {isFr ? (
+              <>
+                Moins de bruit. Plus de{" "}
+                <span className="text-[#0070F3]">signal, chaque jour.</span>
+              </>
+            ) : (
+              <>
+                Less noise. More{" "}
+                <span className="text-[#0070F3]">signal, every day.</span>
+              </>
+            )}
           </h2>
-          <p className="mt-3 text-base sm:text-lg text-[#94A3B8] [html.light_&]:text-[#475569] leading-relaxed">
+          <p className="mt-4 text-base sm:text-lg text-[#CBD3E1] [html.light_&]:text-[#2B3350] leading-relaxed max-w-2xl font-sans">
             {isFr
-              ? "Découvrez pourquoi commerçants, agences, indépendants et formateurs centralisent leur présence numérique sur BLIPZY."
-              : "See how merchants, agencies, creators and educators save hours and reduce redundant monthly SaaS bills with Blipzy."}
+              ? "Remplacez 4 abonnements SaaS dispersés par une seule onde unifiée et reprenez le contrôle complet de vos flux digitaux."
+              : "Replace 4 fragmented SaaS subscriptions with one unified wave and regain full command of your digital touchpoints."}
           </p>
+        </motion.div>
+
+        {/* 4 Subscriptions -> 1 Plan Ribbon */}
+        <motion.div
+          initial={{ opacity: 0, y: 15 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          transition={{ duration: 0.5 }}
+          className="mb-12 p-4 sm:p-5 rounded-2xl bg-[#0F1424] [html.light_&]:bg-white border border-[#26304A] [html.light_&]:border-[#C8D0DE] shadow-sm flex flex-col lg:flex-row items-center justify-between gap-4 text-xs font-mono"
+        >
+          <div className="flex flex-wrap items-center justify-center gap-2 text-[#CBD3E1] [html.light_&]:text-[#2B3350]">
+            <span className="px-3 py-1.5 rounded-lg bg-[#0B0E1A] [html.light_&]:bg-slate-100 border border-[#26304A]/60 [html.light_&]:border-slate-300">
+              {isFr ? "Liens (Bitly)" : "Links (Bitly)"}
+            </span>
+            <span className="text-[#0070F3] font-bold">+</span>
+            <span className="px-3 py-1.5 rounded-lg bg-[#0B0E1A] [html.light_&]:bg-slate-100 border border-[#26304A]/60 [html.light_&]:border-slate-300">
+              {isFr ? "QR Codes (QR Tiger)" : "QR (QR Tiger)"}
+            </span>
+            <span className="text-[#0070F3] font-bold">+</span>
+            <span className="px-3 py-1.5 rounded-lg bg-[#0B0E1A] [html.light_&]:bg-slate-100 border border-[#26304A]/60 [html.light_&]:border-slate-300">
+              {isFr ? "Fichiers (WeTransfer)" : "Files (WeTransfer)"}
+            </span>
+            <span className="text-[#0070F3] font-bold">+</span>
+            <span className="px-3 py-1.5 rounded-lg bg-[#0B0E1A] [html.light_&]:bg-slate-100 border border-[#26304A]/60 [html.light_&]:border-slate-300">
+              {isFr ? "Formulaires (Typeform)" : "Forms (Typeform)"}
+            </span>
+          </div>
+
+          <div className="flex items-center gap-2 text-white [html.light_&]:text-[#0B0E1A] font-bold px-4 py-2 rounded-xl bg-gradient-to-r from-[#0070F3]/20 to-[#3862F6]/20 border border-[#0070F3]/40">
+            <span className="text-[#0070F3]">➔</span>
+            <span>BLIPZY · 1 PLAN UNIFIÉ</span>
+            <span className="text-[10px] text-emerald-400 font-normal">
+              {isFr ? "(-60 % à -80 %)" : "(-60% to -80%)"}
+            </span>
+          </div>
         </motion.div>
 
         {/* 6 Benefits Grid (3x2) */}
         <motion.div
-          variants={staggerContainer(0.1, 0.1)}
+          variants={staggerContainer(0.08, 0.08)}
           initial="hidden"
           whileInView="visible"
           viewport={{ once: true, margin: "-60px" }}
@@ -114,29 +161,29 @@ export function WhyBlipzySection() {
               <motion.div
                 key={idx}
                 variants={cardItemVariant}
-                whileHover={{ y: -5, transition: { duration: 0.25 } }}
-                className="rounded-3xl bg-[#091830]/85 [html.light_&]:bg-white border border-white/10 [html.light_&]:border-slate-200 [html.light_&]:shadow-sm p-7 sm:p-8 flex flex-col justify-between hover:border-[#2563EB]/60 transition-all group"
+                whileHover={{ y: -6, transition: { duration: 0.25 } }}
+                className="rounded-[22px] bg-[#0F1424] [html.light_&]:bg-white border border-[#26304A] [html.light_&]:border-[#C8D0DE] p-7 sm:p-8 flex flex-col justify-between hover:border-[#3862F6] transition-all group shadow-sm"
               >
                 <div>
                   <div className="flex items-center justify-between mb-5">
-                    <div className="w-11 h-11 rounded-2xl bg-[#2563EB]/15 border border-[#2563EB]/30 flex items-center justify-center text-[#45B8F5] group-hover:scale-105 transition-transform">
+                    <div className="w-11 h-11 rounded-2xl bg-[#0070F3]/10 border border-[#0070F3]/30 flex items-center justify-center text-[#0070F3] group-hover:scale-105 transition-transform">
                       <Icon className="w-5 h-5 stroke-[2]" />
                     </div>
-                    <span className="text-[10px] font-mono px-2.5 py-1 rounded-full bg-white/5 [html.light_&]:bg-slate-100 text-[#45B8F5] [html.light_&]:text-[#2563EB] font-bold">
+                    <span className="text-[10px] font-mono px-2.5 py-1 rounded-full bg-[#0070F3]/10 text-[#0070F3] font-bold tracking-wider">
                       {item.badge}
                     </span>
                   </div>
 
-                  <h3 className="text-xl font-heading font-bold text-white [html.light_&]:text-[#071426] mb-3 group-hover:text-[#45B8F5] [html.light_&_group-hover]:text-[#2563EB] transition-colors">
+                  <h3 className="text-xl font-heading font-bold text-white [html.light_&]:text-[#0B0E1A] mb-3 group-hover:text-[#0070F3] transition-colors leading-snug">
                     {item.title}
                   </h3>
 
-                  <p className="text-xs sm:text-sm text-[#94A3B8] [html.light_&]:text-[#64748B] leading-relaxed">
+                  <p className="text-xs sm:text-sm text-[#CBD3E1] [html.light_&]:text-[#2B3350] leading-relaxed font-sans">
                     {item.desc}
                   </p>
                 </div>
 
-                <div className="mt-6 pt-4 border-t border-white/5 [html.light_&]:border-slate-100 flex items-center gap-1.5 text-xs text-emerald-400 font-medium">
+                <div className="mt-6 pt-4 border-t border-[#26304A]/60 [html.light_&]:border-slate-100 flex items-center gap-1.5 text-xs text-emerald-400 font-mono font-medium">
                   <CheckCircle2 className="w-3.5 h-3.5" />
                   <span>{isFr ? "Inclus dans tous les plans éligibles" : "Included in eligible plans"}</span>
                 </div>
