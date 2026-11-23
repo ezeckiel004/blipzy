@@ -62,9 +62,9 @@ export interface AiGeneratedLink {
 }
 
 export interface AiGenerationResult {
-  type: 'form' | 'qr' | 'link';
+  type: 'chat' | 'form' | 'qr' | 'link';
   summary: string;
-  data: AiGeneratedForm | AiGeneratedQr | AiGeneratedLink;
+  data?: AiGeneratedForm | AiGeneratedQr | AiGeneratedLink | any;
 }
 
 export const aiAssistantApi = {
@@ -117,12 +117,13 @@ export const aiAssistantApi = {
   },
 
   /**
-   * Génère un actif structuré (form, qr, link) via l'IA
+   * Génère un actif structuré (form, qr, link) ou engage une conversation naturelle avec l'IA
    */
   async generate(
     prompt: string,
-    mode: 'auto' | 'form' | 'qr' | 'link' = 'auto',
+    mode: 'auto' | 'chat' | 'form' | 'qr' | 'link' = 'auto',
     language: string = 'fr',
+    history?: Array<{ role: 'user' | 'assistant'; content: string }>,
   ): Promise<{
     success: boolean;
     result: AiGenerationResult;
@@ -135,7 +136,7 @@ export const aiAssistantApi = {
       res = await fetch(`${API_URL}/ai-assistant/generate`, {
         method: 'POST',
         headers: getAuthHeaders(),
-        body: JSON.stringify({ prompt, mode, language }),
+        body: JSON.stringify({ prompt, mode, language, history }),
         signal: controller.signal,
       });
     } catch (err: any) {
@@ -163,17 +164,18 @@ export const aiAssistantApi = {
     const rawData = json?.data || json;
     const rawResult = rawData?.result || rawData;
 
-    let resolvedType: 'form' | 'qr' | 'link' = 'link';
+    let resolvedType: 'chat' | 'form' | 'qr' | 'link' = 'chat';
     if (rawResult?.type === 'form' || mode === 'form') resolvedType = 'form';
     else if (rawResult?.type === 'qr' || mode === 'qr') resolvedType = 'qr';
     else if (rawResult?.type === 'link' || mode === 'link') resolvedType = 'link';
+    else resolvedType = 'chat';
 
     return {
       success: true,
       result: {
         type: resolvedType,
-        summary: rawResult?.summary || "Ressource personnalisée conçue par l'IA",
-        data: rawResult?.data || rawResult,
+        summary: rawResult?.summary || rawResult?.message || (rawResult?.type === 'chat' ? rawResult?.text : "Ressource personnalisée conçue par l'IA"),
+        data: rawResult?.data,
       },
     };
   },

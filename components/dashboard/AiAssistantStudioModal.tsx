@@ -100,8 +100,8 @@ export function AiAssistantStudioModal({
           id: "welcome",
           sender: "assistant",
           text: isFr
-            ? "Bonjour !\n\nBesoin de créer un lien court, un QR code stylisé ou un formulaire interactif ?\n\nDécrivez simplement votre besoin ci-dessous et je m'occupe de le concevoir et de l'enregistrer directement pour vous."
-            : "Hey there!\n\nNeed answers or help with your links, QR codes, or forms? I've got you covered!\n\nJust type what you need, and let's dive into making things happen.",
+            ? "Salut ! Je suis Blipzy AI, ton copilote pour booster tes conversions et gérer tes signaux numériques.\n\nPose-moi tes questions, brainstormons sur ta stratégie marketing ou dis-moi directement ce que tu souhaites concevoir (liens courts, QR codes stylisés, formulaires intelligents...)."
+            : "Hey! I'm Blipzy AI, your co-pilot for boosting conversions and managing your digital signals.\n\nAsk me anything, let's brainstorm growth ideas, or tell me directly what you'd like to create (short links, custom QR codes, smart forms...).",
           timestamp: new Date(),
         },
       ]);
@@ -121,6 +121,13 @@ export function AiAssistantStudioModal({
   // Suggestions rapides sous forme de pills
   const quickPrompts = [
     {
+      title: isFr ? "💡 Booster mes conversions" : "💡 Growth tips",
+      prompt: isFr
+        ? "Donne-moi 3 idées créatives pour booster les clics et conversions avec mes liens et QR codes Blipzy."
+        : "Give me 3 creative tips to boost clicks and conversions with my Blipzy links and QR codes.",
+      mode: "auto" as const,
+    },
+    {
       title: isFr ? "Lien court WhatsApp" : "WhatsApp short link",
       prompt: isFr
         ? "Crée un lien court pour ma boutique WhatsApp https://wa.me/22900000000 avec le tag promo"
@@ -130,22 +137,15 @@ export function AiAssistantStudioModal({
     {
       title: isFr ? "QR Code WiFi bureau" : "Office WiFi QR",
       prompt: isFr
-        ? "QR code de connexion WiFi pour le bureau avec le mot de passe BlipzyHighSpeed2026"
-        : "WiFi QR code for office guest network with password BlipzyHighSpeed2026",
+        ? "Génère un QR code de connexion WiFi pour le bureau avec le mot de passe BlipzyHighSpeed2026"
+        : "Generate a WiFi QR code for office guest network with password BlipzyHighSpeed2026",
       mode: "qr" as const,
     },
     {
       title: isFr ? "Formulaire avis client" : "Customer survey form",
       prompt: isFr
-        ? "Formulaire d'avis client avec note globale sur 5, questions de service et contact"
-        : "Customer satisfaction questionnaire with 5-star rating, comments and email",
-      mode: "form" as const,
-    },
-    {
-      title: isFr ? "Examen anti-triche" : "Proctored Exam",
-      prompt: isFr
-        ? "Examen en ligne de 30 minutes avec nom, matricule et mode examen activé"
-        : "30-minute online exam with candidate ID and proctoring enabled",
+        ? "Crée un formulaire d'avis client avec note globale sur 5, questions de service et contact"
+        : "Create a customer satisfaction questionnaire with 5-star rating, comments and email",
       mode: "form" as const,
     },
   ];
@@ -383,33 +383,49 @@ export function AiAssistantStudioModal({
     setIsGenerating(true);
 
     try {
-      // 2. Appel génération IA avec la langue active de l'utilisateur
-      const currentLang = isFr ? 'fr' : 'en';
-      const res = await aiAssistantApi.generate(activeText, mode, currentLang);
+      // 2. Préparer l'historique conversationnel récent (derniers 8 messages)
+      const recentHistory = messages.slice(-8).map((m) => ({
+        role: (m.sender === "assistant" ? "assistant" : "user") as "user" | "assistant",
+        content: m.text,
+      }));
+
+      // 3. Appel génération IA avec la langue active de l'utilisateur et l'historique
+      const currentLang = isFr ? "fr" : "en";
+      const res = await aiAssistantApi.generate(activeText, mode, currentLang, recentHistory);
       const generated = res?.result;
 
-      // 3. Création automatique de la ressource
-      const createdAsset = await createAssetFromData(generated);
+      // 4. Distinction nette : Discussion pure vs Création concrète d'actif
+      if (generated?.type === "chat" || !generated?.data) {
+        // Discussion / Idées / Conseils : PAS de création en base de données
+        const assistantMsg: ChatMessage = {
+          id: `assistant-${Date.now()}`,
+          sender: "assistant",
+          text: generated?.summary || (isFr ? "Je suis à votre écoute ! De quoi aimeriez-vous discuter ?" : "I'm listening! What would you like to discuss?"),
+          timestamp: new Date(),
+        };
+        setMessages((prev) => [...prev, assistantMsg]);
+      } else {
+        // Consigne explicite de création détectée : création de la ressource en DB
+        const createdAsset = await createAssetFromData(generated);
 
-      // 4. Message assistant personnalisé avec le résumé généré par l'IA
-      const assistantMsg: ChatMessage = {
-        id: `assistant-${Date.now()}`,
-        sender: "assistant",
-        text: generated?.summary || (isFr ? "C'est prêt ! Voici votre ressource créée :" : "Easy! Here you go:"),
-        timestamp: new Date(),
-        asset: {
-          ...createdAsset,
-          summary: generated?.summary,
-          data: generated?.data,
-        },
-      };
-
-      setMessages((prev) => [...prev, assistantMsg]);
+        const assistantMsg: ChatMessage = {
+          id: `assistant-${Date.now()}`,
+          sender: "assistant",
+          text: generated?.summary || (isFr ? "C'est prêt ! Voici votre ressource créée :" : "Done! Here is your created asset:"),
+          timestamp: new Date(),
+          asset: {
+            ...createdAsset,
+            summary: generated?.summary,
+            data: generated?.data,
+          },
+        };
+        setMessages((prev) => [...prev, assistantMsg]);
+      }
     } catch (err: any) {
       if (err?.isPlanRestricted) {
         setStatus((prev) => (prev ? { ...prev, hasProAccess: false } : null));
       }
-      const errMsg = err?.message || (isFr ? "Désolé, une erreur est survenue lors de la création." : "Generation failed.");
+      const errMsg = err?.message || (isFr ? "Désolé, une erreur est survenue lors de l'échange." : "Interaction failed.");
       setError(errMsg);
       setMessages((prev) => [
         ...prev,
@@ -417,8 +433,8 @@ export function AiAssistantStudioModal({
           id: `assistant-err-${Date.now()}`,
           sender: "assistant",
           text: isFr
-            ? `Oups, je n'ai pas pu terminer la création : ${errMsg}`
-            : `Oops, could not create the asset: ${errMsg}`,
+            ? `Oups : ${errMsg}`
+            : `Oops: ${errMsg}`,
           timestamp: new Date(),
         },
       ]);
@@ -804,8 +820,8 @@ export function AiAssistantStudioModal({
                       }}
                       placeholder={
                         isFr
-                          ? "Écrivez ici... (ex: Lien court WhatsApp)"
-                          : "Type here..."
+                          ? "Pose une question, discute d'une idée ou crée un lien/QR..."
+                          : "Ask anything, brainstorm an idea or create an asset..."
                       }
                       disabled={isGenerating}
                       className="flex-1 bg-transparent text-xs sm:text-sm text-white placeholder-[#64748B] focus:outline-none"
