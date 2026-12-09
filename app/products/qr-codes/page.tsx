@@ -1,20 +1,8 @@
 "use client";
 
 import React from "react";
-import Link from "next/link";
-import { Navbar } from "@/components/marketing/Navbar";
-import { Footer } from "@/components/marketing/Footer";
-import { NeonWavesBackground } from "@/components/marketing/NeonWavesBackground";
-import {
-  QrCode,
-  ArrowRight,
-  CheckCircle2,
-  RefreshCw,
-  Download,
-  Printer,
-  Sparkles,
-  Zap,
-} from "lucide-react";
+import { QrCode } from "lucide-react";
+import { DetailPage } from "@/components/public/DetailPage";
 import { useLanguage } from "@/lib/LanguageContext";
 
 export default function QrCodesProductPage() {
@@ -23,157 +11,61 @@ export default function QrCodesProductPage() {
 
   const benefits = isFr
     ? [
-        { title: "Modifiable à distance à vie", desc: "Changez l'URL de destination dans votre tableau de bord en 5 secondes. Votre QR code imprimé physique reste 100% valide sans réimpression." },
-        { title: "Export Vectoriel SVG & Haute Résolution", desc: "Téléchargez des fichiers SVG et PNG haute définition adaptés aux imprimeurs professionnels et à la signalétique grand format." },
-        { title: "Personnalisation & Couleurs de marque", desc: "Appliquez vos couleurs d'entreprise, insérez un logo central et choisissez les motifs de coins pour un résultat élégant." },
-        { title: "Analytique des scans physiques", desc: "Mesurez exactement combien de fois vos QR codes sur table, affiches ou emballages ont été scannés par vos clients." },
+        { title: "Génération instantanée HD", desc: "Créez des QR codes vectoriels en haute résolution prêts pour l'impression (flyers, vitrines, packaging) ou le digital." },
+        { title: "Destinations modifiables à vie", desc: "Changez l'URL cible de votre QR code à tout moment sans réimprimer vos supports physiques." },
+        { title: "Personnalisation de marque", desc: "Ajoutez votre logo, choisissez vos couleurs et des motifs pour un QR code qui ne ressemble pas à un code générique." },
+        { title: "Statistiques de scan", desc: "Suivez le nombre de scans par jour, l'appareil utilisé et la zone géographique pour mesurer l'impact réel de vos supports." },
       ]
     : [
-        { title: "Remotely Editable Forever", desc: "Update destination URLs in seconds through your dashboard. Printed QR codes remain completely valid without reprinting costs." },
-        { title: "Print-Ready Vector SVG & PNG", desc: "Download lossless vector SVG and high-resolution PNG files formatted specifically for professional printers and large-scale signage." },
-        { title: "Brand Customization", desc: "Apply custom brand color palettes, custom frame corners and central logos for premium aesthetic integration." },
-        { title: "Physical Scan Analytics", desc: "Measure exact scan frequencies across store branches, event tables and packaging to calculate offline marketing ROI." },
+        { title: "Instant HD generation", desc: "Generate crisp vector QR codes ready for print (flyers, shop windows, packaging) or digital display." },
+        { title: "Editable destinations", desc: "Change the destination URL anytime without reprinting your physical marketing materials." },
+        { title: "Branded customization", desc: "Embed your logo, pick brand colors and patterns so the code feels like part of your identity." },
+        { title: "Scan analytics", desc: "Track scans by day, device type and country to measure the real performance of printed assets." },
       ];
 
   const useCases = isFr
     ? [
-        { title: "Restaurants & Bars", desc: "Menus de table et cartes des boissons modifiables au fil des saisons sans jamais jeter un seul support papier imprimé." },
-        { title: "Commerce & Packaging", desc: "Placez des QR codes sur vos emballages pour rediriger vers votre service après-vente ou vos tutoriels d'utilisation." },
-        { title: "Événements & Salons", desc: "Affichez des QR codes à l'entrée pour les programmes de conférences, les fiches d'inscription ou les réseaux des intervenants." },
+        { title: "Restaurants & menus", desc: "Affichez un QR code à table pour ouvrir votre menu digital ou votre page de commande WhatsApp." },
+        { title: "Commerce physique", desc: "Placez un QR code en caisse pour diriger les clients vers votre boutique en ligne ou votre programme fidélité." },
+        { title: "Événements", desc: "Badges, tickets et roll-ups : un scan pour l'inscription, l'accès au programme ou le feedback." },
       ]
     : [
-        { title: "Restaurants & Cafes", desc: "Deploy digital table menus updated dynamically with daily chef specials without reprinting table tents." },
-        { title: "Retail Packaging", desc: "Direct buyers from physical packaging to instructional guides, warranty registrations or loyalty programs." },
-        { title: "Conferences & Events", desc: "Display large entrance banners linking attendees to schedules, slide decks and exhibitor directories." },
+        { title: "Restaurants & menus", desc: "Put a QR code on tables to open your digital menu or a WhatsApp ordering flow instantly." },
+        { title: "Retail stores", desc: "Place codes at checkout to send customers to your online store or loyalty program." },
+        { title: "Events", desc: "Badges, tickets and banners: one scan for registration, agenda access or feedback forms." },
       ];
 
   return (
-    <div className="relative min-h-screen flex flex-col bg-transparent text-white [html.light_&]:text-[#071426]">
-      <NeonWavesBackground />
-      <Navbar />
-
-      <main className="flex-1 py-16 sm:py-24">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          {/* HERO */}
-          <div className="text-center max-w-3xl mx-auto mb-16 sm:mb-20">
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#2563EB]/10 [html.light_&]:bg-blue-50 border border-[#2563EB]/25 [html.light_&]:border-blue-200 text-xs font-mono font-semibold text-[#45B8F5] [html.light_&]:text-[#2563EB] mb-4">
-              <QrCode className="w-3.5 h-3.5" />
-              <span>{isFr ? "QR CODES DYNAMIQUES" : "DYNAMIC QR CODES"}</span>
-            </div>
-
-            <h1 className="text-4xl sm:text-6xl font-heading font-extrabold tracking-tight text-white [html.light_&]:text-[#071426] leading-tight">
-              {isFr ? "Imprimez une fois. Mettez à jour à l'infini." : "Print once. Update forever."}
-            </h1>
-
-            <p className="mt-4 text-base sm:text-lg text-[#94A3B8] [html.light_&]:text-[#475569] leading-relaxed">
-              {isFr
-                ? "Créez des codes QR professionnels dynamiques pour vos tables, affiches et emballages. Changez le lien de destination en ligne à tout moment sans réimprimer."
-                : "Create dynamic editable QR codes for physical signage, restaurant tables and merchandise. Update destinations remotely without reprinting."}
-            </p>
-
-            <div className="mt-8 flex justify-center gap-4">
-              <Link
-                href="https://blipzy-ecru.vercel.app/register"
-                className="inline-flex items-center gap-2 px-7 py-3.5 rounded-full bg-gradient-to-r from-[#2563EB] to-[#45B8F5] hover:from-[#1D4ED8] hover:to-[#38BDF8] text-white text-sm font-semibold shadow-[0_0_25px_rgba(37,99,235,0.4)] transition-all"
-              >
-                <span>{isFr ? "Générer un QR Code" : "Generate Dynamic QR Code"}</span>
-                <ArrowRight className="w-4 h-4" />
-              </Link>
-            </div>
-          </div>
-
-          {/* PROBLEM & SOLUTION */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-5xl mx-auto mb-20">
-            <div className="p-7 rounded-3xl bg-rose-500/[0.04] [html.light_&]:bg-rose-50/60 border border-rose-500/15 [html.light_&]:border-rose-200">
-              <span className="text-xs font-mono uppercase tracking-wider text-rose-400 [html.light_&]:text-rose-600 font-bold block mb-2">
-                {isFr ? "Le problème classique" : "The Traditional Problem"}
-              </span>
-              <h3 className="text-lg font-heading font-bold text-white [html.light_&]:text-[#071426] mb-2">
-                {isFr ? "Les QR codes statiques deviennent obsolètes" : "Static QR codes become expensive dead ends"}
-              </h3>
-              <p className="text-xs sm:text-sm text-[#CBD5E1] [html.light_&]:text-slate-700 leading-relaxed">
-                {isFr
-                  ? "Avec un QR code classique, une erreur d'URL ou un changement de carte vous force à jeter et réimprimer 50 chevalets ou 2 000 flyers, engendrant des coûts et des retards inutiles."
-                  : "Standard static QR codes embed hardcoded links. Any URL change, broken page or updated promotion forces you to trash and reprint all physical collaterals."}
-              </p>
-            </div>
-
-            <div className="p-7 rounded-3xl bg-[#091830]/90 [html.light_&]:bg-white border border-[#2563EB]/30 [html.light_&]:border-blue-200 [html.light_&]:shadow-sm">
-              <span className="text-xs font-mono uppercase tracking-wider text-[#45B8F5] [html.light_&]:text-[#2563EB] font-bold block mb-2">
-                {isFr ? "La solution Blipzy" : "The Blipzy Solution"}
-              </span>
-              <h3 className="text-lg font-heading font-bold text-white [html.light_&]:text-[#071426] mb-2">
-                {isFr ? "Routage dynamique et flexibilité totale" : "Dynamic routing with zero reprinting"}
-              </h3>
-              <p className="text-xs sm:text-sm text-[#CBD5E1] [html.light_&]:text-slate-700 leading-relaxed">
-                {isFr
-                  ? "Le QR code pointe vers une URL courte Blipzy redirigeable. Modifiez la destination finale en 2 clics : les scans des visiteurs sont instantanément renvoyés vers votre nouveau contenu."
-                  : "Blipzy routes scans through a smart dynamic redirect. Change destination links anytime in two clicks: existing printed codes immediately point to your fresh content."}
-              </p>
-            </div>
-          </div>
-
-          {/* BENEFITS */}
-          <div className="max-w-5xl mx-auto mb-20">
-            <h2 className="text-2xl sm:text-3xl font-heading font-bold text-white [html.light_&]:text-[#071426] text-center mb-10">
-              {isFr ? "Avantages clés de nos QR codes" : "Core Capabilities"}
-            </h2>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-              {benefits.map((b, i) => (
-                <div key={i} className="p-6 rounded-3xl bg-[#091830]/80 [html.light_&]:bg-white border border-white/10 [html.light_&]:border-slate-200 [html.light_&]:shadow-sm">
-                  <div className="w-10 h-10 rounded-xl bg-[#2563EB]/15 flex items-center justify-center text-[#45B8F5] mb-4">
-                    <CheckCircle2 className="w-5 h-5" />
-                  </div>
-                  <h3 className="text-base font-heading font-bold text-white [html.light_&]:text-[#071426] mb-1.5">
-                    {b.title}
-                  </h3>
-                  <p className="text-xs sm:text-sm text-[#94A3B8] [html.light_&]:text-[#64748B] leading-relaxed">
-                    {b.desc}
-                  </p>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          {/* USE CASES */}
-          <div className="max-w-5xl mx-auto mb-20">
-            <h2 className="text-2xl sm:text-3xl font-heading font-bold text-white [html.light_&]:text-[#071426] text-center mb-10">
-              {isFr ? "Exemples d'utilisation" : "Practical Use Cases"}
-            </h2>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              {useCases.map((u, i) => (
-                <div key={i} className="p-6 rounded-3xl bg-[#091830]/80 [html.light_&]:bg-white border border-white/10 [html.light_&]:border-slate-200 [html.light_&]:shadow-sm">
-                  <h3 className="text-base font-heading font-bold text-white [html.light_&]:text-[#071426] mb-2">
-                    {u.title}
-                  </h3>
-                  <p className="text-xs sm:text-sm text-[#94A3B8] [html.light_&]:text-[#64748B] leading-relaxed">
-                    {u.desc}
-                  </p>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          {/* CTA */}
-          <div className="text-center max-w-xl mx-auto pt-8">
-            <h3 className="text-2xl font-heading font-bold text-white [html.light_&]:text-[#071426] mb-3">
-              {isFr ? "Générez vos QR codes dès aujourd'hui" : "Start creating dynamic QR codes now"}
-            </h3>
-            <p className="text-xs sm:text-sm text-[#94A3B8] [html.light_&]:text-[#64748B] mb-6">
-              {isFr ? "10 QR codes dynamiques inclus dans le forfait Gratuit." : "10 dynamic QR codes included free forever."}
-            </p>
-            <Link
-              href="https://blipzy-ecru.vercel.app/register"
-              className="inline-flex items-center gap-2 px-8 py-3.5 rounded-full bg-gradient-to-r from-[#2563EB] to-[#45B8F5] text-white text-sm font-semibold shadow-[0_0_20px_rgba(37,99,235,0.4)]"
-            >
-              <span>{isFr ? "Commencer gratuitement" : "Get Started Free"}</span>
-              <ArrowRight className="w-4 h-4" />
-            </Link>
-          </div>
-        </div>
-      </main>
-
-      <Footer />
-    </div>
+    <DetailPage
+      eyebrow={isFr ? "QR CODES DYNAMIQUES" : "DYNAMIC QR CODES"}
+      icon={QrCode}
+      accent="var(--pz-violet)"
+      title={isFr ? "Le pont entre le monde physique et le digital." : "The bridge between physical and digital."}
+      subtitle={isFr
+        ? "Transformez chaque support imprimé en point de contact intelligent. Créez, personnalisez et suivez vos QR codes sans jamais réimprimer."
+        : "Turn every printed asset into a smart touchpoint. Create, brand and track QR codes without ever reprinting a flyer."}
+      ctaLabel={isFr ? "Créer un QR code gratuit" : "Create a QR code free"}
+      problem={{
+        tag: isFr ? "LE PROBLÈME" : "THE PROBLEM",
+        title: isFr ? "Une URL imprimée ne change plus jamais" : "Printed URLs are frozen forever",
+        text: isFr
+          ? "Vous imprimez 5 000 flyers avec une adresse et, six mois plus tard, la campagne change. Sans QR code dynamique, tout le stock part à la poubelle."
+          : "You print 5,000 flyers with one address, then the campaign changes six months later. Without dynamic codes, the whole batch goes in the bin.",
+      }}
+      solution={{
+        tag: isFr ? "LA SOLUTION BLIPZY" : "THE BLIPZY SOLUTION",
+        title: isFr ? "Un code, une infinité de destinations" : "One code, unlimited destinations",
+        text: isFr
+          ? "Le QR code pointe vers une redirection Blipzy que vous contrôlez. Changez la cible, activez une campagne saisonnière ou coupez un lien expiré, sans toucher à vos supports."
+          : "The code points to a Blipzy redirect you control. Swap the target, launch a seasonal campaign or retire an expired link without reprinting anything.",
+      }}
+      benefits={benefits}
+      benefitsTitle={isFr ? "TOUT CE QU'IL FAUT POUR VOS SCANS" : "EVERYTHING YOUR SCANS NEED"}
+      useCases={useCases}
+      useCasesTitle={isFr ? "OÙ L'UTILISER" : "WHERE IT WORKS"}
+      bottomTitle={isFr ? "Vos supports méritent mieux qu'un code pixélisé." : "Your print deserves better than a blurry code."}
+      bottomText={isFr ? "Générez vos premiers QR codes en moins d'une minute." : "Generate your first QR codes in under a minute."}
+      bottomCta={isFr ? "Créer mon QR code" : "Create my QR code"}
+    />
   );
 }

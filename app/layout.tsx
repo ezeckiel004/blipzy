@@ -6,6 +6,7 @@ import { LanguageProvider } from "@/lib/LanguageContext";
 import { ThemeProvider } from "@/lib/ThemeContext";
 import { ScrollToTop } from "@/components/marketing/ScrollToTop";
 import "./globals.css";
+import "./public.css";
 
 const plusJakartaSans = Plus_Jakarta_Sans({
   variable: "--font-heading",

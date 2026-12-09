@@ -2,10 +2,8 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import { Navbar } from "@/components/marketing/Navbar";
-import { Footer } from "@/components/marketing/Footer";
-import { NeonWavesBackground } from "@/components/marketing/NeonWavesBackground";
-import { HelpCircle, Search, ChevronDown, MessageSquare, ArrowRight, CheckCircle2, ShieldAlert } from "lucide-react";
+import { HelpCircle, Search, ChevronDown, MessageSquare, ArrowRight } from "lucide-react";
+import { PublicShell } from "@/components/public/PublicShell";
 import { useLanguage } from "@/lib/LanguageContext";
 
 export default function HelpCenterPage() {
@@ -13,7 +11,7 @@ export default function HelpCenterPage() {
   const isFr = language === "fr";
   const [searchQuery, setSearchQuery] = useState("");
   const [activeCategory, setActiveCategory] = useState<string>("all");
-  const [openIndex, setOpenIndex] = useState<number | null>(null);
+  const [openIndex, setOpenIndex] = useState<number | null>(0);
 
   const faqs = [
     {
@@ -98,120 +96,148 @@ export default function HelpCenterPage() {
   });
 
   return (
-    <div className="relative min-h-screen flex flex-col bg-transparent text-white [html.light_&]:text-[#071426]">
-      <NeonWavesBackground />
-      <Navbar />
-
-      <main className="flex-1 py-16 sm:py-24">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-          {/* Header */}
-          <div className="text-center max-w-2xl mx-auto mb-12">
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#2563EB]/10 [html.light_&]:bg-blue-50 border border-[#2563EB]/25 [html.light_&]:border-blue-200 text-xs font-mono font-semibold text-[#45B8F5] [html.light_&]:text-[#2563EB] mb-4">
-              <HelpCircle className="w-3.5 h-3.5" />
-              <span>{isFr ? "CENTRE D'AIDE & FAQ" : "HELP CENTER & FAQ"}</span>
-            </div>
-            <h1 className="text-4xl sm:text-5xl font-heading font-extrabold tracking-tight text-white [html.light_&]:text-[#071426]">
-              {isFr ? "Comment pouvons-nous vous aider ?" : "How can we help you?"}
+    <PublicShell>
+      <section className="pz-hero">
+        <div className="pz-container">
+          <div className="pz-section-head pz-section-head--center">
+            <span className="pz-eyebrow">
+              <HelpCircle size={14} style={{ color: "var(--pz-cyan)" }} />
+              {isFr ? "CENTRE D'AIDE & FAQ" : "HELP CENTER & FAQ"}
+            </span>
+            <h1 className="pz-h1">
+              {isFr ? (
+                <>Comment pouvons-nous<br /><span className="pz-grad-text">vous aider ?</span></>
+              ) : (
+                <>How can we<br /><span className="pz-grad-text">help you?</span></>
+              )}
             </h1>
-            <p className="mt-4 text-sm sm:text-base text-[#94A3B8] [html.light_&]:text-[#64748B]">
+            <p className="pz-lead">
               {isFr
                 ? "Recherchez une réponse ou parcourez les questions les plus fréquentes."
                 : "Search our knowledge base or browse frequently asked questions."}
             </p>
           </div>
+        </div>
+      </section>
 
-          {/* Search Bar */}
-          <div className="relative max-w-xl mx-auto mb-10">
-            <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-[#94A3B8]" />
+      <section className="pz-section pz-section--tight">
+        <div className="pz-container pz-container--narrow">
+          <div style={{ position: "relative", maxWidth: "36rem", marginInline: "auto" }}>
+            <Search
+              size={17}
+              style={{ position: "absolute", left: "1rem", top: "50%", transform: "translateY(-50%)", color: "var(--pz-ink-mute)" }}
+            />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder={isFr ? "Rechercher une question (ex: Wave, QR code, SVG...)" : "Search a question (e.g., Mobile Money, dynamic QR, files...)"}
-              className="w-full pl-12 pr-4 py-3.5 rounded-2xl bg-[#091830]/90 [html.light_&]:bg-white border border-[#2563EB]/30 [html.light_&]:border-slate-300 text-sm text-white [html.light_&]:text-[#071426] placeholder:text-[#64748B] focus:outline-none focus:ring-2 focus:ring-[#2563EB] transition-all"
+              className="pz-input"
+              style={{ paddingLeft: "2.6rem" }}
             />
           </div>
 
-          {/* Category Pills */}
-          <div className="flex flex-wrap items-center justify-center gap-2 mb-12">
-            {categories.map((cat) => (
-              <button
-                key={cat.id}
-                onClick={() => setActiveCategory(cat.id)}
-                className={`px-4 py-2 rounded-full text-xs font-semibold transition-all ${
-                  activeCategory === cat.id
-                    ? "bg-[#2563EB] text-white shadow-md shadow-blue-500/20"
-                    : "bg-[#091830]/70 [html.light_&]:bg-slate-100 text-[#94A3B8] [html.light_&]:text-slate-600 hover:text-white [html.light_&]:hover:text-slate-900 border border-white/5 [html.light_&]:border-slate-200"
-                }`}
-              >
-                {cat.label}
-              </button>
-            ))}
+          <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "center", gap: "0.45rem", marginTop: "1.2rem" }}>
+            {categories.map((cat) => {
+              const active = activeCategory === cat.id;
+              return (
+                <button
+                  key={cat.id}
+                  onClick={() => setActiveCategory(cat.id)}
+                  aria-pressed={active}
+                  className="pz-chip"
+                  style={{
+                    cursor: "pointer",
+                    borderColor: active ? "var(--pz-indigo)" : undefined,
+                    background: active ? "linear-gradient(135deg, var(--pz-indigo), var(--pz-violet))" : undefined,
+                    color: active ? "#fff" : undefined,
+                  }}
+                >
+                  {cat.label}
+                </button>
+              );
+            })}
           </div>
 
-          {/* FAQ Accordion List */}
-          <div className="space-y-4 mb-16">
+          <div className="pz-faq" style={{ marginTop: "1.6rem" }}>
             {filteredFaqs.length > 0 ? (
-              filteredFaqs.map((item, idx) => {
-                const isOpen = openIndex === idx;
+              filteredFaqs.map((item) => {
+                const key = faqs.indexOf(item);
+                const isOpen = openIndex === key;
                 return (
-                  <div
-                    key={idx}
-                    className="rounded-2xl bg-[#091830]/80 [html.light_&]:bg-white border border-[#2563EB]/20 [html.light_&]:border-slate-200 overflow-hidden transition-colors"
-                  >
+                  <div key={item.q} className="pz-card" style={{ padding: 0 }}>
                     <button
-                      onClick={() => setOpenIndex(isOpen ? null : idx)}
-                      className="w-full flex items-center justify-between p-5 text-left text-sm sm:text-base font-semibold text-white [html.light_&]:text-[#071426] hover:text-[#45B8F5] transition-colors"
+                      onClick={() => setOpenIndex(isOpen ? null : key)}
+                      aria-expanded={isOpen}
+                      style={{
+                        width: "100%",
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "space-between",
+                        gap: "1rem",
+                        padding: "1.05rem 1.2rem",
+                        background: "none",
+                        border: "none",
+                        cursor: "pointer",
+                        textAlign: "left",
+                        color: "inherit",
+                        fontFamily: "inherit",
+                        fontSize: "0.95rem",
+                        fontWeight: 650,
+                      }}
                     >
                       <span>{item.q}</span>
                       <ChevronDown
-                        className={`w-4 h-4 text-[#45B8F5] shrink-0 ml-4 transition-transform duration-200 ${
-                          isOpen ? "rotate-180" : ""
-                        }`}
+                        size={16}
+                        style={{
+                          flex: "none",
+                          color: "var(--pz-cyan)",
+                          transform: isOpen ? "rotate(180deg)" : "none",
+                          transition: "transform 0.2s ease",
+                        }}
                       />
                     </button>
                     {isOpen && (
-                      <div className="px-5 pb-5 pt-1 text-xs sm:text-sm text-[#94A3B8] [html.light_&]:text-[#64748B] leading-relaxed border-t border-white/5 [html.light_&]:border-slate-100">
+                      <p style={{ padding: "0 1.2rem 1.2rem", fontSize: "0.88rem", lineHeight: 1.7, color: "var(--pz-ink-soft)" }}>
                         {item.a}
-                      </div>
+                      </p>
                     )}
                   </div>
                 );
               })
             ) : (
-              <div className="text-center py-12 rounded-2xl bg-[#091830]/40 border border-white/10">
-                <p className="text-sm text-[#94A3B8]">
-                  {isFr
-                    ? "Aucune réponse trouvée pour cette recherche."
-                    : "No matching questions found."}
+              <div className="pz-card" style={{ textAlign: "center", padding: "2.4rem 1.4rem" }}>
+                <p className="pz-card-text">
+                  {isFr ? "Aucune réponse trouvée pour cette recherche." : "No matching questions found."}
                 </p>
               </div>
             )}
           </div>
+        </div>
+      </section>
 
-          {/* Contact Support Card */}
-          <div className="p-8 rounded-3xl bg-gradient-to-br from-[#091830] to-[#071426] [html.light_&]:from-blue-50 [html.light_&]:to-white border border-[#2563EB]/30 [html.light_&]:border-blue-200 text-center">
-            <MessageSquare className="w-8 h-8 text-[#45B8F5] mx-auto mb-3" />
-            <h3 className="text-lg font-heading font-bold text-white [html.light_&]:text-[#071426] mb-2">
-              {isFr ? "Vous n'avez pas trouvé votre réponse ?" : "Still need help?"}
-            </h3>
-            <p className="text-xs sm:text-sm text-[#94A3B8] [html.light_&]:text-[#64748B] max-w-md mx-auto mb-6">
+      <section className="pz-section pz-section--tight">
+        <div className="pz-container pz-container--narrow">
+          <div className="pz-cta">
+            <MessageSquare size={26} style={{ color: "rgba(255,255,255,0.9)", marginBottom: "0.6rem" }} />
+            <h2 className="pz-h2">{isFr ? "Vous n'avez pas trouvé votre réponse ?" : "Still need help?"}</h2>
+            <p>
               {isFr
                 ? "Notre équipe technique et support répond rapidement par email et WhatsApp pour vous débloquer."
-                : "Our dedicated support team is available to assist you with custom integrations, billing questions, or onboarding."}
+                : "Our dedicated support team will help you with integrations, billing questions or onboarding."}
             </p>
-            <a
-              href="mailto:support@blipzy.com"
-              className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#2563EB] hover:bg-[#1d4ed8] text-white text-xs font-semibold shadow-lg shadow-blue-500/25 transition-colors"
-            >
-              <span>{isFr ? "Contacter le support" : "Contact Support"}</span>
-              <ArrowRight className="w-4 h-4" />
-            </a>
+            <div className="pz-cta-actions">
+              <a href="mailto:support@blipzy.com" className="pz-btn pz-btn--light pz-btn--lg">
+                {isFr ? "Contacter le support" : "Contact support"}
+                <ArrowRight size={17} />
+              </a>
+              <Link href="/resources/guides" className="pz-btn pz-btn--ghost pz-btn--lg" style={{ color: "#fff", borderColor: "rgba(255,255,255,0.4)" }}>
+                {isFr ? "Lire les guides" : "Read the guides"}
+              </Link>
+            </div>
           </div>
         </div>
-      </main>
-
-      <Footer />
-    </div>
+      </section>
+    </PublicShell>
   );
 }

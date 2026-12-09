@@ -2,10 +2,8 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import { Navbar } from "@/components/marketing/Navbar";
-import { Footer } from "@/components/marketing/Footer";
-import { NeonWavesBackground } from "@/components/marketing/NeonWavesBackground";
-import { FileText, ArrowRight, QrCode, MessageCircle, ShieldCheck, HardDrive, ClipboardList, CheckCircle2 } from "lucide-react";
+import { FileText, ArrowRight, QrCode, MessageCircle, ShieldCheck, HardDrive } from "lucide-react";
+import { PublicShell } from "@/components/public/PublicShell";
 import { useLanguage } from "@/lib/LanguageContext";
 
 export default function GuidesPage() {
@@ -35,7 +33,7 @@ export default function GuidesPage() {
         {
           title: isFr ? "2. Personnaliser le style & les couleurs" : "2. Customize Style & Palette",
           desc: isFr
-            ? "Choisissez la forme des yeux du QR, intégrez votre logo de marque et appliquez votre palette de couleurs officielle (#2563EB)."
+            ? "Choisissez la forme des yeux du QR, intégrez votre logo de marque et appliquez votre palette de couleurs officielle."
             : "Pick eye shapes, embed your company logo in the center, and match your brand colors with high contrast for quick camera reads.",
         },
         {
@@ -159,35 +157,37 @@ export default function GuidesPage() {
   const currentGuide = guides[selectedGuideIndex];
 
   return (
-    <div className="relative min-h-screen flex flex-col bg-transparent text-white [html.light_&]:text-[#071426]">
-      <NeonWavesBackground />
-      <Navbar />
-
-      <main className="flex-1 py-16 sm:py-24">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-          {/* Header */}
-          <div className="text-center max-w-3xl mx-auto mb-16">
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#2563EB]/10 [html.light_&]:bg-blue-50 border border-[#2563EB]/25 [html.light_&]:border-blue-200 text-xs font-mono font-semibold text-[#45B8F5] [html.light_&]:text-[#2563EB] mb-4">
-              <FileText className="w-3.5 h-3.5" />
-              <span>{isFr ? "GUIDES & TUTORIELS PRATIQUES" : "PRACTICAL GUIDES & TUTORIALS"}</span>
-            </div>
-            <h1 className="text-4xl sm:text-6xl font-heading font-extrabold tracking-tight text-white [html.light_&]:text-[#071426] leading-tight">
-              {isFr ? "Maîtrisez BLIPZY étape par étape." : "Master BLIPZY step by step."}
+    <PublicShell>
+      <section className="pz-hero">
+        <div className="pz-container">
+          <div className="pz-section-head pz-section-head--center">
+            <span className="pz-eyebrow">
+              <FileText size={14} style={{ color: "var(--pz-violet)" }} />
+              {isFr ? "GUIDES & TUTORIELS PRATIQUES" : "PRACTICAL GUIDES & TUTORIALS"}
+            </span>
+            <h1 className="pz-h1">
+              {isFr ? (
+                <>Maîtrisez BLIPZY<br /><span className="pz-grad-text">étape par étape.</span></>
+              ) : (
+                <>Master BLIPZY<br /><span className="pz-grad-text">step by step.</span></>
+              )}
             </h1>
-            <p className="mt-4 text-base sm:text-lg text-[#94A3B8] [html.light_&]:text-[#475569]">
+            <p className="pz-lead">
               {isFr
                 ? "Guides complets et tutoriels pas à pas pour exploiter tout le potentiel de vos liens, QR codes et formulaires."
                 : "Actionable, easy-to-follow guides to get the maximum performance from your sharing workflows."}
             </p>
           </div>
+        </div>
+      </section>
 
-          {/* Interactive Guide Reader / Layout */}
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 mb-20">
-            {/* Guide list sidebar */}
-            <div className="lg:col-span-4 space-y-3">
-              <h3 className="text-xs font-mono uppercase tracking-wider text-[#94A3B8] px-2 mb-2 font-bold">
-                {isFr ? "Tutoriels disponibles" : "Available Guides"}
-              </h3>
+      <section className="pz-section pz-section--tight">
+        <div className="pz-container">
+          <div className="pz-grid pz-grid--2" style={{ alignItems: "start", gridTemplateColumns: "minmax(0, 0.85fr) minmax(0, 1.4fr)" }}>
+            <div style={{ display: "flex", flexDirection: "column", gap: "0.6rem" }}>
+              <span className="pz-kicker" style={{ marginBottom: "0.2rem" }}>
+                {isFr ? "TUTORIELS DISPONIBLES" : "AVAILABLE GUIDES"}
+              </span>
               {guides.map((g, idx) => {
                 const Icon = g.icon;
                 const isSelected = selectedGuideIndex === idx;
@@ -195,124 +195,128 @@ export default function GuidesPage() {
                   <button
                     key={g.id}
                     onClick={() => setSelectedGuideIndex(idx)}
-                    className={`w-full text-left p-4 rounded-2xl border transition-all flex items-start gap-3.5 ${
-                      isSelected
-                        ? "bg-[#2563EB]/15 [html.light_&]:bg-blue-50 border-[#2563EB] [html.light_&]:border-blue-300 shadow-sm"
-                        : "bg-[#091830]/70 [html.light_&]:bg-white border-white/5 [html.light_&]:border-slate-200 hover:border-white/20"
-                    }`}
+                    aria-pressed={isSelected}
+                    className="pz-card"
+                    style={{
+                      textAlign: "left",
+                      width: "100%",
+                      cursor: "pointer",
+                      display: "flex",
+                      gap: "0.75rem",
+                      alignItems: "flex-start",
+                      padding: "0.9rem 1rem",
+                      borderColor: isSelected ? "var(--pz-violet)" : undefined,
+                      background: isSelected ? "rgba(168, 85, 247, 0.1)" : undefined,
+                    }}
                   >
-                    <div
-                      className={`p-2.5 rounded-xl shrink-0 ${
-                        isSelected
-                          ? "bg-[#2563EB] text-white"
-                          : "bg-white/5 [html.light_&]:bg-slate-100 text-[#94A3B8] [html.light_&]:text-slate-600"
-                      }`}
+                    <span
+                      className="pz-card-icon"
+                      style={{
+                        color: isSelected ? "#fff" : "var(--pz-violet)",
+                        background: isSelected ? "var(--pz-violet)" : undefined,
+                        margin: 0,
+                        width: "34px",
+                        height: "34px",
+                        borderRadius: "10px",
+                        flex: "none",
+                      }}
                     >
-                      <Icon className="w-4 h-4" />
-                    </div>
-                    <div>
-                      <div className="flex items-center gap-2 mb-1">
-                        <span className="text-[10px] font-mono text-[#45B8F5] [html.light_&]:text-[#2563EB] font-bold">
-                          {g.category}
-                        </span>
-                        <span className="text-[10px] text-[#64748B]">• {g.readTime}</span>
-                      </div>
-                      <h4
-                        className={`text-xs font-heading font-semibold line-clamp-2 leading-snug ${
-                          isSelected ? "text-white [html.light_&]:text-[#071426]" : "text-[#CBD5E1] [html.light_&]:text-slate-700"
-                        }`}
-                      >
+                      <Icon size={16} />
+                    </span>
+                    <span style={{ minWidth: 0 }}>
+                      <span className="pz-mono pz-muted" style={{ display: "block", fontSize: "0.64rem", letterSpacing: "0.1em", textTransform: "uppercase" }}>
+                        {g.category} · {g.readTime}
+                      </span>
+                      <span style={{ display: "block", marginTop: "0.25rem", fontSize: "0.85rem", fontWeight: 650, lineHeight: 1.4 }}>
                         {g.title}
-                      </h4>
-                    </div>
+                      </span>
+                    </span>
                   </button>
                 );
               })}
             </div>
 
-            {/* Selected Guide Details */}
-            <div className="lg:col-span-8 p-6 sm:p-10 rounded-3xl bg-[#091830]/85 [html.light_&]:bg-white border border-[#2563EB]/25 [html.light_&]:border-slate-200 [html.light_&]:shadow-sm">
-              <div className="flex items-center gap-3 mb-4">
-                <span className="px-3 py-1 rounded-full bg-[#2563EB]/20 text-[#45B8F5] [html.light_&]:text-[#2563EB] text-xs font-mono font-bold">
-                  {currentGuide.category}
-                </span>
-                <span className="text-xs text-[#94A3B8]">
+            <div className="pz-card" style={{ padding: "clamp(1.3rem, 3vw, 2.2rem)" }}>
+              <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "0.6rem", marginBottom: "0.9rem" }}>
+                <span className="pz-tag pz-tag--violet">{currentGuide.category}</span>
+                <span className="pz-mono pz-muted" style={{ fontSize: "0.72rem" }}>
                   {isFr ? `Lecture ${currentGuide.readTime}` : `${currentGuide.readTime} read`}
                 </span>
               </div>
 
-              <h2 className="text-2xl sm:text-3xl font-heading font-bold text-white [html.light_&]:text-[#071426] mb-4">
-                {currentGuide.title}
-              </h2>
+              <h2 className="pz-h2" style={{ fontSize: "clamp(1.5rem, 2.6vw, 2.1rem)" }}>{currentGuide.title}</h2>
+              <p className="pz-lead" style={{ marginTop: "0.7rem", fontSize: "0.94rem" }}>{currentGuide.summary}</p>
 
-              <p className="text-sm text-[#94A3B8] [html.light_&]:text-[#475569] leading-relaxed mb-8 pb-6 border-b border-white/10 [html.light_&]:border-slate-200">
-                {currentGuide.summary}
-              </p>
-
-              {/* Steps */}
-              <div className="space-y-6 mb-10">
+              <div style={{ display: "flex", flexDirection: "column", gap: "1.1rem", marginTop: "1.5rem", paddingTop: "1.3rem", borderTop: "1px solid var(--pz-line)" }}>
                 {currentGuide.steps.map((st, i) => (
-                  <div key={i} className="flex items-start gap-4">
-                    <div className="w-8 h-8 rounded-full bg-[#2563EB]/15 [html.light_&]:bg-blue-100 text-[#45B8F5] [html.light_&]:text-[#2563EB] font-mono text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">
+                  <div key={i} style={{ display: "flex", gap: "0.8rem", alignItems: "flex-start" }}>
+                    <span
+                      className="pz-mono"
+                      style={{
+                        flex: "none",
+                        width: "28px",
+                        height: "28px",
+                        borderRadius: "50%",
+                        display: "grid",
+                        placeItems: "center",
+                        fontSize: "0.72rem",
+                        fontWeight: 700,
+                        color: "var(--pz-violet)",
+                        background: "rgba(168, 85, 247, 0.14)",
+                      }}
+                    >
                       {i + 1}
-                    </div>
+                    </span>
                     <div>
-                      <h4 className="text-sm font-heading font-bold text-white [html.light_&]:text-[#071426] mb-1">
-                        {st.title}
-                      </h4>
-                      <p className="text-xs sm:text-sm text-[#94A3B8] [html.light_&]:text-[#64748B] leading-relaxed">
-                        {st.desc}
-                      </p>
+                      <h3 style={{ fontSize: "0.94rem", fontWeight: 700, marginBottom: "0.2rem" }}>{st.title}</h3>
+                      <p className="pz-card-text" style={{ fontSize: "0.85rem" }}>{st.desc}</p>
                     </div>
                   </div>
                 ))}
               </div>
 
-              {/* Action Banner inside guide */}
-              <div className="p-6 rounded-2xl bg-gradient-to-r from-[#2563EB]/15 to-[#45B8F5]/10 [html.light_&]:from-blue-50 [html.light_&]:to-sky-50 border border-[#2563EB]/30 flex flex-col sm:flex-row items-center justify-between gap-4">
+              <div
+                className="pz-band"
+                style={{ marginTop: "1.6rem", display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: "1rem" }}
+              >
                 <div>
-                  <h5 className="text-sm font-bold text-white [html.light_&]:text-[#071426]">
+                  <h3 className="pz-h3" style={{ fontSize: "0.98rem" }}>
                     {isFr ? "Envie de passer à la pratique ?" : "Ready to try this in practice?"}
-                  </h5>
-                  <p className="text-xs text-[#94A3B8] [html.light_&]:text-[#64748B]">
+                  </h3>
+                  <p className="pz-card-text" style={{ marginTop: "0.25rem" }}>
                     {isFr
                       ? "Ouvrez votre tableau de bord ou commencez votre essai gratuit de 30 jours."
                       : "Access your dashboard or launch a risk-free 30-day trial."}
                   </p>
                 </div>
-                <Link
-                  href="https://blipzy-ecru.vercel.app/register"
-                  className="shrink-0 inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-[#2563EB] hover:bg-[#1d4ed8] text-white text-xs font-semibold shadow-md transition-colors"
-                >
-                  <span>{isFr ? "Démarrer" : "Get Started"}</span>
-                  <ArrowRight className="w-3.5 h-3.5" />
+                <Link href="/register" className="pz-btn pz-btn--primary">
+                  {isFr ? "Démarrer" : "Get started"}
+                  <ArrowRight size={15} />
                 </Link>
               </div>
             </div>
           </div>
+        </div>
+      </section>
 
-          {/* Bottom CTA */}
-          <div className="text-center pt-8 border-t border-white/10 [html.light_&]:border-slate-200">
-            <h3 className="text-xl font-heading font-bold text-white [html.light_&]:text-[#071426] mb-2">
-              {isFr ? "Vous avez une question spécifique ?" : "Have a specific question?"}
-            </h3>
-            <p className="text-xs sm:text-sm text-[#94A3B8] [html.light_&]:text-[#64748B] mb-6">
+      <section className="pz-section pz-section--tight">
+        <div className="pz-container pz-container--narrow">
+          <div className="pz-cta">
+            <h2 className="pz-h2">{isFr ? "Vous avez une question spécifique ?" : "Have a specific question?"}</h2>
+            <p>
               {isFr
                 ? "Consultez notre Centre d'aide pour explorer toutes les réponses détaillées."
                 : "Browse our Help Center for comprehensive answers."}
             </p>
-            <Link
-              href="/resources/help-center"
-              className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#091830] [html.light_&]:bg-slate-100 hover:bg-[#071426] text-white [html.light_&]:text-[#071426] text-xs font-semibold border border-white/10 [html.light_&]:border-slate-300 transition-colors"
-            >
-              <span>{isFr ? "Voir la FAQ complète" : "Browse Full FAQ"}</span>
-              <ArrowRight className="w-4 h-4" />
-            </Link>
+            <div className="pz-cta-actions">
+              <Link href="/resources/help-center" className="pz-btn pz-btn--light pz-btn--lg">
+                {isFr ? "Voir la FAQ complète" : "Browse full FAQ"}
+                <ArrowRight size={17} />
+              </Link>
+            </div>
           </div>
         </div>
-      </main>
-
-      <Footer />
-    </div>
+      </section>
+    </PublicShell>
   );
 }
