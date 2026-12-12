@@ -15,6 +15,7 @@ export function PulseDivider({ className = "" }: PulseDividerProps) {
       <span className="pz-pulse-line" />
       <svg className="pz-pulse-svg" viewBox="0 0 160 40" fill="none">
         <motion.path
+          className="pz-reveal"
           d="M0 20 H34 l7 -13 l10 26 l9 -26 l8 13 H160"
           stroke="currentColor"
           strokeWidth="2"

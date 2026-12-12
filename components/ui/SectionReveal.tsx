@@ -26,7 +26,7 @@ export function SectionReveal({
 
   return (
     <motion.div
-      className={className}
+      className={`pz-reveal ${className}`}
       initial={{ opacity: 0, y }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once, amount: 0.15, margin: "-40px" }}

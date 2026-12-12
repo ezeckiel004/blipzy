@@ -122,6 +122,13 @@ export default function RootLayout({
             `,
           }}
         />
+        <noscript>
+          <style>{`
+            /* Without JavaScript, motion initial states keep the hero hidden. */
+            .pz-reveal { opacity: 1 !important; transform: none !important; }
+            path.pz-reveal { stroke-dasharray: none !important; stroke-dashoffset: 0 !important; }
+          `}</style>
+        </noscript>
         <link rel="icon" href="/blipzy-icon.png" type="image/png" sizes="any" />
         <link rel="shortcut icon" href="/blipzy-icon.png" type="image/png" />
         <link rel="apple-touch-icon" href="/blipzy-icon.png" />

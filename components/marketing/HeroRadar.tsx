@@ -64,7 +64,7 @@ export function HeroRadar({ blips }: HeroRadarProps) {
           className={`pz-blip-anchor pz-blip-anchor--${blip.position}`}
         >
           <motion.div
-            className="pz-blip pz-blip--parallax"
+            className="pz-blip pz-blip--parallax pz-reveal"
             style={reduce ? undefined : { x: tx[index], y: ty[index] }}
             initial={reduce ? false : { opacity: 0, scale: 0.9 }}
             animate={{ opacity: 1, scale: 1 }}

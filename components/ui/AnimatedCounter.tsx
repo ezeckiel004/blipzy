@@ -25,11 +25,21 @@ export function AnimatedCounter({
   const ref = useRef<HTMLSpanElement>(null);
   const inView = useInView(ref, { once: true, margin: "-40px" });
   const reduce = useReducedMotion();
-  const [display, setDisplay] = useState(0);
+  // null renders the final value, so the markup is correct without JavaScript.
+  const [display, setDisplay] = useState<number | null>(null);
+  const mountedVisible = useRef(false);
 
   useEffect(() => {
-    if (!inView) return;
-    if (reduce) return;
+    const el = ref.current;
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    mountedVisible.current = rect.top < window.innerHeight && rect.bottom > 0;
+  }, []);
+
+  useEffect(() => {
+    if (!inView || reduce) return;
+    // Numbers already visible on load keep their final value: no jump back to zero.
+    if (mountedVisible.current) return;
     const controls = animate(0, value, {
       duration,
       ease: [0.16, 1, 0.3, 1],
@@ -38,7 +48,7 @@ export function AnimatedCounter({
     return () => controls.stop();
   }, [inView, value, duration, reduce]);
 
-  const shown = reduce ? value : display;
+  const shown = reduce || display === null ? value : display;
   const formatted = new Intl.NumberFormat(locale, {
     minimumFractionDigits: decimals,
     maximumFractionDigits: decimals,

@@ -212,7 +212,7 @@ export default function Home() {
           <div className="pz-hero-grid">
             <div className="pz-hero-copy">
               <motion.span
-                className="pz-eyebrow"
+                className="pz-eyebrow pz-reveal"
                 initial={reduceMotion ? false : { opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
@@ -224,6 +224,7 @@ export default function Home() {
               <h1 className="pz-hero-title">
                 <span className="pz-line">
                   <motion.span
+                    className="pz-reveal"
                     initial={reduceMotion ? false : { y: "112%" }}
                     animate={{ y: 0 }}
                     transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1], delay: 0.05 }}
@@ -233,6 +234,7 @@ export default function Home() {
                 </span>
                 <span className="pz-line">
                   <motion.span
+                    className="pz-reveal"
                     initial={reduceMotion ? false : { y: "112%" }}
                     animate={{ y: 0 }}
                     transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1], delay: 0.16 }}
@@ -244,7 +246,7 @@ export default function Home() {
               </h1>
 
               <motion.p
-                className="pz-lead"
+                className="pz-lead pz-reveal"
                 initial={reduceMotion ? false : { opacity: 0, y: 14 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1], delay: 0.28 }}
@@ -255,7 +257,7 @@ export default function Home() {
               </motion.p>
 
               <motion.div
-                className="pz-hero-actions"
+                className="pz-hero-actions pz-reveal"
                 initial={reduceMotion ? false : { opacity: 0, y: 14 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1], delay: 0.36 }}
@@ -269,7 +271,7 @@ export default function Home() {
               </motion.div>
 
               <motion.p
-                className="pz-hero-note"
+                className="pz-hero-note pz-reveal"
                 initial={reduceMotion ? false : { opacity: 0 }}
                 animate={{ opacity: 1 }}
                 transition={{ duration: 0.5, delay: 0.46 }}
@@ -278,7 +280,7 @@ export default function Home() {
               </motion.p>
 
               <motion.div
-                className="pz-hero-badges"
+                className="pz-hero-badges pz-reveal"
                 initial={reduceMotion ? false : { opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1], delay: 0.52 }}
