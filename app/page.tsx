@@ -11,7 +11,6 @@ import {
   QrCode,
   FileText,
   Layers,
-  ShieldCheck,
   Zap,
   Globe,
   Smartphone,
@@ -20,22 +19,27 @@ import {
   TrendingUp,
   Sparkles,
 } from "lucide-react";
+import { motion, useReducedMotion } from "motion/react";
 import { PublicShell } from "@/components/public/PublicShell";
 import { useLanguage } from "@/lib/LanguageContext";
+import { CtaButton } from "@/components/ui/CtaButton";
+import { CtaSection } from "@/components/ui/CtaSection";
+import { AnimatedTabs } from "@/components/ui/AnimatedTabs";
+import { Marquee } from "@/components/ui/Marquee";
+import { PulseDivider } from "@/components/ui/PulseDivider";
+import { SectionReveal } from "@/components/ui/SectionReveal";
+import { SpotlightCard } from "@/components/ui/SpotlightCard";
+import { HeroRadar } from "@/components/marketing/HeroRadar";
 
 const CHECK = ({ size = 16 }: { size?: number }) => (
   <svg className="pz-check" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"><path d="M20 6 9 17l-5-5" /></svg>
 );
-const LINK = ({ size = 15 }: { size?: number }) => (
-  <Link2 size={size} />
-);
-const ARROW = ({ size = 16 }: { size?: number }) => <ArrowRight size={size} />;
-
 export default function Home() {
   const { language } = useLanguage();
   const isFr = language === "fr";
   const [active, setActive] = useState(0);
   const [copied, setCopied] = useState(false);
+  const reduceMotion = useReducedMotion();
 
   const marquee = isFr
     ? ["LIENS COURTS", "QR DYNAMIQUES", "PARTAGE SÉCURISÉ", "FORMULAIRES", "MODE EXAMEN SURVEILLÉ", "ANALYTIQUE UNIFIÉE", "UNE SEULE PLATEFORME"]
@@ -207,74 +211,99 @@ export default function Home() {
         <div className="pz-container">
           <div className="pz-hero-grid">
             <div className="pz-hero-copy">
-              <span className="pz-eyebrow">
+              <motion.span
+                className="pz-eyebrow"
+                initial={reduceMotion ? false : { opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
+              >
                 <span className="pz-dot" />
                 {isFr ? "UN LIEN · QUATRE SIGNAUX" : "ONE LINK · FOUR SIGNALS"}
-              </span>
+              </motion.span>
 
               <h1 className="pz-hero-title">
-                {isFr ? (
-                  <>Chaque clic<br />est un <em>signal.</em></>
-                ) : (
-                  <>Every click<br />is a <em>signal.</em></>
-                )}
+                <span className="pz-line">
+                  <motion.span
+                    initial={reduceMotion ? false : { y: "112%" }}
+                    animate={{ y: 0 }}
+                    transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1], delay: 0.05 }}
+                  >
+                    {isFr ? "Chaque clic" : "Every click"}
+                  </motion.span>
+                </span>
+                <span className="pz-line">
+                  <motion.span
+                    initial={reduceMotion ? false : { y: "112%" }}
+                    animate={{ y: 0 }}
+                    transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1], delay: 0.16 }}
+                  >
+                    {isFr ? "est un " : "is a "}
+                    <em>{isFr ? "signal." : "signal."}</em>
+                  </motion.span>
+                </span>
               </h1>
 
-              <p className="pz-lead">
+              <motion.p
+                className="pz-lead"
+                initial={reduceMotion ? false : { opacity: 0, y: 14 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1], delay: 0.28 }}
+              >
                 {isFr
                   ? "Liens courts, QR dynamiques, fichiers protégés et formulaires : un seul radar pour créer, partager, collecter et voir exactement qui répond, où et quand."
                   : "Short links, dynamic QR codes, protected files and forms: a single radar to create, share, collect and see exactly who answers, where and when."}
-              </p>
+              </motion.p>
 
-              <div className="pz-hero-actions">
-                <Link href="/register" className="pz-btn pz-btn--primary pz-btn--lg">
+              <motion.div
+                className="pz-hero-actions"
+                initial={reduceMotion ? false : { opacity: 0, y: 14 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1], delay: 0.36 }}
+              >
+                <CtaButton href="/register" variant="primary" size="lg" arrow>
                   {isFr ? "Allumer mon radar" : "Power up my radar"}
-                  <ArrowRight size={17} />
-                </Link>
-                <a href="#vitrine" className="pz-btn pz-btn--ghost pz-btn--lg">
+                </CtaButton>
+                <CtaButton href="#vitrine" variant="secondary" size="lg">
                   {isFr ? "Voir la démo" : "Watch demo"}
-                </a>
-              </div>
+                </CtaButton>
+              </motion.div>
 
-              <p className="pz-hero-note">
+              <motion.p
+                className="pz-hero-note"
+                initial={reduceMotion ? false : { opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={{ duration: 0.5, delay: 0.46 }}
+              >
                 {isFr ? "30 jours d'essai · Mobile Money & carte bancaire · Sans engagement" : "30-day trial · Mobile Money & credit card · No commitment"}
-              </p>
+              </motion.p>
 
-              <div className="pz-hero-badges">
+              <motion.div
+                className="pz-hero-badges"
+                initial={reduceMotion ? false : { opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1], delay: 0.52 }}
+              >
                 <span className="pz-chip"><span className="pz-swatch" style={{ background: "var(--pz-cyan)" }} />{isFr ? "Liens" : "Links"}</span>
                 <span className="pz-chip"><span className="pz-swatch" style={{ background: "var(--pz-violet)" }} />{isFr ? "QR dynamiques" : "Dynamic QR"}</span>
                 <span className="pz-chip"><span className="pz-swatch" style={{ background: "var(--pz-emerald)" }} />{isFr ? "Fichiers" : "Files"}</span>
                 <span className="pz-chip"><span className="pz-swatch" style={{ background: "var(--pz-amber)" }} />{isFr ? "Formulaires" : "Forms"}</span>
-              </div>
+              </motion.div>
             </div>
 
-            <div className="pz-visual" aria-hidden="true">
-              <div className="pz-visual-ring" />
-              <div className="pz-visual-sweep" />
-              <div className="pz-visual-core">
-                <span className="pz-grad-text">blipzy</span>
-              </div>
-              <div className="pz-blip pz-blip--1"><i />{isFr ? "LIENS · 3 892 clics" : "LINKS · 3,892 clicks"}</div>
-              <div className="pz-blip pz-blip--2"><i />{isFr ? "QR · scan Cotonou" : "QR · Cotonou scan"}</div>
-              <div className="pz-blip pz-blip--3"><i />{isFr ? "FICHIER · PIN actif" : "FILE · PIN active"}</div>
-              <div className="pz-blip pz-blip--4"><i />{isFr ? "FORMS · 142 réponses" : "FORMS · 142 responses"}</div>
-            </div>
+            <HeroRadar
+              blips={[
+                { label: isFr ? "LIENS · 3 892 clics" : "LINKS · 3,892 clicks", position: 1 },
+                { label: isFr ? "QR · scan Cotonou" : "QR · Cotonou scan", position: 2 },
+                { label: isFr ? "FICHIER · PIN actif" : "FILE · PIN active", position: 3 },
+                { label: isFr ? "FORMS · 142 réponses" : "FORMS · 142 responses", position: 4 },
+              ]}
+            />
           </div>
         </div>
       </section>
 
       {/* MARQUEE */}
-      <div className="pz-marquee" aria-hidden="true">
-        <div className="pz-marquee-track">
-          {[0, 1].map((copy) => (
-            <div key={copy} className="pz-marquee-group">
-              {marquee.map((item, i) => (
-                <span key={`${copy}-${i}`} className="pz-marquee-item">{item}</span>
-              ))}
-            </div>
-          ))}
-        </div>
-      </div>
+      <Marquee items={marquee} />
 
       {/* SHOWCASE */}
       <section className="pz-section" id="vitrine">
@@ -291,21 +320,12 @@ export default function Home() {
             </p>
           </div>
 
-          <div className="pz-tabs" role="tablist">
-            {channels.map((ch, i) => (
-              <button
-                key={ch.id}
-                type="button"
-                role="tab"
-                aria-selected={active === i}
-                className={`pz-tab ${active === i ? "is-active" : ""}`}
-                onClick={() => setActive(i)}
-              >
-                <span>{ch.tag}</span>
-                <strong>{ch.title}</strong>
-              </button>
-            ))}
-          </div>
+          <AnimatedTabs
+            ariaLabel={isFr ? "Canaux du produit" : "Product channels"}
+            tabs={channels.map((ch) => ({ id: ch.id, label: ch.title, hint: ch.tag }))}
+            value={current.id}
+            onChange={(id) => setActive(channels.findIndex((ch) => ch.id === id))}
+          />
 
           <div className="pz-showcase">
             <div>
@@ -313,10 +333,9 @@ export default function Home() {
               <h3 className="pz-h3" style={{ marginTop: "1rem" }}>{current.heading}</h3>
               <p className="pz-lead" style={{ marginTop: "0.8rem", fontSize: "0.95rem" }}>{current.desc}</p>
               <div style={{ display: "flex", flexWrap: "wrap", gap: "0.6rem", marginTop: "1.3rem" }}>
-                <Link href={current.href} className="pz-btn pz-btn--primary">
+                <CtaButton href={current.href} variant="primary" arrow>
                   {isFr ? "Explorer la fonction" : "Explore feature"}
-                  <ArrowRight size={15} />
-                </Link>
+                </CtaButton>
                 <button type="button" className="pz-btn pz-btn--ghost" onClick={handleCopy}>
                   {copied ? <Check size={15} /> : <Copy size={15} />}
                   {copied ? (isFr ? "Copié !" : "Copied!") : (isFr ? "Copier le lien" : "Copy link")}
@@ -349,6 +368,8 @@ export default function Home() {
         </div>
       </section>
 
+      <div className="pz-container"><PulseDivider /></div>
+
       {/* CAPABILITIES BENTO */}
       <section className="pz-section" id="moteurs">
         <div className="pz-container">
@@ -368,7 +389,7 @@ export default function Home() {
             {capabilities.map((cap) => {
               const Icon = cap.icon;
               return (
-                <Link key={cap.title} href={cap.href} className="pz-card" style={{ textDecoration: "none" }}>
+                <SpotlightCard key={cap.title} href={cap.href}>
                   <span className="pz-card-icon" style={{ color: cap.accent }}><Icon size={21} /></span>
                   <span className="pz-tag pz-tag--cool">{cap.tag}</span>
                   <h3 className="pz-card-title">{cap.title}</h3>
@@ -376,7 +397,7 @@ export default function Home() {
                   <div className="pz-card-foot">
                     <span className="pz-link">{cap.cta}<ArrowUpRight size={14} /></span>
                   </div>
-                </Link>
+                </SpotlightCard>
               );
             })}
           </div>
@@ -399,19 +420,21 @@ export default function Home() {
               </p>
             </div>
 
-            <div className="pz-stats">
-              {trust.map((item) => {
-                const Icon = item.icon;
-                return (
-                  <div key={item.tag} className="pz-stat">
-                    <span className="pz-card-icon" style={{ marginBottom: "0.7rem", width: 38, height: 38 }}><Icon size={17} /></span>
-                    <div className="pz-stat-value">{item.value}</div>
-                    <div className="pz-stat-label">{item.tag}</div>
-                    <p className="pz-stat-desc">{item.desc}</p>
-                  </div>
-                );
-              })}
-            </div>
+            <SectionReveal>
+              <div className="pz-stats">
+                {trust.map((item) => {
+                  const Icon = item.icon;
+                  return (
+                    <div key={item.tag} className="pz-stat">
+                      <span className="pz-card-icon" style={{ marginBottom: "0.7rem", width: 38, height: 38 }}><Icon size={17} /></span>
+                      <div className="pz-stat-value">{item.value}</div>
+                      <div className="pz-stat-label">{item.tag}</div>
+                      <p className="pz-stat-desc">{item.desc}</p>
+                    </div>
+                  );
+                })}
+              </div>
+            </SectionReveal>
           </div>
         </div>
       </section>
@@ -525,23 +548,26 @@ export default function Home() {
       {/* CTA */}
       <section className="pz-section pz-section--tight">
         <div className="pz-container">
-          <div className="pz-cta">
-            <h2 className="pz-h2">{isFr ? "Prêt à transformer chaque clic en opportunité ?" : "Ready to turn every click into opportunity?"}</h2>
-            <p>
-              {isFr
+          <CtaSection
+            title={isFr ? "Prêt à transformer chaque clic en opportunité ?" : "Ready to turn every click into opportunity?"}
+            text={
+              isFr
                 ? "Rejoignez les commerçants, agences, créateurs et écoles qui partagent plus intelligemment avec Blipzy."
-                : "Join the merchants, agencies, creators and schools sharing smarter with Blipzy."}
-            </p>
-            <div className="pz-cta-actions">
-              <Link href="/register" className="pz-btn pz-btn--light pz-btn--lg">
-                {isFr ? "Créer mon compte gratuit" : "Create my free account"}
-                <ArrowRight size={17} />
-              </Link>
-              <Link href="/pricing" className="pz-btn pz-btn--ghost pz-btn--lg" style={{ color: "#fff", borderColor: "rgba(255,255,255,0.45)", background: "rgba(255,255,255,0.12)" }}>
-                {isFr ? "Comparer les plans" : "Compare plans"}
-              </Link>
-            </div>
-          </div>
+                : "Join the merchants, agencies, creators and schools sharing smarter with Blipzy."
+            }
+            primaryLabel={isFr ? "Créer mon compte gratuit" : "Create my free account"}
+            primaryHref="/register"
+            secondaryLabel={isFr ? "Comparer les plans" : "Compare plans"}
+            secondaryHref="/pricing"
+            note={isFr ? "30 jours d'essai · Mobile Money & carte bancaire · Sans engagement" : "30-day trial · Mobile Money & credit card · No commitment"}
+            proof={{
+              value: 99.98,
+              suffix: " %",
+              decimals: 2,
+              label: isFr ? "disponibilité mensuelle" : "monthly uptime",
+            }}
+            locale={isFr ? "fr-FR" : "en-US"}
+          />
         </div>
       </section>
     </PublicShell>
