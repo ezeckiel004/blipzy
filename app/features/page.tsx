@@ -6,22 +6,18 @@ import {
   ArrowRight,
   Check,
   Zap,
-  ShieldCheck,
   Link2,
   QrCode,
   FileText,
   Layers,
-  Globe,
   Smartphone,
   Lock,
   Server,
 } from "lucide-react";
 import { PublicShell } from "@/components/public/PublicShell";
 import { useLanguage } from "@/lib/LanguageContext";
-
-const CHECK = ({ size = 15 }: { size?: number }) => (
-  <svg className="pz-check" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"><path d="M20 6 9 17l-5-5" /></svg>
-);
+import { CtaSection } from "@/components/ui/CtaSection";
+import { SpotlightCard } from "@/components/ui/SpotlightCard";
 
 export default function FeaturesPage() {
   const { language } = useLanguage();
@@ -123,7 +119,7 @@ export default function FeaturesPage() {
             {capabilities.map((cap) => {
               const Icon = cap.icon;
               return (
-                <Link key={cap.title} href={cap.href} className="pz-card" style={{ textDecoration: "none" }}>
+                <SpotlightCard key={cap.title} href={cap.href}>
                   <span className="pz-card-icon"><Icon size={21} /></span>
                   <span className="pz-tag pz-tag--cool">{cap.tag}</span>
                   <h3 className="pz-card-title">{cap.title}</h3>
@@ -131,7 +127,7 @@ export default function FeaturesPage() {
                   <div className="pz-card-foot">
                     <span className="pz-link">{isFr ? "Découvrir" : "Explore"}<ArrowRight size={14} /></span>
                   </div>
-                </Link>
+                </SpotlightCard>
               );
             })}
           </div>
@@ -192,16 +188,17 @@ export default function FeaturesPage() {
 
       <section className="pz-section pz-section--tight">
         <div className="pz-container">
-          <div className="pz-cta">
-            <h2 className="pz-h2">{isFr ? "Une plateforme. Zéro compromis." : "One platform. Zero compromise."}</h2>
-            <p>
-              {isFr ? "Testez toutes les fonctionnalités pendant 30 jours, sans engagement et sans carte obligatoire." : "Try every feature for 30 days, with no commitment and no card required."}
-            </p>
-            <div className="pz-cta-actions">
-              <Link href="/register" className="pz-btn pz-btn--light pz-btn--lg">{isFr ? "Créer un compte gratuit" : "Create a free account"}<ArrowRight size={17} /></Link>
-              <Link href="/pricing" className="pz-btn pz-btn--ghost pz-btn--lg" style={{ color: "#fff", borderColor: "rgba(255,255,255,0.45)", background: "rgba(255,255,255,0.12)" }}>{isFr ? "Voir les tarifs" : "See pricing"}</Link>
-            </div>
-          </div>
+          <CtaSection
+            title={isFr ? "Une plateforme. Zéro compromis." : "One platform. Zero compromise."}
+            text={isFr ? "Testez toutes les fonctionnalités pendant 30 jours, sans engagement et sans carte obligatoire." : "Try every feature for 30 days, with no commitment and no card required."}
+            primaryLabel={isFr ? "Créer un compte gratuit" : "Create a free account"}
+            primaryHref="/register"
+            secondaryLabel={isFr ? "Voir les tarifs" : "See pricing"}
+            secondaryHref="/pricing"
+            note={isFr ? "30 jours d'essai · Mobile Money & carte bancaire · Sans engagement" : "30-day trial · Mobile Money & credit card · No commitment"}
+            proof={{ value: 99.98, suffix: " %", decimals: 2, label: isFr ? "disponibilité mensuelle" : "monthly uptime" }}
+            locale={isFr ? "fr-FR" : "en-US"}
+          />
         </div>
       </section>
     </PublicShell>

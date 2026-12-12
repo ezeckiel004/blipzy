@@ -4,7 +4,6 @@ import React, { useState } from "react";
 import Link from "next/link";
 import {
   ArrowRight,
-  Check,
   ShieldCheck,
   CreditCard,
   Smartphone,
@@ -12,6 +11,7 @@ import {
 } from "lucide-react";
 import { PublicShell } from "@/components/public/PublicShell";
 import { useLanguage } from "@/lib/LanguageContext";
+import { CtaSection } from "@/components/ui/CtaSection";
 
 const CHECK = ({ size = 15 }: { size?: number }) => (
   <svg className="pz-check" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"><path d="M20 6 9 17l-5-5" /></svg>
@@ -172,13 +172,17 @@ export default function PricingPage() {
 
       <section className="pz-section pz-section--tight">
         <div className="pz-container">
-          <div className="pz-cta">
-            <h2 className="pz-h2">{isFr ? "Commencez gratuitement. Passez à l'échelle quand vous voulez." : "Start free. Scale whenever you want."}</h2>
-            <p>{isFr ? "Aucune carte requise pour le forfait Gratuit. Essai 30 jours sur les plans payants." : "No card required for the Free plan. 30-day trial on paid plans."}</p>
-            <div className="pz-cta-actions">
-              <Link href="/register" className="pz-btn pz-btn--light pz-btn--lg">{isFr ? "Créer un compte gratuit" : "Create a free account"}<ArrowRight size={17} /></Link>
-            </div>
-          </div>
+          <CtaSection
+            title={isFr ? "Commencez gratuitement. Passez à l'échelle quand vous voulez." : "Start free. Scale whenever you want."}
+            text={isFr ? "Aucune carte requise pour le forfait Gratuit. Essai 30 jours sur les plans payants." : "No card required for the Free plan. 30-day trial on paid plans."}
+            primaryLabel={isFr ? "Créer un compte gratuit" : "Create a free account"}
+            primaryHref="/register"
+            secondaryLabel={isFr ? "Explorer les fonctionnalités" : "Explore features"}
+            secondaryHref="/features"
+            note={isFr ? "Sans engagement · Mobile Money & carte bancaire" : "No commitment · Mobile Money & credit card"}
+            proof={{ value: 30, suffix: isFr ? " jours" : " days", label: isFr ? "d'essai sans risque" : "risk-free trial" }}
+            locale={isFr ? "fr-FR" : "en-US"}
+          />
         </div>
       </section>
     </PublicShell>

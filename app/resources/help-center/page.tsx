@@ -1,10 +1,10 @@
 "use client";
 
 import React, { useState } from "react";
-import Link from "next/link";
-import { HelpCircle, Search, ChevronDown, MessageSquare, ArrowRight } from "lucide-react";
+import { HelpCircle, Search, ChevronDown } from "lucide-react";
 import { PublicShell } from "@/components/public/PublicShell";
 import { useLanguage } from "@/lib/LanguageContext";
+import { CtaSection } from "@/components/ui/CtaSection";
 
 export default function HelpCenterPage() {
   const { language } = useLanguage();
@@ -218,24 +218,16 @@ export default function HelpCenterPage() {
 
       <section className="pz-section pz-section--tight">
         <div className="pz-container pz-container--narrow">
-          <div className="pz-cta">
-            <MessageSquare size={26} style={{ color: "rgba(255,255,255,0.9)", marginBottom: "0.6rem" }} />
-            <h2 className="pz-h2">{isFr ? "Vous n'avez pas trouvé votre réponse ?" : "Still need help?"}</h2>
-            <p>
-              {isFr
-                ? "Notre équipe technique et support répond rapidement par email et WhatsApp pour vous débloquer."
-                : "Our dedicated support team will help you with integrations, billing questions or onboarding."}
-            </p>
-            <div className="pz-cta-actions">
-              <a href="mailto:support@blipzy.com" className="pz-btn pz-btn--light pz-btn--lg">
-                {isFr ? "Contacter le support" : "Contact support"}
-                <ArrowRight size={17} />
-              </a>
-              <Link href="/resources/guides" className="pz-btn pz-btn--ghost pz-btn--lg" style={{ color: "#fff", borderColor: "rgba(255,255,255,0.4)" }}>
-                {isFr ? "Lire les guides" : "Read the guides"}
-              </Link>
-            </div>
-          </div>
+          <CtaSection
+            title={isFr ? "Vous n'avez pas trouvé votre réponse ?" : "Still need help?"}
+            text={isFr ? "Notre équipe technique et support répond rapidement par email et WhatsApp pour vous débloquer." : "Our dedicated support team will help you with integrations, billing questions or onboarding."}
+            primaryLabel={isFr ? "Contacter le support" : "Contact support"}
+            primaryHref="mailto:support@blipzy.com"
+            secondaryLabel={isFr ? "Lire les guides" : "Read the guides"}
+            secondaryHref="/resources/guides"
+            note={isFr ? "Réponse sous 24 h · Support WhatsApp inclus" : "Reply within 24h · WhatsApp support included"}
+            locale={isFr ? "fr-FR" : "en-US"}
+          />
         </div>
       </section>
     </PublicShell>

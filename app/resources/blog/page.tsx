@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Newspaper, Calendar, Clock, ArrowRight } from "lucide-react";
 import { PublicShell } from "@/components/public/PublicShell";
 import { useLanguage } from "@/lib/LanguageContext";
+import { CtaSection } from "@/components/ui/CtaSection";
 
 export default function BlogPage() {
   const { language } = useLanguage();
@@ -138,20 +139,17 @@ export default function BlogPage() {
 
       <section className="pz-section pz-section--tight">
         <div className="pz-container">
-          <div className="pz-cta">
-            <h2 className="pz-h2">{isFr ? "Passez de la théorie à l'action" : "Turn strategy into results"}</h2>
-            <p>
-              {isFr
-                ? "Rejoignez des milliers de marchands, agences et créateurs qui partagent plus intelligemment avec BLIPZY."
-                : "Join thousands of merchants, agencies, and educators sharing smarter with BLIPZY."}
-            </p>
-            <div className="pz-cta-actions">
-              <Link href="/register" className="pz-btn pz-btn--light pz-btn--lg">
-                {isFr ? "Créer un compte gratuit" : "Get started free"}
-                <ArrowRight size={17} />
-              </Link>
-            </div>
-          </div>
+          <CtaSection
+            title={isFr ? "Passez de la théorie à l'action" : "Turn strategy into results"}
+            text={isFr ? "Rejoignez des milliers de marchands, agences et créateurs qui partagent plus intelligemment avec BLIPZY." : "Join thousands of merchants, agencies, and educators sharing smarter with BLIPZY."}
+            primaryLabel={isFr ? "Créer un compte gratuit" : "Get started free"}
+            primaryHref="/register"
+            secondaryLabel={isFr ? "Voir les tarifs" : "See pricing"}
+            secondaryHref="/pricing"
+            note={isFr ? "Sans engagement · Mobile Money & carte bancaire" : "No commitment · Mobile Money & credit card"}
+            proof={{ value: 99.98, suffix: " %", decimals: 2, label: isFr ? "disponibilité mensuelle" : "monthly uptime" }}
+            locale={isFr ? "fr-FR" : "en-US"}
+          />
         </div>
       </section>
     </PublicShell>

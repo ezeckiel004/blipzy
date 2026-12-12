@@ -1,7 +1,6 @@
 "use client";
 
 import React from "react";
-import Link from "next/link";
 import {
   Link2,
   QrCode,
@@ -9,11 +8,12 @@ import {
   Layers,
   ShieldCheck,
   ArrowRight,
-  Sparkles,
   Zap,
 } from "lucide-react";
 import { PublicShell } from "@/components/public/PublicShell";
 import { useLanguage } from "@/lib/LanguageContext";
+import { CtaSection } from "@/components/ui/CtaSection";
+import { SpotlightCard } from "@/components/ui/SpotlightCard";
 
 export default function ProductsOverviewPage() {
   const { language } = useLanguage();
@@ -104,7 +104,7 @@ export default function ProductsOverviewPage() {
             {products.map((prod) => {
               const Icon = prod.icon;
               return (
-                <Link key={prod.id} href={prod.href} className="pz-card" style={{ textDecoration: "none" }}>
+                <SpotlightCard key={prod.id} href={prod.href}>
                   <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "0.6rem" }}>
                     <span className="pz-card-icon" style={{ color: prod.accent }}><Icon size={21} /></span>
                     <span className="pz-tag pz-tag--cool">{prod.badge}</span>
@@ -119,7 +119,7 @@ export default function ProductsOverviewPage() {
                   <div className="pz-card-foot">
                     <span className="pz-link">{isFr ? "Découvrir la page dédiée" : "Explore dedicated page"}<ArrowRight size={14} /></span>
                   </div>
-                </Link>
+                </SpotlightCard>
               );
             })}
           </div>
@@ -128,13 +128,17 @@ export default function ProductsOverviewPage() {
 
       <section className="pz-section pz-section--tight">
         <div className="pz-container">
-          <div className="pz-cta">
-            <h2 className="pz-h2">{isFr ? "Un seul compte pour tout débloquer." : "One account to unlock it all."}</h2>
-            <p>{isFr ? "Commencez gratuitement avec 10 liens, 10 QR codes, 5 fichiers et 1 formulaire actif." : "Start free with 10 links, 10 QR codes, 5 files and 1 active form."}</p>
-            <div className="pz-cta-actions">
-              <Link href="/register" className="pz-btn pz-btn--light pz-btn--lg">{isFr ? "Créer un compte gratuit" : "Create a free account"}<ArrowRight size={17} /></Link>
-            </div>
-          </div>
+          <CtaSection
+            title={isFr ? "Un seul compte pour tout débloquer." : "One account to unlock it all."}
+            text={isFr ? "Commencez gratuitement avec 10 liens, 10 QR codes, 5 fichiers et 1 formulaire actif." : "Start free with 10 links, 10 QR codes, 5 files and 1 active form."}
+            primaryLabel={isFr ? "Créer un compte gratuit" : "Create a free account"}
+            primaryHref="/register"
+            secondaryLabel={isFr ? "Voir les tarifs" : "See pricing"}
+            secondaryHref="/pricing"
+            note={isFr ? "Sans engagement · Mobile Money & carte bancaire" : "No commitment · Mobile Money & credit card"}
+            proof={{ value: 99.98, suffix: " %", decimals: 2, label: isFr ? "disponibilité mensuelle" : "monthly uptime" }}
+            locale={isFr ? "fr-FR" : "en-US"}
+          />
         </div>
       </section>
     </PublicShell>

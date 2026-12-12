@@ -2,9 +2,11 @@
 
 import React from "react";
 import Link from "next/link";
-import { BookOpen, HelpCircle, FileText, Newspaper, ArrowRight } from "lucide-react";
+import { HelpCircle, FileText, Newspaper, ArrowRight } from "lucide-react";
 import { PublicShell } from "@/components/public/PublicShell";
 import { useLanguage } from "@/lib/LanguageContext";
+import { CtaSection } from "@/components/ui/CtaSection";
+import { SpotlightCard } from "@/components/ui/SpotlightCard";
 
 export default function ResourcesPage() {
   const { language } = useLanguage();
@@ -62,7 +64,7 @@ export default function ResourcesPage() {
             {categories.map((cat) => {
               const Icon = cat.icon;
               return (
-                <Link key={cat.href} href={cat.href} className="pz-card" style={{ textDecoration: "none" }}>
+                <SpotlightCard key={cat.href} href={cat.href}>
                   <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "0.6rem" }}>
                     <span className="pz-card-icon" style={{ color: cat.accent }}><Icon size={21} /></span>
                     <span className="pz-tag pz-tag--cool">{cat.badge}</span>
@@ -72,7 +74,7 @@ export default function ResourcesPage() {
                   <div className="pz-card-foot">
                     <span className="pz-link">{cat.cta}<ArrowRight size={14} /></span>
                   </div>
-                </Link>
+                </SpotlightCard>
               );
             })}
           </div>
@@ -98,13 +100,17 @@ export default function ResourcesPage() {
 
       <section className="pz-section pz-section--tight">
         <div className="pz-container">
-          <div className="pz-cta">
-            <h2 className="pz-h2">{isFr ? "Prêt à tester par vous-même ?" : "Ready to test for yourself?"}</h2>
-            <p>{isFr ? "Créez votre compte gratuit en 30 secondes ou profitez de l'essai 30 jours sans engagement." : "Create your free account in 30 seconds or start a 30-day trial with no commitment."}</p>
-            <div className="pz-cta-actions">
-              <Link href="/register" className="pz-btn pz-btn--light pz-btn--lg">{isFr ? "Commencer maintenant" : "Get started now"}<ArrowRight size={17} /></Link>
-            </div>
-          </div>
+          <CtaSection
+            title={isFr ? "Prêt à tester par vous-même ?" : "Ready to test for yourself?"}
+            text={isFr ? "Créez votre compte gratuit en 30 secondes ou profitez de l'essai 30 jours sans engagement." : "Create your free account in 30 seconds or start a 30-day trial with no commitment."}
+            primaryLabel={isFr ? "Commencer maintenant" : "Get started now"}
+            primaryHref="/register"
+            secondaryLabel={isFr ? "Ouvrir le Centre d'aide" : "Visit Help Center"}
+            secondaryHref="/resources/help-center"
+            note={isFr ? "Sans engagement · Mobile Money & carte bancaire" : "No commitment · Mobile Money & credit card"}
+            proof={{ value: 99.98, suffix: " %", decimals: 2, label: isFr ? "disponibilité mensuelle" : "monthly uptime" }}
+            locale={isFr ? "fr-FR" : "en-US"}
+          />
         </div>
       </section>
     </PublicShell>

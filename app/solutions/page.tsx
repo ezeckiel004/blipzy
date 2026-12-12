@@ -1,7 +1,6 @@
 "use client";
 
 import React from "react";
-import Link from "next/link";
 import {
   ShoppingBag,
   MessageCircle,
@@ -10,10 +9,11 @@ import {
   GraduationCap,
   Users,
   ArrowRight,
-  Zap,
 } from "lucide-react";
 import { PublicShell } from "@/components/public/PublicShell";
 import { useLanguage } from "@/lib/LanguageContext";
+import { CtaSection } from "@/components/ui/CtaSection";
+import { SpotlightCard } from "@/components/ui/SpotlightCard";
 
 export default function SolutionsOverviewPage() {
   const { language } = useLanguage();
@@ -100,7 +100,7 @@ export default function SolutionsOverviewPage() {
             {solutions.map((item) => {
               const Icon = item.icon;
               return (
-                <Link key={item.id} href={item.href} className="pz-card" style={{ textDecoration: "none" }}>
+                <SpotlightCard key={item.id} href={item.href}>
                   <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "0.6rem" }}>
                     <span className="pz-card-icon" style={{ color: item.accent }}><Icon size={21} /></span>
                     <span className="pz-tag pz-tag--cool">{item.badge}</span>
@@ -110,7 +110,7 @@ export default function SolutionsOverviewPage() {
                   <div className="pz-card-foot">
                     <span className="pz-link">{isFr ? "Découvrir la solution" : "Learn more"}<ArrowRight size={14} /></span>
                   </div>
-                </Link>
+                </SpotlightCard>
               );
             })}
           </div>
@@ -119,14 +119,17 @@ export default function SolutionsOverviewPage() {
 
       <section className="pz-section pz-section--tight">
         <div className="pz-container">
-          <div className="pz-cta">
-            <h2 className="pz-h2">{isFr ? "Votre métier a son propre flux." : "Your work has its own flow."}</h2>
-            <p>{isFr ? "Créez votre espace gratuit et adaptez Blipzy à votre activité en quelques minutes." : "Create your free workspace and adapt Blipzy to your business in minutes."}</p>
-            <div className="pz-cta-actions">
-              <Link href="/register" className="pz-btn pz-btn--light pz-btn--lg">{isFr ? "Commencer gratuitement" : "Get started free"}<ArrowRight size={17} /></Link>
-              <Link href="/pricing" className="pz-btn pz-btn--ghost pz-btn--lg" style={{ color: "#fff", borderColor: "rgba(255,255,255,0.45)", background: "rgba(255,255,255,0.12)" }}>{isFr ? "Comparer les plans" : "Compare plans"}</Link>
-            </div>
-          </div>
+          <CtaSection
+            title={isFr ? "Votre métier a son propre flux." : "Your work has its own flow."}
+            text={isFr ? "Créez votre espace gratuit et adaptez Blipzy à votre activité en quelques minutes." : "Create your free workspace and adapt Blipzy to your business in minutes."}
+            primaryLabel={isFr ? "Commencer gratuitement" : "Get started free"}
+            primaryHref="/register"
+            secondaryLabel={isFr ? "Comparer les plans" : "Compare plans"}
+            secondaryHref="/pricing"
+            note={isFr ? "Sans engagement · Mobile Money & carte bancaire" : "No commitment · Mobile Money & credit card"}
+            proof={{ value: 6, suffix: isFr ? " profils" : " profiles", label: isFr ? "métiers accompagnés" : "business profiles" }}
+            locale={isFr ? "fr-FR" : "en-US"}
+          />
         </div>
       </section>
     </PublicShell>

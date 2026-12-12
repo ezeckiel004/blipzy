@@ -5,6 +5,7 @@ import Link from "next/link";
 import { FileText, ArrowRight, QrCode, MessageCircle, ShieldCheck, HardDrive } from "lucide-react";
 import { PublicShell } from "@/components/public/PublicShell";
 import { useLanguage } from "@/lib/LanguageContext";
+import { CtaSection } from "@/components/ui/CtaSection";
 
 export default function GuidesPage() {
   const { language } = useLanguage();
@@ -206,7 +207,7 @@ export default function GuidesPage() {
                       alignItems: "flex-start",
                       padding: "0.9rem 1rem",
                       borderColor: isSelected ? "var(--pz-violet)" : undefined,
-                      background: isSelected ? "rgba(168, 85, 247, 0.1)" : undefined,
+                      background: isSelected ? "rgba(0, 112, 243, 0.12)" : undefined,
                     }}
                   >
                     <span
@@ -262,7 +263,7 @@ export default function GuidesPage() {
                         fontSize: "0.72rem",
                         fontWeight: 700,
                         color: "var(--pz-violet)",
-                        background: "rgba(168, 85, 247, 0.14)",
+                        background: "rgba(0, 112, 243, 0.16)",
                       }}
                     >
                       {i + 1}
@@ -301,20 +302,16 @@ export default function GuidesPage() {
 
       <section className="pz-section pz-section--tight">
         <div className="pz-container pz-container--narrow">
-          <div className="pz-cta">
-            <h2 className="pz-h2">{isFr ? "Vous avez une question spécifique ?" : "Have a specific question?"}</h2>
-            <p>
-              {isFr
-                ? "Consultez notre Centre d'aide pour explorer toutes les réponses détaillées."
-                : "Browse our Help Center for comprehensive answers."}
-            </p>
-            <div className="pz-cta-actions">
-              <Link href="/resources/help-center" className="pz-btn pz-btn--light pz-btn--lg">
-                {isFr ? "Voir la FAQ complète" : "Browse full FAQ"}
-                <ArrowRight size={17} />
-              </Link>
-            </div>
-          </div>
+          <CtaSection
+            title={isFr ? "Vous avez une question spécifique ?" : "Have a specific question?"}
+            text={isFr ? "Consultez notre Centre d'aide pour explorer toutes les réponses détaillées." : "Browse our Help Center for comprehensive answers."}
+            primaryLabel={isFr ? "Voir la FAQ complète" : "Browse full FAQ"}
+            primaryHref="/resources/help-center"
+            secondaryLabel={isFr ? "Créer un compte" : "Create an account"}
+            secondaryHref="/register"
+            note={isFr ? "Sans engagement · Mobile Money & carte bancaire" : "No commitment · Mobile Money & credit card"}
+            locale={isFr ? "fr-FR" : "en-US"}
+          />
         </div>
       </section>
     </PublicShell>
