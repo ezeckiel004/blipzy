@@ -43,7 +43,9 @@
   color: var(--pz-ink);
   background-color: var(--pz-bg);
   font-family: var(--font-sans);
-  overflow-x: hidden;
+  /* `clip` (not `hidden`) keeps the sticky navbar working: `hidden` would make
+     .pz a scroll container, so the header would scroll away with the page. */
+  overflow-x: clip;
 }
 
 .light .pz {
@@ -1000,7 +1002,35 @@
 /* ---- Reveal on scroll (progressive enhancement) ---- */
 .pz-reveal { opacity: 1; }
 
+/* Scroll reveals added by <ScrollAnimations>. The attribute is set by JS only,
+   so a visitor without JavaScript always sees the content. It is removed once
+   the animation ends, so the card hover styles work again afterwards. */
+@keyframes pz-rise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 26px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+.pz [data-pz-anim] {
+  opacity: 0;
+}
+.pz [data-pz-anim].is-inview {
+  opacity: 1;
+  animation: pz-rise 0.7s cubic-bezier(0.16, 1, 0.3, 1) var(--pz-anim-delay, 0ms) both;
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .pz [data-pz-anim] {
+    opacity: 1 !important;
+    transform: none !important;
+    animation: none !important;
+  }
+  .pz-nav { transition: none; }
+  .pz-nav.is-hidden { transform: none; }
   .pz *, .pz *::before, .pz *::after {
     animation-duration: 0.001ms !important;
     animation-iteration-count: 1 !important;
@@ -1182,8 +1212,26 @@
 
 /* ---- Navbar scroll state + active pill ---- */
 .pz-nav {
-  transition: background-color 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+  transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.3s ease,
+    box-shadow 0.3s ease, border-color 0.3s ease;
+  will-change: transform;
 }
+.pz-nav.is-hidden {
+  transform: translate3d(0, -115%, 0);
+}
+.pz-nav-progress {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 2px;
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  background: var(--pz-grad-signal);
+  opacity: 0.9;
+  pointer-events: none;
+}
+.pz-section[id] { scroll-margin-top: 5.5rem; }
 .pz-nav.is-scrolled {
   background: color-mix(in srgb, var(--pz-bg) 88%, transparent);
   border-bottom-color: var(--pz-line-strong);

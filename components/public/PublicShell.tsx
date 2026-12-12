@@ -1,11 +1,12 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Menu, X, Sun, Moon, ArrowRight } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { BlipzyLogo } from "@/components/marketing/BlipzyLogo";
+import { ScrollAnimations } from "@/components/public/ScrollAnimations";
 import { useLanguage } from "@/lib/LanguageContext";
 import { useTheme } from "@/lib/ThemeContext";
 import { useAuth } from "@/lib/AuthContext";
@@ -51,16 +52,43 @@ function PublicNav() {
   const reduce = useReducedMotion();
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const [hidden, setHidden] = useState(false);
+  const progressRef = useRef<HTMLSpanElement>(null);
   const isFr = language === "fr";
 
   const isActive = (href: string) =>
     pathname === href || (href !== "/" && pathname.startsWith(href + "/"));
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 10);
-    onScroll();
+    let lastY = window.scrollY;
+    let frame = 0;
+
+    const update = () => {
+      frame = 0;
+      const y = window.scrollY;
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+
+      setScrolled(y > 10);
+      setHidden(y > 240 && y > lastY + 4);
+      if (progressRef.current) {
+        progressRef.current.style.transform = `scaleX(${max > 0 ? Math.min(y / max, 1) : 0})`;
+      }
+      lastY = y;
+    };
+
+    const onScroll = () => {
+      if (frame) return;
+      frame = window.requestAnimationFrame(update);
+    };
+
+    update();
     window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
+    window.addEventListener("resize", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+      if (frame) window.cancelAnimationFrame(frame);
+    };
   }, []);
 
   useEffect(() => {
@@ -74,7 +102,11 @@ function PublicNav() {
 
   return (
     <>
-      <header className={`pz-nav ${scrolled ? "is-scrolled" : ""}`}>
+      <header
+        className={`pz-nav ${scrolled ? "is-scrolled" : ""} ${
+          hidden && !open ? "is-hidden" : ""
+        }`}
+      >
         <div className="pz-container pz-nav-inner">
           <BlipzyLogo size="md" href="/" />
 
@@ -158,7 +190,10 @@ function PublicNav() {
             <button
               type="button"
               className="pz-icon-btn pz-nav-toggle"
-              onClick={() => setOpen((v) => !v)}
+              onClick={() => {
+                setHidden(false);
+                setOpen((v) => !v);
+              }}
               aria-expanded={open}
               aria-controls="pz-mobile-menu"
               aria-label={isFr ? "Ouvrir le menu" : "Open menu"}
@@ -167,6 +202,7 @@ function PublicNav() {
             </button>
           </div>
         </div>
+        <span ref={progressRef} className="pz-nav-progress" aria-hidden="true" />
       </header>
 
       <AnimatePresence>
@@ -354,6 +390,7 @@ export function PublicShell({ children }: { children: React.ReactNode }) {
       <Aurora />
       <PublicNav />
       <main>{children}</main>
+      <ScrollAnimations />
       <PublicFooter />
     </div>
   );
