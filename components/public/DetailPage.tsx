@@ -1,10 +1,14 @@
 "use client";
 
 import React from "react";
-import Link from "next/link";
 import type { LucideIcon } from "lucide-react";
-import { ArrowRight, CheckCircle2, Sparkles } from "lucide-react";
+import { CheckCircle2, Sparkles } from "lucide-react";
 import { PublicShell } from "@/components/public/PublicShell";
+import { useLanguage } from "@/lib/LanguageContext";
+import { CtaButton } from "@/components/ui/CtaButton";
+import { CtaSection } from "@/components/ui/CtaSection";
+import { SectionReveal } from "@/components/ui/SectionReveal";
+import { SpotlightCard } from "@/components/ui/SpotlightCard";
 
 export interface DetailItem {
   title: string;
@@ -52,42 +56,51 @@ export function DetailPage({
   bottomCta,
   bottomHref = "/register",
 }: DetailPageProps) {
+  const { language } = useLanguage();
+  const isFr = language === "fr";
+
   return (
     <PublicShell>
       <section className="pz-hero">
         <div className="pz-container">
-          <div className="pz-section-head pz-section-head--center">
-            <span className="pz-eyebrow">
-              <Icon size={14} style={{ color: accent }} />
-              {eyebrow}
-            </span>
-            <h1 className="pz-h1">{title}</h1>
-            <p className="pz-lead">{subtitle}</p>
-            <div className="pz-hero-actions" style={{ justifyContent: "center" }}>
-              <Link href={ctaHref} className="pz-btn pz-btn--primary pz-btn--lg">
-                {ctaLabel}
-                <ArrowRight size={17} />
-              </Link>
+          <SectionReveal>
+            <div className="pz-section-head pz-section-head--center">
+              <span className="pz-eyebrow">
+                <Icon size={14} style={{ color: accent }} />
+                {eyebrow}
+              </span>
+              <h1 className="pz-h1">{title}</h1>
+              <p className="pz-lead">{subtitle}</p>
+              <div
+                className="pz-hero-actions"
+                style={{ justifyContent: "center" }}
+              >
+                <CtaButton href={ctaHref} variant="primary" size="lg" arrow>
+                  {ctaLabel}
+                </CtaButton>
+              </div>
             </div>
-          </div>
+          </SectionReveal>
         </div>
       </section>
 
       {problem && solution && (
         <section className="pz-section pz-section--tight">
           <div className="pz-container pz-container--narrow">
-            <div className="pz-split">
-              <div className="pz-card pz-card--bad">
-                <span className="pz-tag pz-tag--bad">{problem.tag}</span>
-                <h3 className="pz-card-title">{problem.title}</h3>
-                <p className="pz-card-text">{problem.text}</p>
+            <SectionReveal>
+              <div className="pz-split">
+                <SpotlightCard className="pz-card--bad">
+                  <span className="pz-tag pz-tag--bad">{problem.tag}</span>
+                  <h3 className="pz-card-title">{problem.title}</h3>
+                  <p className="pz-card-text">{problem.text}</p>
+                </SpotlightCard>
+                <SpotlightCard className="pz-card--good">
+                  <span className="pz-tag pz-tag--good">{solution.tag}</span>
+                  <h3 className="pz-card-title">{solution.title}</h3>
+                  <p className="pz-card-text">{solution.text}</p>
+                </SpotlightCard>
               </div>
-              <div className="pz-card pz-card--good">
-                <span className="pz-tag pz-tag--good">{solution.tag}</span>
-                <h3 className="pz-card-title">{solution.title}</h3>
-                <p className="pz-card-text">{solution.text}</p>
-              </div>
-            </div>
+            </SectionReveal>
           </div>
         </section>
       )}
@@ -98,17 +111,19 @@ export function DetailPage({
             <div className="pz-section-head pz-section-head--center">
               <span className="pz-kicker">{benefitsTitle ?? "Capabilities"}</span>
             </div>
-            <div className="pz-grid pz-grid--2">
-              {benefits.map((b) => (
-                <div key={b.title} className="pz-card">
-                  <span className="pz-card-icon" style={{ color: accent }}>
-                    <CheckCircle2 size={20} />
-                  </span>
-                  <h3 className="pz-card-title">{b.title}</h3>
-                  <p className="pz-card-text">{b.desc}</p>
-                </div>
-              ))}
-            </div>
+            <SectionReveal>
+              <div className="pz-grid pz-grid--2">
+                {benefits.map((b) => (
+                  <SpotlightCard key={b.title}>
+                    <span className="pz-card-icon" style={{ color: accent }}>
+                      <CheckCircle2 size={20} />
+                    </span>
+                    <h3 className="pz-card-title">{b.title}</h3>
+                    <p className="pz-card-text">{b.desc}</p>
+                  </SpotlightCard>
+                ))}
+              </div>
+            </SectionReveal>
           </div>
         </section>
       )}
@@ -119,17 +134,21 @@ export function DetailPage({
             <div className="pz-section-head pz-section-head--center">
               <span className="pz-kicker">{useCasesTitle ?? "Use cases"}</span>
             </div>
-            <div className={`pz-grid ${useCases.length >= 3 ? "pz-grid--3" : "pz-grid--2"}`}>
-              {useCases.map((u) => (
-                <div key={u.title} className="pz-card">
-                  <span className="pz-card-icon" style={{ color: accent }}>
-                    <Sparkles size={19} />
-                  </span>
-                  <h3 className="pz-card-title">{u.title}</h3>
-                  <p className="pz-card-text">{u.desc}</p>
-                </div>
-              ))}
-            </div>
+            <SectionReveal>
+              <div
+                className={`pz-grid ${useCases.length >= 3 ? "pz-grid--3" : "pz-grid--2"}`}
+              >
+                {useCases.map((u) => (
+                  <SpotlightCard key={u.title}>
+                    <span className="pz-card-icon" style={{ color: accent }}>
+                      <Sparkles size={19} />
+                    </span>
+                    <h3 className="pz-card-title">{u.title}</h3>
+                    <p className="pz-card-text">{u.desc}</p>
+                  </SpotlightCard>
+                ))}
+              </div>
+            </SectionReveal>
           </div>
         </section>
       )}
@@ -138,16 +157,26 @@ export function DetailPage({
 
       <section className="pz-section pz-section--tight">
         <div className="pz-container">
-          <div className="pz-cta">
-            <h2 className="pz-h2">{bottomTitle}</h2>
-            <p>{bottomText}</p>
-            <div className="pz-cta-actions">
-              <Link href={bottomHref} className="pz-btn pz-btn--light pz-btn--lg">
-                {bottomCta}
-                <ArrowRight size={17} />
-              </Link>
-            </div>
-          </div>
+          <CtaSection
+            title={bottomTitle}
+            text={bottomText}
+            primaryLabel={bottomCta}
+            primaryHref={bottomHref}
+            secondaryLabel={isFr ? "Voir les tarifs" : "See pricing"}
+            secondaryHref="/pricing"
+            note={
+              isFr
+                ? "30 jours d'essai · Mobile Money & carte bancaire · Sans engagement"
+                : "30-day trial · Mobile Money & credit card · No commitment"
+            }
+            proof={{
+              value: 99.98,
+              suffix: " %",
+              decimals: 2,
+              label: isFr ? "disponibilité mensuelle" : "monthly uptime",
+            }}
+            locale={isFr ? "fr-FR" : "en-US"}
+          />
         </div>
       </section>
     </PublicShell>

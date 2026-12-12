@@ -1,9 +1,10 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Menu, X, Sun, Moon, ArrowRight } from "lucide-react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { BlipzyLogo } from "@/components/marketing/BlipzyLogo";
 import { useLanguage } from "@/lib/LanguageContext";
 import { useTheme } from "@/lib/ThemeContext";
@@ -16,6 +17,20 @@ const NAV_LINKS = [
   { href: "/pricing", fr: "Tarifs", en: "Pricing" },
   { href: "/resources", fr: "Ressources", en: "Resources" },
 ];
+
+const MOBILE_NAV_VARIANTS = {
+  hidden: {},
+  visible: { transition: { staggerChildren: 0.045, delayChildren: 0.06 } },
+};
+
+const MOBILE_ITEM_VARIANTS = {
+  hidden: { opacity: 0, y: 14 },
+  visible: {
+    opacity: 1,
+    y: 0,
+    transition: { duration: 0.4, ease: [0.16, 1, 0.3, 1] as const },
+  },
+};
 
 function Aurora() {
   return (
@@ -33,108 +48,218 @@ function PublicNav() {
   const { theme, toggleTheme } = useTheme();
   const { isAuthenticated } = useAuth();
   const pathname = usePathname();
+  const reduce = useReducedMotion();
   const [open, setOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
   const isFr = language === "fr";
 
   const isActive = (href: string) =>
     pathname === href || (href !== "/" && pathname.startsWith(href + "/"));
 
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 10);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  useEffect(() => {
+    if (!open) return;
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = previous;
+    };
+  }, [open]);
+
   return (
-    <header className="pz-nav">
-      <div className="pz-container pz-nav-inner">
-        <BlipzyLogo size="md" href="/" />
+    <>
+      <header className={`pz-nav ${scrolled ? "is-scrolled" : ""}`}>
+        <div className="pz-container pz-nav-inner">
+          <BlipzyLogo size="md" href="/" />
 
-        <nav className="pz-nav-links" aria-label={isFr ? "Navigation principale" : "Primary navigation"}>
-          {NAV_LINKS.map((link) => (
-            <Link
-              key={link.href}
-              href={link.href}
-              className={`pz-nav-link ${isActive(link.href) ? "is-active" : ""}`}
+          <nav
+            className="pz-nav-links"
+            aria-label={isFr ? "Navigation principale" : "Primary navigation"}
+          >
+            {NAV_LINKS.map((link) => {
+              const active = isActive(link.href);
+              return (
+                <Link
+                  key={link.href}
+                  href={link.href}
+                  className={`pz-nav-link ${active ? "is-active" : ""}`}
+                  aria-current={active ? "page" : undefined}
+                >
+                  {active && (
+                    <motion.span
+                      layoutId="pz-nav-active"
+                      className="pz-nav-indicator"
+                      aria-hidden="true"
+                      transition={
+                        reduce
+                          ? { duration: 0 }
+                          : { type: "spring", stiffness: 420, damping: 34 }
+                      }
+                    />
+                  )}
+                  <span className="pz-nav-link-label">
+                    {isFr ? link.fr : link.en}
+                  </span>
+                </Link>
+              );
+            })}
+          </nav>
+
+          <div className="pz-nav-actions">
+            <button
+              type="button"
+              className="pz-lang-btn"
+              onClick={toggleLanguage}
+              aria-label={isFr ? "Changer de langue" : "Switch language"}
             >
-              {isFr ? link.fr : link.en}
-            </Link>
-          ))}
-        </nav>
+              {isFr ? "FR" : "EN"}
+            </button>
+            <button
+              type="button"
+              className="pz-icon-btn"
+              onClick={toggleTheme}
+              aria-label={isFr ? "Basculer le thème" : "Toggle theme"}
+            >
+              {theme === "dark" ? <Sun size={17} /> : <Moon size={17} />}
+            </button>
 
-        <div className="pz-nav-actions">
-          <button
-            type="button"
-            className="pz-lang-btn"
-            onClick={toggleLanguage}
-            aria-label={isFr ? "Changer de langue" : "Switch language"}
-          >
-            {isFr ? "FR" : "EN"}
-          </button>
-          <button
-            type="button"
-            className="pz-icon-btn"
-            onClick={toggleTheme}
-            aria-label={isFr ? "Basculer le thème" : "Toggle theme"}
-          >
-            {theme === "dark" ? <Sun size={17} /> : <Moon size={17} />}
-          </button>
-
-          {isAuthenticated ? (
-            <Link href="/app/dashboard" className="pz-btn pz-btn--primary pz-nav-cta-desktop">
-              {isFr ? "Ouvrir l'app" : "Open app"}
-              <ArrowRight size={15} />
-            </Link>
-          ) : (
-            <>
-              <Link href="/login" className="pz-btn pz-btn--ghost pz-nav-cta-desktop">
-                {isFr ? "Se connecter" : "Log in"}
-              </Link>
-              <Link href="/register" className="pz-btn pz-btn--primary pz-nav-cta-desktop">
-                {isFr ? "Essai gratuit" : "Free trial"}
+            {isAuthenticated ? (
+              <Link
+                href="/app/dashboard"
+                className="pz-btn pz-btn--primary pz-nav-cta-desktop"
+              >
+                {isFr ? "Ouvrir l'app" : "Open app"}
                 <ArrowRight size={15} />
               </Link>
-            </>
-          )}
+            ) : (
+              <>
+                <Link
+                  href="/login"
+                  className="pz-btn pz-btn--ghost pz-nav-cta-desktop"
+                >
+                  {isFr ? "Se connecter" : "Log in"}
+                </Link>
+                <Link
+                  href="/register"
+                  className="pz-btn pz-btn--primary pz-nav-cta-desktop"
+                >
+                  {isFr ? "Essai gratuit" : "Free trial"}
+                  <ArrowRight size={15} />
+                </Link>
+              </>
+            )}
 
-          <button
-            type="button"
-            className="pz-icon-btn pz-nav-toggle"
-            onClick={() => setOpen((v) => !v)}
-            aria-expanded={open}
-            aria-label={isFr ? "Ouvrir le menu" : "Open menu"}
-          >
-            {open ? <X size={18} /> : <Menu size={18} />}
-          </button>
+            <button
+              type="button"
+              className="pz-icon-btn pz-nav-toggle"
+              onClick={() => setOpen((v) => !v)}
+              aria-expanded={open}
+              aria-controls="pz-mobile-menu"
+              aria-label={isFr ? "Ouvrir le menu" : "Open menu"}
+            >
+              {open ? <X size={18} /> : <Menu size={18} />}
+            </button>
+          </div>
         </div>
-      </div>
+      </header>
 
-      <div className={`pz-mobile-panel pz-container ${open ? "is-open" : ""}`}>
-        {NAV_LINKS.map((link) => (
-          <Link
-            key={link.href}
-            href={link.href}
-            className={`pz-nav-link ${isActive(link.href) ? "is-active" : ""}`}
-            onClick={() => setOpen(false)}
+      <AnimatePresence>
+        {open && (
+          <motion.div
+            id="pz-mobile-menu"
+            className="pz-mobile-overlay"
+            initial={reduce ? false : { opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={reduce ? undefined : { opacity: 0 }}
+            transition={{ duration: 0.22, ease: "easeOut" }}
           >
-            {isFr ? link.fr : link.en}
-          </Link>
-        ))}
-        {!isAuthenticated && (
-          <Link href="/login" className="pz-nav-link" onClick={() => setOpen(false)}>
-            {isFr ? "Se connecter" : "Log in"}
-          </Link>
+            <motion.nav
+              aria-label={isFr ? "Navigation mobile" : "Mobile navigation"}
+              variants={MOBILE_NAV_VARIANTS}
+              initial={reduce ? false : "hidden"}
+              animate="visible"
+              style={{ display: "flex", flexDirection: "column", gap: "0.25rem" }}
+            >
+              {NAV_LINKS.map((link) => {
+                const active = isActive(link.href);
+                return (
+                  <motion.div key={link.href} variants={MOBILE_ITEM_VARIANTS}>
+                    <Link
+                      href={link.href}
+                      className={`pz-nav-link ${active ? "is-active" : ""}`}
+                      aria-current={active ? "page" : undefined}
+                      onClick={() => setOpen(false)}
+                    >
+                      {isFr ? link.fr : link.en}
+                    </Link>
+                  </motion.div>
+                );
+              })}
+
+              <motion.div
+                variants={MOBILE_ITEM_VARIANTS}
+                className="pz-mobile-overlay-foot"
+              >
+                {!isAuthenticated && (
+                  <Link
+                    href="/login"
+                    className="pz-btn pz-btn--ghost pz-btn--block"
+                    onClick={() => setOpen(false)}
+                  >
+                    {isFr ? "Se connecter" : "Log in"}
+                  </Link>
+                )}
+                <Link
+                  href={isAuthenticated ? "/app/dashboard" : "/register"}
+                  className="pz-btn pz-btn--primary pz-btn--block"
+                  onClick={() => setOpen(false)}
+                >
+                  {isAuthenticated
+                    ? isFr
+                      ? "Ouvrir l'app"
+                      : "Open app"
+                    : isFr
+                      ? "Commencer gratuitement"
+                      : "Start free"}
+                  <ArrowRight size={15} />
+                </Link>
+                <div
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    gap: "0.5rem",
+                    paddingTop: "0.4rem",
+                  }}
+                >
+                  <button
+                    type="button"
+                    className="pz-lang-btn"
+                    onClick={toggleLanguage}
+                    aria-label={isFr ? "Changer de langue" : "Switch language"}
+                  >
+                    {isFr ? "FR" : "EN"}
+                  </button>
+                  <button
+                    type="button"
+                    className="pz-icon-btn"
+                    onClick={toggleTheme}
+                    aria-label={isFr ? "Basculer le thème" : "Toggle theme"}
+                  >
+                    {theme === "dark" ? <Sun size={17} /> : <Moon size={17} />}
+                  </button>
+                </div>
+              </motion.div>
+            </motion.nav>
+          </motion.div>
         )}
-        <Link
-          href={isAuthenticated ? "/app/dashboard" : "/register"}
-          className="pz-btn pz-btn--primary pz-btn--block"
-          onClick={() => setOpen(false)}
-        >
-          {isAuthenticated
-            ? isFr
-              ? "Ouvrir l'app"
-              : "Open app"
-            : isFr
-              ? "Commencer gratuitement"
-              : "Start free"}
-          <ArrowRight size={15} />
-        </Link>
-      </div>
-    </header>
+      </AnimatePresence>
+    </>
   );
 }
 
@@ -211,7 +336,10 @@ function PublicFooter() {
           <span>
             © {year} Blipzy. {isFr ? "Tous droits réservés." : "All rights reserved."}
           </span>
-          <span className="pz-mono" style={{ fontSize: "0.7rem", letterSpacing: "0.08em" }}>
+          <span
+            className="pz-mono"
+            style={{ fontSize: "0.7rem", letterSpacing: "0.08em" }}
+          >
             {isFr ? "CONÇU POUR L'AFRIQUE · DISPONIBLE MONDIALEMENT" : "BUILT FOR AFRICA · AVAILABLE WORLDWIDE"}
           </span>
         </div>
