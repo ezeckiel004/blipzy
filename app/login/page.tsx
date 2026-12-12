@@ -4,11 +4,10 @@ import { asCaughtError } from "@/lib/errors";
 import React, { useState, Suspense } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { ArrowLeft, Loader2, AlertCircle, Globe } from "lucide-react";
+import { Loader2, ArrowRight } from "lucide-react";
 import { useAuth } from "@/lib/AuthContext";
 import { useLanguage } from "@/lib/LanguageContext";
-import { BlipzyLogo } from "@/components/marketing/BlipzyLogo";
-import { NeonWavesBackground } from "@/components/marketing/NeonWavesBackground";
+import { AuthShell, AuthField, AuthAlert } from "@/components/public/AuthShell";
 
 function LoginForm() {
   const router = useRouter();
@@ -16,7 +15,8 @@ function LoginForm() {
   const initialEmail = searchParams.get("email") || "";
 
   const { login } = useAuth();
-  const { language, toggleLanguage, t } = useLanguage();
+  const { language, t } = useLanguage();
+  const isFr = language === "fr";
 
   const [email, setEmail] = useState(initialEmail);
   const [password, setPassword] = useState("");
@@ -32,7 +32,7 @@ function LoginForm() {
       await login(email, password);
       router.push("/app/dashboard");
     } catch (rawError) {
-   const err = asCaughtError(rawError);
+      const err = asCaughtError(rawError);
       if (err?.requiresVerification) {
         router.push(`/verify-email?email=${encodeURIComponent(err.email || email)}`);
         return;
@@ -44,113 +44,122 @@ function LoginForm() {
   };
 
   return (
-    <div className="relative min-h-screen flex flex-col justify-center py-12 sm:px-6 lg:px-8 text-white [html.light_&]:text-[#0F172A] bg-transparent">
-      <NeonWavesBackground />
-
-      <div className="sm:mx-auto sm:w-full sm:max-w-md text-center px-4 relative z-10">
-        <div className="flex items-center justify-between mb-8">
-          <Link
-            href="/"
-            className="inline-flex items-center gap-2 text-sm font-medium text-[#94A3B8] [html.light_&]:text-[#64748B] hover:text-white [html.light_&:hover]:text-[#0F172A] transition-colors"
-          >
-            <ArrowLeft className="w-4 h-4" /> {t.common.backToHome}
-          </Link>
-          <button
-            onClick={toggleLanguage}
-            type="button"
-            className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/[0.04] [html.light_&]:bg-white hover:bg-white/[0.1] [html.light_&:hover]:bg-slate-100 border border-white/10 [html.light_&]:border-slate-200 text-xs font-semibold text-[#94A3B8] [html.light_&]:text-slate-700 transition-colors cursor-pointer"
-            title={t.nav.switchLanguage}
-          >
-            <Globe className="w-3.5 h-3.5 text-[#0066FF]" />
-            <span className="uppercase">{language}</span>
-          </button>
-        </div>
-
-        <div className="flex justify-center mb-6">
-          <BlipzyLogo size="lg" />
-        </div>
-
-        <h2 className="text-3xl font-heading font-extrabold tracking-tight text-white [html.light_&]:text-[#0F172A]">
-          {t.login.title}
-        </h2>
-        <p className="mt-2 text-sm text-[#94A3B8] [html.light_&]:text-[#64748B]">
+    <AuthShell
+      eyebrow={isFr ? "ESPACE SÉCURISÉ" : "SECURE WORKSPACE"}
+      title={t.login.title}
+      subtitle={
+        isFr
+          ? "Reprenez la main sur vos liens, vos QR codes, vos fichiers et vos formulaires."
+          : "Take control of your links, QR codes, files and forms again."
+      }
+      asideKicker={isFr ? "LE RADAR BLIPZY" : "THE BLIPZY RADAR"}
+      asideTitle={
+        isFr ? "Tout votre signal, au même endroit." : "All your signal, in one place."
+      }
+      asideText={
+        isFr
+          ? "Une seule connexion pour suivre les clics, les scans, les téléchargements et les réponses collectées."
+          : "One sign-in to follow clicks, scans, downloads and the responses you collect."
+      }
+      asidePoints={
+        isFr
+          ? [
+              { title: "Vue unique", text: "Liens, QR, fichiers et formulaires dans un tableau de bord." },
+              { title: "Mesure en direct", text: "Les statistiques se mettent à jour sans recharger la page." },
+              { title: "Sessions protégées", text: "Chaque appareil est vérifié avant l'accès à l'espace." },
+            ]
+          : [
+              { title: "One view", text: "Links, QR codes, files and forms in a single dashboard." },
+              { title: "Live measurement", text: "Statistics refresh without reloading the page." },
+              { title: "Protected sessions", text: "Each device is checked before it reaches your workspace." },
+            ]
+      }
+      asideFoot={
+        isFr
+          ? "99,98 % de disponibilité mensuelle · Données chiffrées en transit"
+          : "99.98% monthly uptime · Data encrypted in transit"
+      }
+      switchText={
+        <>
           {t.login.noAccount}{" "}
           <Link
-            href={initialEmail ? `/register?email=${encodeURIComponent(initialEmail)}` : "/register"}
-            className="font-semibold text-[#38BDF8] [html.light_&]:text-[#0066FF] hover:underline"
+            href={
+              initialEmail
+                ? `/register?email=${encodeURIComponent(initialEmail)}`
+                : "/register"
+            }
           >
             {t.login.signUpFree}
           </Link>
-        </p>
-      </div>
+        </>
+      }
+    >
+      <form className="pz-auth-form" onSubmit={handleSubmit}>
+        {error && <AuthAlert tone="error">{error}</AuthAlert>}
 
-      <div className="mt-8 sm:mx-auto sm:w-full sm:max-w-md px-4 relative z-10">
-        <div className="bg-[#070D1B]/90 [html.light_&]:bg-white backdrop-blur-xl py-8 px-6 shadow-2xl border border-white/10 [html.light_&]:border-slate-200 rounded-3xl sm:px-10">
-          {error && (
-            <div className="mb-5 p-3.5 rounded-2xl bg-red-500/10 border border-red-500/30 flex items-start gap-2.5 text-xs text-red-400">
-              <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
-              <span>{error}</span>
-            </div>
+        <AuthField label={t.login.emailLabel} htmlFor="login-email">
+          <input
+            id="login-email"
+            type="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            placeholder={t.login.emailPlaceholder}
+            className="pz-input"
+            autoComplete="email"
+            required
+          />
+        </AuthField>
+
+        <AuthField
+          label={t.login.passwordLabel}
+          htmlFor="login-password"
+          action={<Link href="/forgot-password">{t.login.forgotPassword}</Link>}
+        >
+          <input
+            id="login-password"
+            type="password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            placeholder="••••••••"
+            className="pz-input"
+            autoComplete="current-password"
+            required
+          />
+        </AuthField>
+
+        <button
+          type="submit"
+          disabled={loading}
+          className="pz-btn pz-btn--primary pz-btn--block"
+        >
+          {loading ? (
+            <>
+              <Loader2 className="animate-spin" size={16} />
+              <span>{t.login.submitting}</span>
+            </>
+          ) : (
+            <>
+              <span>{t.login.submit}</span>
+              <ArrowRight size={15} />
+            </>
           )}
+        </button>
 
-          <form className="space-y-5" onSubmit={handleSubmit}>
-            <div>
-              <label className="block text-xs font-semibold uppercase tracking-wider text-[#94A3B8] [html.light_&]:text-[#64748B] mb-1.5">
-                {t.login.emailLabel}
-              </label>
-              <input
-                type="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder={t.login.emailPlaceholder}
-                className="w-full px-4 py-3 rounded-2xl bg-[#030712] [html.light_&]:bg-slate-50 border border-white/10 [html.light_&]:border-slate-200 focus:outline-none focus:border-[#0066FF] text-sm text-white [html.light_&]:text-[#0F172A] placeholder-[#64748B] transition-colors"
-                required
-              />
-            </div>
-
-            <div>
-              <div className="flex items-center justify-between mb-1.5">
-                <label className="block text-xs font-semibold uppercase tracking-wider text-[#94A3B8] [html.light_&]:text-[#64748B]">
-                  {t.login.passwordLabel}
-                </label>
-                <Link href="/forgot-password" className="text-xs text-[#64748B] hover:text-[#94A3B8] [html.light_&:hover]:text-[#0F172A]">
-                  {t.login.forgotPassword}
-                </Link>
-              </div>
-              <input
-                type="password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="••••••••"
-                className="w-full px-4 py-3 rounded-2xl bg-[#030712] [html.light_&]:bg-slate-50 border border-white/10 [html.light_&]:border-slate-200 focus:outline-none focus:border-[#0066FF] text-sm text-white [html.light_&]:text-[#0F172A] placeholder-[#64748B] transition-colors"
-                required
-              />
-            </div>
-
-            <button
-              type="submit"
-              disabled={loading}
-              className="w-full py-3.5 px-4 rounded-full bg-gradient-to-r from-[#0066FF] to-[#00D2FF] hover:from-[#0052CC] hover:to-[#00B8E6] text-white text-sm font-semibold shadow-[0_0_20px_rgba(0,102,255,0.4)] transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
-            >
-              {loading ? (
-                <>
-                  <Loader2 className="w-4 h-4 animate-spin" />
-                  <span>{t.login.submitting}</span>
-                </>
-              ) : (
-                <span>{t.login.submit}</span>
-              )}
-            </button>
-          </form>
-        </div>
-      </div>
-    </div>
+        <span className="pz-field-hint">{t.login.legalNote}</span>
+      </form>
+    </AuthShell>
   );
 }
 
 export default function LoginPage() {
   return (
-    <Suspense fallback={<div className="min-h-screen bg-[#030712] flex items-center justify-center text-[#94A3B8]">Chargement...</div>}>
+    <Suspense
+      fallback={
+        <div className="pz" style={{ minHeight: "100vh", display: "grid", placeItems: "center" }}>
+          <Loader2 className="animate-spin" />
+        </div>
+      }
+    >
       <LoginForm />
     </Suspense>
   );
