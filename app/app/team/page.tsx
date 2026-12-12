@@ -334,7 +334,7 @@ export default function TeamPage() {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-left max-w-2xl mx-auto pt-2">
             <div className="p-4 rounded-2xl bg-[#111827] border border-[#263247] space-y-2">
               <span className="text-xs font-bold text-neon-lime flex items-center gap-1.5">
-                <Users className="w-4 h-4" /> {language === "fr" ? "Forfait Pro ($12/mois)" : "Pro Plan ($12/mo)"}
+                <Users className="w-4 h-4" /> {language === "fr" ? "Forfait Pro (7 500 F CFA / mois)" : "Pro Plan (7,500 F CFA / mo)"}
               </span>
               <p className="text-[11px] text-[#94A3B8] leading-relaxed">
                 {language === "fr"
@@ -345,7 +345,7 @@ export default function TeamPage() {
 
             <div className="p-4 rounded-2xl bg-[#111827] border border-[#263247] space-y-2">
               <span className="text-xs font-bold text-purple-400 flex items-center gap-1.5">
-                <Crown className="w-4 h-4" /> {language === "fr" ? "Forfait Business ($35/mois)" : "Business Plan ($35/mo)"}
+                <Crown className="w-4 h-4" /> {language === "fr" ? "Forfait Business (22 000 F CFA / mois)" : "Business Plan (22,000 F CFA / mo)"}
               </span>
               <p className="text-[11px] text-[#94A3B8] leading-relaxed">
                 {language === "fr"
@@ -879,11 +879,11 @@ export default function TeamPage() {
             <div className="p-4 rounded-2xl bg-[#111827] border border-[#263247] space-y-2.5 text-xs text-[#94A3B8]">
               <div className="flex items-center gap-2 text-[#F5F7FA]">
                 <CheckCircle2 className="w-4 h-4 text-neon-lime shrink-0" />
-                <span>{language === "fr" ? "2 sièges inclus sur le plan Pro ($12 / mois)" : "2 seats included on Pro ($12 / mo)"}</span>
+                <span>{language === "fr" ? "2 sièges inclus sur le plan Pro (7 500 F CFA / mois)" : "2 seats included on Pro (7,500 F CFA / mo)"}</span>
               </div>
               <div className="flex items-center gap-2 text-[#F5F7FA]">
                 <CheckCircle2 className="w-4 h-4 text-neon-lime shrink-0" />
-                <span>{language === "fr" ? "3 sièges inclus sur le plan Business ($35 / mois)" : "3 seats included on Business ($35 / mo)"}</span>
+                <span>{language === "fr" ? "3 sièges inclus sur le plan Business (22 000 F CFA / mois)" : "3 seats included on Business (22,000 F CFA / mo)"}</span>
               </div>
               <div className="flex items-center gap-2 text-[#F5F7FA]">
                 <CheckCircle2 className="w-4 h-4 text-neon-lime shrink-0" />

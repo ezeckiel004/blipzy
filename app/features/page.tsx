@@ -42,14 +42,14 @@ export default function FeaturesPage() {
       icon: FileText,
       tag: isFr ? "03 · PIN + EXPIRATION" : "03 · PIN + EXPIRY",
       title: isFr ? "Partage de fichiers sécurisé" : "Secure file sharing",
-      text: isFr ? "Jusqu'à 2 Go par fichier, code PIN, auto-destruction et page de téléchargement sans publicité." : "Up to 2 GB per file, PIN codes, self-destruction and an ad-free download page.",
+      text: isFr ? "Jusqu'à 1 Go par fichier, code PIN, auto-destruction et page de téléchargement sans publicité." : "Up to 1 GB per file, PIN codes, self-destruction and an ad-free download page.",
       href: "/products/file-sharing",
     },
     {
       icon: Layers,
       tag: isFr ? "04 · ANTI-TRICHE" : "04 · ANTI-CHEAT",
       title: isFr ? "Formulaires & Mode Examen" : "Forms & Exam Mode",
-      text: isFr ? "Formulaires mobile-first, export Excel/CSV et surveillance plein écran certifiée." : "Mobile-first forms, Excel/CSV export and certified full-screen proctoring.",
+      text: isFr ? "Formulaires mobile-first, export CSV (compatible Excel) et surveillance plein écran (dès Pro)." : "Mobile-first forms, CSV export (Excel-ready) and full-screen proctoring (Pro+).",
       href: "/products/forms",
     },
   ];
@@ -67,12 +67,12 @@ export default function FeaturesPage() {
     },
     {
       feature: isFr ? "Partage de fichiers volumineux sécurisé" : "Large secure file delivery",
-      blipzy: isFr ? "Jusqu'à 2 Go sans compression" : "Up to 2 GB lossless",
+      blipzy: isFr ? "Jusqu'à 1 Go sans compression" : "Up to 1 GB lossless",
       others: isFr ? "12 $/mois chez WeTransfer" : "$12/mo on WeTransfer",
     },
     {
       feature: isFr ? "Formulaires en ligne & Mode Examen" : "Online forms & exam proctoring",
-      blipzy: isFr ? "Inclus avec export Excel direct" : "Included with direct Excel export",
+      blipzy: isFr ? "Inclus avec export CSV compatible Excel" : "Included with Excel-ready CSV export",
       others: isFr ? "29 $/mois chez Typeform" : "$29/mo on Typeform",
     },
     {
@@ -86,7 +86,7 @@ export default function FeaturesPage() {
     { icon: Zap, value: "< 200 ms", tag: isFr ? "RÉSEAU EDGE GLOBAL" : "GLOBAL EDGE NETWORK" },
     { icon: Server, value: "99,98 %", tag: isFr ? "DISPONIBILITÉ MENSUELLE" : "MONTHLY UPTIME" },
     { icon: Lock, value: "AES-256", tag: isFr ? "CHIFFREMENT BANCAIRE" : "BANK-GRADE ENCRYPTION" },
-    { icon: Smartphone, value: isFr ? "100 % natif" : "100 % native", tag: isFr ? "MOBILE MONEY & CARTES" : "MOBILE MONEY & CARDS" },
+    { icon: Smartphone, value: isFr ? "100 % natif" : "100 % native", tag: isFr ? "MOBILE MONEY (XOF)" : "MOBILE MONEY (XOF)" },
   ];
 
   return (
@@ -195,7 +195,7 @@ export default function FeaturesPage() {
             primaryHref="/register"
             secondaryLabel={isFr ? "Voir les tarifs" : "See pricing"}
             secondaryHref="/pricing"
-            note={isFr ? "30 jours d'essai · Mobile Money & carte bancaire · Sans engagement" : "30-day trial · Mobile Money & credit card · No commitment"}
+            note={isFr ? "30 jours d'essai · Mobile Money (XOF) & virement · Sans engagement" : "30-day trial · Mobile Money (XOF) & transfer · No commitment"}
             proof={{ value: 99.98, suffix: " %", decimals: 2, label: isFr ? "disponibilité mensuelle" : "monthly uptime" }}
             locale={isFr ? "fr-FR" : "en-US"}
           />

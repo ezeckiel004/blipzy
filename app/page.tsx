@@ -161,7 +161,7 @@ export default function Home() {
       accent: "var(--pz-amber)",
       tag: isFr ? "04 · ANTI-TRICHE" : "04 · ANTI-CHEAT",
       title: isFr ? "Formulaires & examens" : "Forms & exams",
-      text: isFr ? "Mobile-first, export Excel, mode plein écran surveillé." : "Mobile-first, Excel export, proctored full-screen mode.",
+      text: isFr ? "Mobile-first, export CSV (compatible Excel), mode plein écran surveillé." : "Mobile-first, Excel-ready CSV export, proctored full-screen mode.",
       href: "/products/forms",
       cta: isFr ? "Explorer les formulaires" : "Explore forms",
     },
@@ -171,7 +171,7 @@ export default function Home() {
     { icon: Zap, value: "< 200 ms", tag: isFr ? "RÉSEAU EDGE GLOBAL" : "GLOBAL EDGE NETWORK", desc: isFr ? "Redirections ultra-rapides via 300+ datacenters." : "Ultra-fast redirections across 300+ edge datacenters." },
     { icon: Server, value: "99,98 %", tag: isFr ? "DISPONIBILITÉ MENSUELLE" : "MONTHLY UPTIME", desc: isFr ? "SLA garanti pour vos QR physiques et liens critiques." : "Guaranteed SLA for physical QR codes and critical links." },
     { icon: Lock, value: "AES-256", tag: isFr ? "CHIFFREMENT BANCAIRE" : "BANK-GRADE ENCRYPTION", desc: isFr ? "Chiffrement de bout en bout pour fichiers et formulaires." : "End-to-end encryption for files and form answers." },
-    { icon: Smartphone, value: isFr ? "100 % natif" : "100 % native", tag: isFr ? "MOBILE MONEY & CARTES" : "MOBILE MONEY & CARDS", desc: isFr ? "Paiements en F CFA (MTN, Moov, Orange, Wave) et cartes." : "Payments in CFA Francs (MTN, Moov, Orange, Wave) and cards." },
+    { icon: Smartphone, value: isFr ? "100 % natif" : "100 % native", tag: isFr ? "MOBILE MONEY (XOF)" : "MOBILE MONEY (XOF)", desc: isFr ? "Paiements en F CFA (MTN, Moov, Orange, Wave, Celtiis) et virement." : "Payments in CFA Francs (MTN, Moov, Orange, Wave, Celtiis) and transfer." },
   ];
 
   const steps = [
@@ -198,10 +198,10 @@ export default function Home() {
   ];
 
   const plans = [
-    { name: isFr ? "Gratuit" : "Free", price: "0 F CFA", period: isFr ? "pour toujours" : "forever", features: isFr ? ["10 liens courts", "10 QR dynamiques", "5 fichiers (10 Mo)", "1 formulaire actif"] : ["10 short links", "10 dynamic QR", "5 files (10 MB)", "1 active form"], href: "/register?plan=free", featured: false },
-    { name: "Starter", price: "2 500 F CFA", period: isFr ? "/ mois" : "/ month", features: isFr ? ["100 liens courts", "100 QR dynamiques", "30 fichiers (50 Mo)", "5 formulaires + CSV"] : ["100 short links", "100 dynamic QR", "30 files (50 MB)", "5 forms + CSV"], href: "/register?plan=starter", featured: true, badge: isFr ? "Le plus populaire" : "Most popular" },
-    { name: "Pro", price: "7 500 F CFA", period: isFr ? "/ mois" : "/ month", features: isFr ? ["Liens illimités", "QR illimités", "100 fichiers (500 Mo)", "Mode Examen"] : ["Unlimited links", "Unlimited QR", "100 files (500 MB)", "Exam Mode"], href: "/register?plan=pro", featured: false },
-    { name: "Business", price: "22 000 F CFA", period: isFr ? "/ mois" : "/ month", features: isFr ? ["Tout illimité", "Fichiers jusqu'à 2 Go", "Domaine personnalisé", "Support VIP 24/7"] : ["Everything unlimited", "Files up to 2 GB", "Custom domain", "24/7 VIP support"], href: "/register?plan=business", featured: false },
+    { name: isFr ? "Gratuit" : "Free", price: "0 F CFA", period: isFr ? "pour toujours" : "forever", features: isFr ? ["10 liens courts", "10 QR dynamiques", "5 fichiers (25 Mo)", "1 formulaire actif"] : ["10 short links", "10 dynamic QR", "5 files (25 MB)", "1 active form"], href: "/register?plan=free", featured: false },
+    { name: "Starter", price: "2 500 F CFA", period: isFr ? "/ mois" : "/ month", features: isFr ? ["100 liens courts", "100 QR dynamiques", "50 fichiers (100 Mo)", "5 formulaires + branding"] : ["100 short links", "100 dynamic QR", "50 files (100 MB)", "5 forms + branding"], href: "/register?plan=starter", featured: true, badge: isFr ? "Le plus populaire" : "Most popular" },
+    { name: "Pro", price: "7 500 F CFA", period: isFr ? "/ mois" : "/ month", features: isFr ? ["Liens & QR illimités", "200 fichiers (500 Mo)", "Mode Examen anti-triche", "Assistant Blipzy AI"] : ["Unlimited links & QR", "200 files (500 MB)", "Anti-cheat Exam Mode", "Blipzy AI Assistant"], href: "/register?plan=pro", featured: false },
+    { name: "Business", price: "22 000 F CFA", period: isFr ? "/ mois" : "/ month", features: isFr ? ["Tout illimité (1 Go / fichier)", "3 membres d'équipe", "Historique illimité", "Domaine personnalisé + VIP"] : ["Everything unlimited (1 GB/file)", "3 team seats", "Unlimited history", "Custom domain + VIP"], href: "/register?plan=business", featured: false },
   ];
 
   return (
@@ -276,7 +276,7 @@ export default function Home() {
                 animate={{ opacity: 1 }}
                 transition={{ duration: 0.5, delay: 0.46 }}
               >
-                {isFr ? "30 jours d'essai · Mobile Money & carte bancaire · Sans engagement" : "30-day trial · Mobile Money & credit card · No commitment"}
+                {isFr ? "30 jours d'essai · Mobile Money (XOF) & virement · Sans engagement" : "30-day trial · Mobile Money (XOF) & transfer · No commitment"}
               </motion.p>
 
               <motion.div
@@ -477,7 +477,7 @@ export default function Home() {
               <ul className="pz-list">
                 <li><CHECK />{isFr ? "Liens courts illimités" : "Unlimited short links"}</li>
                 <li><CHECK />{isFr ? "QR codes dynamiques illimités" : "Unlimited dynamic QR codes"}</li>
-                <li><CHECK />{isFr ? "Fichiers jusqu'à 2 Go" : "Files up to 2 GB"}</li>
+                <li><CHECK />{isFr ? "Fichiers jusqu'à 1 Go" : "Files up to 1 GB"}</li>
                 <li><CHECK />{isFr ? "Formulaires + Mode Examen" : "Forms + Exam Mode"}</li>
               </ul>
               <div className="pz-card-foot">
@@ -522,7 +522,7 @@ export default function Home() {
             <span className="pz-kicker">{isFr ? "TARIFS CLAIRS & PRÉVISIBLES" : "TRANSPARENT & PREDICTABLE PRICING"}</span>
             <h2 className="pz-h2">{isFr ? "Choisissez votre rythme." : "Choose your pace."}</h2>
             <p className="pz-lead">
-              {isFr ? "30 jours d'essai gratuit sur tous les plans payants. Mobile Money ou carte bancaire, sans engagement." : "30-day free trial on all paid plans. Mobile Money or card, no commitment."}
+              {isFr ? "30 jours d'essai gratuit sur tous les plans payants. Mobile Money (MTN, Moov, Orange, Wave, Celtiis) ou virement, sans engagement." : "30-day free trial on all paid plans. Mobile Money (MTN, Moov, Orange, Wave, Celtiis) or bank transfer, no commitment."}
             </p>
           </div>
 

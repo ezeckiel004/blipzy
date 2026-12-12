@@ -99,7 +99,7 @@ export function Navbar() {
     },
     {
       label: isFr ? "Partage de fichiers" : "File Sharing",
-      desc: isFr ? "Transfert sans compression jusqu'à 2 Go" : "Fast lossless file delivery",
+      desc: isFr ? "Transfert sans compression jusqu'à 1 Go" : "Fast lossless file delivery",
       href: "/products/file-sharing",
       icon: FileText,
     },

@@ -166,8 +166,8 @@ export function DetailPage({
             secondaryHref="/pricing"
             note={
               isFr
-                ? "30 jours d'essai · Mobile Money & carte bancaire · Sans engagement"
-                : "30-day trial · Mobile Money & credit card · No commitment"
+                ? "30 jours d'essai · Mobile Money (XOF) & virement · Sans engagement"
+                : "30-day trial · Mobile Money (XOF) & transfer · No commitment"
             }
             proof={{
               value: 99.98,

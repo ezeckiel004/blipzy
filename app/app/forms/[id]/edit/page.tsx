@@ -42,10 +42,13 @@ import {
   ShieldAlert,
   Mic,
   Volume2,
+  Lock,
 } from "lucide-react";
 import { formsApi, FormFieldDefinition, FormItem, getBaseUrl, normalizeFieldType } from "@/lib/formsApi";
 import { downloadStyledQr } from "@/lib/styledQrDownload";
 import { useLanguage } from "@/lib/LanguageContext";
+import { useAuth } from "@/lib/AuthContext";
+import { useDashboard } from "@/lib/DashboardContext";
 
 export default function EditFormPage() {
   const params = useParams();
@@ -53,6 +56,13 @@ export default function EditFormPage() {
   const formId = (Array.isArray(rawId) ? rawId[0] : (rawId as string) || "").trim();
   const router = useRouter();
   const { language } = useLanguage();
+  const { user } = useAuth();
+  const { activeWorkspacePlan } = useDashboard();
+  const effectivePlan = (activeWorkspacePlan || user?.plan || "FREE").toUpperCase();
+  const canUseExamMode =
+    effectivePlan === "PRO" ||
+    effectivePlan === "BUSINESS" ||
+    (user?.role || "").toUpperCase() === "ADMIN";
 
   const [form, setForm] = useState<FormItem | null>(null);
   const [loading, setLoading] = useState(true);
@@ -290,10 +300,10 @@ export default function EditFormPage() {
           (language === "fr" ? "Merci pour votre réponse !" : "Thank you for your response!"),
         redirectUrl: redirectUrl.trim() || undefined,
         isPublished,
-        isExamMode,
-        timeLimitMinutes: isExamMode && timeLimitMinutes ? Number(timeLimitMinutes) : null,
-        maxViolations: isExamMode ? Number(maxViolations) : 3,
-        blockCopyPaste: isExamMode ? blockCopyPaste : false,
+        isExamMode: canUseExamMode ? isExamMode : false,
+        timeLimitMinutes: canUseExamMode && isExamMode && timeLimitMinutes ? Number(timeLimitMinutes) : null,
+        maxViolations: canUseExamMode && isExamMode ? Number(maxViolations) : 3,
+        blockCopyPaste: canUseExamMode && isExamMode ? blockCopyPaste : false,
       });
 
       setForm(updated);
@@ -1002,12 +1012,12 @@ export default function EditFormPage() {
                 <GraduationCap className="w-5 h-5" />
               </div>
               <div>
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-2 flex-wrap">
                   <h2 className="font-heading font-bold text-sm text-[#F5F7FA]">
                     {language === "fr" ? "Mode Examen & Composition (Anti-Triche)" : "Exam & Lockdown Mode (Anti-Cheat)"}
                   </h2>
                   <span className="text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded-full bg-signal-cyan/15 text-signal-cyan border border-signal-cyan/30">
-                    Profs & Écoles
+                    Pro & Business
                   </span>
                 </div>
                 <p className="text-xs text-[#94A3B8] mt-1 max-w-xl">
@@ -1015,14 +1025,34 @@ export default function EditFormPage() {
                     ? "Force le plein écran, surveille les changements d'onglets (ChatGPT, Google), bloque le copier-coller et chronomètre l'épreuve avec soumission automatique."
                     : "Enforce fullscreen, monitor tab switching (ChatGPT, Google), block copy-paste, and timer with auto-submit."}
                 </p>
+                {!canUseExamMode && (
+                  <div className="mt-2.5 flex items-center gap-2 text-xs text-amber-300">
+                    <Lock className="w-3.5 h-3.5 shrink-0" />
+                    <span>
+                      {language === "fr"
+                        ? "Réservé aux forfaits Pro et Business."
+                        : "Reserved for Pro and Business plans."}
+                    </span>
+                    <Link
+                      href="/app/billing?plan=pro"
+                      className="text-neon-lime font-semibold underline hover:opacity-80"
+                    >
+                      {language === "fr" ? "Débloquer avec Pro →" : "Unlock with Pro →"}
+                    </Link>
+                  </div>
+                )}
               </div>
             </div>
 
-            <label className="relative inline-flex items-center cursor-pointer shrink-0">
+            <label className={`relative inline-flex items-center shrink-0 ${canUseExamMode ? "cursor-pointer" : "cursor-not-allowed opacity-50"}`}>
               <input
                 type="checkbox"
-                checked={isExamMode}
-                onChange={(e) => setIsExamMode(e.target.checked)}
+                disabled={!canUseExamMode}
+                checked={canUseExamMode && isExamMode}
+                onChange={(e) => {
+                  if (!canUseExamMode) return;
+                  setIsExamMode(e.target.checked);
+                }}
                 className="sr-only peer"
               />
               <div className="w-11 h-6 bg-[#1B2535] peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-signal-cyan"></div>
@@ -1030,7 +1060,7 @@ export default function EditFormPage() {
           </div>
 
           {/* Exam Options (revealed when enabled) */}
-          {isExamMode && (
+          {canUseExamMode && isExamMode && (
             <div className="pt-4 border-t border-[#1B2535] space-y-4 animate-in fade-in slide-in-from-top-2 duration-300">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 {/* Durée de l'épreuve */}

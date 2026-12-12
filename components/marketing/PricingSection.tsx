@@ -23,17 +23,17 @@ export function PricingSection() {
       features: isFr
         ? [
             "10 Liens courts personnalisés",
-            "10 QR Codes dynamiques modifiables",
-            "5 Fichiers (10 Mo max par fichier)",
-            "1 Formulaire en ligne actif",
+            "10 QR Codes dynamiques (PNG & SVG)",
+            "5 Fichiers (25 Mo max, rétention 7 j)",
+            "1 Formulaire actif + export CSV",
             "Statistiques basiques sur 7 jours",
             "1 Espace de travail personnel",
           ]
         : [
             "10 Custom short links",
-            "10 Dynamic editable QR codes",
-            "5 Shared files (10 MB max each)",
-            "1 Active online form",
+            "10 Dynamic QR codes (PNG & SVG)",
+            "5 Shared files (25 MB max, 7d)",
+            "1 Active form + CSV export",
             "Basic 7-day analytics",
             "1 Personal workspace",
           ],
@@ -49,27 +49,25 @@ export function PricingSection() {
       popular: true,
       badge: isFr ? "Le plus populaire" : "Most Popular",
       cta: isFr ? "Tester 30 jours gratuit" : "Start 30-day trial",
-      href: "/register",
+      href: "/register?plan=starter",
       features: isFr
         ? [
             "100 Liens courts personnalisés",
             "100 QR Codes dynamiques modifiables",
-            "30 Fichiers (50 Mo max par fichier)",
-            "5 Formulaires de commande & contact",
+            "50 Fichiers (100 Mo max, rétention 30 j)",
+            "5 Formulaires actifs + export CSV",
             "Branding personnalisé (sans marque Blipzy)",
             "Statistiques détaillées sur 30 jours",
-            "Export des réponses formulaires en Excel",
-            "Support client réactif par email",
+            "Support email & WhatsApp",
           ]
         : [
             "100 Custom short links",
             "100 Dynamic editable QR codes",
-            "30 Shared files (50 MB max each)",
-            "5 Online forms with CSV export",
+            "50 Shared files (100 MB max, 30d)",
+            "5 Active forms + CSV export",
             "Custom branding (remove Blipzy logo)",
             "30-day detailed analytics",
-            "Excel & CSV data download",
-            "Standard email support",
+            "Email & WhatsApp support",
           ],
     },
     {
@@ -83,23 +81,23 @@ export function PricingSection() {
       popular: false,
       badge: isFr ? "Recommandé" : "Recommended",
       cta: isFr ? "Tester 30 jours gratuit" : "Start 30-day trial",
-      href: "/register",
+      href: "/register?plan=pro",
       features: isFr
         ? [
-            "Liens courts illimités",
-            "QR Codes dynamiques illimités",
-            "100 Fichiers (500 Mo max par fichier)",
-            "Formulaires illimités",
+            "Liens courts & QR dynamiques illimités",
+            "200 Fichiers (500 Mo max, rétention 90 j)",
+            "Formulaires illimités + export CSV",
+            "Assistant Blipzy AI inclus",
             "Mode Examen Anti-Triche certifié",
             "2 Membres d'équipe inclus",
             "Statistiques avancées sur 90 jours",
             "Support prioritaire WhatsApp direct",
           ]
         : [
-            "Unlimited short links",
-            "Unlimited dynamic QR codes",
-            "100 Shared files (500 MB max each)",
-            "Unlimited online forms",
+            "Unlimited short links & dynamic QR",
+            "200 Shared files (500 MB max, 90d)",
+            "Unlimited online forms + CSV export",
+            "Blipzy AI Assistant included",
             "Anti-Cheat Certified Exam Mode",
             "2 Team workspace seats included",
             "90-day advanced analytics",
@@ -116,27 +114,27 @@ export function PricingSection() {
         : "Custom domain, large storage and dedicated SLA.",
       popular: false,
       cta: isFr ? "Tester 30 jours gratuit" : "Start 30-day trial",
-      href: "/register",
+      href: "/register?plan=business",
       features: isFr
         ? [
-            "Tout en illimité (Liens, QR, Formulaires)",
-            "Fichiers volumineux jusqu'à 2 Go",
-            "Domaine personnalisé (links.votre-boite.com)",
+            "Tout en illimité (Liens, QR, Fichiers, Formulaires)",
+            "Fichiers jusqu'à 1 Go (rétention 365 j)",
+            "Assistant Blipzy AI inclus",
+            "Domaine personnalisé (accompagnement DNS)",
             "3 Membres d'équipe inclus",
-            "Mode Examen + protection renforcée",
-            "Statistiques complètes illimitées",
-            "Gestionnaire de compte dédié",
-            "Assistance WhatsApp VIP 24/7",
+            "Mode Examen + journal des infractions",
+            "Historique analytique illimité",
+            "Gestionnaire dédié & Assistance VIP 24/7",
           ]
         : [
-            "Everything unlimited (Links, QR, Forms)",
-            "Heavy file sharing up to 2 GB",
-            "Custom custom domain (links.yourbrand.com)",
+            "Everything unlimited (Links, QR, Files, Forms)",
+            "Files up to 1 GB (365-day retention)",
+            "Blipzy AI Assistant included",
+            "Custom domain (DNS onboarding)",
             "3 Team workspace seats included",
             "Exam Mode with violation logs",
             "Full unlimited history analytics",
-            "Dedicated account manager",
-            "24/7 VIP WhatsApp support",
+            "Dedicated manager & 24/7 VIP support",
           ],
     },
   ];
@@ -160,8 +158,8 @@ export function PricingSection() {
           </h2>
           <p className="mt-4 text-base sm:text-lg text-[#94A3B8] [html.light_&]:text-[#475569]">
             {isFr
-              ? "Testez librement sans risque pendant 30 jours. Payez par Mobile Money (MTN, Moov, Wave, Orange) ou Carte Bancaire."
-              : "Try any paid plan for 30 days without risk. Pay seamlessly via Mobile Money or Bank Card."}
+              ? "Testez librement sans risque pendant 30 jours. Payez par Mobile Money (MTN, Moov, Wave, Orange, Celtiis) ou virement."
+              : "Try any paid plan for 30 days without risk. Pay seamlessly via Mobile Money or bank transfer."}
           </p>
         </div>
 

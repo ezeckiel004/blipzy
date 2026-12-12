@@ -23,9 +23,9 @@ export const BLIPZY_PLANS: Record<'FREE' | 'STARTER' | 'PRO' | 'BUSINESS', PlanD
   FREE: {
     name: 'FREE',
     label: 'Gratuit',
-    price: '$0',
+    price: '0 F CFA',
     period: 'Gratuit à vie',
-    description: 'Idéal pour tester la plateforme sans aucun engagement ni carte bancaire.',
+    description: 'Idéal pour tester la plateforme sans aucun engagement.',
     limits: {
       links: 10,
       qrCodes: 10,
@@ -36,8 +36,8 @@ export const BLIPZY_PLANS: Record<'FREE' | 'STARTER' | 'PRO' | 'BUSINESS', PlanD
     },
     features: [
       '10 liens courts sécurisés',
-      '10 QR codes dynamiques',
-      '1 formulaire en ligne actif',
+      '10 QR codes dynamiques (PNG & SVG)',
+      '1 formulaire actif + export CSV',
       '5 fichiers partagés (max 25 Mo / fichier)',
       'Rétention des fichiers 7 jours',
       'Statistiques de base (7 jours)',
@@ -47,9 +47,9 @@ export const BLIPZY_PLANS: Record<'FREE' | 'STARTER' | 'PRO' | 'BUSINESS', PlanD
   STARTER: {
     name: 'STARTER',
     label: 'Starter',
-    price: '$4',
-    period: 'par mois',
-    description: 'Pour les indépendants, commerçants locaux et professionnels actifs.',
+    price: '2 500 F CFA',
+    period: '/ mois',
+    description: 'Idéal pour les commerçants, boutiques WhatsApp et indépendants.',
     badge: 'Populaire',
     popular: true,
     limits: {
@@ -61,22 +61,22 @@ export const BLIPZY_PLANS: Record<'FREE' | 'STARTER' | 'PRO' | 'BUSINESS', PlanD
       retentionDays: 30,
     },
     features: [
-      '100 liens courts par mois',
+      '100 liens courts actifs',
       '100 QR codes dynamiques modifiables',
-      '5 formulaires en ligne actifs',
+      '5 formulaires actifs + export CSV',
       '50 fichiers (max 100 Mo / fichier)',
       'Rétention des fichiers 30 jours',
-      'Historique statistique 30 jours',
-      'Suppression de la marque Blipzy',
-      'Support prioritaire WhatsApp',
+      'Statistiques détaillées (30 jours)',
+      'Branding personnalisé (sans marque Blipzy)',
+      'Support email & WhatsApp',
     ],
   },
   PRO: {
     name: 'PRO',
     label: 'Pro',
-    price: '$12',
-    period: 'par mois',
-    description: 'Pour les créateurs, organisateurs réguliers d’événements et PME.',
+    price: '7 500 F CFA',
+    period: '/ mois',
+    description: 'Pour les agences digitales, créateurs, PME et formateurs.',
     badge: 'Recommandé',
     limits: {
       links: 'Illimité',
@@ -87,22 +87,22 @@ export const BLIPZY_PLANS: Record<'FREE' | 'STARTER' | 'PRO' | 'BUSINESS', PlanD
       retentionDays: 90,
     },
     features: [
-      'Liens courts ILLIMITÉS',
-      'QR codes dynamiques ILLIMITÉS',
+      'Liens courts & QR dynamiques ILLIMITÉS',
       'Formulaires ILLIMITÉS',
-      '200 fichiers (max 500 Mo / fichier)',
-      'Rétention des fichiers 90 jours',
-      'Historique complet + Export CSV',
-      'Personnalisation du logo sur QR code',
-      'Pages de téléchargement personnalisées',
+      '200 fichiers (max 500 Mo / fichier, 90 j)',
+      'Assistant Blipzy AI inclus',
+      'Mode Examen anti-triche certifié',
+      '2 membres d’équipe inclus',
+      'Statistiques avancées (90 jours)',
+      'Support prioritaire WhatsApp',
     ],
   },
   BUSINESS: {
     name: 'BUSINESS',
-    label: 'Business / Agence',
-    price: '$35',
-    period: 'par mois',
-    description: 'Pour les agences, associations d’envergure, écoles et structures exigeantes.',
+    label: 'Business',
+    price: '22 000 F CFA',
+    period: '/ mois',
+    description: 'Pour les agences, écoles, marques et structures à fort volume.',
     limits: {
       links: 'Illimité',
       qrCodes: 'Illimité',
@@ -113,12 +113,12 @@ export const BLIPZY_PLANS: Record<'FREE' | 'STARTER' | 'PRO' | 'BUSINESS', PlanD
     },
     features: [
       'Tout ce qui est dans le plan Pro',
-      'Jusqu’à 3 sièges utilisateurs inclus',
-      'Fichiers jusqu’à 1 Go par envoi',
-      'Rétention fichiers 1 an',
-      'Nom de domaine personnalisé inclus',
-      'Statistiques avancées & Export multi-comptes',
-      'Support dédié & Onboarding personnalisé',
+      'Fichiers illimités jusqu’à 1 Go / fichier',
+      'Rétention fichiers 365 jours (1 an)',
+      '3 membres d’équipe inclus',
+      'Historique analytique illimité',
+      'Domaine personnalisé (accompagnement DNS)',
+      'Gestionnaire dédié & Assistance VIP 24/7',
     ],
   },
 };
@@ -146,6 +146,26 @@ export const billingApi = {
     const body = await res.json();
     if (!res.ok) {
       throw new Error(body?.message || "Erreur lors de l'activation de l'essai gratuit.");
+    }
+    return body.data || body;
+  },
+
+  /**
+   * Rétrograder vers le forfait Gratuit en 1 clic
+   */
+  async downgradeToFree(): Promise<{ success: boolean; message: string; user?: Record<string, unknown> }> {
+    const res = await fetch(`${API_URL}/payments/downgrade-free`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        ...getAuthHeader(),
+      },
+      credentials: 'include',
+    });
+
+    const body = await res.json();
+    if (!res.ok) {
+      throw new Error(body?.message || 'Erreur lors du retour au forfait Gratuit.');
     }
     return body.data || body;
   },

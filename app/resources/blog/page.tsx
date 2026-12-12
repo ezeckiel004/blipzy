@@ -146,7 +146,7 @@ export default function BlogPage() {
             primaryHref="/register"
             secondaryLabel={isFr ? "Voir les tarifs" : "See pricing"}
             secondaryHref="/pricing"
-            note={isFr ? "Sans engagement · Mobile Money & carte bancaire" : "No commitment · Mobile Money & credit card"}
+            note={isFr ? "Sans engagement · Mobile Money (XOF) & virement" : "No commitment · Mobile Money (XOF) & transfer"}
             proof={{ value: 99.98, suffix: " %", decimals: 2, label: isFr ? "disponibilité mensuelle" : "monthly uptime" }}
             locale={isFr ? "fr-FR" : "en-US"}
           />

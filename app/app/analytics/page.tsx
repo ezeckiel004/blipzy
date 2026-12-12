@@ -20,13 +20,33 @@ import {
   Compass,
   Loader2,
   RefreshCw,
+  Lock,
 } from "lucide-react";
+import { useRouter } from "next/navigation";
 import { analyticsApi, OverviewAnalyticsData } from "@/lib/analyticsApi";
 import { useLanguage } from "@/lib/LanguageContext";
+import { useAuth } from "@/lib/AuthContext";
+import { useDashboard } from "@/lib/DashboardContext";
 
 export default function AnalyticsPage() {
+  const router = useRouter();
   const { language } = useLanguage();
-  const [period, setPeriod] = useState<"7d" | "30d" | "90d">("30d");
+  const { user } = useAuth();
+  const { activeWorkspacePlan } = useDashboard();
+  const effectivePlan = (activeWorkspacePlan || user?.plan || "FREE").toUpperCase();
+  const isAdmin = (user?.role || "").toUpperCase() === "ADMIN";
+  const maxAllowedRank =
+    isAdmin || effectivePlan === "BUSINESS"
+      ? 4
+      : effectivePlan === "PRO"
+      ? 3
+      : effectivePlan === "STARTER"
+      ? 2
+      : 1;
+
+  const [period, setPeriod] = useState<"7d" | "30d" | "90d" | "all">(
+    effectivePlan === "FREE" && !isAdmin ? "7d" : "30d"
+  );
   const [data, setData] = useState<OverviewAnalyticsData | null>(null);
   const [loading, setLoading] = useState(true);
 
@@ -98,26 +118,63 @@ export default function AnalyticsPage() {
 
         <div className="flex items-center gap-2">
           <div className="flex items-center gap-1.5 p-1 rounded-xl bg-[#0D1320] border border-[#263247]">
-            {(["7d", "30d", "90d"] as const).map((p) => (
-              <button
-                key={p}
-                onClick={() => {
-                  setLoading(true);
-                  setPeriod(p);
-                }}
-                className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${
-                  period === p
-                    ? "bg-[#111827] text-[#F5F7FA] shadow-sm border border-[#263247]"
-                    : "text-[#64748B] hover:text-[#94A3B8]"
-                }`}
-              >
-                {p === "7d"
-                  ? (language === "fr" ? "7 jours" : "7 days")
-                  : p === "30d"
-                  ? (language === "fr" ? "30 jours" : "30 days")
-                  : (language === "fr" ? "90 jours" : "90 days")}
-              </button>
-            ))}
+            {(
+              [
+                { id: "7d", rank: 1, reqPlan: "FREE" },
+                { id: "30d", rank: 2, reqPlan: "STARTER" },
+                { id: "90d", rank: 3, reqPlan: "PRO" },
+                { id: "all", rank: 4, reqPlan: "BUSINESS" },
+              ] as const
+            ).map((opt) => {
+              const p = opt.id;
+              const isUnlocked = opt.rank <= maxAllowedRank;
+              return (
+                <button
+                  key={p}
+                  onClick={() => {
+                    if (!isUnlocked) {
+                      router.push(`/app/billing?plan=${opt.reqPlan.toLowerCase()}`);
+                      return;
+                    }
+                    setLoading(true);
+                    setPeriod(p);
+                  }}
+                  title={
+                    isUnlocked
+                      ? undefined
+                      : language === "fr"
+                      ? `Réservé au forfait ${opt.reqPlan} ou supérieur`
+                      : `Requires ${opt.reqPlan} plan or higher`
+                  }
+                  className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all inline-flex items-center gap-1.5 cursor-pointer ${
+                    period === p
+                      ? "bg-[#111827] text-[#F5F7FA] shadow-sm border border-[#263247]"
+                      : isUnlocked
+                      ? "text-[#64748B] hover:text-[#94A3B8]"
+                      : "text-[#475569] hover:text-amber-400"
+                  }`}
+                >
+                  {!isUnlocked && <Lock className="w-3 h-3 text-amber-400" />}
+                  <span>
+                    {p === "7d"
+                      ? language === "fr"
+                        ? "7 jours"
+                        : "7 days"
+                      : p === "30d"
+                      ? language === "fr"
+                        ? "30 jours"
+                        : "30 days"
+                      : p === "90d"
+                      ? language === "fr"
+                        ? "90 jours"
+                        : "90 days"
+                      : language === "fr"
+                      ? "Tout"
+                      : "All time"}
+                  </span>
+                </button>
+              );
+            })}
           </div>
 
           <button

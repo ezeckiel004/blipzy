@@ -126,7 +126,7 @@ export default function SolutionsOverviewPage() {
             primaryHref="/register"
             secondaryLabel={isFr ? "Comparer les plans" : "Compare plans"}
             secondaryHref="/pricing"
-            note={isFr ? "Sans engagement · Mobile Money & carte bancaire" : "No commitment · Mobile Money & credit card"}
+            note={isFr ? "Sans engagement · Mobile Money (XOF) & virement" : "No commitment · Mobile Money (XOF) & transfer"}
             proof={{ value: 6, suffix: isFr ? " profils" : " profiles", label: isFr ? "métiers accompagnés" : "business profiles" }}
             locale={isFr ? "fr-FR" : "en-US"}
           />

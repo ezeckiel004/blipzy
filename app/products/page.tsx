@@ -65,8 +65,8 @@ export default function ProductsOverviewPage() {
       badge: isFr ? "Module #4" : "Feature #4",
       accent: "var(--pz-amber)",
       highlights: isFr
-        ? ["Formulaires fluides 100 % mobile", "Prise de commandes WhatsApp personnalisée", "Export instantané en Excel / CSV"]
-        : ["Mobile-first responsive submission", "WhatsApp order workflows with custom fields", "Instant Excel & CSV exports"],
+        ? ["Formulaires fluides 100 % mobile", "Prise de commandes WhatsApp personnalisée", "Export instantané en CSV (compatible Excel)"]
+        : ["Mobile-first responsive submission", "WhatsApp order workflows with custom fields", "Instant Excel-ready CSV exports"],
     },
     {
       id: "exam-mode",
@@ -135,7 +135,7 @@ export default function ProductsOverviewPage() {
             primaryHref="/register"
             secondaryLabel={isFr ? "Voir les tarifs" : "See pricing"}
             secondaryHref="/pricing"
-            note={isFr ? "Sans engagement · Mobile Money & carte bancaire" : "No commitment · Mobile Money & credit card"}
+            note={isFr ? "Sans engagement · Paiement Mobile Money (XOF)" : "No commitment · Mobile Money (XOF)"}
             proof={{ value: 99.98, suffix: " %", decimals: 2, label: isFr ? "disponibilité mensuelle" : "monthly uptime" }}
             locale={isFr ? "fr-FR" : "en-US"}
           />

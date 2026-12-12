@@ -15,6 +15,8 @@ function RegisterForm() {
   const initialEmail = searchParams.get("email") || "";
   const isInvited = searchParams.get("invited") === "true";
   const workspaceName = searchParams.get("workspace") || "";
+  const rawPlan = (searchParams.get("plan") || "").toLowerCase();
+  const selectedPlan = ["starter", "pro", "business"].includes(rawPlan) ? rawPlan : "";
 
   const { register } = useAuth();
   const { language, t } = useLanguage();
@@ -40,9 +42,11 @@ function RegisterForm() {
     try {
       const res = await register(email, password, name);
       if (res.isDirectLogin) {
-        router.push("/app/dashboard");
+        router.push(selectedPlan ? `/app/billing?plan=${selectedPlan}` : "/app/dashboard");
       } else {
-        router.push(`/verify-email?email=${encodeURIComponent(res.email)}`);
+        router.push(
+          `/verify-email?email=${encodeURIComponent(res.email)}${selectedPlan ? `&plan=${selectedPlan}` : ""}`
+        );
       }
     } catch (rawError) {
       const err = asCaughtError(rawError);
@@ -69,13 +73,13 @@ function RegisterForm() {
       asidePoints={
         isFr
           ? [
-              { title: "Sans carte", text: "Le forfait gratuit s'active sans moyen de paiement." },
-              { title: "Mobile Money", text: "Payez par MTN, Moov, Wave, Orange ou carte bancaire." },
+              { title: "Sans engagement", text: "Le forfait gratuit reste gratuit à vie." },
+              { title: "Mobile Money", text: "Payez par MTN, Moov, Wave, Orange ou Celtiis en F CFA." },
               { title: "Tout au même endroit", text: "Liens, QR dynamiques, fichiers et formulaires inclus." },
             ]
           : [
-              { title: "No card", text: "The free plan starts without a payment method." },
-              { title: "Mobile Money", text: "Pay with MTN, Moov, Wave, Orange or a bank card." },
+              { title: "No commitment", text: "The free plan stays free forever." },
+              { title: "Mobile Money", text: "Pay with MTN, Moov, Wave, Orange or Celtiis in XOF." },
               { title: "Everything together", text: "Short links, dynamic QR, files and forms included." },
             ]
       }
@@ -106,6 +110,17 @@ function RegisterForm() {
             <span>
               {isFr ? "Invitation à rejoindre" : "Invitation to join"}{" "}
               <strong>{workspaceName}</strong>
+            </span>
+          </div>
+        )}
+
+        {selectedPlan && (
+          <div className="pz-alert pz-alert--success" role="status">
+            <Sparkles size={16} aria-hidden="true" />
+            <span>
+              {isFr
+                ? `Plan sélectionné : ${selectedPlan.toUpperCase()} — 30 jours d'essai gratuit activables dès votre arrivée.`
+                : `Selected plan: ${selectedPlan.toUpperCase()} — 30-day free trial ready right after signup.`}
             </span>
           </div>
         )}

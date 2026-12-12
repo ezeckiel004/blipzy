@@ -30,8 +30,8 @@ export default function PricingPage() {
       period: isFr ? "pour toujours" : "forever",
       desc: isFr ? "Pour tester et découvrir Blipzy à votre rythme." : "To explore Blipzy with basic limits.",
       features: isFr
-        ? ["10 liens courts personnalisés", "10 QR codes dynamiques", "5 fichiers partagés (10 Mo)", "1 formulaire actif", "Statistiques basiques sur 7 jours", "1 espace de travail"]
-        : ["10 custom short links", "10 dynamic QR codes", "5 shared files (10 MB)", "1 active form", "Basic 7-day analytics", "1 personal workspace"],
+        ? ["10 liens courts personnalisés", "10 QR codes dynamiques (PNG & SVG)", "5 fichiers partagés (25 Mo max, 7 j)", "1 formulaire actif + export CSV", "Statistiques sur 7 jours", "1 espace personnel"]
+        : ["10 custom short links", "10 dynamic QR codes (PNG & SVG)", "5 shared files (25 MB max, 7d)", "1 active form + CSV export", "7-day analytics", "1 personal workspace"],
       href: "/register?plan=free",
       featured: false,
     },
@@ -43,8 +43,8 @@ export default function PricingPage() {
       period: isFr ? "/ mois" : "/ month",
       desc: isFr ? "Idéal pour les commerçants, boutiques WhatsApp et indépendants." : "Best for local businesses, WhatsApp merchants and freelancers.",
       features: isFr
-        ? ["100 liens courts", "100 QR codes dynamiques", "30 fichiers (50 Mo)", "5 formulaires avec export CSV", "Branding personnalisé", "Statistiques sur 30 jours", "Export Excel & CSV", "Support email standard"]
-        : ["100 custom short links", "100 dynamic QR codes", "30 shared files (50 MB)", "5 forms with CSV export", "Custom branding", "30-day analytics", "Excel & CSV export", "Standard email support"],
+        ? ["100 liens courts personnalisés", "100 QR codes dynamiques", "50 fichiers (100 Mo max, 30 j)", "5 formulaires actifs + export CSV", "Branding personnalisé (sans marque Blipzy)", "Statistiques sur 30 jours", "Support email & WhatsApp"]
+        : ["100 custom short links", "100 dynamic QR codes", "50 shared files (100 MB max, 30d)", "5 active forms + CSV export", "Custom branding (no Blipzy badge)", "30-day analytics", "Email & WhatsApp support"],
       href: "/register?plan=starter",
       featured: true,
     },
@@ -55,8 +55,8 @@ export default function PricingPage() {
       period: isFr ? "/ mois" : "/ month",
       desc: isFr ? "Pour les agences digitales, entreprises et formateurs." : "For digital agencies, growing companies and educators.",
       features: isFr
-        ? ["Liens courts illimités", "QR codes illimités", "100 fichiers (500 Mo)", "Formulaires illimités", "Mode Examen anti-triche", "2 membres d'équipe", "Statistiques sur 90 jours", "Support WhatsApp prioritaire"]
-        : ["Unlimited short links", "Unlimited QR codes", "100 files (500 MB)", "Unlimited forms", "Anti-cheat Exam Mode", "2 team seats", "90-day analytics", "Priority WhatsApp support"],
+        ? ["Liens courts & QR dynamiques illimités", "200 fichiers (500 Mo max, 90 j)", "Formulaires illimités + export CSV", "Assistant Blipzy AI inclus", "Mode Examen anti-triche", "2 membres d'équipe", "Statistiques sur 90 jours", "Support prioritaire WhatsApp"]
+        : ["Unlimited short links & dynamic QR", "200 files (500 MB max, 90d)", "Unlimited forms + CSV export", "Blipzy AI Assistant included", "Anti-cheat Exam Mode", "2 team seats", "90-day analytics", "Priority WhatsApp support"],
       href: "/register?plan=pro",
       featured: false,
     },
@@ -65,10 +65,10 @@ export default function PricingPage() {
       name: "Business",
       price: "22 000 F CFA",
       period: isFr ? "/ mois" : "/ month",
-      desc: isFr ? "Domaine personnalisé, stockage lourd et SLA dédié." : "Custom domain, large storage and dedicated SLA.",
+      desc: isFr ? "Domaine personnalisé, stockage 1 Go et SLA dédié." : "Custom domain, 1 GB file storage and dedicated SLA.",
       features: isFr
-        ? ["Tout en illimité", "Fichiers jusqu'à 2 Go", "Domaine personnalisé", "3 membres d'équipe", "Mode Examen avec journal", "Historique illimité", "Gestionnaire dédié", "Assistance VIP 24/7"]
-        : ["Everything unlimited", "Files up to 2 GB", "Custom domain", "3 team seats", "Exam Mode with logs", "Unlimited history", "Dedicated manager", "24/7 VIP support"],
+        ? ["Liens, QR, fichiers & formulaires illimités", "Fichiers jusqu'à 1 Go (rétention 1 an)", "Assistant Blipzy AI inclus", "Domaine personnalisé (accompagnement DNS)", "3 membres d'équipe", "Mode Examen + journal des infractions", "Historique analytique illimité", "Gestionnaire dédié & Assistance VIP 24/7"]
+        : ["Unlimited links, QR, files & forms", "Files up to 1 GB (1-year retention)", "Blipzy AI Assistant included", "Custom domain (DNS onboarding)", "3 team seats", "Exam Mode with violation logs", "Unlimited analytics history", "Dedicated manager & 24/7 VIP support"],
       href: "/register?plan=business",
       featured: false,
     },
@@ -77,13 +77,13 @@ export default function PricingPage() {
   const faqs = isFr
     ? [
         { q: "Comment fonctionne la période d'essai gratuit de 30 jours ?", a: "L'essai gratuit de 30 jours s'applique à tous les forfaits payants (Starter, Pro, Business). Vous bénéficiez immédiatement de l'ensemble des quotas et fonctionnalités pour tester en conditions réelles sans risque. Le forfait Gratuit est accessible à vie sans condition." },
-        { q: "Quels sont les moyens de paiement acceptés ?", a: "Nous acceptons les paiements locaux Mobile Money (MTN, Moov, Wave, Orange Money) ainsi que les cartes bancaires (Visa, Mastercard). Les règlements sont effectués en Francs CFA (XOF)." },
+        { q: "Quels sont les moyens de paiement acceptés ?", a: "Nous acceptons les paiements locaux Mobile Money via SebPay (MTN, Moov, Wave, Orange Money, Celtiis) ainsi que les demandes de virement ou devis via notre support. Les règlements sont effectués en Francs CFA (XOF)." },
         { q: "Que deviennent mes liens et QR codes si mon abonnement prend fin ?", a: "Tous les liens courts déjà partagés et tous les QR codes imprimés restent 100 % actifs et continuent de rediriger vos visiteurs. Seule la création de nouvelles ressources est ajustée selon les quotas du forfait Gratuit." },
         { q: "Puis-je changer de forfait ou annuler à tout moment ?", a: "Oui, sans aucun engagement. Vous pouvez passer à un forfait supérieur ou rétrograder vers le forfait Gratuit en 1 clic depuis votre espace de facturation." },
       ]
     : [
         { q: "How does the 30-day free trial work?", a: "The 30-day free trial applies to all paid plans (Starter, Pro, Business). You unlock full features and quotas immediately to test without risk. The Free plan is permanently free." },
-        { q: "Which payment methods are accepted?", a: "We accept local Mobile Money (MTN, Moov, Wave, Orange) as well as bank cards (Visa, Mastercard), processed in CFA Francs (XOF)." },
+        { q: "Which payment methods are accepted?", a: "We accept local Mobile Money via SebPay (MTN, Moov, Wave, Orange, Celtiis) as well as bank transfer quotes via support, processed in CFA Francs (XOF)." },
         { q: "What happens to my links and QR codes if my subscription ends?", a: "All existing short links and printed QR codes remain fully functional and continue to redirect visitors. Only the creation of new assets is capped by Free quotas." },
         { q: "Can I cancel or change plans anytime?", a: "Yes, there is no long-term commitment. You can upgrade, downgrade or revert to Free with one click in your billing dashboard." },
       ];
@@ -97,8 +97,8 @@ export default function PricingPage() {
             <h1 className="pz-h1">{isFr ? "Des tarifs clairs et prévisibles." : "Transparent, predictable pricing."}</h1>
             <p className="pz-lead">
               {isFr
-                ? "Testez n'importe quel plan payant pendant 30 jours sans risque. Payez facilement par Mobile Money ou carte bancaire."
-                : "Try any paid plan for 30 days without risk. Pay seamlessly via Mobile Money or bank card."}
+                ? "Testez n'importe quel plan payant pendant 30 jours sans risque. Payez facilement par Mobile Money en F CFA ou sur devis."
+                : "Try any paid plan for 30 days without risk. Pay seamlessly via Mobile Money in XOF or bank transfer quote."}
             </p>
           </div>
 
@@ -136,8 +136,8 @@ export default function PricingPage() {
                   : "Start any paid plan with 30 days free. If Blipzy is not the right fit, simply downgrade to Free with one click."}
               </p>
               <div style={{ display: "flex", flexWrap: "wrap", gap: "1rem", marginTop: "0.9rem", fontSize: "0.76rem", color: "var(--pz-ink-mute)" }}>
-                <span style={{ display: "flex", alignItems: "center", gap: "0.35rem" }}><Smartphone size={14} /> Mobile Money (MTN, Moov, Wave, Orange)</span>
-                <span style={{ display: "flex", alignItems: "center", gap: "0.35rem" }}><CreditCard size={14} /> {isFr ? "Carte bancaire (Visa, Mastercard)" : "Bank card (Visa, Mastercard)"}</span>
+                <span style={{ display: "flex", alignItems: "center", gap: "0.35rem" }}><Smartphone size={14} /> Mobile Money (MTN, Moov, Wave, Orange, Celtiis)</span>
+                <span style={{ display: "flex", alignItems: "center", gap: "0.35rem" }}><CreditCard size={14} /> {isFr ? "Devis / Virement sur demande" : "Bank transfer / Quote on request"}</span>
               </div>
             </div>
           </div>
@@ -179,7 +179,7 @@ export default function PricingPage() {
             primaryHref="/register"
             secondaryLabel={isFr ? "Explorer les fonctionnalités" : "Explore features"}
             secondaryHref="/features"
-            note={isFr ? "Sans engagement · Mobile Money & carte bancaire" : "No commitment · Mobile Money & credit card"}
+            note={isFr ? "Sans engagement · Mobile Money (XOF) & virement" : "No commitment · Mobile Money (XOF) & transfer"}
             proof={{ value: 30, suffix: isFr ? " jours" : " days", label: isFr ? "d'essai sans risque" : "risk-free trial" }}
             locale={isFr ? "fr-FR" : "en-US"}
           />

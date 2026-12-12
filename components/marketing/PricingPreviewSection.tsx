@@ -20,8 +20,8 @@ export function PricingPreviewSection() {
       tagline: isFr ? "Pour explorer et valider la plateforme." : "To explore and validate the platform.",
       highlight: false,
       summary: isFr
-        ? ["10 liens courts", "10 QR codes dynamiques", "5 fichiers (10 Mo)", "1 formulaire de base", "Analytique 7 jours"]
-        : ["10 short links", "10 dynamic QR codes", "5 files (10 MB)", "1 basic form", "7-day analytics"],
+        ? ["10 liens courts", "10 QR codes dynamiques", "5 fichiers (25 Mo)", "1 formulaire actif", "Analytique 7 jours"]
+        : ["10 short links", "10 dynamic QR codes", "5 files (25 MB)", "1 active form", "7-day analytics"],
       cta: isFr ? "Commencer gratuitement" : "Start free",
       href: "/register?plan=free",
     },
@@ -34,8 +34,8 @@ export function PricingPreviewSection() {
       tagline: isFr ? "Pour commerçants, boutiques WhatsApp et indépendants." : "Best for local businesses, WhatsApp merchants and freelancers.",
       highlight: true,
       summary: isFr
-        ? ["100 liens courts", "100 QR codes dynamiques", "30 fichiers (50 Mo)", "5 formulaires en ligne", "Branding personnalisé", "Analytique 30 jours"]
-        : ["100 short links", "100 dynamic QR codes", "30 files (50 MB)", "5 online forms", "Custom branding", "30-day analytics"],
+        ? ["100 liens courts", "100 QR codes dynamiques", "50 fichiers (100 Mo)", "5 formulaires en ligne", "Branding personnalisé", "Analytique 30 jours"]
+        : ["100 short links", "100 dynamic QR codes", "50 files (100 MB)", "5 online forms", "Custom branding", "30-day analytics"],
       cta: isFr ? "Essayer 30 jours gratuit" : "Start 30-day trial",
       href: "/register?plan=starter",
     },
@@ -47,8 +47,8 @@ export function PricingPreviewSection() {
       tagline: isFr ? "Pour agences, entreprises et formateurs." : "For digital agencies, growing companies and educators.",
       highlight: false,
       summary: isFr
-        ? ["Liens & QR illimités", "100 fichiers (500 Mo)", "Formulaires illimités", "Mode Examen anti-triche", "2 sièges d'équipe", "Analytique 90 jours"]
-        : ["Unlimited links & QR", "100 files (500 MB)", "Unlimited forms", "Anti-Cheat Exam Mode", "2 workspace seats", "90-day analytics"],
+        ? ["Liens & QR illimités", "200 fichiers (500 Mo)", "Assistant Blipzy AI", "Mode Examen anti-triche", "2 sièges d'équipe", "Analytique 90 jours"]
+        : ["Unlimited links & QR", "200 files (500 MB)", "Blipzy AI Assistant", "Anti-Cheat Exam Mode", "2 workspace seats", "90-day analytics"],
       cta: isFr ? "Essayer 30 jours gratuit" : "Start 30-day trial",
       href: "/register?plan=pro",
     },
@@ -60,8 +60,8 @@ export function PricingPreviewSection() {
       tagline: isFr ? "Pour les marques, écoles et structures à fort volume." : "For high-volume operations, institutions and universities.",
       highlight: false,
       summary: isFr
-        ? ["Tout en illimité", "Fichiers jusqu'à 2 Go", "Domaine personnalisé", "Mode Examen avancé", "Support VIP WhatsApp 24/7", "Analytique complète"]
-        : ["Everything unlimited", "Files up to 2 GB", "Custom domain", "Advanced Exam Mode", "24/7 VIP WhatsApp support", "Full history analytics"],
+        ? ["Tout en illimité", "Fichiers jusqu'à 1 Go", "Domaine personnalisé", "3 sièges d'équipe", "Support VIP WhatsApp 24/7", "Analytique illimitée"]
+        : ["Everything unlimited", "Files up to 1 GB", "Custom domain", "3 workspace seats", "24/7 VIP WhatsApp support", "Unlimited analytics"],
       cta: isFr ? "Essayer 30 jours gratuit" : "Start 30-day trial",
       href: "/register?plan=business",
     },
@@ -102,8 +102,8 @@ export function PricingPreviewSection() {
           </h2>
           <p className="mt-4 text-base sm:text-lg text-[#CBD3E1] [html.light_&]:text-[#2B3350] font-sans">
             {isFr
-              ? "Paiements instantanés en F CFA par Mobile Money (MTN, Moov, Orange, Wave, Celtiis) ou carte bancaire."
-              : "Instant payments in CFA Francs via Mobile Money (MTN, Moov, Orange, Wave, Celtiis) or bank cards."}
+              ? "Paiements instantanés en F CFA par Mobile Money (MTN, Moov, Orange, Wave, Celtiis) ou virement sur devis."
+              : "Instant payments in CFA Francs via Mobile Money (MTN, Moov, Orange, Wave, Celtiis) or bank transfer quote."}
           </p>
         </motion.div>
 
@@ -196,7 +196,7 @@ export function PricingPreviewSection() {
                 {isFr ? "Garantie 30 jours sans risque sur tous les forfaits payants" : "30-Day Risk-Free Guarantee on all paid plans"}
               </span>
               <span className="text-xs text-[#CBD3E1] [html.light_&]:text-[#5A6580] font-sans">
-                {isFr ? "Mobile Money (MTN, Moov, Orange, Wave, Celtiis) · Cartes Visa & Mastercard" : "Mobile Money (MTN, Moov, Orange, Wave, Celtiis) · Visa & Mastercard"}
+                {isFr ? "Mobile Money (MTN, Moov, Orange, Wave, Celtiis) · Devis / Virement" : "Mobile Money (MTN, Moov, Orange, Wave, Celtiis) · Bank Transfer Quote"}
               </span>
             </div>
           </div>

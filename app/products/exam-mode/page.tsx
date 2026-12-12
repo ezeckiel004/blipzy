@@ -11,16 +11,16 @@ export default function ExamModeProductPage() {
 
   const benefits = isFr
     ? [
-        { title: "Minuteur et verrouillage", desc: "Définissez une durée, bloquez la sortie d'onglet et empêchez les soumissions tardives automatiquement." },
-        { title: "Banque de questions", desc: "Réutilisez vos questions d'une session à l'autre et générez des variantes pour limiter la triche." },
-        { title: "Correction instantanée", desc: "Les QCM sont notés à la soumission ; les résultats sont disponibles immédiatement pour les étudiants." },
-        { title: "Analyse par question", desc: "Repérez les questions trop difficiles ou ambiguës grâce aux taux de réussite détaillés." },
+        { title: "Minuteur & soumission d'office", desc: "Définissez une durée limite en minutes : à la fin du compte à rebours, la copie est envoyée automatiquement." },
+        { title: "Verrouillage plein écran & onglets", desc: "Force le plein écran et détecte chaque sortie d'onglet ou perte de focus vers une autre fenêtre." },
+        { title: "Blocage copier-coller & clic droit", desc: "Empêche la copie des énoncés et le collage de réponses externes pendant toute la durée de l'épreuve." },
+        { title: "Journal d'infractions & export CSV", desc: "Consultez la durée réelle, le nombre de sorties d'onglet et les disqualifications automatiques pour chaque copie." },
       ]
     : [
-        { title: "Timer & tab lock", desc: "Set a duration, block tab switching and prevent late submissions automatically." },
-        { title: "Question bank", desc: "Reuse your questions across sessions and generate variants to reduce cheating." },
-        { title: "Instant grading", desc: "Multiple-choice questions are scored on submit, with results available immediately." },
-        { title: "Per-question analytics", desc: "Spot questions that are too hard or ambiguous through detailed success rates." },
+        { title: "Timer & auto-submit", desc: "Set a strict minute countdown: when time expires, the participant's responses are submitted automatically." },
+        { title: "Fullscreen & tab-switch detection", desc: "Enforces fullscreen mode and logs every tab switch or window blur event during the test." },
+        { title: "Copy-paste & right-click lock", desc: "Prevents copying questions or pasting external answers throughout the assessment." },
+        { title: "Violation logs & CSV export", desc: "Review exact completion duration, tab-switch counts and auto-disqualifications for every submission." },
       ];
 
   const useCases = isFr
@@ -42,30 +42,32 @@ export default function ExamModeProductPage() {
       accent="var(--pz-rose)"
       title={isFr ? "Évaluez en ligne, sans tricherie." : "Assess online, without the leaks."}
       subtitle={isFr
-        ? "Transformez vos questionnaires en examens chronométrés et sécurisés. Partagez un lien, suivez la progression, corrigez automatiquement."
-        : "Turn questionnaires into timed, secure exams. Share one link, monitor progress and grade automatically."}
-      ctaLabel={isFr ? "Créer un examen" : "Create an exam"}
+        ? "Transformez vos questionnaires en examens chronométrés et surveillés (inclus dès le forfait Pro). Partagez un lien, suivez les infractions et exportez les copies."
+        : "Turn questionnaires into timed, proctored exams (included from Pro plan). Share one link, monitor violations and export submissions."}
+      ctaLabel={isFr ? "Tester le Mode Examen (Pro)" : "Try Exam Mode (Pro)"}
+      ctaHref="/register?plan=pro"
       problem={{
         tag: isFr ? "LE PROBLÈME" : "THE PROBLEM",
         title: isFr ? "Évaluer à distance est fragile" : "Remote assessment is fragile",
         text: isFr
-          ? "Un PDF envoyé par email, des réponses qui arrivent en retard, des notes calculées à la main : le processus est lent et facile à contourner."
-          : "A PDF sent by email, late submissions and hand-computed grades: the process is slow and easy to game.",
+          ? "Un PDF envoyé par email, des réponses qui arrivent en retard, aucune visibilité sur les recherches externes : l'épreuve est facile à contourner."
+          : "A PDF sent by email, late submissions and zero visibility on tab switching: remote tests are easy to game.",
       }}
       solution={{
         tag: isFr ? "LA SOLUTION BLIPZY" : "THE BLIPZY SOLUTION",
-        title: isFr ? "Un examen chronométré, une correction auto" : "A timed exam with automatic grading",
+        title: isFr ? "Un examen chronométré sous surveillance" : "A timed, proctored exam",
         text: isFr
-          ? "Chaque candidat reçoit un lien unique, un minuteur démarre au premier affichage et les QCM sont notés instantanément. Vous récupérez les résultats prêts à publier."
-          : "Each candidate gets a unique link, a timer starts on first view and multiple-choice answers are scored instantly. Results come out ready to publish.",
+          ? "Un minuteur démarre dès l'ouverture, le plein écran et le blocage copier-coller s'activent, et chaque sortie d'onglet est journalisée jusqu'à l'export CSV des résultats."
+          : "A countdown starts immediately, fullscreen and copy-paste guards lock in, and every tab switch is logged right into your CSV export.",
       }}
       benefits={benefits}
       benefitsTitle={isFr ? "UNE ÉVALUATION SOLIDE" : "A SOLID ASSESSMENT"}
       useCases={useCases}
       useCasesTitle={isFr ? "POUR QUI" : "WHO IT'S FOR"}
       bottomTitle={isFr ? "Organisez votre prochain examen en ligne." : "Run your next exam online."}
-      bottomText={isFr ? "Pas d'installation pour les candidats : un lien suffit." : "No install for candidates: a link is enough."}
-      bottomCta={isFr ? "Créer mon examen" : "Create my exam"}
+      bottomText={isFr ? "Inclus dès le forfait Pro (30 jours d'essai gratuit). Aucune installation pour les candidats." : "Included from the Pro plan (30-day free trial). No install for candidates."}
+      bottomCta={isFr ? "Tester le forfait Pro" : "Start Pro trial"}
+      bottomHref="/register?plan=pro"
     />
   );
 }

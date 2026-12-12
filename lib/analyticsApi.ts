@@ -1,6 +1,11 @@
 const API_URL = process.env.NEXT_PUBLIC_API_URL || 'https://blipzy-api.onrender.com/api/v1';
 
 export interface OverviewAnalyticsData {
+  meta?: {
+    plan: string;
+    maxPeriod: string;
+    appliedPeriod: string;
+  };
   summary: {
     totalInteractions: number;
     interactionsGrowth: number;
@@ -59,7 +64,7 @@ function getAuthHeader(): Record<string, string> {
 }
 
 export const analyticsApi = {
-  async getOverview(period: 'today' | '7d' | '30d' | '90d' = '7d'): Promise<OverviewAnalyticsData> {
+  async getOverview(period: 'today' | '7d' | '30d' | '90d' | 'all' = '7d'): Promise<OverviewAnalyticsData> {
     try {
       const res = await fetch(`${API_URL}/analytics/overview?period=${period}`, {
         method: 'GET',

@@ -67,8 +67,8 @@ export default function HelpCenterPage() {
         ? "Comment passer à un forfait supérieur (Starter ou Pro) ?"
         : "How do I upgrade to a higher plan (Starter or Pro)?",
       a: language === "fr"
-        ? "Vous pouvez souscrire ou changer de forfait directement depuis la page Facturation. Les règlements par carte bancaire internationale et solutions de paiement sécurisées sont acceptés. Votre compte est activé instantanément."
-        : "You can subscribe or upgrade directly from the Billing page. Payments via credit card and secure payment options are processed instantly to activate your features.",
+        ? "Vous pouvez souscrire ou changer de forfait directement depuis la page Facturation. Les règlements par Mobile Money (MTN, Moov, Wave, Orange, Celtiis) en Francs CFA (XOF) ainsi que les demandes de virement/devis sont pris en charge."
+        : "You can subscribe or upgrade directly from the Billing page. Payments via Mobile Money (MTN, Moov, Wave, Orange, Celtiis) in CFA Francs (XOF) as well as bank transfer quotes are supported.",
     },
     {
       category: "files",
@@ -103,8 +103,8 @@ export default function HelpCenterPage() {
         ? "Quelles sont les limites du plan Gratuit ?"
         : "What are the limits of the Free plan?",
       a: language === "fr"
-        ? "Le forfait Gratuit à vie ($0) inclut 10 liens courts, 10 QR codes dynamiques, 1 formulaire actif et 5 fichiers partagés jusqu'à 25 Mo par fichier, avec 7 jours de rétention et d'historique statistique."
-        : "The lifetime Free plan ($0) includes 10 short links, 10 dynamic QR codes, 1 active form, and 5 shared files up to 25 MB each, with 7 days of retention and analytics history.",
+        ? "Le forfait Gratuit à vie (0 F CFA) inclut 10 liens courts, 10 QR codes dynamiques, 1 formulaire actif et 5 fichiers partagés jusqu'à 25 Mo par fichier, avec 7 jours de rétention et d'historique statistique."
+        : "The lifetime Free plan (0 F CFA) includes 10 short links, 10 dynamic QR codes, 1 active form, and 5 shared files up to 25 MB each, with 7 days of retention and analytics history.",
     },
     {
       category: "qrcodes",

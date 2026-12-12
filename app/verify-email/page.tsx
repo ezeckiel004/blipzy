@@ -12,6 +12,8 @@ import { AuthShell, AuthField, AuthAlert } from "@/components/public/AuthShell";
 function VerifyEmailForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
+  const rawPlan = (searchParams.get("plan") || "").toLowerCase();
+  const selectedPlan = ["starter", "pro", "business"].includes(rawPlan) ? rawPlan : "";
   const { verifyEmail, resendCode } = useAuth();
   const { language, t } = useLanguage();
   const isFr = language === "fr";
@@ -40,7 +42,7 @@ function VerifyEmailForm() {
       await verifyEmail(email, cleanCode);
       setSuccess(t.verifyEmail.verifySuccess);
       setTimeout(() => {
-        router.push("/app/dashboard");
+        router.push(selectedPlan ? `/app/billing?plan=${selectedPlan}` : "/app/dashboard");
       }, 1200);
     } catch (rawError) {
       const err = asCaughtError(rawError);

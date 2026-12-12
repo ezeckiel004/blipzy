@@ -107,7 +107,7 @@ export default function ResourcesPage() {
             primaryHref="/register"
             secondaryLabel={isFr ? "Ouvrir le Centre d'aide" : "Visit Help Center"}
             secondaryHref="/resources/help-center"
-            note={isFr ? "Sans engagement · Mobile Money & carte bancaire" : "No commitment · Mobile Money & credit card"}
+            note={isFr ? "Sans engagement · Mobile Money (XOF) & virement" : "No commitment · Mobile Money (XOF) & transfer"}
             proof={{ value: 99.98, suffix: " %", decimals: 2, label: isFr ? "disponibilité mensuelle" : "monthly uptime" }}
             locale={isFr ? "fr-FR" : "en-US"}
           />

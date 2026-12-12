@@ -26,12 +26,12 @@ export default function EducationPage() {
   const useCases = isFr
     ? [
         { title: "Amphithéâtres", desc: "Projetez un QR code pour que toute la salle accède au support du cours en une seconde." },
-        { title: "Évaluations à distance", desc: "Un examen chronométré, corrigé automatiquement, avec un lien unique par étudiant." },
+        { title: "Évaluations à distance", desc: "Un examen chronométré et surveillé (dès le forfait Pro), avec journal d'infractions et export CSV." },
         { title: "Vie de campus", desc: "Inscriptions aux ateliers, sondages de satisfaction et formulaires administratifs." },
       ]
     : [
         { title: "Lecture halls", desc: "Project one QR code so the whole room reaches the class material in a second." },
-        { title: "Remote assessments", desc: "A timed, auto-graded exam with a unique link per student." },
+        { title: "Remote assessments", desc: "A timed, proctored exam (from Pro plan), with violation logs and CSV export." },
         { title: "Campus life", desc: "Workshop sign-ups, satisfaction surveys and administrative forms." },
       ];
 

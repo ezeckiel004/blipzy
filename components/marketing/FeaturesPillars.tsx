@@ -157,7 +157,7 @@ export function FeaturesPillars() {
                   <FileUp className="w-5 h-5 stroke-[2.2]" />
                 </div>
                 <span className="text-xs font-mono uppercase tracking-wider px-3 py-1 rounded-full bg-white/[0.04] [html.light_&]:bg-slate-100 border border-white/10 [html.light_&]:border-slate-200 text-[#38BDF8] [html.light_&]:text-[#0284C7]">
-                  {isFr ? "Jusqu'à 2 Go" : "Up to 2 GB"}
+                  {isFr ? "Jusqu'à 1 Go" : "Up to 1 GB"}
                 </span>
               </div>
 

@@ -66,8 +66,8 @@ export default function GuidesPage() {
         {
           title: isFr ? "1. Raccourcir le catalogue en ligne" : "1. Shorten Your Catalog Link",
           desc: isFr
-            ? "Téléversez votre catalogue PDF sur BLIPZY ou collez votre lien Google Drive/Site web et choisissez un slug personnalisé (ex: blipzy.com/votre-boutique)."
-            : "Upload your lookbook or paste your store link, then set a clean custom slug (e.g., blipzy.com/your-brand).",
+            ? "Téléversez votre catalogue PDF sur BLIPZY ou collez votre lien Google Drive/Site web et choisissez un slug personnalisé (ex: blipzy.link/votre-boutique)."
+            : "Upload your lookbook or paste your store link, then set a clean custom slug (e.g., blipzy.link/your-brand).",
         },
         {
           title: isFr ? "2. Ajouter dans votre bio & messages de bienvenue" : "2. Add to Bio & Auto-Replies",
@@ -136,8 +136,8 @@ export default function GuidesPage() {
         {
           title: isFr ? "1. Glisser-déposer le document" : "1. Upload Your Asset",
           desc: isFr
-            ? "Déposez n'importe quel fichier (PDF, ZIP, MP4) jusqu'à 2 Go sur la plateforme BLIPZY."
-            : "Drag and drop any file (PDF, ZIP, video) up to 2 GB into BLIPZY.",
+            ? "Déposez n'importe quel fichier (PDF, ZIP, MP4) jusqu'à 1 Go (forfait Business) sur la plateforme BLIPZY."
+            : "Drag and drop any file (PDF, ZIP, video) up to 1 GB (Business plan) into BLIPZY.",
         },
         {
           title: isFr ? "2. Définir un mot de passe d'accès" : "2. Set a Password Pin",
@@ -309,7 +309,7 @@ export default function GuidesPage() {
             primaryHref="/resources/help-center"
             secondaryLabel={isFr ? "Créer un compte" : "Create an account"}
             secondaryHref="/register"
-            note={isFr ? "Sans engagement · Mobile Money & carte bancaire" : "No commitment · Mobile Money & credit card"}
+            note={isFr ? "Sans engagement · Mobile Money (XOF) & virement" : "No commitment · Mobile Money (XOF) & transfer"}
             locale={isFr ? "fr-FR" : "en-US"}
           />
         </div>

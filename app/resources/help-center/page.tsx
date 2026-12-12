@@ -20,8 +20,8 @@ export default function HelpCenterPage() {
         ? "Quels moyens de paiement sont acceptés sur BLIPZY ?"
         : "What payment methods are supported on BLIPZY?",
       a: isFr
-        ? "BLIPZY accepte nativement les paiements par Mobile Money (Wave, Orange Money, MTN MoMo, Moov) ainsi que les cartes bancaires internationales (Visa, Mastercard). Toutes les transactions sont cryptées et sécurisées."
-        : "BLIPZY accepts local Mobile Money providers (Wave, Orange Money, MTN MoMo, Moov) alongside international debit/credit cards (Visa, Mastercard). All transactions are fully encrypted.",
+        ? "BLIPZY accepte nativement les paiements locaux Mobile Money via SebPay (Wave, Orange Money, MTN MoMo, Moov, Celtiis) en Francs CFA (XOF), ainsi que les demandes de devis et virement via notre support."
+        : "BLIPZY accepts local Mobile Money providers via SebPay (Wave, Orange Money, MTN MoMo, Moov, Celtiis) in CFA Francs (XOF), as well as bank transfer quotes via support.",
     },
     {
       category: "billing",
@@ -47,8 +47,8 @@ export default function HelpCenterPage() {
         ? "Puis-je exporter mes QR codes en format vectoriel haute résolution ?"
         : "Can I export QR codes in high-resolution vector formats?",
       a: isFr
-        ? "Oui. Dès le forfait Starter, vous pouvez télécharger vos codes en SVG vectoriel pour l'impression professionnelle sur bâches, roll-ups, enseignes et packaging sans perte de netteté."
-        : "Yes. From the Starter plan upward, you can download vector SVG files tailored for crisp large-scale professional printing on banners, stands, and packaging.",
+        ? "Oui. Dès le forfait Gratuit, vous pouvez télécharger vos codes en SVG vectoriel et PNG haute résolution pour l'impression professionnelle sur bâches, roll-ups, enseignes et packaging sans perte de netteté."
+        : "Yes. Even on the Free plan, you can download vector SVG and high-resolution PNG files tailored for crisp large-scale professional printing on banners, stands, and packaging.",
     },
     {
       category: "files",
@@ -56,8 +56,8 @@ export default function HelpCenterPage() {
         ? "Quelle est la taille maximale autorisée pour le partage de fichiers ?"
         : "What is the maximum file upload size for sharing?",
       a: isFr
-        ? "Le forfait Gratuit permet des transferts jusqu'à 25 Mo. Le forfait Starter monte à 250 Mo, le forfait Pro à 2 Go, et le forfait Business supporte jusqu'à 10 Go avec téléchargements protégés par mot de passe."
-        : "The Free plan allows files up to 25 MB. Starter supports up to 250 MB, Pro up to 2 GB, and Business up to 10 GB with optional password protection.",
+        ? "Le forfait Gratuit permet des transferts jusqu'à 25 Mo (5 fichiers). Le forfait Starter monte à 100 Mo (50 fichiers), le forfait Pro à 500 Mo (200 fichiers), et le forfait Business supporte des fichiers illimités jusqu'à 1 Go avec rétention d'un an et protection par mot de passe."
+        : "The Free plan allows files up to 25 MB (5 files). Starter supports up to 100 MB (50 files), Pro up to 500 MB (200 files), and Business supports unlimited uploads up to 1 GB per file with 1-year retention and password protection.",
     },
     {
       category: "forms",

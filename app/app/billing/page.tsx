@@ -71,11 +71,23 @@ export default function BillingPage() {
   // Common Modal State
   const [submitting, setSubmitting] = useState(false);
   const [trialSubmitting, setTrialSubmitting] = useState<string | null>(null);
+  const [downgrading, setDowngrading] = useState(false);
   const [requestSuccess, setRequestSuccess] = useState<string | null>(null);
   const [requestError, setRequestError] = useState<string | null>(null);
 
   const currentPlanKey = (user?.plan?.toUpperCase() || "FREE") as "FREE" | "STARTER" | "PRO" | "BUSINESS";
   const activePlan = BLIPZY_PLANS[currentPlanKey] || BLIPZY_PLANS.FREE;
+
+  // Pré-sélection via query param (?plan=starter|pro|business)
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const planParam = new URLSearchParams(window.location.search).get("plan")?.toUpperCase();
+    if (planParam === "STARTER" || planParam === "PRO" || planParam === "BUSINESS") {
+      if (planParam !== currentPlanKey) {
+        setSelectedPlan(BLIPZY_PLANS[planParam]);
+      }
+    }
+  }, [currentPlanKey]);
 
   // Calcul des jours d'essai restants et de l'abonnement
   const trialEndsDate = user?.trialEndsAt ? new Date(user.trialEndsAt) : null;
@@ -144,6 +156,24 @@ export default function BillingPage() {
       alert(err.message || "Erreur lors de l'activation de l'essai gratuit.");
     } finally {
       setTrialSubmitting(null);
+    }
+  };
+
+  // Rétrogradation en 1 clic vers Gratuit
+  const handleDowngradeToFree = async () => {
+    if (!window.confirm("Voulez-vous vraiment repasser sur le forfait Gratuit ? Vos ressources existantes resteront intactes, mais les limites Gratuit s'appliqueront.")) {
+      return;
+    }
+    setDowngrading(true);
+    try {
+      const res = await billingApi.downgradeToFree();
+      alert(res.message || "Votre compte est désormais sur le forfait Gratuit.");
+      window.location.reload();
+    } catch (rawError) {
+      const err = asCaughtError(rawError);
+      alert(err.message || "Erreur lors de la rétrogradation vers le forfait Gratuit.");
+    } finally {
+      setDowngrading(false);
     }
   };
 
@@ -552,7 +582,7 @@ export default function BillingPage() {
                       ) : (
                         <>
                           <Gift className="w-3.5 h-3.5" />
-                          <span>Tester 30 jours (0$)</span>
+                          <span>Tester 30 jours (0 F CFA)</span>
                         </>
                       )}
                     </button>
@@ -564,6 +594,14 @@ export default function BillingPage() {
                       className="w-full py-2.5 px-4 rounded-xl bg-[#111827] text-[#94A3B8] text-xs font-semibold border border-[#263247] cursor-default"
                     >
                       {b.currentPlanBtn}
+                    </button>
+                  ) : plan.name === "FREE" ? (
+                    <button
+                      onClick={handleDowngradeToFree}
+                      disabled={downgrading}
+                      className="w-full py-2.5 px-4 rounded-xl text-xs font-heading font-semibold transition-all cursor-pointer shadow-md bg-[#1B2535] text-[#F5F7FA] hover:bg-[#263247] disabled:opacity-50"
+                    >
+                      {downgrading ? "Rétrogradation..." : "Rétrograder vers Gratuit"}
                     </button>
                   ) : (
                     <button
@@ -597,7 +635,7 @@ export default function BillingPage() {
                   Abonnement {selectedPlan.label}
                 </h3>
                 <p className="text-xs text-[#94A3B8] mt-1">
-                  Payez par Mobile Money (MTN, Moov, Wave, Celtiis, Orange) ou Carte Bancaire
+                  Payez par Mobile Money (MTN, Moov, Wave, Celtiis, Orange) ou demandez un virement/devis
                 </p>
               </div>
               <button
@@ -635,7 +673,7 @@ export default function BillingPage() {
                     : "text-[#94A3B8] hover:text-[#F5F7FA]"
                 }`}
               >
-                Mobile Money / Carte (SebPay)
+                Mobile Money (SebPay)
               </button>
               <button
                 type="button"

@@ -13,13 +13,13 @@ export default function AgenciesPage() {
     ? [
         { title: "Liens illimités", desc: "Un lien de marque par client et par campagne, sans compter les clics ni craindre le plafond." },
         { title: "QR codes vectoriels SVG", desc: "Exports nets pour l'impression grand format : affichage, vitrine, signalétique d'événement." },
-        { title: "Fichiers jusqu'à 2 Go", desc: "Livrez les assets créatifs lourds sans dépendre d'un service de transfert tiers." },
+        { title: "Fichiers jusqu'à 1 Go", desc: "Livrez les assets créatifs lourds sans dépendre d'un service de transfert tiers." },
         { title: "Attribution sur 90 jours", desc: "Analysez la conversion d'une campagne sur trois mois et démontrez le ROI à vos clients." },
       ]
     : [
         { title: "Unlimited links", desc: "One branded link per client and per campaign, with no click ceilings to worry about." },
         { title: "Vector SVG QR codes", desc: "Crisp exports for large-format print: billboards, windows, event signage." },
-        { title: "Files up to 2 GB", desc: "Deliver heavy creative assets without depending on a third-party transfer service." },
+        { title: "Files up to 1 GB", desc: "Deliver heavy creative assets without depending on a third-party transfer service." },
         { title: "90-day attribution", desc: "Analyze campaign conversion across three months and prove ROI to your clients." },
       ];
 
@@ -57,8 +57,8 @@ export default function AgenciesPage() {
         tag: isFr ? "LA SOLUTION BLIPZY" : "THE BLIPZY SOLUTION",
         title: isFr ? "Une seule plateforme pour le forfait Pro" : "One platform on a single Pro plan",
         text: isFr
-          ? "Un forfait Pro ou Business unique avec liens illimités, QR codes vectoriels SVG, partage de fichiers lourds jusqu'à 2 Go et analytique de conversion sur 90 jours."
-          : "A unified Pro or Business plan offering unlimited links, vector SVG exports, 2 GB file transfers, and 90-day conversion attribution for all campaigns.",
+          ? "Un forfait Pro ou Business unique avec liens illimités, QR codes vectoriels SVG, partage de fichiers lourds (500 Mo sur Pro, 1 Go sur Business) et analytique de conversion sur 90 jours."
+          : "A unified Pro or Business plan offering unlimited links, vector SVG exports, heavy file transfers (500 MB on Pro, 1 GB on Business), and 90-day+ conversion attribution.",
       }}
       benefits={benefits}
       benefitsTitle={isFr ? "L'ARSENAL DE L'AGENCE" : "THE AGENCY TOOLKIT"}

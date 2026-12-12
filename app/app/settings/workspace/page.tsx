@@ -354,11 +354,11 @@ export default function WorkspaceSettingsPage() {
             <p className="text-xs sm:text-sm text-[#94A3B8] leading-relaxed">
               {language === "fr" ? (
                 <>
-                  Sur le <strong>Plan Gratuit</strong>, votre espace de travail utilise les réglages et le branding Blipzy par défaut. Passez au forfait <strong>Starter ($4)</strong> ou supérieur pour personnaliser le nom de l&apos;organisation, masquer la marque Blipzy et connecter un domaine personnalisé.
+                  Sur le <strong>Plan Gratuit</strong>, votre espace de travail utilise les réglages et le branding Blipzy par défaut. Passez au forfait <strong>Starter (2 500 F CFA / mois)</strong> ou supérieur pour personnaliser le nom de l&apos;organisation, masquer la marque Blipzy et connecter un domaine personnalisé.
                 </>
               ) : (
                 <>
-                  On the <strong>Free Plan</strong>, your workspace uses default Blipzy settings and branding. Upgrade to <strong>Starter ($4)</strong> or higher to customize your organization name, hide Blipzy branding, and connect a custom domain.
+                  On the <strong>Free Plan</strong>, your workspace uses default Blipzy settings and branding. Upgrade to <strong>Starter (2,500 F CFA / mo)</strong> or higher to customize your organization name, hide Blipzy branding, and connect a custom domain.
                 </>
               )}
             </p>
@@ -999,7 +999,7 @@ export default function WorkspaceSettingsPage() {
                   href="/app/billing"
                   className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-neon-lime text-obsidian font-heading font-bold text-xs hover:bg-lime-hover transition-colors shadow-[0_0_25px_rgba(199,255,0,0.25)]"
                 >
-                  <span>{language === "fr" ? "Passer au forfait Business ($35 / mois)" : "Upgrade to Business plan ($35 / mo)"}</span>
+                  <span>{language === "fr" ? "Passer au forfait Business (22 000 F CFA / mois)" : "Upgrade to Business plan (22,000 F CFA / mo)"}</span>
                   <ArrowRight className="w-4 h-4" />
                 </Link>
               </div>
@@ -1086,13 +1086,13 @@ export default function WorkspaceSettingsPage() {
                     <CheckCircle2 className="w-5 h-5 text-emerald-400 shrink-0" />
                     <div>
                       <p className="text-xs font-bold text-emerald-300">
-                        {language === "fr" ? "Domaine configuré et opérationnel !" : "Domain configured and active!"}
+                        {language === "fr" ? "Domaine enregistré — Configuration DNS à finaliser" : "Domain saved — DNS setup pending activation"}
                       </p>
                       <p className="text-[11px] text-[#94A3B8]">
                         {language === "fr" ? (
-                          <>Tous vos nouveaux liens courts et QR codes sont désormais générés sous <strong>{customDomain}</strong>.</>
+                          <>Votre domaine <strong>{customDomain}</strong> est enregistré. Créez l&apos;enregistrement CNAME ci-dessus puis contactez notre support VIP pour l&apos;activation SSL finale.</>
                         ) : (
-                          <>All your new short links and QR codes are now generated under <strong>{customDomain}</strong>.</>
+                          <>Your domain <strong>{customDomain}</strong> has been saved. Add the CNAME record above and contact our VIP support to finalize SSL routing.</>
                         )}
                       </p>
                     </div>
@@ -1130,9 +1130,9 @@ export default function WorkspaceSettingsPage() {
               </p>
               <p className="text-lg font-heading font-bold text-[#F5F7FA]">
                 {isFreePlan
-                  ? (language === "fr" ? "10 par mois" : "10 per month")
+                  ? (language === "fr" ? "10 actifs" : "10 total")
                   : isStarterPlan
-                  ? (language === "fr" ? "100 par mois" : "100 per month")
+                  ? (language === "fr" ? "100 actifs" : "100 total")
                   : (language === "fr" ? "Illimité" : "Unlimited")}
               </p>
               <p className="text-[10px] text-[#94A3B8]">

@@ -20,7 +20,7 @@ export function InteractiveWorkflowSection() {
         ? "Collez un lien long, générez un QR code vectoriel, déposez un fichier lourd ou lancez un formulaire sans code."
         : "Paste a URL, customize dynamic QR vectors, drop a large file, or configure a mobile form without code.",
       icon: PlusCircle,
-      detail: isFr ? "Liens · QR vectoriel · Fichiers 2 Go · Formulaires" : "Links · Vector QR · 2 GB Files · Custom Forms",
+      detail: isFr ? "Liens · QR vectoriel · Fichiers 1 Go · Formulaires" : "Links · Vector QR · 1 GB Files · Custom Forms",
       highlightText: isFr ? "Interface sans friction" : "Friction-Free Builder",
     },
     {

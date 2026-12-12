@@ -11,13 +11,13 @@ export default function ShortLinksProductPage() {
 
   const benefits = isFr
     ? [
-        { title: "Confiance & clics accrus", desc: "Un lien propre de type blipzy.com/votre-nom inspire confiance sur WhatsApp et Instagram, augmentant le taux de clic de +35 %." },
+        { title: "Confiance & clics accrus", desc: "Un lien propre de type blipzy.link/votre-nom inspire confiance sur WhatsApp et Instagram, augmentant le taux de clic de +35 %." },
         { title: "Analytique précise en direct", desc: "Suivez le volume de clics, la provenance géographique, les systèmes d'exploitation et les plateformes référentes." },
         { title: "Paramètres UTM & campagnes", desc: "Ajoutez automatiquement des balises UTM pour mesurer précisément le retour de vos publicités et partenariats." },
         { title: "Protection par mot de passe", desc: "Verrouillez l'accès à vos liens confidentiels par un code secret réservé à vos clients ou membres VIP." },
       ]
     : [
-        { title: "Higher trust & conversion", desc: "A clean link like blipzy.com/your-brand builds instant credibility on chat apps and social profiles, boosting CTR by +35%." },
+        { title: "Higher trust & conversion", desc: "A clean link like blipzy.link/your-brand builds instant credibility on chat apps and social profiles, boosting CTR by +35%." },
         { title: "Real-time actionable analytics", desc: "Track click volume, country breakdowns, operating systems and referral channels with precise time filters." },
         { title: "UTM parameters & campaigns", desc: "Append marketing tracking tags effortlessly to attribute traffic from creators, Facebook ads or WhatsApp broadcasts." },
         { title: "Password protection", desc: "Secure sensitive destinations behind a custom passcode for VIP clients or internal team access." },
@@ -64,7 +64,7 @@ export default function ShortLinksProductPage() {
       useCases={useCases}
       useCasesTitle={isFr ? "CAS D'USAGE CONCRETS" : "REAL-WORLD APPLICATIONS"}
       bottomTitle={isFr ? "Prêt à créer votre premier lien court ?" : "Ready to launch your first short link?"}
-      bottomText={isFr ? "Inclus gratuitement jusqu'à 10 liens, ou illimité avec nos forfaits payants." : "Included free with 10 links, or unlimited on paid plans."}
+      bottomText={isFr ? "Inclus gratuitement jusqu'à 10 liens, 100 liens avec Starter ou illimité dès Pro." : "Included free up to 10 links, 100 links on Starter, or unlimited from Pro."}
       bottomCta={isFr ? "Commencer gratuitement" : "Get started free"}
     />
   );
