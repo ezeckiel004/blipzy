@@ -1,5 +1,7 @@
 "use client";
 
+import { asCaughtError } from "@/lib/errors";
+import { afterEffect } from "@/lib/deferred";
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
@@ -69,7 +71,6 @@ export default function FileDetailPage() {
 
   const loadFileDetail = async () => {
     try {
-      setLoading(true);
       const res = await filesApi.getOne(fileId);
       setData(res);
       setEditTitle(res.file.title);
@@ -77,7 +78,8 @@ export default function FileDetailPage() {
         res.file.expiresAt ? new Date(res.file.expiresAt).toISOString().split("T")[0] : ""
       );
       setEditMaxDownloads(res.file.maxDownloads ? String(res.file.maxDownloads) : "");
-    } catch (err: any) {
+    } catch (rawError) {
+   const err = asCaughtError(rawError);
       setError(
         err?.message ||
           (language === "fr"
@@ -103,9 +105,8 @@ export default function FileDetailPage() {
   };
 
   useEffect(() => {
-    if (fileId) {
-      loadFileDetail();
-    }
+    if (!fileId) return;
+    return afterEffect(loadFileDetail);
   }, [fileId]);
 
   const copyShareLink = () => {
@@ -147,7 +148,8 @@ export default function FileDetailPage() {
     try {
       await filesApi.delete(fileId);
       router.push("/app/files");
-    } catch (err: any) {
+    } catch (rawError) {
+   const err = asCaughtError(rawError);
       alert(
         err?.message ||
           (language === "fr"
@@ -194,7 +196,8 @@ export default function FileDetailPage() {
       );
       setIsEditing(false);
       setNewPassword("");
-    } catch (err: any) {
+    } catch (rawError) {
+   const err = asCaughtError(rawError);
       alert(
         err?.message ||
           (language === "fr"

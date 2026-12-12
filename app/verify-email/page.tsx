@@ -1,5 +1,6 @@
 "use client";
 
+import { asCaughtError } from "@/lib/errors";
 import React, { useState, useEffect, Suspense } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -15,19 +16,12 @@ function VerifyEmailForm() {
   const { verifyEmail, resendCode } = useAuth();
   const { language, toggleLanguage, t } = useLanguage();
 
-  const [email, setEmail] = useState("");
+  const [email, setEmail] = useState(() => searchParams.get("email") ?? "");
   const [code, setCode] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [resending, setResending] = useState(false);
-
-  useEffect(() => {
-    const qEmail = searchParams.get("email");
-    if (qEmail) {
-      setEmail(qEmail);
-    }
-  }, [searchParams]);
 
   const handleVerify = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -48,7 +42,8 @@ function VerifyEmailForm() {
       setTimeout(() => {
         router.push("/app/dashboard");
       }, 1200);
-    } catch (err: any) {
+    } catch (rawError) {
+   const err = asCaughtError(rawError);
       setError(err?.message || t.verifyEmail.codeInvalidError);
     } finally {
       setLoading(false);
@@ -67,7 +62,8 @@ function VerifyEmailForm() {
     try {
       await resendCode(email);
       setSuccess(t.verifyEmail.resendSuccess);
-    } catch (err: any) {
+    } catch (rawError) {
+   const err = asCaughtError(rawError);
       setError(err?.message || "Error resending code");
     } finally {
       setResending(false);

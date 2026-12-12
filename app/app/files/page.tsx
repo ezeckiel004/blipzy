@@ -1,5 +1,7 @@
 "use client";
 
+import { asCaughtError } from "@/lib/errors";
+import { afterEffect } from "@/lib/deferred";
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import {
@@ -163,7 +165,8 @@ export default function FilesPage() {
         showToast(language === "fr" ? "Album mis à jour avec succès." : "Album updated successfully.");
       }
       setEditingItem(null);
-    } catch (err: any) {
+    } catch (rawError) {
+   const err = asCaughtError(rawError);
       alert(err.message || (language === "fr" ? "Erreur lors de la mise à jour." : "Update failed."));
     } finally {
       setIsSavingEdit(false);
@@ -171,7 +174,6 @@ export default function FilesPage() {
   };
 
   const fetchFilesAndQuotas = async () => {
-    setLoading(true);
     try {
       const [allData, userQuotas] = await Promise.all([
         filesApi.getAll(),
@@ -187,9 +189,7 @@ export default function FilesPage() {
     }
   };
 
-  useEffect(() => {
-    fetchFilesAndQuotas();
-  }, []);
+  useEffect(() => afterEffect(fetchFilesAndQuotas), []);
 
   const showToast = (msg: string) => {
     setToastMessage(msg);
@@ -221,7 +221,8 @@ export default function FilesPage() {
       setFiles((prev) => prev.filter((f) => f.id !== id));
       showToast(language === "fr" ? "Fichier supprimé avec succès." : "File deleted successfully.");
       filesApi.getQuotas().then(setQuotas).catch(() => {});
-    } catch (err: any) {
+    } catch (rawError) {
+   const err = asCaughtError(rawError);
       alert(err.message || (language === "fr" ? "Erreur lors de la suppression du fichier." : "Error deleting file."));
     } finally {
       setDeletingId(null);
@@ -245,7 +246,8 @@ export default function FilesPage() {
       setAlbums((prev) => prev.filter((a) => a.id !== id));
       showToast(language === "fr" ? "Album supprimé avec succès." : "Album deleted successfully.");
       filesApi.getQuotas().then(setQuotas).catch(() => {});
-    } catch (err: any) {
+    } catch (rawError) {
+   const err = asCaughtError(rawError);
       alert(err.message || (language === "fr" ? "Erreur lors de la suppression de l'album." : "Error deleting album."));
     } finally {
       setDeletingId(null);
@@ -346,7 +348,10 @@ export default function FilesPage() {
 
         <div className="flex items-center gap-2.5">
           <button
-            onClick={fetchFilesAndQuotas}
+            onClick={() => {
+              setLoading(true);
+              fetchFilesAndQuotas();
+            }}
             disabled={loading}
             className="p-2.5 rounded-xl bg-[#0D1320] border border-[#263247] text-[#94A3B8] hover:text-[#F5F7FA] hover:border-[#3B4C68] transition-colors cursor-pointer"
             title={language === "fr" ? "Rafraîchir" : "Refresh"}

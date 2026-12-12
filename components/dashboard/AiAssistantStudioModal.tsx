@@ -1,5 +1,6 @@
 "use client";
 
+import { asCaughtError } from "@/lib/errors";
 import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -35,13 +36,14 @@ import {
   AiGeneratedQr,
   AiGeneratedLink,
 } from "@/lib/aiAssistantApi";
-import { formsApi } from "@/lib/formsApi";
-import { qrCodesApi } from "@/lib/qrCodesApi";
+import { formsApi, normalizeFieldType } from "@/lib/formsApi";
+import { qrCodesApi, QrCodeType, QrDotStyle, QrCornerStyle } from "@/lib/qrCodesApi";
 import { linksApi } from "@/lib/linksApi";
 import { downloadStyledQr } from "@/lib/styledQrDownload";
 import { useDashboard } from "@/lib/DashboardContext";
 import { useAuth } from "@/lib/AuthContext";
 import { useLanguage } from "@/lib/LanguageContext";
+import { afterEffect } from "@/lib/deferred";
 
 interface AiAssistantStudioModalProps {
   isOpen: boolean;
@@ -62,9 +64,20 @@ interface ChatMessage {
     url?: string;
     id?: string;
     summary?: string;
-    data?: any;
+    data?: unknown;
   };
 }
+
+interface QrDownloadData {
+  content?: string;
+  foreground?: string;
+  background?: string;
+  dotStyle?: string;
+  cornerStyle?: string;
+}
+
+const uniqueId = (prefix: string) => `${prefix}-${Date.now().toString(36)}`;
+const randomSuffix = () => Math.random().toString(36).substring(2, 6);
 
 export function AiAssistantStudioModal({
   isOpen,
@@ -78,7 +91,7 @@ export function AiAssistantStudioModal({
   const { language } = useLanguage();
   const isFr = language === "fr";
 
-  const [mode, setMode] = useState<"auto" | "form" | "qr" | "link">(defaultMode);
+  const mode = defaultMode;
   const [prompt, setPrompt] = useState("");
   const [status, setStatus] = useState<AiAssistantStatus | null>(null);
   const [isCheckingStatus, setIsCheckingStatus] = useState(true);
@@ -94,8 +107,10 @@ export function AiAssistantStudioModal({
 
   // Initialisation du message d'accueil
   useEffect(() => {
-    if (messages.length === 0) {
-      setMessages([
+    if (messages.length > 0) return;
+    const cancel = afterEffect(() => {
+      setMessages((prev) =>
+        prev.length > 0 ? prev : [
         {
           id: "welcome",
           sender: "assistant",
@@ -104,9 +119,11 @@ export function AiAssistantStudioModal({
             : "Hey! I'm Blipzy AI, your co-pilot for boosting conversions and managing your digital signals.\n\nAsk me anything, let's brainstorm growth ideas, or tell me directly what you'd like to create (short links, custom QR codes, smart forms...).",
           timestamp: new Date(),
         },
-      ]);
-    }
-  }, [isFr]);
+        ]
+      );
+    });
+    return cancel;
+  }, [isFr, messages.length]);
 
   // Défilement automatique vers le dernier message
   useEffect(() => {
@@ -152,23 +169,21 @@ export function AiAssistantStudioModal({
 
   // Vérification de licence
   useEffect(() => {
-    if (isOpen) {
+    if (!isOpen) return;
+    const cancel = afterEffect(() => {
       setIsCheckingStatus(true);
       setError(null);
-      aiAssistantApi
-        .getStatus()
-        .then((res) => {
-          setStatus(res);
-        })
-        .finally(() => {
-          setIsCheckingStatus(false);
-        });
-    }
+    });
+    aiAssistantApi
+      .getStatus()
+      .then((res) => {
+        setStatus(res);
+      })
+      .finally(() => {
+        setIsCheckingStatus(false);
+      });
+    return cancel;
   }, [isOpen]);
-
-  useEffect(() => {
-    setMode(defaultMode);
-  }, [defaultMode]);
 
   // Résolution multi-niveaux du statut Pro / Business / Admin
   const userPlan = (user?.plan || "").toUpperCase();
@@ -230,7 +245,7 @@ export function AiAssistantStudioModal({
         };
       }
 
-      let currentSlug = formData.slug || `form-${Date.now().toString(36)}`;
+      let currentSlug = formData.slug || uniqueId("form");
       let created;
       try {
         created = await formsApi.create({
@@ -242,11 +257,15 @@ export function AiAssistantStudioModal({
           isExamMode: Boolean(formData.isExamMode),
           timeLimitMinutes: formData.timeLimitMinutes || undefined,
           blockCopyPaste: Boolean(formData.blockCopyPaste),
-          fieldsConfig: (formData.fieldsConfig || []) as any,
+          fieldsConfig: (formData.fieldsConfig || []).map((field) => ({
+            ...field,
+            type: normalizeFieldType(field.type),
+          })),
         });
-      } catch (e: any) {
+      } catch (rawError) {
+   const e = asCaughtError(rawError);
         if (e?.message?.includes("déjà utilisé") || e?.message?.includes("slug")) {
-          currentSlug = `${currentSlug}-${Math.random().toString(36).substring(2, 6)}`;
+          currentSlug = `${currentSlug}-${randomSuffix()}`;
           created = await formsApi.create({
             title: formData.title || (isFr ? "Nouveau formulaire IA" : "New AI Form"),
             description: formData.description,
@@ -256,7 +275,10 @@ export function AiAssistantStudioModal({
             isExamMode: Boolean(formData.isExamMode),
             timeLimitMinutes: formData.timeLimitMinutes || undefined,
             blockCopyPaste: Boolean(formData.blockCopyPaste),
-            fieldsConfig: (formData.fieldsConfig || []) as any,
+            fieldsConfig: (formData.fieldsConfig || []).map((field) => ({
+              ...field,
+              type: normalizeFieldType(field.type),
+            })),
           });
         } else {
           throw e;
@@ -273,35 +295,36 @@ export function AiAssistantStudioModal({
       };
     } else if (assetType === "qr") {
       const qrData = (assetResult.data || {}) as AiGeneratedQr;
-      let currentSlug = qrData.slug || `qr-${Date.now().toString(36)}`;
+      let currentSlug = qrData.slug || uniqueId("qr");
       let created;
       try {
         created = await qrCodesApi.create({
           title: qrData.title || (isFr ? "QR Code IA" : "AI QR Code"),
           slug: currentSlug,
-          type: (qrData.type || "URL") as any,
+          type: (qrData.type || "URL") as QrCodeType,
           content: qrData.content || qrData.destinationUrl || "https://blipzy.link",
           destinationUrl: qrData.destinationUrl || (qrData.type === "URL" ? qrData.content : undefined),
           isDynamic: qrData.isDynamic !== false,
           foreground: qrData.foreground || "#071426",
           background: qrData.background || "#FFFFFF",
-          dotStyle: (qrData.dotStyle || "ROUNDED") as any,
-          cornerStyle: (qrData.cornerStyle || "ROUNDED") as any,
+          dotStyle: (qrData.dotStyle || "ROUNDED") as QrDotStyle,
+          cornerStyle: (qrData.cornerStyle || "ROUNDED") as QrCornerStyle,
         });
-      } catch (e: any) {
+      } catch (rawError) {
+   const e = asCaughtError(rawError);
         if (e?.message?.includes("déjà utilisé") || e?.message?.includes("slug")) {
-          currentSlug = `${currentSlug}-${Math.random().toString(36).substring(2, 6)}`;
+          currentSlug = `${currentSlug}-${randomSuffix()}`;
           created = await qrCodesApi.create({
             title: qrData.title || (isFr ? "QR Code IA" : "AI QR Code"),
             slug: currentSlug,
-            type: (qrData.type || "URL") as any,
+            type: (qrData.type || "URL") as QrCodeType,
             content: qrData.content || qrData.destinationUrl || "https://blipzy.link",
             destinationUrl: qrData.destinationUrl || (qrData.type === "URL" ? qrData.content : undefined),
             isDynamic: qrData.isDynamic !== false,
             foreground: qrData.foreground || "#071426",
             background: qrData.background || "#FFFFFF",
-            dotStyle: (qrData.dotStyle || "ROUNDED") as any,
-            cornerStyle: (qrData.cornerStyle || "ROUNDED") as any,
+            dotStyle: (qrData.dotStyle || "ROUNDED") as QrDotStyle,
+            cornerStyle: (qrData.cornerStyle || "ROUNDED") as QrCornerStyle,
           });
         } else {
           throw e;
@@ -318,14 +341,14 @@ export function AiAssistantStudioModal({
       };
     } else {
       const linkData = (assetResult.data || {}) as AiGeneratedLink;
-      let currentSlug = linkData.slug || `link-${Date.now().toString(36)}`;
+      let currentSlug = linkData.slug || uniqueId("link");
       let targetUrl = linkData.originalUrl;
       if (!targetUrl || !targetUrl.startsWith("http")) {
         const urlMatch = prompt.match(/https?:\/\/[^\s]+/i);
         targetUrl = urlMatch ? urlMatch[0] : "https://blipzy.link";
       }
 
-      let createdLink: any;
+      let createdLink: Awaited<ReturnType<typeof linksApi.create>>["link"] | undefined;
       try {
         const res = await linksApi.create({
           title: linkData.title || (isFr ? "Lien Court IA" : "AI Short Link"),
@@ -336,9 +359,10 @@ export function AiAssistantStudioModal({
           utmCampaign: linkData.utmCampaign || undefined,
         });
         createdLink = res.link;
-      } catch (e: any) {
+      } catch (rawError) {
+   const e = asCaughtError(rawError);
         if (e?.message?.includes("déjà utilisé") || e?.message?.includes("slug")) {
-          currentSlug = `${currentSlug}-${Math.random().toString(36).substring(2, 6)}`;
+          currentSlug = `${currentSlug}-${randomSuffix()}`;
           const res = await linksApi.create({
             title: linkData.title || (isFr ? "Lien Court IA" : "AI Short Link"),
             originalUrl: targetUrl,
@@ -374,7 +398,7 @@ export function AiAssistantStudioModal({
 
     // 1. Ajouter le message utilisateur à la conversation
     const userMsg: ChatMessage = {
-      id: `user-${Date.now()}`,
+      id: uniqueId("user"),
       sender: "user",
       text: activeText,
       timestamp: new Date(),
@@ -398,7 +422,7 @@ export function AiAssistantStudioModal({
       if (generated?.type === "chat" || !generated?.data) {
         // Discussion / Idées / Conseils : PAS de création en base de données
         const assistantMsg: ChatMessage = {
-          id: `assistant-${Date.now()}`,
+          id: uniqueId("assistant"),
           sender: "assistant",
           text: generated?.summary || (isFr ? "Je suis à votre écoute ! De quoi aimeriez-vous discuter ?" : "I'm listening! What would you like to discuss?"),
           timestamp: new Date(),
@@ -409,7 +433,7 @@ export function AiAssistantStudioModal({
         const createdAsset = await createAssetFromData(generated);
 
         const assistantMsg: ChatMessage = {
-          id: `assistant-${Date.now()}`,
+          id: uniqueId("assistant"),
           sender: "assistant",
           text: generated?.summary || (isFr ? "C'est prêt ! Voici votre ressource créée :" : "Done! Here is your created asset:"),
           timestamp: new Date(),
@@ -421,7 +445,8 @@ export function AiAssistantStudioModal({
         };
         setMessages((prev) => [...prev, assistantMsg]);
       }
-    } catch (err: any) {
+    } catch (rawError) {
+   const err = asCaughtError(rawError);
       if (err?.isPlanRestricted) {
         setStatus((prev) => (prev ? { ...prev, hasProAccess: false } : null));
       }
@@ -430,7 +455,7 @@ export function AiAssistantStudioModal({
       setMessages((prev) => [
         ...prev,
         {
-          id: `assistant-err-${Date.now()}`,
+          id: uniqueId("assistant-err"),
           sender: "assistant",
           text: isFr
             ? `Oups : ${errMsg}`
@@ -450,15 +475,16 @@ export function AiAssistantStudioModal({
     showToast(isFr ? "Copié dans le presse-papier !" : "Copied to clipboard!", "success");
   };
 
-  const handleDownloadQr = async (assetData: any, title: string) => {
-    if (!assetData) return;
+  const handleDownloadQr = async (assetData: unknown, title: string) => {
+    if (!assetData || typeof assetData !== "object") return;
+    const qr = assetData as QrDownloadData;
     await downloadStyledQr({
       title: title || "QR Code Blipzy",
-      data: assetData.content || "https://blipzy.link",
-      foreground: assetData.foreground || "#071426",
-      background: assetData.background || "#FFFFFF",
-      dotStyle: assetData.dotStyle || "ROUNDED",
-      cornerStyle: assetData.cornerStyle || "ROUNDED",
+      data: qr.content || "https://blipzy.link",
+      foreground: qr.foreground || "#071426",
+      background: qr.background || "#FFFFFF",
+      dotStyle: qr.dotStyle || "ROUNDED",
+      cornerStyle: qr.cornerStyle || "ROUNDED",
       format: "png",
     });
     showToast(isFr ? "QR Code téléchargé !" : "QR Code downloaded!", "success");

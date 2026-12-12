@@ -191,7 +191,7 @@ export function QrTypeFields({ type, fields, onChange, disabled }: QrTypeFieldsP
               <select
                 disabled={disabled}
                 value={fields.wifiEncryption}
-                onChange={(e) => update({ wifiEncryption: e.target.value as any })}
+                onChange={(e) => update({ wifiEncryption: e.target.value as "WPA" | "WEP" | "nopass" })}
                 className="w-full px-3.5 py-2.5 rounded-xl bg-[#111827] border border-[#263247] text-xs text-[#F5F7FA] focus:outline-none focus:border-neon-lime disabled:opacity-50"
               >
                 <option value="WPA">WPA / WPA2 / WPA3</option>
@@ -362,7 +362,7 @@ export function QrTypeFields({ type, fields, onChange, disabled }: QrTypeFieldsP
           </div>
           <div>
             <label className="block text-xs font-semibold text-[#F5F7FA] mb-1.5">
-              Sujet / Objet de l'e-mail
+              Sujet / Objet de l&apos;e-mail
             </label>
             <input
               type="text"
@@ -405,7 +405,7 @@ export function QrTypeFields({ type, fields, onChange, disabled }: QrTypeFieldsP
             className="w-full px-3.5 py-2.5 rounded-xl bg-[#111827] border border-[#263247] text-xs text-[#F5F7FA] placeholder-[#64748B] focus:outline-none focus:border-neon-lime disabled:opacity-50"
           />
           <p className="text-[11px] text-[#64748B]">
-            Le téléphone ouvrira automatiquement l'application d'appel avec ce numéro.
+            Le téléphone ouvrira automatiquement l&apos;application d&apos;appel avec ce numéro.
           </p>
         </div>
       );

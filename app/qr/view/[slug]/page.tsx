@@ -1,5 +1,6 @@
 "use client";
 
+import { asCaughtError } from "@/lib/errors";
 import React, { useState, useEffect } from "react";
 import { useParams } from "next/navigation";
 import {
@@ -96,7 +97,8 @@ export default function QrPublicViewPage() {
         }
 
         setData(qr);
-      } catch (err: any) {
+      } catch (rawError) {
+   const err = asCaughtError(rawError);
         setError(err?.message || "Erreur de chargement du QR code.");
       } finally {
         setLoading(false);
@@ -137,11 +139,12 @@ export default function QrPublicViewPage() {
     try {
       setIsUnlocking(true);
       setUnlockError(null);
-      const unlocked = await qrCodesApi.verifyPassword(slug, unlockPassword.trim());
+      const unlocked = await qrCodesApi.verifyPassword<PublicQrData>(slug, unlockPassword.trim());
       setData(unlocked);
       setCopiedKey("unlocked");
       setTimeout(() => setCopiedKey(null), 2500);
-    } catch (err: any) {
+    } catch (rawError) {
+   const err = asCaughtError(rawError);
       setUnlockError(err?.message || "Mot de passe incorrect.");
     } finally {
       setIsUnlocking(false);

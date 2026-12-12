@@ -195,7 +195,7 @@ export const workspaceApi = {
       footerText?: string | null;
     },
     workspaceId?: string,
-  ): Promise<{ message: string; workspace: any }> {
+  ): Promise<{ message: string; workspace: Record<string, unknown> }> {
     const url = workspaceId
       ? `${API_URL}/workspaces/current?workspaceId=${encodeURIComponent(workspaceId)}`
       : `${API_URL}/workspaces/current`;
@@ -280,7 +280,7 @@ export const workspaceApi = {
     memberId: string,
     role: 'ADMIN' | 'EDITOR' | 'VIEWER',
     workspaceId?: string,
-  ): Promise<{ message: string; member: any }> {
+  ): Promise<{ message: string; member: Record<string, unknown> }> {
     const url = workspaceId
       ? `${API_URL}/workspaces/current/members/${memberId}?workspaceId=${encodeURIComponent(workspaceId)}`
       : `${API_URL}/workspaces/current/members/${memberId}`;

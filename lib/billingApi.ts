@@ -132,7 +132,7 @@ export const billingApi = {
   /**
    * Activer la période d'essai gratuite de 30 jours
    */
-  async activateTrial(plan: string): Promise<{ success: boolean; message: string; user?: any }> {
+  async activateTrial(plan: string): Promise<{ success: boolean; message: string; user?: Record<string, unknown> }> {
     const res = await fetch(`${API_URL}/payments/trial`, {
       method: 'POST',
       headers: {

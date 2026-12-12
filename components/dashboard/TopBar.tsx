@@ -152,14 +152,14 @@ export function TopBar() {
   // Live Search Effect with Debounce
   useEffect(() => {
     const q = searchQuery.trim();
-    if (!q) {
-      setSearchResults(null);
-      setIsSearching(false);
-      return;
-    }
-
-    setIsSearching(true);
     const timeoutId = setTimeout(async () => {
+      if (!q) {
+        setSearchResults(null);
+        setIsSearching(false);
+        return;
+      }
+
+      setIsSearching(true);
       try {
         const res = await searchApi.search(q);
         setSearchResults(res);
@@ -755,7 +755,7 @@ export function TopBar() {
                 {userWorkspaces && userWorkspaces.length > 1 && (
                   <div className="mt-2 pt-1.5 border-t border-[#1B2535] space-y-1">
                     <p className="text-[9px] text-[#64748B] uppercase tracking-wider font-semibold mb-1">
-                      Changer d'espace ({userWorkspaces.length})
+                      Changer d&apos;espace ({userWorkspaces.length})
                     </p>
                     {userWorkspaces.map((ws) => {
                       const isCurrent = ws.id === currentWorkspaceId || ws.name === activeWorkspace;

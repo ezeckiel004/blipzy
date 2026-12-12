@@ -1,5 +1,6 @@
 "use client";
 
+import { asCaughtError } from "@/lib/errors";
 import React, { useState, useEffect, useMemo } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
@@ -36,21 +37,60 @@ import {
   Volume2,
   Mic,
 } from "lucide-react";
-import { formsApi, FormDetailResponse, FormFieldDefinition, getBaseUrl } from "@/lib/formsApi";
+import {
+  formsApi,
+  FormDetailResponse,
+  FormFieldDefinition,
+  FormItem,
+  FormSubmissionItem,
+  normalizeFieldType,
+  getBaseUrl,
+} from "@/lib/formsApi";
 import { downloadStyledQr } from "@/lib/styledQrDownload";
 import { useLanguage } from "@/lib/LanguageContext";
 
+type FieldValue =
+  | string
+  | number
+  | boolean
+  | string[]
+  | { type?: string; url?: string; name?: string; size?: number }
+  | null
+  | undefined;
+
+function isObjectValue(
+  val: FieldValue
+): val is { type?: string; url?: string; name?: string; size?: number } {
+  return typeof val === "object" && val !== null && !Array.isArray(val);
+}
+
+interface ExamMetricViolation {
+  type: string;
+  timestamp: string;
+  message?: string;
+}
+
+interface SubmissionData extends Record<string, unknown> {
+  _examMetrics?: {
+    durationSeconds?: number;
+    tabSwitchCount?: number;
+    isDisqualified?: boolean;
+    violations?: ExamMetricViolation[];
+  };
+}
+
 // Safe helper for parsing submission data (handles object, JSON string, or null)
-function getSubData(sub: any): Record<string, any> {
+function getSubData(sub: unknown): SubmissionData {
   if (!sub || typeof sub !== "object") return {};
-  if (sub.data && typeof sub.data === "object" && !Array.isArray(sub.data)) {
-    return sub.data;
+  const data = (sub as { data?: unknown }).data;
+  if (data && typeof data === "object" && !Array.isArray(data)) {
+    return data as SubmissionData;
   }
-  if (typeof sub.data === "string") {
+  if (typeof data === "string") {
     try {
-      const parsed = JSON.parse(sub.data);
+      const parsed: unknown = JSON.parse(data);
       if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
-        return parsed;
+        return parsed as SubmissionData;
       }
     } catch {
       return {};
@@ -60,12 +100,12 @@ function getSubData(sub: any): Record<string, any> {
 }
 
 // Safe value formatter for table and drawer
-function formatFieldValue(val: any, fieldType: string, lang: string): string {
+function formatFieldValue(val: unknown, fieldType: string, lang: string): string {
   if (val === undefined || val === null || val === "") return "-";
-  if (fieldType === "rating") return `★ ${val}/5`;
-  if (fieldType === "opinion_scale") return `${val}/10`;
+  if (fieldType === "rating") return `★ ${String(val)}/5`;
+  if (fieldType === "opinion_scale") return `${String(val)}/10`;
   if (fieldType === "signature") return lang === "fr" ? "[Signature jointe]" : "[Signature attached]";
-  if (fieldType === "audio" || (typeof val === "object" && val?.type === "audio")) {
+  if (fieldType === "audio" || (typeof val === "object" && (val as { type?: string })?.type === "audio")) {
     return lang === "fr" ? "[Enregistrement vocal / Audio]" : "[Audio recording]";
   }
   if (Array.isArray(val)) return val.map(String).join(", ");
@@ -82,7 +122,7 @@ function formatFieldValue(val: any, fieldType: string, lang: string): string {
   return String(val);
 }
 
-function escapeHtml(str: any): string {
+function escapeHtml(str: unknown): string {
   if (str === null || str === undefined) return "";
   return String(str)
     .replace(/&/g, "&amp;")
@@ -93,8 +133,8 @@ function escapeHtml(str: any): string {
 }
 
 function generatePrintableSheetHtml(
-  submissionsToPrint: { sub: any; index: number }[],
-  form: any,
+  submissionsToPrint: { sub: FormSubmissionItem; index: number }[],
+  form: FormItem,
   fields: FormFieldDefinition[],
   lang: string
 ): string {
@@ -143,7 +183,7 @@ function generatePrintableSheetHtml(
           }
 
           qCount++;
-          const val = subData[field.id];
+          const val = subData[field.id] as FieldValue;
           const hasVal =
             val !== undefined &&
             val !== null &&
@@ -243,7 +283,7 @@ function generatePrintableSheetHtml(
             )}" target="_blank" class="link-item">${escapeHtml(val)}</a>`;
           } else if (
             field.type === "audio" ||
-            (typeof val === "object" && val?.type === "audio") ||
+            (isObjectValue(val) && val.type === "audio") ||
             (typeof val === "string" &&
               (val.includes(".webm") ||
                 val.includes(".mp3") ||
@@ -252,8 +292,8 @@ function generatePrintableSheetHtml(
                 val.includes(".ogg") ||
                 val.includes("forms/audio")))
           ) {
-            const audioUrl = typeof val === "object" ? val.url : String(val);
-            const audioName = typeof val === "object" ? val.name : (isFr ? "Enregistrement vocal joint" : "Attached audio record");
+            const audioUrl = isObjectValue(val) ? val.url : String(val);
+            const audioName = isObjectValue(val) ? val.name : (isFr ? "Enregistrement vocal joint" : "Attached audio record");
             answerContent = `
               <div class="file-item audio-item">
                 <strong>🎤 ${escapeHtml(audioName)}</strong>
@@ -345,7 +385,7 @@ function generatePrintableSheetHtml(
                 <ul class="vb-list">
                   ${violationsList
                     .map(
-                      (v: any) =>
+                      (v: ExamMetricViolation) =>
                         `<li><span>${escapeHtml(v.message || v.type)}</span> <em>${
                           v.timestamp ? new Date(v.timestamp).toLocaleTimeString() : ""
                         }</em></li>`
@@ -836,8 +876,14 @@ export default function FormResponsesPage() {
   const { language } = useLanguage();
 
   const [data, setData] = useState<FormDetailResponse | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const [loading, setLoading] = useState(!formId);
+  const [error, setError] = useState<string | null>(() =>
+    formId
+      ? null
+      : language === "fr"
+        ? "Identifiant de formulaire manquant."
+        : "Missing form identifier."
+  );
   const [search, setSearch] = useState("");
   const [copied, setCopied] = useState(false);
   const [isExporting, setIsExporting] = useState(false);
@@ -848,27 +894,21 @@ export default function FormResponsesPage() {
   const [copiedJson, setCopiedJson] = useState(false);
 
   useEffect(() => {
-    if (!formId) {
-      setLoading(false);
-      setError(language === "fr" ? "Identifiant de formulaire manquant." : "Missing form identifier.");
-      return;
-    }
-
-    setLoading(true);
-    setError(null);
+    if (!formId) return;
 
     formsApi
       .getOne(formId)
-      .then((res: any) => {
-        const formData = res?.form || res?.data?.form || (res?.id ? res : null);
-        const statsData = res?.stats || res?.data?.stats || {
+      .then((res: FormDetailResponse & { data?: FormDetailResponse }) => {
+        const payload = res?.data ?? res;
+        const formData = payload?.form || ((res as unknown as FormItem)?.id ? (res as unknown as FormItem) : null);
+        const statsData = payload?.stats || {
           totalViews: formData?.viewsCount || 0,
           totalSubmissions: formData?.submissionsCount || 0,
           completionRate: 0,
           submissionsOverTime: [],
           recentSubmissions: [],
         };
-        setData({ form: formData, stats: statsData });
+        setData({ form: formData as FormItem, stats: statsData });
       })
       .catch((err) => {
         console.error("Failed to load form responses:", err);
@@ -884,7 +924,7 @@ export default function FormResponsesPage() {
       });
   }, [formId, language]);
 
-  const form = data?.form || ({} as any);
+  const form = data?.form || ({} as FormItem);
   const stats = data?.stats || {
     totalViews: 0,
     totalSubmissions: 0,
@@ -949,7 +989,8 @@ export default function FormResponsesPage() {
       a.click();
       a.remove();
       window.URL.revokeObjectURL(url);
-    } catch (err: any) {
+    } catch (rawError) {
+   const err = asCaughtError(rawError);
       alert(
         err.message ||
           (language === "fr"
@@ -1004,23 +1045,26 @@ export default function FormResponsesPage() {
   // Safely parse fields config
   const fields: FormFieldDefinition[] = useMemo(() => {
     if (!form) return [];
-    let list: any[] = [];
+    let list: unknown[] = [];
     if (Array.isArray(form.fieldsConfig)) {
       list = form.fieldsConfig;
     } else if (typeof form.fieldsConfig === "string") {
       try {
-        const parsed = JSON.parse(form.fieldsConfig);
+        const parsed: unknown = JSON.parse(form.fieldsConfig);
         if (Array.isArray(parsed)) list = parsed;
       } catch {
         list = [];
       }
     }
     return list
-      .filter((f) => f && typeof f === "object" && !Array.isArray(f))
+      .filter(
+        (f): f is Record<string, unknown> =>
+          Boolean(f) && typeof f === "object" && !Array.isArray(f)
+      )
       .map((f, i) => ({
         id: String(f.id || `field-${i + 1}`),
         label: String(f.label || f.name || f.title || `Question ${i + 1}`).trim(),
-        type: (f.type || "text") as FormFieldDefinition["type"],
+        type: normalizeFieldType(String(f.type || "text")),
         required: Boolean(f.required),
         placeholder: f.placeholder ? String(f.placeholder) : "",
         options: Array.isArray(f.options) ? f.options.map(String) : undefined,
@@ -1089,7 +1133,7 @@ export default function FormResponsesPage() {
       if (f.type === "section") {
         lines.push(`\n[SECTION] ${f.label}`);
       } else {
-        const val = subData[f.id];
+        const val = subData[f.id] as FieldValue;
         lines.push(`${idx + 1}. ${f.label} : ${formatFieldValue(val, f.type, language)}`);
       }
     });
@@ -1106,7 +1150,7 @@ export default function FormResponsesPage() {
     setTimeout(() => setCopiedJson(false), 2000);
   };
 
-  const handlePrintSubmission = (sub: any, index: number) => {
+  const handlePrintSubmission = (sub: FormSubmissionItem, index: number) => {
     if (!sub) return;
     const printHtml = generatePrintableSheetHtml(
       [{ sub, index }],
@@ -1458,7 +1502,7 @@ export default function FormResponsesPage() {
                       </td>
 
                       {fields.map((f, fIdx) => {
-                        const val = subData[f.id];
+                        const val = subData[f.id] as FieldValue;
                         const displayValue = formatFieldValue(val, f.type, language);
 
                         return (
@@ -1470,7 +1514,7 @@ export default function FormResponsesPage() {
                             {f.type === "rating" && val ? (
                               <span className="inline-flex items-center gap-1 font-semibold text-amber-400">
                                 <Star className="w-3.5 h-3.5 fill-amber-400" />
-                                <span>{val}/5</span>
+                                <span>{String(val)}/5</span>
                               </span>
                             ) : f.type === "yes_no" && val !== undefined && val !== null ? (
                               <span
@@ -1801,7 +1845,7 @@ export default function FormResponsesPage() {
                             {language === "fr" ? "Journal des incidents horodatés :" : "Incident Log:"}
                           </span>
                           <div className="space-y-1.5 max-h-32 overflow-y-auto">
-                            {violationsList.map((v: any, vIdx: number) => (
+                            {violationsList.map((v, vIdx) => (
                               <div
                                 key={vIdx}
                                 className="flex items-center justify-between gap-2 p-2 rounded-lg bg-[#111827] text-[11px] border border-[#263247]"
@@ -1823,7 +1867,7 @@ export default function FormResponsesPage() {
 
                 {fields.map((field, idx) => {
                   const subData = getSubData(selectedSubmission);
-                  const val = subData[field.id];
+                  const val = subData[field.id] as FieldValue;
                   const hasVal = val !== undefined && val !== null && val !== "" && (!Array.isArray(val) || val.length > 0);
 
                   // SECTION SEPARATOR
@@ -1891,7 +1935,7 @@ export default function FormResponsesPage() {
                           <div className="p-3 rounded-xl bg-[#0D1320] border border-[#263247] space-y-2">
                             <div className="flex items-center justify-between">
                               <span className="text-xs font-semibold text-[#F5F7FA]">
-                                Score NPS : {val} / 10
+                                Score NPS : {String(val)} / 10
                               </span>
                               <span
                                 className={`px-2.5 py-0.5 rounded-full text-[10px] font-semibold ${
@@ -2030,16 +2074,16 @@ export default function FormResponsesPage() {
                             </a>
                             <ExternalLink className="w-3.5 h-3.5 text-signal-cyan shrink-0 ml-2" />
                           </div>
-                        ) : field.type === "audio" || (typeof val === "object" && val?.type === "audio") || (typeof val === "string" && (val.includes(".webm") || val.includes(".mp3") || val.includes(".wav") || val.includes(".m4a") || val.includes(".ogg") || val.includes("forms/audio"))) ? (
+                        ) : field.type === "audio" || (isObjectValue(val) && val.type === "audio") || (typeof val === "string" && (val.includes(".webm") || val.includes(".mp3") || val.includes(".wav") || val.includes(".m4a") || val.includes(".ogg") || val.includes("forms/audio"))) ? (
                           <div className="p-3.5 rounded-xl bg-[#0D1320] border border-rose-500/30 space-y-2">
                             <div className="flex items-center justify-between gap-2">
                               <div className="flex items-center gap-2 text-rose-400">
                                 <Volume2 className="w-4 h-4 animate-pulse" />
                                 <span className="text-xs font-semibold text-[#F5F7FA]">
-                                  {typeof val === "object" ? val.name || (language === "fr" ? "Enregistrement audio" : "Audio recording") : (language === "fr" ? "Enregistrement audio" : "Audio recording")}
+                                  {isObjectValue(val) ? val.name || (language === "fr" ? "Enregistrement audio" : "Audio recording") : (language === "fr" ? "Enregistrement audio" : "Audio recording")}
                                 </span>
                               </div>
-                              {typeof val === "object" && val?.size && (
+                              {isObjectValue(val) && val.size && (
                                 <span className="text-[10px] text-[#64748B] font-mono">
                                   {(val.size / (1024 * 1024)).toFixed(2)} Mo
                                 </span>
@@ -2048,11 +2092,11 @@ export default function FormResponsesPage() {
                             <div className="flex items-center gap-3">
                               <audio
                                 controls
-                                src={typeof val === "object" ? val.url : String(val)}
+                                src={isObjectValue(val) ? val.url : String(val)}
                                 className="w-full h-9 rounded-lg"
                               />
                               <a
-                                href={typeof val === "object" ? val.url : String(val)}
+                                href={isObjectValue(val) ? val.url : String(val)}
                                 target="_blank"
                                 rel="noopener noreferrer"
                                 download

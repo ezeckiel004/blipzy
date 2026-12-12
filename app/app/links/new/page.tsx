@@ -1,5 +1,6 @@
 "use client";
 
+import { asCaughtError } from "@/lib/errors";
 import React, { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -59,7 +60,8 @@ export default function NewLinkPage() {
 
       showToast(dt.links.saveSuccess, "success");
       router.push("/app/links");
-    } catch (err: any) {
+    } catch (rawError) {
+   const err = asCaughtError(rawError);
       setError(err?.message || (language === "fr" ? "Erreur lors de la création du lien." : "Error while creating link."));
     } finally {
       setIsSubmitting(false);

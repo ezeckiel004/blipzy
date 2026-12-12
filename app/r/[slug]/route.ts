@@ -1,3 +1,4 @@
+import { asCaughtError } from "@/lib/errors";
 import { NextRequest, NextResponse } from "next/server";
 
 export const dynamic = "force-dynamic";
@@ -51,7 +52,8 @@ export async function GET(
     }
 
     return new NextResponse("Lien inaccessible.", { status: 500 });
-  } catch (err: any) {
+  } catch (rawError) {
+   const err = asCaughtError(rawError);
     console.error(`[Redirection Error] Échec de l'appel vers ${apiUrl}/links/r/${slug}:`, err?.message || err);
     return new NextResponse(
       `Service de redirection temporairement indisponible.\nDétail: Impossible de joindre l'API sur ${apiUrl}. Vérifiez que le backend Render est actif et bien configuré.`,

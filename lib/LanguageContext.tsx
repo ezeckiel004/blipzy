@@ -4,9 +4,9 @@ import React, {
   createContext,
   useContext,
   useEffect,
-  useState,
   useCallback,
   useMemo,
+  useSyncExternalStore,
 } from "react";
 import {
   Language,
@@ -31,53 +31,47 @@ const LanguageContext = createContext<LanguageContextType | undefined>(
 );
 
 const STORAGE_KEY = "blipzy_lang";
+const LANGUAGE_EVENT = "blipzy-language-change";
+
+function readLanguage(): Language {
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (saved === "fr" || saved === "en") return saved;
+    const browserLang = navigator.language?.toLowerCase();
+    return browserLang && browserLang.startsWith("en") ? "en" : "fr";
+  } catch {
+    return "fr";
+  }
+}
+
+function subscribe(callback: () => void) {
+  window.addEventListener(LANGUAGE_EVENT, callback);
+  window.addEventListener("storage", callback);
+  return () => {
+    window.removeEventListener(LANGUAGE_EVENT, callback);
+    window.removeEventListener("storage", callback);
+  };
+}
 
 export function LanguageProvider({ children }: { children: React.ReactNode }) {
-  const [language, setLanguageState] = useState<Language>("fr");
+  const language = useSyncExternalStore(subscribe, readLanguage, () => "fr" as Language);
 
   useEffect(() => {
+    document.documentElement.lang = language;
+  }, [language]);
+
+  const setLanguage = useCallback((lang: Language) => {
     try {
-      const saved = localStorage.getItem(STORAGE_KEY) as Language | null;
-      if (saved === "fr" || saved === "en") {
-        setLanguageState(saved);
-        document.documentElement.lang = saved;
-      } else {
-        const browserLang = navigator.language?.toLowerCase();
-        if (browserLang && browserLang.startsWith("en")) {
-          setLanguageState("en");
-          document.documentElement.lang = "en";
-        } else {
-          setLanguageState("fr");
-          document.documentElement.lang = "fr";
-        }
-      }
+      localStorage.setItem(STORAGE_KEY, lang);
     } catch {
       // localStorage may be disabled
     }
-  }, []);
-
-  const setLanguage = useCallback((lang: Language) => {
-    setLanguageState(lang);
-    try {
-      localStorage.setItem(STORAGE_KEY, lang);
-      document.documentElement.lang = lang;
-    } catch {
-      // ignore
-    }
+    window.dispatchEvent(new Event(LANGUAGE_EVENT));
   }, []);
 
   const toggleLanguage = useCallback(() => {
-    setLanguageState((prev) => {
-      const next = prev === "fr" ? "en" : "fr";
-      try {
-        localStorage.setItem(STORAGE_KEY, next);
-        document.documentElement.lang = next;
-      } catch {
-        // ignore
-      }
-      return next;
-    });
-  }, []);
+    setLanguage(language === "fr" ? "en" : "fr");
+  }, [language, setLanguage]);
 
   const t = useMemo(() => translations[language], [language]);
   const dt = useMemo(() => dashboardTranslations[language], [language]);

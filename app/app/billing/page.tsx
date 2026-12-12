@@ -1,5 +1,6 @@
 "use client";
 
+import { asCaughtError } from "@/lib/errors";
 import React, { useState, useEffect } from "react";
 import {
   CreditCard,
@@ -44,7 +45,8 @@ export default function BillingPage() {
       if (res.transactionStatus === "APPROVED") {
         window.location.reload();
       }
-    } catch (err: any) {
+    } catch (rawError) {
+   const err = asCaughtError(rawError);
       alert(err.message || "Impossible de synchroniser le dernier paiement.");
     } finally {
       setSyncing(false);
@@ -137,7 +139,8 @@ export default function BillingPage() {
       const res = await billingApi.activateTrial(plan.name);
       alert(res.message || `Votre période d'essai gratuit de 30 jours pour le plan ${plan.label} est activée !`);
       window.location.reload();
-    } catch (err: any) {
+    } catch (rawError) {
+   const err = asCaughtError(rawError);
       alert(err.message || "Erreur lors de l'activation de l'essai gratuit.");
     } finally {
       setTrialSubmitting(null);
@@ -177,7 +180,8 @@ export default function BillingPage() {
           }
           setRequestSuccess(res.message);
         }
-      } catch (err: any) {
+      } catch (rawError) {
+   const err = asCaughtError(rawError);
         setRequestError(err.message || "Erreur lors de l'initialisation du paiement SebPay.");
       } finally {
         setSubmitting(false);
@@ -193,7 +197,8 @@ export default function BillingPage() {
         });
 
         setRequestSuccess(res.message || b.requestSuccess(selectedPlan.label));
-      } catch (err: any) {
+      } catch (rawError) {
+   const err = asCaughtError(rawError);
         setRequestError(err.message || b.requestError);
       } finally {
         setSubmitting(false);
@@ -238,10 +243,10 @@ export default function BillingPage() {
             </div>
             <div>
               <p className="font-heading font-bold text-sm sm:text-base text-amber-300">
-                Votre période d'essai ou abonnement est arrivé à échéance
+                Votre période d&apos;essai ou abonnement est arrivé à échéance
               </p>
               <p className="text-xs text-[#94A3B8]">
-                Votre compte est actuellement sur le forfait Gratuit. Vos données et ressources existantes restent intactes, mais l'ajout de nouvelles ressources est limité aux quotas Gratuits.
+                Votre compte est actuellement sur le forfait Gratuit. Vos données et ressources existantes restent intactes, mais l&apos;ajout de nouvelles ressources est limité aux quotas Gratuits.
               </p>
             </div>
           </div>
@@ -323,7 +328,7 @@ export default function BillingPage() {
               <div className="inline-flex items-center gap-2 mt-2 px-3 py-1.5 rounded-xl bg-neon-lime/10 border border-neon-lime/20 text-xs text-[#F5F7FA]">
                 <Calendar className="w-3.5 h-3.5 text-neon-lime shrink-0" />
                 <span>
-                  Abonnement actif jusqu'au{" "}
+                  Abonnement actif jusqu&apos;au{" "}
                   <strong className="font-semibold text-neon-lime">
                     {subEndsDate.toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" })}
                   </strong>{" "}
@@ -696,7 +701,7 @@ export default function BillingPage() {
                           className="w-full px-3.5 py-2.5 rounded-xl bg-[#111827] border border-[#263247] text-xs text-[#F5F7FA] focus:outline-none focus:border-neon-lime"
                         >
                           <option value="BJ">🇧🇯 Bénin</option>
-                          <option value="CI">🇨🇮 Côte d'Ivoire</option>
+                          <option value="CI">🇨🇮 Côte d&apos;Ivoire</option>
                           <option value="SN">🇸🇳 Sénégal</option>
                           <option value="TG">🇹🇬 Togo</option>
                           <option value="BF">🇧🇫 Burkina Faso</option>

@@ -73,7 +73,7 @@ export function parseQrContent(
         // WIFI:T:WPA;S:MySSID;P:MyPassword;H:true;;
         const tMatch = raw.match(/T:(WPA|WEP|nopass);?/i);
         if (tMatch) {
-          fields.wifiEncryption = tMatch[1].toUpperCase() === "NOPASS" ? "nopass" : (tMatch[1].toUpperCase() as any);
+          fields.wifiEncryption = tMatch[1].toUpperCase() === "NOPASS" ? "nopass" : (tMatch[1].toUpperCase() as "WPA" | "WEP");
         }
         const sMatch = raw.match(/S:([^;]*);?/);
         if (sMatch) fields.wifiSsid = sMatch[1];

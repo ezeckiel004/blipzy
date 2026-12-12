@@ -2,6 +2,7 @@
 
 import React, { createContext, useContext, useEffect, useState } from "react";
 import { User, authApi } from "@/lib/auth";
+import { afterEffect } from "@/lib/deferred";
 
 interface AuthContextType {
   user: User | null;
@@ -22,41 +23,45 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     // Vérification initiale du token / de l'utilisateur
-    const storedUser = localStorage.getItem("blipzy_user");
-    const storedToken = localStorage.getItem("blipzy_token");
+    const cancel = afterEffect(() => {
+      const storedUser = localStorage.getItem("blipzy_user");
+      const storedToken = localStorage.getItem("blipzy_token");
 
-    if (storedUser && storedToken) {
-      try {
-        setUser(JSON.parse(storedUser));
-      } catch {
-        localStorage.removeItem("blipzy_user");
+      if (storedUser && storedToken) {
+        try {
+          setUser(JSON.parse(storedUser));
+        } catch {
+          localStorage.removeItem("blipzy_user");
+        }
       }
-    }
 
-    // Validation avec l'API si le backend est actif
-    if (storedToken) {
-      authApi
-        .getMe()
-        .then((res) => {
-          if (res?.user?.isEmailVerified) {
-            setUser(res.user);
-            localStorage.setItem("blipzy_user", JSON.stringify(res.user));
-          } else {
-            // Utilisateur non vérifié : révocation
-            setUser(null);
-            localStorage.removeItem("blipzy_token");
-            localStorage.removeItem("blipzy_user");
-          }
-        })
-        .catch(() => {
-          // Token invalide ou backend déconnecté
-        })
-        .finally(() => {
-          setIsLoading(false);
-        });
-    } else {
-      setIsLoading(false);
-    }
+      // Validation avec l'API si le backend est actif
+      if (storedToken) {
+        authApi
+          .getMe()
+          .then((res) => {
+            if (res?.user?.isEmailVerified) {
+              setUser(res.user);
+              localStorage.setItem("blipzy_user", JSON.stringify(res.user));
+            } else {
+              // Utilisateur non vérifié : révocation
+              setUser(null);
+              localStorage.removeItem("blipzy_token");
+              localStorage.removeItem("blipzy_user");
+            }
+          })
+          .catch(() => {
+            // Token invalide ou backend déconnecté
+          })
+          .finally(() => {
+            setIsLoading(false);
+          });
+      } else {
+        setIsLoading(false);
+      }
+    });
+
+    return cancel;
   }, []);
 
   const login = async (email: string, password: string) => {

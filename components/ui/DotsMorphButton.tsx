@@ -3,10 +3,10 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { motion } from "motion/react";
-import { clsx } from "clsx";
+import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
 
-function cn(...inputs: any[]) {
+function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
 }
 
@@ -59,7 +59,7 @@ export function DotsMorphIcon({ isHovered, className, size = 18 }: DotsMorphIcon
 export interface DotsMorphButtonProps {
   children: React.ReactNode;
   href?: string;
-  onClick?: (e: React.MouseEvent<any>) => void;
+  onClick?: (e: React.MouseEvent<HTMLElement>) => void;
   variant?: "primary" | "secondary" | "outline" | "ghost" | "white";
   size?: "sm" | "md" | "lg";
   className?: string;

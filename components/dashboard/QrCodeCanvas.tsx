@@ -42,7 +42,10 @@ export const QrCodeCanvas = forwardRef<QrCodeCanvasHandle, QrCodeCanvasProps>(
     ref
   ) => {
     const containerRef = useRef<HTMLDivElement>(null);
-    const qrCodeInstanceRef = useRef<any>(null);
+    const qrCodeInstanceRef = useRef<{
+      download?: (options: { extension: "png" | "svg"; name: string }) => Promise<void>;
+      update?: (options: Record<string, unknown>) => void;
+    } | null>(null);
     const [mounted, setMounted] = useState(false);
 
     // Map Prisma enum styles to qr-code-styling accepted types
@@ -103,7 +106,8 @@ export const QrCodeCanvas = forwardRef<QrCodeCanvasHandle, QrCodeCanvasProps>(
 
           const imported = await import("qr-code-styling");
           const QRCodeStylingClass =
-            imported.default || (imported as any).QRCodeStyling || imported;
+            imported.default ||
+            (imported as unknown as { QRCodeStyling?: typeof imported.default }).QRCodeStyling;
 
           if (!isMounted || !QRCodeStylingClass) return;
 
@@ -146,7 +150,7 @@ export const QrCodeCanvas = forwardRef<QrCodeCanvasHandle, QrCodeCanvasProps>(
               qrCode.append(containerRef.current);
             }
           } else {
-            qrCodeInstanceRef.current.update(qrOptions);
+            qrCodeInstanceRef.current.update?.(qrOptions);
           }
         } catch (err) {
           console.warn("Erreur lors de l'initialisation de QrCodeCanvas:", err);

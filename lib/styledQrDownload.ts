@@ -25,7 +25,10 @@ export async function downloadStyledQr(options: DownloadStyledQrOptions): Promis
 
   try {
     const imported = await import("qr-code-styling");
-    const QRCodeStyling = imported.default || (imported as any).QRCodeStyling || imported;
+    const QRCodeStyling =
+      imported.default ||
+      (imported as unknown as { QRCodeStyling?: typeof imported.default }).QRCodeStyling ||
+      imported.default;
 
     const size = options.size || 1024;
     const format = options.format || "png";

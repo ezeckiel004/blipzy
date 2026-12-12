@@ -1,5 +1,6 @@
 "use client";
 
+import { asCaughtError } from "@/lib/errors";
 import React, { useState, useEffect } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
@@ -109,7 +110,8 @@ export default function PublicFileDownloadPage() {
       } else {
         setPasswordError(res.message || "Mot de passe incorrect.");
       }
-    } catch (err: any) {
+    } catch (rawError) {
+   const err = asCaughtError(rawError);
       setPasswordError(err.message || "Mot de passe incorrect.");
     } finally {
       setIsUnlocking(false);
@@ -243,7 +245,7 @@ export default function PublicFileDownloadPage() {
               Lien de partage expiré
             </h1>
             <p className="text-xs text-[#94A3B8] mt-1.5">
-              La date d'expiration configurée pour ce partage est désormais dépassée.
+              La date d&apos;expiration configurée pour ce partage est désormais dépassée.
             </p>
           </div>
 
@@ -251,7 +253,7 @@ export default function PublicFileDownloadPage() {
             href="/"
             className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#151C2B] hover:bg-[#1B2535] border border-[#263247] text-xs font-semibold text-[#F5F7FA] transition-colors"
           >
-            Retour à l'accueil
+            Retour à l&apos;accueil
           </Link>
         </div>
       </div>
@@ -279,7 +281,7 @@ export default function PublicFileDownloadPage() {
             href="/"
             className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#151C2B] hover:bg-[#1B2535] border border-[#263247] text-xs font-semibold text-[#F5F7FA] transition-colors"
           >
-            Retour à l'accueil
+            Retour à l&apos;accueil
           </Link>
         </div>
       </div>
@@ -373,7 +375,7 @@ export default function PublicFileDownloadPage() {
               ) : (
                 <>
                   <ShieldCheck className="w-4 h-4" />
-                  <span>Déverrouiller l'accès</span>
+                  <span>Déverrouiller l&apos;accès</span>
                 </>
               )}
             </button>
@@ -432,7 +434,7 @@ export default function PublicFileDownloadPage() {
                   </>
                 )}
               </span>
-              <span className="text-[10px] text-[#64748B] font-mono">Galerie d'album</span>
+              <span className="text-[10px] text-[#64748B] font-mono">Galerie d&apos;album</span>
             </div>
           </Link>
 

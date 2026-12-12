@@ -1,5 +1,7 @@
 "use client";
 
+import { asCaughtError } from "@/lib/errors";
+import { afterEffect } from "@/lib/deferred";
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import {
@@ -35,7 +37,6 @@ export default function FormsPage() {
   const [deletingId, setDeletingId] = useState<string | null>(null);
 
   const fetchFormsAndQuotas = async () => {
-    setLoading(true);
     try {
       const [allForms, userQuotas] = await Promise.all([
         formsApi.getAll(),
@@ -50,9 +51,7 @@ export default function FormsPage() {
     }
   };
 
-  useEffect(() => {
-    fetchFormsAndQuotas();
-  }, []);
+  useEffect(() => afterEffect(fetchFormsAndQuotas), []);
 
   const showToast = (msg: string) => {
     setToastMessage(msg);
@@ -113,7 +112,8 @@ export default function FormsPage() {
           : "Form deleted successfully."
       );
       formsApi.getQuotas().then(setQuotas).catch(() => {});
-    } catch (err: any) {
+    } catch (rawError) {
+   const err = asCaughtError(rawError);
       alert(
         err.message ||
           (language === "fr"
@@ -162,7 +162,10 @@ export default function FormsPage() {
 
         <div className="flex items-center gap-2.5">
           <button
-            onClick={fetchFormsAndQuotas}
+            onClick={() => {
+              setLoading(true);
+              fetchFormsAndQuotas();
+            }}
             disabled={loading}
             className="p-2.5 rounded-xl bg-[#0D1320] border border-[#263247] text-[#94A3B8] hover:text-[#F5F7FA] hover:border-[#3B4C68] transition-colors"
             title={language === "fr" ? "Rafraîchir" : "Refresh"}

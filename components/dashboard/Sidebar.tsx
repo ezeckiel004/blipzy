@@ -383,7 +383,7 @@ export function Sidebar() {
                   className="flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-xs text-[#94A3B8] hover:text-[#F5F7FA] hover:bg-[#1B2535] transition-colors"
                 >
                   <Settings className="w-3.5 h-3.5 text-[#64748B]" />
-                  <span>Paramètres de l'espace</span>
+                  <span>Paramètres de l&apos;espace</span>
                 </Link>
                 {hasTeamAccess && (
                   <Link
@@ -395,7 +395,7 @@ export function Sidebar() {
                     className="flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-xs text-[#94A3B8] hover:text-[#F5F7FA] hover:bg-[#1B2535] transition-colors"
                   >
                     <Users className="w-3.5 h-3.5 text-[#64748B]" />
-                    <span>Gérer l'équipe</span>
+                    <span>Gérer l&apos;équipe</span>
                   </Link>
                 )}
               </div>

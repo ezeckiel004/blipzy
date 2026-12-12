@@ -1,5 +1,6 @@
 "use client";
 
+import { asCaughtError } from "@/lib/errors";
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -41,11 +42,13 @@ import {
   Mic,
   Volume2,
 } from "lucide-react";
-import { formsApi, FormFieldDefinition, getBaseUrl, UserFormQuotas } from "@/lib/formsApi";
+import { formsApi, FormFieldDefinition, getBaseUrl, UserFormQuotas, normalizeFieldType } from "@/lib/formsApi";
 import { downloadStyledQr } from "@/lib/styledQrDownload";
 import { useLanguage } from "@/lib/LanguageContext";
 import { AiAssistantStudioModal } from "@/components/dashboard/AiAssistantStudioModal";
 import { AiGeneratedForm } from "@/lib/aiAssistantApi";
+
+const createFieldId = () => `field-${Date.now()}`;
 
 export default function NewFormPage() {
   const router = useRouter();
@@ -133,7 +136,7 @@ export default function NewFormPage() {
   }, []);
 
   const addField = (type: FormFieldDefinition["type"]) => {
-    const newId = `field-${Date.now()}`;
+    const newId = createFieldId();
     const defaultLabels: Record<FormFieldDefinition["type"], string> = {
       text: language === "fr" ? "Texte court" : "Short text",
       textarea: language === "fr" ? "Message ou paragraphe détaillé" : "Detailed message or paragraph",
@@ -291,7 +294,8 @@ export default function NewFormPage() {
         slug: res.slug,
         title: res.form.title,
       });
-    } catch (err: any) {
+    } catch (rawError) {
+   const err = asCaughtError(rawError);
       setErrorMessage(
         err.message ||
           (language === "fr"
@@ -353,7 +357,7 @@ export default function NewFormPage() {
                 </>
               ) : (
                 <>
-                  Your form <strong className="text-[#F5F7FA]">"{createdForm.title}"</strong> is now live and ready to receive responses.
+                  Your form <strong className="text-[#F5F7FA]">&quot;{createdForm.title}&quot;</strong> is now live and ready to receive responses.
                 </>
               )}
             </p>

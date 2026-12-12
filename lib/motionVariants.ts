@@ -37,7 +37,8 @@ export const cardItemVariant: Variants = {
 
 export const staggerContainer: {
   (staggerChildren?: number, delayChildren?: number): Variants;
-  [key: string]: any;
+  hidden: Variants["hidden"];
+  visible: Variants["visible"];
 } = Object.assign(
   (staggerChildren = 0.1, delayChildren = 0): Variants => ({
     hidden: {},

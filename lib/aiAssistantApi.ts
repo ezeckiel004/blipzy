@@ -1,3 +1,4 @@
+import { asCaughtError } from "@/lib/errors";
 const API_URL = process.env.NEXT_PUBLIC_API_URL || 'https://blipzy-api.onrender.com/api/v1';
 
 function getAuthHeaders(): Record<string, string> {
@@ -64,7 +65,7 @@ export interface AiGeneratedLink {
 export interface AiGenerationResult {
   type: 'chat' | 'form' | 'qr' | 'link';
   summary: string;
-  data?: AiGeneratedForm | AiGeneratedQr | AiGeneratedLink | any;
+  data?: AiGeneratedForm | AiGeneratedQr | AiGeneratedLink | Record<string, unknown>;
 }
 
 export const aiAssistantApi = {
@@ -139,11 +140,12 @@ export const aiAssistantApi = {
         body: JSON.stringify({ prompt, mode, language, history }),
         signal: controller.signal,
       });
-    } catch (err: any) {
+    } catch (rawError) {
+   const err = asCaughtError(rawError);
       if (err?.name === 'AbortError') {
         throw new Error("Le serveur met trop de temps à répondre. Veuillez réessayer.");
       }
-      throw err;
+      throw rawError;
     } finally {
       clearTimeout(timeoutId);
     }
@@ -152,9 +154,12 @@ export const aiAssistantApi = {
 
     if (!res.ok) {
       if (res.status === 403) {
-        const error = new Error(json?.message || "L'Assistant IA est exclusivement réservé aux forfaits Pro et Business.");
-        (error as any).isPlanRestricted = true;
-        (error as any).currentPlan = json?.currentPlan;
+        const error = new Error(json?.message || "L'Assistant IA est exclusivement réservé aux forfaits Pro et Business.") as Error & {
+          isPlanRestricted?: boolean;
+          currentPlan?: string;
+        };
+        error.isPlanRestricted = true;
+        error.currentPlan = json?.currentPlan;
         throw error;
       }
       throw new Error(json?.message || "Erreur lors de la génération avec l'IA.");

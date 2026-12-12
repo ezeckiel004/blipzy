@@ -1,5 +1,6 @@
 "use client";
 
+import { asCaughtError } from "@/lib/errors";
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
@@ -42,7 +43,7 @@ import {
   Mic,
   Volume2,
 } from "lucide-react";
-import { formsApi, FormFieldDefinition, FormItem, getBaseUrl } from "@/lib/formsApi";
+import { formsApi, FormFieldDefinition, FormItem, getBaseUrl, normalizeFieldType } from "@/lib/formsApi";
 import { downloadStyledQr } from "@/lib/styledQrDownload";
 import { useLanguage } from "@/lib/LanguageContext";
 
@@ -117,7 +118,8 @@ export default function EditFormPage() {
           parsedFields = f.fieldsConfig;
         }
         setFields(parsedFields);
-      } catch (err: any) {
+      } catch (rawError) {
+   const err = asCaughtError(rawError);
         setErrorMessage(
           err.message ||
             (language === "fr"
@@ -300,7 +302,8 @@ export default function EditFormPage() {
           ? "Formulaire mis à jour avec succès !"
           : "Form updated successfully!"
       );
-    } catch (err: any) {
+    } catch (rawError) {
+   const err = asCaughtError(rawError);
       setErrorMessage(
         err.message ||
           (language === "fr"
@@ -563,7 +566,7 @@ export default function EditFormPage() {
                         value={field.type}
                         onChange={(e) =>
                           updateField(field.id, {
-                            type: e.target.value as any,
+                            type: normalizeFieldType(e.target.value),
                             options: ["select", "radio", "checkbox"].includes(e.target.value)
                               ? field.options || ["Option 1", "Option 2", "Option 3"]
                               : undefined,

@@ -1,5 +1,6 @@
 "use client";
 
+import { asCaughtError } from "@/lib/errors";
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
@@ -114,7 +115,8 @@ export default function LinkDetailPage() {
       );
       showToast(dt.links.saveSuccess, "success");
       setIsEditing(false);
-    } catch (err: any) {
+    } catch (rawError) {
+   const err = asCaughtError(rawError);
       showToast(err.message || dt.common.error, "error");
     } finally {
       setIsSavingEdit(false);
@@ -127,7 +129,8 @@ export default function LinkDetailPage() {
         setLoading(true);
         const res = await linksApi.getOne(linkId);
         setData(res);
-      } catch (err: any) {
+      } catch (rawError) {
+   const err = asCaughtError(rawError);
         setError(err?.message || (language === "fr" ? "Impossible de charger les statistiques du lien." : "Unable to load link analytics."));
       } finally {
         setLoading(false);

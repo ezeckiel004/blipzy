@@ -1,3 +1,4 @@
+import { asCaughtError } from "@/lib/errors";
 const API_URL = process.env.NEXT_PUBLIC_API_URL || 'https://blipzy-api.onrender.com/api/v1';
 
 export function getBaseUrl(): string {
@@ -31,6 +32,32 @@ export type FormFieldType =
   | 'audio'
   | 'signature'
   | 'section';
+
+const FORM_FIELD_TYPES: FormFieldType[] = [
+  'text',
+  'textarea',
+  'email',
+  'phone',
+  'number',
+  'select',
+  'radio',
+  'checkbox',
+  'rating',
+  'opinion_scale',
+  'yes_no',
+  'date',
+  'time',
+  'url',
+  'file',
+  'audio',
+  'signature',
+  'section',
+];
+
+/** Map any incoming field type string to a supported field type. */
+export function normalizeFieldType(type: string): FormFieldType {
+  return FORM_FIELD_TYPES.includes(type as FormFieldType) ? (type as FormFieldType) : 'text';
+}
 
 export interface FormFieldDefinition {
   id: string;
@@ -72,7 +99,7 @@ export interface FormItem {
 export interface FormSubmissionItem {
   id: string;
   formId: string;
-  data: Record<string, any>;
+  data: Record<string, unknown>;
   ipAddress: string | null;
   userAgent: string | null;
   tabSwitchCount?: number;
@@ -361,9 +388,7 @@ export const formsApi = {
       const adaptedFields: FormFieldDefinition[] = (mock.fields || []).map((f) => ({
         id: f.id,
         label: f.label,
-        type: (['text', 'textarea', 'email', 'phone', 'number', 'date', 'url', 'select', 'radio', 'checkbox', 'file'].includes(f.type)
-          ? f.type
-          : 'text') as any,
+        type: normalizeFieldType(f.type),
         required: f.required,
         placeholder: f.placeholder,
         options: f.options,
@@ -393,7 +418,7 @@ export const formsApi = {
    */
   async submit(
     slug: string,
-    data: Record<string, any>,
+    data: Record<string, unknown>,
     examMetrics?: {
       tabSwitchCount?: number;
       isDisqualified?: boolean;
@@ -426,9 +451,10 @@ export const formsApi = {
       if (res.status !== 404) {
         throw new Error(body?.message || 'Erreur lors de l’envoi de votre réponse.');
       }
-    } catch (err: any) {
+    } catch (rawError) {
+   const err = asCaughtError(rawError);
       if (err.message && !err.message.includes('404') && !err.message.includes('Failed to fetch')) {
-        throw err;
+        throw rawError;
       }
     }
 

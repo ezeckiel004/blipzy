@@ -1,5 +1,7 @@
 "use client";
 
+import { asCaughtError } from "@/lib/errors";
+import { afterEffect } from "@/lib/deferred";
 import React, { useState, useEffect, useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";
@@ -90,13 +92,13 @@ export default function AdminPortalPage() {
   // Chargement des utilisateurs quand admin connecté
   const loadUsers = async () => {
     if (!isAdmin) return;
-    setIsLoadingUsers(true);
     try {
       const data = await adminApi.getUsers();
       if (data?.users) {
         setUsers(data.users);
       }
-    } catch (err: any) {
+    } catch (rawError) {
+   const err = asCaughtError(rawError);
       showFeedback(err?.message || "Erreur lors du chargement des utilisateurs.", "error");
     } finally {
       setIsLoadingUsers(false);
@@ -104,9 +106,8 @@ export default function AdminPortalPage() {
   };
 
   useEffect(() => {
-    if (isAdmin) {
-      loadUsers();
-    }
+    if (!isAdmin) return;
+    return afterEffect(loadUsers);
   }, [isAdmin]);
 
   // Connexion admin
@@ -114,10 +115,12 @@ export default function AdminPortalPage() {
     e.preventDefault();
     setLoginError(null);
     setIsLoggingIn(true);
+    setIsLoadingUsers(true);
 
     try {
       await login(adminEmail.trim(), adminPassword);
-    } catch (err: any) {
+    } catch (rawError) {
+   const err = asCaughtError(rawError);
       setLoginError(err?.message || "Identifiants administrateur incorrects.");
     } finally {
       setIsLoggingIn(false);
@@ -132,7 +135,8 @@ export default function AdminPortalPage() {
         prev.map((u) => (u.id === targetUserId ? { ...u, plan: newPlan } : u))
       );
       showFeedback(res?.message || `Plan de l'utilisateur mis à jour vers ${newPlan} !`, "success");
-    } catch (err: any) {
+    } catch (rawError) {
+   const err = asCaughtError(rawError);
       showFeedback(err?.message || "Impossible de mettre à jour le plan.", "error");
     }
   };
@@ -147,7 +151,8 @@ export default function AdminPortalPage() {
       await adminApi.deleteUser(targetUserId);
       setUsers((prev) => prev.filter((u) => u.id !== targetUserId));
       showFeedback(`Utilisateur ${targetEmail} supprimé avec succès.`, "success");
-    } catch (err: any) {
+    } catch (rawError) {
+   const err = asCaughtError(rawError);
       showFeedback(err?.message || "Erreur lors de la suppression.", "error");
     }
   };
@@ -214,7 +219,7 @@ export default function AdminPortalPage() {
               Console Administrateur
             </h1>
             <p className="text-xs text-[#94A3B8] leading-relaxed max-w-xs">
-              Portail sécurisé réservé à l'administrateur principal de la plateforme.
+              Portail sécurisé réservé à l&apos;administrateur principal de la plateforme.
             </p>
           </div>
 
@@ -767,7 +772,7 @@ export default function AdminPortalPage() {
                         <th className="py-3 px-4">Plan Actuel (Modifiable)</th>
                         <th className="py-3 px-4 text-center">Ressources Créées</th>
                         <th className="py-3 px-4 text-center">Rôle</th>
-                        <th className="py-3 px-4 text-center">Date d'inscription</th>
+                        <th className="py-3 px-4 text-center">Date d&apos;inscription</th>
                         <th className="py-3 px-4 sm:px-6 text-right">Actions</th>
                       </tr>
                     </thead>
@@ -1006,7 +1011,7 @@ export default function AdminPortalPage() {
                     <li>• Liens, QR &amp; Formulaires ILLIMITÉS</li>
                     <li>• 200 fichiers (max 500 Mo / fichier)</li>
                     <li>• Rétention 90 jours</li>
-                    <li>• 2 sièges d'équipe inclus</li>
+                    <li>• 2 sièges d&apos;équipe inclus</li>
                   </ul>
                 </div>
               </div>

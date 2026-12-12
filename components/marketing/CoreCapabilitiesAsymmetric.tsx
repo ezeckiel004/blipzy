@@ -15,7 +15,7 @@ export function CoreCapabilitiesAsymmetric() {
         {/* Section Header */}
         <div className="text-center max-w-2xl mx-auto mb-14">
           <div className="inline-flex items-center gap-2 font-mono text-xs font-bold text-[#B8C1D1] [html.light_&]:text-[#5A6580] uppercase tracking-wider mb-3">
-            <span className="text-[#0070F3]">//</span>
+            <span className="text-[#0070F3]">{"//"}</span>
             <span>{isFr ? "4 MOTEURS · 1 ECOSYSTÈME" : "4 ENGINES · 1 ECOSYSTEM"}</span>
           </div>
 

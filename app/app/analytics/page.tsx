@@ -31,7 +31,6 @@ export default function AnalyticsPage() {
   const [loading, setLoading] = useState(true);
 
   const fetchAnalytics = () => {
-    setLoading(true);
     analyticsApi
       .getOverview(period)
       .then((res) => setData(res))
@@ -102,7 +101,10 @@ export default function AnalyticsPage() {
             {(["7d", "30d", "90d"] as const).map((p) => (
               <button
                 key={p}
-                onClick={() => setPeriod(p)}
+                onClick={() => {
+                  setLoading(true);
+                  setPeriod(p);
+                }}
                 className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${
                   period === p
                     ? "bg-[#111827] text-[#F5F7FA] shadow-sm border border-[#263247]"
@@ -119,7 +121,10 @@ export default function AnalyticsPage() {
           </div>
 
           <button
-            onClick={fetchAnalytics}
+            onClick={() => {
+              setLoading(true);
+              fetchAnalytics();
+            }}
             className="p-2 rounded-xl bg-[#0D1320] border border-[#263247] text-[#94A3B8] hover:text-[#F5F7FA] transition-colors"
             title={language === "fr" ? "Rafraîchir les statistiques" : "Refresh statistics"}
           >

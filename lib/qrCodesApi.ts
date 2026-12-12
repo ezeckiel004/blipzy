@@ -291,7 +291,7 @@ export const qrCodesApi = {
     return `${API_URL}/qr-codes/${id}/render?format=${format}&size=${size}`;
   },
 
-  async verifyPassword(slug: string, password: string): Promise<any> {
+  async verifyPassword<T = Record<string, unknown>>(slug: string, password: string): Promise<T> {
     const res = await fetch(`${API_URL}/qr-codes/public/${slug}/verify-password`, {
       method: 'POST',
       headers: {
@@ -304,6 +304,6 @@ export const qrCodesApi = {
     if (!res.ok) {
       throw new Error(body?.message || 'Mot de passe incorrect.');
     }
-    return body?.data?.qr || body?.data || body?.qr || body;
+    return (body?.data?.qr || body?.data || body?.qr || body) as T;
   },
 };

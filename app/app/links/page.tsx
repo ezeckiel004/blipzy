@@ -1,5 +1,7 @@
 "use client";
 
+import { asCaughtError } from "@/lib/errors";
+import { afterEffect } from "@/lib/deferred";
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import {
@@ -110,7 +112,8 @@ export default function LinksPage() {
       );
       showToast(dt.links.saveSuccess, "success");
       setEditingLink(null);
-    } catch (err: any) {
+    } catch (rawError) {
+   const err = asCaughtError(rawError);
       showToast(err.message || dt.common.error, "error");
     } finally {
       setIsSavingEdit(false);
@@ -119,7 +122,6 @@ export default function LinksPage() {
 
   const fetchLinks = async () => {
     try {
-      setLoading(true);
       const data = await linksApi.getAll();
       setLinks(data);
     } catch {
@@ -129,9 +131,7 @@ export default function LinksPage() {
     }
   };
 
-  useEffect(() => {
-    fetchLinks();
-  }, []);
+  useEffect(() => afterEffect(fetchLinks), []);
 
   const handleDelete = async (id: string) => {
     if (!confirm(dt.common.deleteConfirm)) return;

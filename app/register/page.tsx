@@ -1,5 +1,6 @@
 "use client";
 
+import { asCaughtError } from "@/lib/errors";
 import React, { useState, Suspense } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -43,7 +44,8 @@ function RegisterForm() {
       } else {
         router.push(`/verify-email?email=${encodeURIComponent(res.email)}`);
       }
-    } catch (err: any) {
+    } catch (rawError) {
+   const err = asCaughtError(rawError);
       setError(err?.message || t.register.errorGeneric);
     } finally {
       setLoading(false);

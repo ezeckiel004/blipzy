@@ -93,7 +93,10 @@ export const authApi = {
     if (!res.ok) {
       // Détecter si le compte nécessite la vérification email
       if (res.status === 403 && (body?.requiresVerification || body?.message?.includes('valider votre adresse email'))) {
-        const error: any = new Error(body?.message || 'Vérification email requise.');
+        const error = new Error(body?.message || 'Vérification email requise.') as Error & {
+          requiresVerification?: boolean;
+          email?: string;
+        };
         error.requiresVerification = true;
         error.email = data.email;
         throw error;

@@ -1,5 +1,7 @@
 "use client";
 
+import { asCaughtError } from "@/lib/errors";
+import { afterEffect } from "@/lib/deferred";
 import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -93,9 +95,10 @@ export default function UploadFilePage() {
         urls[file.name] = URL.createObjectURL(file);
       }
     });
-    setThumbnails(urls);
+    const cancel = afterEffect(() => setThumbnails(urls));
 
     return () => {
+      cancel();
       Object.values(urls).forEach((url) => URL.revokeObjectURL(url));
     };
   }, [selectedFiles]);
@@ -263,7 +266,8 @@ export default function UploadFilePage() {
           filesCount: 1,
         });
       }
-    } catch (err: any) {
+    } catch (rawError) {
+   const err = asCaughtError(rawError);
       setErrorMessage(err.message || (language === "fr" ? "Erreur lors du téléversement." : "Upload error."));
       setIsSubmitting(false);
     }

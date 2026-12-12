@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import Image from "next/image";
+import { afterEffect } from "@/lib/deferred";
 import {
   motion,
   useMotionValue,
@@ -65,7 +66,7 @@ export function LoadingOverlay() {
   );
 
   useEffect(() => {
-    setMounted(true);
+    const cancelMounted = afterEffect(() => setMounted(true));
 
     // Drive the loading animation from 0 to 1
     const controls = animate(rawProgress, 1, {
@@ -79,7 +80,10 @@ export function LoadingOverlay() {
       },
     });
 
-    return () => controls.stop();
+    return () => {
+      cancelMounted();
+      controls.stop();
+    };
   }, [rawProgress]);
 
   if (!mounted || isComplete) return null;

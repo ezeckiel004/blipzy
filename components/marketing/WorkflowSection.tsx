@@ -63,7 +63,7 @@ export function WorkflowSection() {
           <h2 className="text-3xl sm:text-5xl font-heading font-extrabold tracking-tight text-white [html.light_&]:text-[#0F172A] leading-tight">
             {isFr ? (
               <>
-                De l'idée au partage en ligne, <br />
+                De l&apos;idée au partage en ligne, <br />
                 <span className="text-[#64748B]">en quatre étapes transparentes.</span>
               </>
             ) : (

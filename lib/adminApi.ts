@@ -65,7 +65,7 @@ export const adminApi = {
   async updateUserPlan(
     userId: string,
     plan: 'FREE' | 'STARTER' | 'PRO',
-  ): Promise<{ message: string; user: any }> {
+  ): Promise<{ message: string; user: Record<string, unknown> }> {
     const res = await fetch(`${API_URL}/admin/users/${userId}/plan`, {
       method: 'PATCH',
       headers: {
@@ -85,7 +85,7 @@ export const adminApi = {
   async updateUserRole(
     userId: string,
     role: 'USER' | 'ADMIN',
-  ): Promise<{ message: string; user: any }> {
+  ): Promise<{ message: string; user: Record<string, unknown> }> {
     const res = await fetch(`${API_URL}/admin/users/${userId}/role`, {
       method: 'PATCH',
       headers: {

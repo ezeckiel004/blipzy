@@ -1,5 +1,6 @@
 "use client";
 
+import { asCaughtError } from "@/lib/errors";
 import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
@@ -66,7 +67,8 @@ export default function QrCodeDetailPage() {
         setEditTitle(res.qr.title);
         setEditFields(parseQrContent(res.qr.type, res.qr.content, res.qr.destinationUrl));
         setEnablePasswordProtection(Boolean(res.qr.hasPassword));
-      } catch (err: any) {
+      } catch (rawError) {
+   const err = asCaughtError(rawError);
         setError(err?.message || (language === "fr" ? "Impossible de charger les statistiques du QR Code." : "Unable to load QR Code analytics."));
       } finally {
         setLoading(false);
@@ -170,7 +172,8 @@ export default function QrCodeDetailPage() {
       );
       setIsEditing(false);
       showToast(dt.qr.saveSuccess, "success");
-    } catch (err: any) {
+    } catch (rawError) {
+   const err = asCaughtError(rawError);
       showToast(err?.message || dt.common.error, "error");
     } finally {
       setIsSaving(false);
@@ -256,7 +259,7 @@ export default function QrCodeDetailPage() {
               cornerSquareStyle={qr.cornerStyle || "square"}
               cornerDotStyle={qr.cornerStyle === "DOT" ? "dot" : "square"}
               logoUrl={qr.logoUrl || undefined}
-              errorCorrection={qr.errorCorrection as any}
+              errorCorrection={qr.errorCorrection as "L" | "M" | "Q" | "H" | undefined}
             />
           </div>
 

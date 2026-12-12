@@ -5,10 +5,11 @@ import { Sparkles, Zap, Flame } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
 import { AiAssistantStudioModal } from "./AiAssistantStudioModal";
 import { useLanguage } from "@/lib/LanguageContext";
+import type { AiGeneratedForm } from "@/lib/aiAssistantApi";
 
 interface BlipzyAiTriggerProps {
   defaultMode?: "auto" | "form" | "qr" | "link";
-  onApplyToForm?: (data: any) => void;
+  onApplyToForm?: (data: AiGeneratedForm) => void;
 }
 
 export function openBlipzyAiStudio(mode: "auto" | "form" | "qr" | "link" = "auto") {
@@ -29,9 +30,10 @@ export function BlipzyAiTrigger({
 
   // Global event listener for custom triggers
   useEffect(() => {
-    const handleOpenEvent = (e: any) => {
-      if (e?.detail?.mode) {
-        setCurrentMode(e.detail.mode);
+    const handleOpenEvent = (e: Event) => {
+      const mode = (e as CustomEvent<{ mode?: "auto" | "form" | "qr" | "link" }>).detail?.mode;
+      if (mode) {
+        setCurrentMode(mode);
       }
       setIsOpen(true);
     };

@@ -29,6 +29,7 @@ import {
 import { motion, AnimatePresence } from "motion/react";
 import { BlipzyLogo } from "./BlipzyLogo";
 import { useLanguage } from "@/lib/LanguageContext";
+import { afterEffect } from "@/lib/deferred";
 import { useTheme } from "@/lib/ThemeContext";
 import { useAuth } from "@/lib/AuthContext";
 import { dropdownVariants } from "@/lib/motionVariants";
@@ -46,12 +47,15 @@ export function Navbar() {
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
-    setMounted(true);
+    const cancel = afterEffect(() => setMounted(true));
     const handleScroll = () => {
       setScrolled(window.scrollY > 15);
     };
     window.addEventListener("scroll", handleScroll, { passive: true });
-    return () => window.removeEventListener("scroll", handleScroll);
+    return () => {
+      cancel();
+      window.removeEventListener("scroll", handleScroll);
+    };
   }, []);
 
   const handleMouseEnter = (dropdown: string) => {

@@ -1,5 +1,6 @@
 "use client";
 
+import { asCaughtError } from "@/lib/errors";
 import React, { useState, Suspense } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -30,7 +31,8 @@ function LoginForm() {
     try {
       await login(email, password);
       router.push("/app/dashboard");
-    } catch (err: any) {
+    } catch (rawError) {
+   const err = asCaughtError(rawError);
       if (err?.requiresVerification) {
         router.push(`/verify-email?email=${encodeURIComponent(err.email || email)}`);
         return;

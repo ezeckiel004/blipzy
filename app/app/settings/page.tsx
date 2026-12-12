@@ -12,7 +12,9 @@ import {
 import { useDashboard } from "@/lib/DashboardContext";
 import { useAuth } from "@/lib/AuthContext";
 import { useLanguage } from "@/lib/LanguageContext";
-import { workspaceApi, getBaseDomain } from "@/lib/workspaceApi";
+import { workspaceApi } from "@/lib/workspaceApi";
+import { useBaseDomain } from "@/lib/useBaseUrls";
+import { afterEffect } from "@/lib/deferred";
 
 export default function SettingsPage() {
   const { user } = useAuth();
@@ -26,16 +28,14 @@ export default function SettingsPage() {
   const [name, setName] = useState(user?.name || "");
   const [email, setEmail] = useState(user?.email || "");
   const [wsName, setWsName] = useState(activeWorkspace);
-  const [baseDomain, setBaseDomain] = useState("blipzy-ecru.vercel.app");
+  const baseDomain = useBaseDomain();
 
   useEffect(() => {
-    setBaseDomain(getBaseDomain());
-  }, []);
-
-  useEffect(() => {
-    if (user?.name) setName(user.name);
-    if (user?.email) setEmail(user.email);
-    if (activeWorkspace) setWsName(activeWorkspace);
+    return afterEffect(() => {
+      if (user?.name) setName(user.name);
+      if (user?.email) setEmail(user.email);
+      if (activeWorkspace) setWsName(activeWorkspace);
+    });
   }, [user, activeWorkspace]);
 
   const handleSaveProfile = (e: React.FormEvent) => {

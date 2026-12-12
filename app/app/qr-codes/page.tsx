@@ -1,5 +1,7 @@
 "use client";
 
+import { asCaughtError } from "@/lib/errors";
+import { afterEffect } from "@/lib/deferred";
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import {
@@ -170,7 +172,8 @@ export default function QRCodesPage() {
       );
       showToast(dt.qr.saveSuccess, "success");
       setEditingQr(null);
-    } catch (err: any) {
+    } catch (rawError) {
+   const err = asCaughtError(rawError);
       showToast(err.message || dt.common.error, "error");
     } finally {
       setIsSavingEdit(false);
@@ -179,7 +182,6 @@ export default function QRCodesPage() {
 
   const fetchQrCodes = async () => {
     try {
-      setLoading(true);
       const data = await qrCodesApi.getAll();
       setQrCodes(Array.isArray(data) ? data : []);
     } catch (err) {
@@ -190,9 +192,7 @@ export default function QRCodesPage() {
     }
   };
 
-  useEffect(() => {
-    fetchQrCodes();
-  }, []);
+  useEffect(() => afterEffect(fetchQrCodes), []);
 
   const handleDelete = async (id: string, title: string) => {
     if (!confirm(language === "fr" ? `Supprimer définitivement le QR Code « ${title} » ?` : `Permanently delete QR Code "${title}"?`)) return;
@@ -422,7 +422,7 @@ export default function QRCodesPage() {
                         cornerSquareStyle={qr.cornerStyle || "square"}
                         cornerDotStyle={qr.cornerStyle === "DOT" ? "dot" : "square"}
                         logoUrl={qr.logoUrl || undefined}
-                        errorCorrection={(qr.errorCorrection as any) || (qr.logoUrl ? "H" : "M")}
+                        errorCorrection={(qr.errorCorrection as "L" | "M" | "Q" | "H") || (qr.logoUrl ? "H" : "M")}
                       />
                     </div>
                     <p className="mt-3 font-mono text-[10px] text-[#64748B] truncate max-w-[220px]">
@@ -764,7 +764,7 @@ export default function QRCodesPage() {
                             dotStyle={editingQr.dotStyle}
                             cornerSquareStyle={editingQr.cornerStyle}
                             cornerDotStyle={editingQr.cornerStyle === "dot" ? "dot" : "square"}
-                            errorCorrection={(editingQr.errorCorrection as any) || "M"}
+                            errorCorrection={(editingQr.errorCorrection as "L" | "M" | "Q" | "H") || "M"}
                           />
                         </div>
                         <div className="space-y-1 w-full">

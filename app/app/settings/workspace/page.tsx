@@ -1,5 +1,6 @@
 "use client";
 
+import { asCaughtError } from "@/lib/errors";
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import {
@@ -26,7 +27,8 @@ import {
 import { useAuth } from "@/lib/AuthContext";
 import { useDashboard } from "@/lib/DashboardContext";
 import { useLanguage } from "@/lib/LanguageContext";
-import { workspaceApi, getBaseDomain, getBaseUrl } from "@/lib/workspaceApi";
+import { workspaceApi } from "@/lib/workspaceApi";
+import { useBaseDomain, useBaseUrl } from "@/lib/useBaseUrls";
 
 export default function WorkspaceSettingsPage() {
   const { user } = useAuth();
@@ -54,13 +56,8 @@ export default function WorkspaceSettingsPage() {
   const [activeTab, setActiveTab] = useState<"general" | "branding" | "domain" | "quotas" | "security">("general");
 
   // Base domain & URL de l'application
-  const [baseDomain, setBaseDomain] = useState("blipzy-ecru.vercel.app");
-  const [baseUrl, setBaseUrl] = useState("https://blipzy-ecru.vercel.app");
-
-  useEffect(() => {
-    setBaseDomain(getBaseDomain());
-    setBaseUrl(getBaseUrl());
-  }, []);
+  const baseDomain = useBaseDomain();
+  const baseUrl = useBaseUrl();
 
   // Formulaire général
   const [workspaceName, setWorkspaceName] = useState(activeWorkspace || "Mon Espace Blipzy");
@@ -233,7 +230,8 @@ export default function WorkspaceSettingsPage() {
           : "Brand identity updated successfully!",
         "success"
       );
-    } catch (err: any) {
+    } catch (rawError) {
+   const err = asCaughtError(rawError);
       showToast(
         err?.message || (language === "fr" ? "Erreur lors de la mise à jour." : "Error updating branding."),
         "error"
@@ -274,7 +272,8 @@ export default function WorkspaceSettingsPage() {
           : "Domain name verified and saved successfully!",
         "success"
       );
-    } catch (err: any) {
+    } catch (rawError) {
+   const err = asCaughtError(rawError);
       setDnsStatus("not_configured");
       showToast(
         err?.message || (language === "fr" ? "Erreur lors de la configuration du domaine." : "Error setting up domain."),
@@ -355,7 +354,7 @@ export default function WorkspaceSettingsPage() {
             <p className="text-xs sm:text-sm text-[#94A3B8] leading-relaxed">
               {language === "fr" ? (
                 <>
-                  Sur le <strong>Plan Gratuit</strong>, votre espace de travail utilise les réglages et le branding Blipzy par défaut. Passez au forfait <strong>Starter ($4)</strong> ou supérieur pour personnaliser le nom de l'organisation, masquer la marque Blipzy et connecter un domaine personnalisé.
+                  Sur le <strong>Plan Gratuit</strong>, votre espace de travail utilise les réglages et le branding Blipzy par défaut. Passez au forfait <strong>Starter ($4)</strong> ou supérieur pour personnaliser le nom de l&apos;organisation, masquer la marque Blipzy et connecter un domaine personnalisé.
                 </>
               ) : (
                 <>
@@ -710,11 +709,11 @@ export default function WorkspaceSettingsPage() {
                   <p>
                     {language === "fr" ? (
                       <>
-                        Sur le plan Gratuit, la mention "Propulsé par Blipzy" est affichée sur vos formulaires et pages de redirection. Pour supprimer le logo Blipzy et afficher vos propres couleurs et logo, passez au forfait <strong>Starter</strong> ou <strong>Pro</strong>.
+                        Sur le plan Gratuit, la mention &quot;Propulsé par Blipzy&quot; est affichée sur vos formulaires et pages de redirection. Pour supprimer le logo Blipzy et afficher vos propres couleurs et logo, passez au forfait <strong>Starter</strong> ou <strong>Pro</strong>.
                       </>
                     ) : (
                       <>
-                        On the Free plan, "Powered by Blipzy" is displayed on your forms and redirect pages. To remove Blipzy branding and show your own colors and logo, upgrade to <strong>Starter</strong> or <strong>Pro</strong>.
+                        On the Free plan, &quot;Powered by Blipzy&quot; is displayed on your forms and redirect pages. To remove Blipzy branding and show your own colors and logo, upgrade to <strong>Starter</strong> or <strong>Pro</strong>.
                       </>
                     )}
                   </p>

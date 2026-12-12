@@ -1,5 +1,6 @@
 "use client";
 
+import { asCaughtError } from "@/lib/errors";
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import {
@@ -225,7 +226,8 @@ export default function TeamPage() {
       setEmail("");
       setName("");
       setInviteModalOpen(false);
-    } catch (err: any) {
+    } catch (rawError) {
+   const err = asCaughtError(rawError);
       showToast(
         err?.message || (language === "fr" ? "Erreur lors de l'invitation." : "Error sending invitation."),
         "error"
@@ -804,7 +806,7 @@ export default function TeamPage() {
                 </label>
                 <select
                   value={role}
-                  onChange={(e) => setRole(e.target.value as any)}
+                  onChange={(e) => setRole(e.target.value as "ADMIN" | "EDITOR" | "VIEWER")}
                   className="w-full px-3.5 py-2 rounded-xl bg-[#111827] border border-[#263247] text-xs text-[#F5F7FA] focus:outline-none focus:border-neon-lime"
                 >
                   {isBusinessPlan && (

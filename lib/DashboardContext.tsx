@@ -1,5 +1,7 @@
 "use client";
 
+import { asCaughtError } from "@/lib/errors";
+import { afterEffect } from "@/lib/deferred";
 import React, { createContext, useContext, useState, useEffect } from "react";
 import {
   ShortLink,
@@ -64,6 +66,12 @@ interface DashboardContextType {
 
 const DashboardContext = createContext<DashboardContextType | undefined>(undefined);
 
+let toastCounter = 0;
+function nextToastId(): string {
+  toastCounter += 1;
+  return `${Date.now().toString(36)}-${toastCounter}`;
+}
+
 export function DashboardProvider({ children }: { children: React.ReactNode }) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
@@ -77,7 +85,6 @@ export function DashboardProvider({ children }: { children: React.ReactNode }) {
 
   const fetchWorkspace = async (targetId?: string) => {
     try {
-      setIsLoadingWorkspace(true);
       const savedId =
         targetId ||
         (typeof window !== "undefined"
@@ -104,9 +111,7 @@ export function DashboardProvider({ children }: { children: React.ReactNode }) {
     }
   };
 
-  useEffect(() => {
-    fetchWorkspace();
-  }, []);
+  useEffect(() => afterEffect(fetchWorkspace), []);
 
   const switchWorkspace = async (targetId: string) => {
     if (targetId === currentWorkspaceId) return;
@@ -132,7 +137,8 @@ export function DashboardProvider({ children }: { children: React.ReactNode }) {
           );
         }
       }
-    } catch (err: any) {
+    } catch (rawError) {
+   const err = asCaughtError(rawError);
       showToast(err?.message || "Impossible de changer d'espace.", "error");
     } finally {
       setIsLoadingWorkspace(false);
@@ -173,7 +179,7 @@ export function DashboardProvider({ children }: { children: React.ReactNode }) {
   const [toasts, setToasts] = useState<ToastNotification[]>([]);
 
   const showToast = (message: string, type: "success" | "error" | "info" = "success") => {
-    const id = Math.random().toString(36).substring(2, 9);
+    const id = nextToastId();
     setToasts((prev) => [...prev, { id, message, type }]);
     setTimeout(() => {
       removeToast(id);

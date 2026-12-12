@@ -1,3 +1,4 @@
+import { asCaughtError } from "@/lib/errors";
 import React from "react";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
@@ -61,7 +62,8 @@ export default async function WorkspacePublicPage({ params }: WorkspacePublicPag
     if (destination) {
       redirect(destination);
     }
-  } catch (err: any) {
+  } catch (rawError) {
+   const err = asCaughtError(rawError);
     // Si redirection Next.js, la laisser se propager
     if (err?.digest?.startsWith("NEXT_REDIRECT")) {
       throw err;
@@ -70,7 +72,7 @@ export default async function WorkspacePublicPage({ params }: WorkspacePublicPag
   }
 
   // 2. Récupérer les données de l'espace de travail
-  let data = await workspaceApi.getPublicWorkspace(slug);
+  const data = await workspaceApi.getPublicWorkspace(slug);
 
   // Formatage du nom d'espace par défaut si l'API est en démarrage
   const formattedName = slug
@@ -296,7 +298,7 @@ export default async function WorkspacePublicPage({ params }: WorkspacePublicPag
               Aucune ressource publique disponible pour le moment
             </p>
             <p className="text-[11px] text-[#64748B] max-w-sm mx-auto">
-              Les liens courts, formulaires et fichiers créés par cet espace apparaîtront ici lorsqu'ils seront activés.
+              Les liens courts, formulaires et fichiers créés par cet espace apparaîtront ici lorsqu&apos;ils seront activés.
             </p>
           </div>
         )}

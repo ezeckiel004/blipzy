@@ -1,5 +1,6 @@
 "use client";
 
+import { asCaughtError } from "@/lib/errors";
 import React, { useState, useMemo, useRef } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -289,14 +290,15 @@ export default function NewQRCodePage() {
     try {
       setIsSubmitting(true);
       const created = await qrCodesApi.create(payload);
-      const createdId = created?.id || (created as any)?.qr?.id;
+      const createdId = created?.id || (created as unknown as { qr?: { id?: string } })?.qr?.id;
       showToast(language === "fr" ? "QR Code créé avec succès !" : "QR Code created successfully!", "success");
       if (createdId) {
         router.push(`/app/qr-codes/${createdId}`);
       } else {
         router.push("/app/qr-codes");
       }
-    } catch (err: any) {
+    } catch (rawError) {
+   const err = asCaughtError(rawError);
       setErrorMessage(err?.message || (language === "fr" ? "Impossible de générer le QR Code." : "Unable to generate QR Code."));
       showToast(err?.message || (language === "fr" ? "Erreur de création." : "Creation error."), "error");
     } finally {
@@ -559,7 +561,7 @@ export default function NewQRCodePage() {
                     </label>
                     <select
                       value={wifiEncryption}
-                      onChange={(e) => setWifiEncryption(e.target.value as any)}
+                      onChange={(e) => setWifiEncryption(e.target.value as "WPA" | "WEP" | "nopass")}
                       className="w-full px-3.5 py-2.5 rounded-xl bg-[#111827] border border-[#263247] text-xs text-[#F5F7FA] focus:outline-none focus:border-neon-lime"
                     >
                       <option value="WPA">WPA / WPA2 / WPA3</option>
@@ -938,16 +940,16 @@ export default function NewQRCodePage() {
                 {language === "fr" ? "Tolérance aux erreurs (Niveau de redondance)" : "Error Correction (Redundancy level)"}
               </label>
               <div className="grid grid-cols-4 gap-2">
-                {[
+                {([
                   { id: "L", label: "L (7%)", desc: language === "fr" ? "Plus simple" : "Simple" },
                   { id: "M", label: "M (15%)", desc: language === "fr" ? "Standard" : "Standard" },
                   { id: "Q", label: "Q (25%)", desc: language === "fr" ? "Robuste" : "Robust" },
                   { id: "H", label: "H (30%)", desc: language === "fr" ? "Maxi" : "Maximum" },
-                ].map((ec) => (
+                ] as const).map((ec) => (
                   <button
                     key={ec.id}
                     type="button"
-                    onClick={() => setErrorCorrection(ec.id as any)}
+                    onClick={() => setErrorCorrection(ec.id)}
                     className={`p-2 rounded-xl border text-center transition-all cursor-pointer ${
                       errorCorrection === ec.id
                         ? "bg-neon-lime/10 border-neon-lime text-[#F5F7FA]"

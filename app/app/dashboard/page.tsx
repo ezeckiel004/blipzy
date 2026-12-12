@@ -17,7 +17,7 @@ import {
 import { useAuth } from "@/lib/AuthContext";
 import { useLanguage } from "@/lib/LanguageContext";
 import { analyticsApi, OverviewAnalyticsData } from "@/lib/analyticsApi";
-import { getBaseDomain } from "@/lib/workspaceApi";
+import { useBaseDomain } from "@/lib/useBaseUrls";
 
 export default function DashboardOverviewPage() {
   const { user } = useAuth();
@@ -30,14 +30,9 @@ export default function DashboardOverviewPage() {
   const [data, setData] = useState<OverviewAnalyticsData | null>(null);
   const [loading, setLoading] = useState(true);
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
-  const [baseDomain, setBaseDomain] = useState("blipzy-ecru.vercel.app");
+  const baseDomain = useBaseDomain();
 
   useEffect(() => {
-    setBaseDomain(getBaseDomain());
-  }, []);
-
-  useEffect(() => {
-    setLoading(true);
     analyticsApi
       .getOverview(timeRange)
       .then((res) => setData(res))
@@ -111,14 +106,17 @@ export default function DashboardOverviewPage() {
         {/* Date & Period Controls */}
         <div className="flex items-center gap-2.5">
           <div className="flex items-center gap-1.5 p-1 rounded-xl bg-[#0D1320] border border-[#263247]">
-            {[
+            {([
               { id: "today", label: d.today },
               { id: "7d", label: d.days7 },
               { id: "30d", label: d.days30 },
-            ].map((period) => (
+            ] as const).map((period) => (
               <button
                 key={period.id}
-                onClick={() => setTimeRange(period.id as any)}
+                onClick={() => {
+                  setLoading(true);
+                  setTimeRange(period.id);
+                }}
                 className={`px-3 py-1 rounded-lg text-xs font-medium transition-all cursor-pointer ${
                   timeRange === period.id
                     ? "bg-[#111827] text-[#F5F7FA] shadow-sm border border-[#263247]"
@@ -262,16 +260,16 @@ export default function DashboardOverviewPage() {
 
           {/* Metric Selector Tabs */}
           <div className="flex flex-wrap items-center gap-1 p-1 rounded-xl bg-[#111827] border border-[#263247]">
-            {[
+            {([
               { id: "all", label: d.tabAll },
               { id: "clicks", label: d.tabClicks },
               { id: "scans", label: d.tabScans },
               { id: "downloads", label: d.tabDownloads },
               { id: "submissions", label: d.tabSubmissions },
-            ].map((tab) => (
+            ] as const).map((tab) => (
               <button
                 key={tab.id}
-                onClick={() => setMetricTab(tab.id as any)}
+                onClick={() => setMetricTab(tab.id)}
                 className={`px-3 py-1 rounded-lg text-xs font-medium transition-all cursor-pointer ${
                   metricTab === tab.id
                     ? "bg-[#151C2B] text-neon-lime border border-neon-lime/40 shadow-sm"

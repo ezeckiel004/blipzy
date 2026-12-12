@@ -1,5 +1,6 @@
 "use client";
 
+import { asCaughtError } from "@/lib/errors";
 import React, { useState } from "react";
 import Link from "next/link";
 import {
@@ -156,7 +157,8 @@ export default function HelpCenterPage() {
       );
       setSubject("");
       setMessage("");
-    } catch (err: any) {
+    } catch (rawError) {
+   const err = asCaughtError(rawError);
       setTicketError(
         err.message ||
           (language === "fr"

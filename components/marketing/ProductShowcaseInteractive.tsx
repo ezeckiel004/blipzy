@@ -147,7 +147,7 @@ export function ProductShowcaseInteractive() {
         {/* Section Header */}
         <div className="text-center max-w-2xl mx-auto mb-12">
           <div className="inline-flex items-center gap-2 font-mono text-xs font-bold text-[#B8C1D1] [html.light_&]:text-[#5A6580] uppercase tracking-wider mb-3">
-            <span className="text-[#0070F3]">//</span>
+            <span className="text-[#0070F3]">{"//"}</span>
             <span>{isFr ? "VITRINE INTERACTIVE · 4 CANAUX" : "INTERACTIVE SHOWCASE · 4 CHANNELS"}</span>
           </div>
 
